@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>🧠 Интересный Факт</title>
-    <!-- Подключаем технологичный шрифт -->
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;800&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -21,7 +20,6 @@
             color: white;
         }
 
-        /* Сетка на фоне (эффект чертежа/лаборатории) */
         .bg-grid {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background-image: 
@@ -32,7 +30,6 @@
             mask-image: radial-gradient(circle at center, black 40%, transparent 80%);
         }
 
-        /* Плавающие частицы данных */
         .data-particles {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2;
         }
@@ -51,7 +48,6 @@
             position: relative; z-index: 10; text-align: center; max-width: 650px; width: 90%;
         }
 
-        /* Иконка мозга/лампочки */
         .fact-icon-wrapper {
             width: 120px; height: 120px; margin: 0 auto 30px;
             background: rgba(0, 255, 255, 0.1); border-radius: 50%;
@@ -66,7 +62,6 @@
             50% { box-shadow: 0 0 50px rgba(0, 255, 255, 0.4); border-color: rgba(0, 255, 255, 0.6); }
         }
 
-        /* Карточка факта */
         .card {
             background: rgba(15, 32, 39, 0.8); border: 1px solid rgba(0, 255, 255, 0.2);
             border-radius: 16px; padding: 40px;
@@ -74,7 +69,6 @@
             opacity: 0; transform: translateY(30px); animation: slideUp 0.8s ease forwards; animation-delay: 0.3s;
             position: relative; overflow: hidden;
         }
-        /* Эффект сканирующей линии */
         .card::before {
             content: ''; position: absolute; top: -100%; left: 0; width: 100%; height: 50%;
             background: linear-gradient(to bottom, transparent, rgba(0, 255, 255, 0.1), transparent);
@@ -106,19 +100,65 @@
             color: #00ffff; font-weight: bold; font-size: 1.2em; opacity: 0.5;
         }
 
-        /* Кнопка "Узнать еще" */
+        /* === КРУТАЯ КНОПКА С АНИМАЦИЕЙ === */
         .action-btn {
-            display: inline-flex; align-items: center; gap: 10px;
-            padding: 14px 32px; background: transparent;
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            padding: 16px 36px; background: transparent;
             color: #00ffff; border: 2px solid #00ffff; border-radius: 4px; 
-            font-weight: 800; font-size: 1em; text-transform: uppercase; letter-spacing: 1px;
+            font-weight: 800; font-size: 1em; text-transform: uppercase; letter-spacing: 2px;
             transition: all 0.3s ease; cursor: pointer; position: relative; overflow: hidden;
+            min-width: 280px; user-select: none;
         }
-        .action-btn:hover { 
-            background: #00ffff; color: #0f2027; 
-            box-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
+        
+        /* Прогресс-бар внутри кнопки */
+        .btn-progress {
+            position: absolute; left: 0; top: 0; height: 100%; width: 0%;
+            background: #00ffff; z-index: 1; transition: width 0.1s linear;
         }
-        .action-btn:active { transform: scale(0.98); }
+        
+        /* Текст кнопки */
+        .btn-text {
+            position: relative; z-index: 2; display: flex; align-items: center; gap: 10px;
+            transition: opacity 0.2s;
+        }
+        
+        /* Эффект глитча при наведении */
+        .action-btn:hover:not(.processing):not(.done) {
+            background: rgba(0, 255, 255, 0.1);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+            text-shadow: 2px 0 #ff00ff, -2px 0 #00ffff;
+        }
+        
+        /* Состояние обработки */
+        .action-btn.processing {
+            border-color: rgba(0, 255, 255, 0.5);
+            cursor: wait;
+            pointer-events: none;
+        }
+        .action-btn.processing .btn-text {
+            opacity: 0.8;
+            animation: glitchText 0.3s infinite;
+        }
+        @keyframes glitchText {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(2px, -2px); }
+            60% { transform: translate(-1px, -1px); }
+            80% { transform: translate(1px, 1px); }
+            100% { transform: translate(0); }
+        }
+        
+        /* Состояние завершения */
+        .action-btn.done {
+            border-color: #00ff88;
+            background: rgba(0, 255, 136, 0.15);
+            color: #00ff88;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.4);
+        }
+        .action-btn.done .btn-progress {
+            background: #00ff88;
+            width: 100% !important;
+        }
 
         .back-link {
             display: block; margin-top: 25px; color: rgba(255, 255, 255, 0.5); 
@@ -126,7 +166,6 @@
         }
         .back-link:hover { color: #00ffff; }
 
-        /* Загрузка */
         .loading-screen {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: #0f2027; display: flex; flex-direction: column;
@@ -148,6 +187,7 @@
             .card { padding: 25px; }
             h1 { font-size: 1.5em; letter-spacing: 1px; }
             .fact-text { font-size: 1.1em; padding: 20px; }
+            .action-btn { min-width: 220px; font-size: 0.9em; padding: 14px 28px; }
         }
     </style>
 </head>
@@ -171,8 +211,9 @@
             
             <div class="fact-text" id="factText">Инициализация базы знаний...</div>
             
-            <button class="action-btn" onclick="handleFactAction()">
-                ⚡ Принять к сведению
+            <button class="action-btn" id="actionBtn" onclick="handleFactAction()">
+                <div class="btn-progress" id="btnProgress"></div>
+                <span class="btn-text" id="btnText">⚡ ПРИНЯТЬ К СВЕДЕНИЮ</span>
             </button>
             
             <a href="../index.html" class="back-link">← ВЕРНУТЬСЯ В АРХИВ</a>
@@ -180,7 +221,6 @@
     </div>
 
     <script>
-        // Генерация цифровых частиц
         function createDataParticles() {
             const container = document.getElementById('dataParticles');
             const chars = ['0', '1', '{', '}', '<', '>', '/', '#', '*', '&'];
@@ -197,34 +237,62 @@
             }
         }
 
-        // Реакция на кнопку
+        // === СУПЕР-АНИМАЦИЯ КНОПКИ ===
         function handleFactAction() {
-            const btn = document.querySelector('.action-btn');
+            const btn = document.getElementById('actionBtn');
+            const progress = document.getElementById('btnProgress');
+            const text = document.getElementById('btnText');
             const card = document.querySelector('.card');
             const icon = document.querySelector('.fact-icon');
             
-            // Вспышка карточки
-            card.style.boxShadow = '0 0 40px rgba(0, 255, 255, 0.6)';
-            setTimeout(() => { card.style.boxShadow = ''; }, 300);
+            // Блокируем повторные нажатия
+            if (btn.classList.contains('processing') || btn.classList.contains('done')) return;
             
-            // Пульсация иконки
-            icon.style.transform = 'scale(1.3)';
-            setTimeout(() => { icon.style.transform = ''; }, 200);
+            // Фаза 1: Начало загрузки
+            btn.classList.add('processing');
+            text.innerHTML = '⏳ ЗАГРУЗКА...';
             
-            // Изменение текста кнопки временно
-            const originalText = btn.innerHTML;
-            btn.innerHTML = '✅ ДАННЫЕ УСВОЕНЫ';
-            btn.style.background = '#00ffff';
-            btn.style.color = '#0f2027';
-            
-            setTimeout(() => {
-                btn.innerHTML = originalText;
-                btn.style.background = '';
-                btn.style.color = '';
-            }, 2000);
+            // Имитация прогресса загрузки
+            let width = 0;
+            const interval = setInterval(() => {
+                width += Math.random() * 15 + 5; // Случайный шаг для реалистичности
+                if (width >= 100) {
+                    width = 100;
+                    clearInterval(interval);
+                    
+                    // Фаза 2: Завершение
+                    setTimeout(() => {
+                        btn.classList.remove('processing');
+                        btn.classList.add('done');
+                        text.innerHTML = '✅ ДАННЫЕ УСВОЕНЫ';
+                        
+                        // Вспышка карточки
+                        card.style.boxShadow = '0 0 50px rgba(0, 255, 136, 0.6)';
+                        card.style.borderColor = 'rgba(0, 255, 136, 0.5)';
+                        
+                        // Пульсация иконки
+                        icon.style.transform = 'scale(1.4)';
+                        icon.style.filter = 'drop-shadow(0 0 20px rgba(0, 255, 136, 0.8))';
+                        
+                        setTimeout(() => {
+                            card.style.boxShadow = '';
+                            card.style.borderColor = '';
+                            icon.style.transform = '';
+                            icon.style.filter = '';
+                            
+                            // Сброс через 3 секунды (опционально)
+                            setTimeout(() => {
+                                btn.classList.remove('done');
+                                progress.style.width = '0%';
+                                text.innerHTML = '⚡ ПРИНЯТЬ К СВЕДЕНИЮ';
+                            }, 3000);
+                        }, 400);
+                    }, 200);
+                }
+                progress.style.width = width + '%';
+            }, 100);
         }
 
-        // Загрузка данных
         async function loadFact() {
             const urlParams = new URLSearchParams(window.location.search);
             const code = urlParams.get('code');
