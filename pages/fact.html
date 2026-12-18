@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 Интересный Факт</title>
+    <!-- Подключаем технологичный шрифт -->
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+            color: white;
+        }
+
+        /* Сетка на фоне (эффект чертежа/лаборатории) */
+        .bg-grid {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none; z-index: 1;
+            mask-image: radial-gradient(circle at center, black 40%, transparent 80%);
+        }
+
+        /* Плавающие частицы данных */
+        .data-particles {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2;
+        }
+        .bit {
+            position: absolute; color: rgba(0, 255, 255, 0.3); font-family: monospace; font-size: 14px;
+            animation: dataFlow linear infinite; opacity: 0;
+        }
+        @keyframes dataFlow {
+            0% { transform: translateY(100vh); opacity: 0; }
+            20% { opacity: 0.5; }
+            80% { opacity: 0.5; }
+            100% { transform: translateY(-10vh); opacity: 0; }
+        }
+
+        .container {
+            position: relative; z-index: 10; text-align: center; max-width: 650px; width: 90%;
+        }
+
+        /* Иконка мозга/лампочки */
+        .fact-icon-wrapper {
+            width: 120px; height: 120px; margin: 0 auto 30px;
+            background: rgba(0, 255, 255, 0.1); border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+            animation: pulseGlow 3s ease-in-out infinite;
+        }
+        .fact-icon { font-size: 3.5em; filter: drop-shadow(0 0 10px rgba(0, 255, 255, 0.5)); }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 30px rgba(0, 255, 255, 0.2); border-color: rgba(0, 255, 255, 0.3); }
+            50% { box-shadow: 0 0 50px rgba(0, 255, 255, 0.4); border-color: rgba(0, 255, 255, 0.6); }
+        }
+
+        /* Карточка факта */
+        .card {
+            background: rgba(15, 32, 39, 0.8); border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 16px; padding: 40px;
+            backdrop-filter: blur(12px);
+            opacity: 0; transform: translateY(30px); animation: slideUp 0.8s ease forwards; animation-delay: 0.3s;
+            position: relative; overflow: hidden;
+        }
+        /* Эффект сканирующей линии */
+        .card::before {
+            content: ''; position: absolute; top: -100%; left: 0; width: 100%; height: 50%;
+            background: linear-gradient(to bottom, transparent, rgba(0, 255, 255, 0.1), transparent);
+            animation: scan 4s linear infinite; pointer-events: none;
+        }
+        @keyframes scan { 0% { top: -50%; } 100% { top: 150%; } }
+        @keyframes slideUp { to { opacity: 1; transform: translateY(0); } }
+
+        .code-badge {
+            display: inline-block; background: rgba(0, 255, 255, 0.15);
+            color: #00ffff; padding: 6px 16px; border-radius: 4px; font-size: 0.8em;
+            font-weight: 600; margin-bottom: 20px; letter-spacing: 2px; border: 1px solid rgba(0, 255, 255, 0.3);
+            font-family: monospace;
+        }
+
+        h1 { 
+            color: #00ffff; font-size: 2em; margin-bottom: 25px; text-transform: uppercase; 
+            letter-spacing: 3px; text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        .fact-text {
+            font-size: 1.3em; color: #e0f7fa; line-height: 1.8; padding: 25px;
+            background: rgba(0, 0, 0, 0.3); border-radius: 8px; 
+            border-left: 4px solid #00ffff;
+            margin-bottom: 30px; text-align: left; position: relative;
+        }
+        .fact-text::before {
+            content: '>'; position: absolute; top: 25px; left: -20px;
+            color: #00ffff; font-weight: bold; font-size: 1.2em; opacity: 0.5;
+        }
+
+        /* Кнопка "Узнать еще" */
+        .action-btn {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 14px 32px; background: transparent;
+            color: #00ffff; border: 2px solid #00ffff; border-radius: 4px; 
+            font-weight: 800; font-size: 1em; text-transform: uppercase; letter-spacing: 1px;
+            transition: all 0.3s ease; cursor: pointer; position: relative; overflow: hidden;
+        }
+        .action-btn:hover { 
+            background: #00ffff; color: #0f2027; 
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
+        }
+        .action-btn:active { transform: scale(0.98); }
+
+        .back-link {
+            display: block; margin-top: 25px; color: rgba(255, 255, 255, 0.5); 
+            text-decoration: none; font-size: 0.9em; transition: color 0.2s;
+        }
+        .back-link:hover { color: #00ffff; }
+
+        /* Загрузка */
+        .loading-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #0f2027; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 1000;
+            transition: opacity 0.5s ease;
+        }
+        .loading-screen.hide { opacity: 0; pointer-events: none; }
+        .loader-ring {
+            width: 50px; height: 50px; border: 3px solid rgba(0, 255, 255, 0.1);
+            border-top-color: #00ffff; border-radius: 50%;
+            animation: spin 1s linear infinite; margin-bottom: 20px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text { color: #00ffff; font-family: monospace; letter-spacing: 2px; }
+
+        @media (max-width: 600px) {
+            .fact-icon-wrapper { width: 90px; height: 90px; }
+            .fact-icon { font-size: 2.5em; }
+            .card { padding: 25px; }
+            h1 { font-size: 1.5em; letter-spacing: 1px; }
+            .fact-text { font-size: 1.1em; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader-ring"></div>
+        <div class="loading-text">ЗАГРУЗКА ДАННЫХ...</div>
+    </div>
+
+    <div class="bg-grid"></div>
+    <div class="data-particles" id="dataParticles"></div>
+
+    <div class="container">
+        <div class="fact-icon-wrapper">
+            <div class="fact-icon">🧠</div>
+        </div>
+
+        <div class="card">
+            <div class="code-badge" id="codeBadge">ID: ---</div>
+            <h1>Факт дня</h1>
+            
+            <div class="fact-text" id="factText">Инициализация базы знаний...</div>
+            
+            <button class="action-btn" onclick="handleFactAction()">
+                ⚡ Принять к сведению
+            </button>
+            
+            <a href="../index.html" class="back-link">← ВЕРНУТЬСЯ В АРХИВ</a>
+        </div>
+    </div>
+
+    <script>
+        // Генерация цифровых частиц
+        function createDataParticles() {
+            const container = document.getElementById('dataParticles');
+            const chars = ['0', '1', '{', '}', '<', '>', '/', '#', '*', '&'];
+            
+            for (let i = 0; i < 40; i++) {
+                const el = document.createElement('div');
+                el.className = 'bit';
+                el.textContent = chars[Math.floor(Math.random() * chars.length)];
+                el.style.left = Math.random() * 100 + '%';
+                el.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                el.style.animationDelay = Math.random() * 10 + 's';
+                el.style.fontSize = (Math.random() * 10 + 10) + 'px';
+                container.appendChild(el);
+            }
+        }
+
+        // Реакция на кнопку
+        function handleFactAction() {
+            const btn = document.querySelector('.action-btn');
+            const card = document.querySelector('.card');
+            const icon = document.querySelector('.fact-icon');
+            
+            // Вспышка карточки
+            card.style.boxShadow = '0 0 40px rgba(0, 255, 255, 0.6)';
+            setTimeout(() => { card.style.boxShadow = ''; }, 300);
+            
+            // Пульсация иконки
+            icon.style.transform = 'scale(1.3)';
+            setTimeout(() => { icon.style.transform = ''; }, 200);
+            
+            // Изменение текста кнопки временно
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '✅ ДАННЫЕ УСВОЕНЫ';
+            btn.style.background = '#00ffff';
+            btn.style.color = '#0f2027';
+            
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.style.background = '';
+                btn.style.color = '';
+            }, 2000);
+        }
+
+        // Загрузка данных
+        async function loadFact() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const code = urlParams.get('code');
+            
+            if (!code) {
+                document.getElementById('factText').textContent = 'ОШИБКА: ПАРАМЕТР ID ОТСУТСТВУЕТ';
+                hideLoading(); return;
+            }
+
+            try {
+                const response = await fetch('../messages.json');
+                if (!response.ok) throw new Error('СБОЙ СОЕДИНЕНИЯ');
+                
+                const data = await response.json();
+                const msg = data[code];
+                
+                if (!msg || msg.type !== 'fact') {
+                    document.getElementById('factText').textContent = 'ОШИБКА: ЗАПИСЬ НЕ НАЙДЕНА В БАЗЕ';
+                } else {
+                    document.getElementById('codeBadge').textContent = `ID: ${code}`;
+                    document.getElementById('factText').textContent = msg.text;
+                }
+            } catch (e) {
+                console.error(e);
+                document.getElementById('factText').textContent = 'КРИТИЧЕСКАЯ ОШИБКА ЗАГРУЗКИ';
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function hideLoading() {
+            setTimeout(() => document.getElementById('loadingScreen').classList.add('hide'), 1000);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            createDataParticles();
+            loadFact();
+        });
+    </script>
+</body>
+</html>
