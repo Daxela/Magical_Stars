@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💭 Вопрос для размышления</title>
+    <!-- Подключаем элегантный шрифт -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Nunito:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #e0c3fc 0%, #fbc2eb 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+            color: #4a3b59;
+        }
+
+        /* Мягкие плавающие облака на фоне */
+        .bg-clouds {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1;
+        }
+        .cloud {
+            position: absolute; background: rgba(255, 255, 255, 0.4); border-radius: 50%;
+            filter: blur(40px); animation: drift linear infinite; opacity: 0.6;
+        }
+        @keyframes drift {
+            0% { transform: translateX(-10vw) translateY(0); }
+            50% { transform: translateX(10vw) translateY(-5vh); }
+            100% { transform: translateX(-10vw) translateY(0); }
+        }
+
+        .container {
+            position: relative; z-index: 10; text-align: center; max-width: 600px; width: 90%;
+        }
+
+        /* Иконка мысли */
+        .thought-icon-wrapper {
+            width: 100px; height: 100px; margin: 0 auto 30px;
+            background: rgba(255, 255, 255, 0.3); border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            backdrop-filter: blur(5px); border: 1px solid rgba(255, 255, 255, 0.5);
+            animation: breathe 4s ease-in-out infinite;
+        }
+        .thought-icon { font-size: 3em; opacity: 0.9; }
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(255, 255, 255, 0.2); }
+            50% { transform: scale(1.05); box-shadow: 0 0 40px rgba(255, 255, 255, 0.4); }
+        }
+
+        /* Карточка вопроса */
+        .card {
+            background: rgba(255, 255, 255, 0.7); border-radius: 24px; padding: 45px 40px;
+            box-shadow: 0 15px 40px rgba(167, 139, 250, 0.15); backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            opacity: 0; transform: translateY(20px); animation: fadeInSoft 1.2s ease forwards; animation-delay: 0.5s;
+        }
+        @keyframes fadeInSoft { to { opacity: 1; transform: translateY(0); } }
+
+        .code-badge {
+            display: inline-block; background: rgba(167, 139, 250, 0.2);
+            color: #7c5cbf; padding: 5px 14px; border-radius: 12px; font-size: 0.75em;
+            font-weight: 600; margin-bottom: 20px; letter-spacing: 1px;
+        }
+
+        h1 { 
+            font-family: 'Cormorant Garamond', serif; 
+            color: #5a4b6e; font-size: 2.4em; margin-bottom: 30px; font-weight: 600;
+            font-style: italic;
+        }
+
+        .question-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.6em; color: #4a3b59; line-height: 1.7; padding: 30px 20px;
+            background: rgba(255, 255, 255, 0.5); border-radius: 16px;
+            margin-bottom: 35px; position: relative; font-style: italic;
+        }
+        .question-text::before, .question-text::after {
+            content: '"'; position: absolute; font-size: 3em; color: #b8a9d4; opacity: 0.4;
+            font-family: 'Cormorant Garamond', serif;
+        }
+        .question-text::before { top: -10px; left: 10px; }
+        .question-text::after { bottom: -30px; right: 10px; transform: rotate(180deg); }
+
+        /* Кнопка "Подумать" */
+        .reflect-btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 14px 32px; background: rgba(167, 139, 250, 0.15);
+            color: #7c5cbf; border: 1px solid rgba(167, 139, 250, 0.3); border-radius: 50px;
+            font-weight: 600; font-size: 1em; transition: all 0.4s ease; cursor: pointer;
+            position: relative; overflow: hidden;
+        }
+        .reflect-btn:hover { 
+            background: rgba(167, 139, 250, 0.25); border-color: rgba(167, 139, 250, 0.5);
+            transform: translateY(-2px); box-shadow: 0 5px 20px rgba(167, 139, 250, 0.2);
+        }
+        .reflect-btn:active { transform: translateY(0); }
+        
+        /* Состояние после нажатия */
+        .reflect-btn.reflected {
+            background: rgba(167, 139, 250, 0.3); border-color: #7c5cbf; color: #5a4b6e;
+        }
+
+        .back-link {
+            display: block; margin-top: 25px; color: #9a8bb0; text-decoration: none;
+            font-size: 0.9em; transition: color 0.2s; font-weight: 300;
+        }
+        .back-link:hover { color: #7c5cbf; }
+
+        /* Загрузка */
+        .loading-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #e0c3fc, #fbc2eb);
+            display: flex; justify-content: center; align-items: center; z-index: 1000;
+            transition: opacity 0.8s ease;
+        }
+        .loading-screen.hide { opacity: 0; pointer-events: none; }
+        .loading-dots span {
+            display: inline-block; width: 8px; height: 8px; margin: 0 4px;
+            background: #7c5cbf; border-radius: 50%; animation: dotPulse 1.4s infinite ease-in-out both;
+        }
+        .loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes dotPulse { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; } 40% { transform: scale(1); opacity: 1; } }
+
+        @media (max-width: 600px) {
+            .thought-icon-wrapper { width: 80px; height: 80px; }
+            .thought-icon { font-size: 2.5em; }
+            .card { padding: 30px 25px; }
+            h1 { font-size: 1.8em; }
+            .question-text { font-size: 1.3em; padding: 25px 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-dots"><span></span><span></span><span></span></div>
+    </div>
+
+    <div class="bg-clouds" id="bgClouds"></div>
+
+    <div class="container">
+        <div class="thought-icon-wrapper">
+            <div class="thought-icon">💭</div>
+        </div>
+
+        <div class="card">
+            <div class="code-badge" id="codeBadge">Код: ---</div>
+            <h1>Вопрос для тебя</h1>
+            
+            <div class="question-text" id="questionText">Загрузка вопроса...</div>
+            
+            <button class="reflect-btn" id="reflectBtn" onclick="handleReflection()">
+                🌿 Я подумаю об этом
+            </button>
+            
+            <a href="../index.html" class="back-link">← Вернуться к звёздочкам</a>
+        </div>
+    </div>
+
+    <script>
+        // Генерация мягких облаков
+        function createClouds() {
+            const container = document.getElementById('bgClouds');
+            for (let i = 0; i < 6; i++) {
+                const cloud = document.createElement('div');
+                cloud.className = 'cloud';
+                const size = Math.random() * 200 + 150;
+                cloud.style.width = size + 'px';
+                cloud.style.height = size * 0.6 + 'px';
+                cloud.style.left = Math.random() * 120 - 10 + '%';
+                cloud.style.top = Math.random() * 100 + '%';
+                cloud.style.animationDuration = (Math.random() * 30 + 40) + 's';
+                cloud.style.animationDelay = Math.random() * 20 + 's';
+                container.appendChild(cloud);
+            }
+        }
+
+        // Реакция на кнопку "Подумать"
+        function handleReflection() {
+            const btn = document.getElementById('reflectBtn');
+            const card = document.querySelector('.card');
+            
+            if (btn.classList.contains('reflected')) return;
+            
+            btn.classList.add('reflected');
+            btn.innerHTML = '✨ Мысль принята';
+            
+            // Мягкая пульсация карточки
+            card.style.transform = 'scale(1.02)';
+            card.style.boxShadow = '0 20px 50px rgba(167, 139, 250, 0.25)';
+            setTimeout(() => {
+                card.style.transform = '';
+                card.style.boxShadow = '';
+            }, 400);
+        }
+
+        // Загрузка данных
+        async function loadQuestion() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const code = urlParams.get('code');
+            
+            if (!code) {
+                document.getElementById('questionText').textContent = '❌ Код не указан.';
+                hideLoading(); return;
+            }
+
+            try {
+                const response = await fetch('../messages.json');
+                if (!response.ok) throw new Error('Ошибка загрузки');
+                
+                const data = await response.json();
+                const msg = data[code];
+                
+                if (!msg || msg.type !== 'question') {
+                    document.getElementById('questionText').textContent = '❌ Вопрос не найден.';
+                } else {
+                    document.getElementById('codeBadge').textContent = `Код: ${code}`;
+                    document.getElementById('questionText').textContent = msg.text;
+                }
+            } catch (e) {
+                console.error(e);
+                document.getElementById('questionText').textContent = '❌ Ошибка загрузки.';
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function hideLoading() {
+            setTimeout(() => document.getElementById('loadingScreen').classList.add('hide'), 1200);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            createClouds();
+            loadQuestion();
+        });
+    </script>
+</body>
+</html>
