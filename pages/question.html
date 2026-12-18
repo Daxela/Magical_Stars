@@ -10,7 +10,6 @@
         
         body {
             font-family: 'Nunito', sans-serif;
-            /* Предзакатный градиент: от теплого персика к глубокому лиловому */
             background: linear-gradient(to bottom, #ffecd2 0%, #fcb69f 30%, #a18cd1 70%, #5b4b8a 100%);
             min-height: 100vh;
             display: flex;
@@ -21,7 +20,7 @@
             color: #4a3b59;
         }
 
-        /* Мерцающие светлячки на фоне */
+        /* Мерцающие светлячки */
         .fireflies {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1;
         }
@@ -37,7 +36,7 @@
             100% { transform: translate(var(--tx), var(--ty)) scale(1.2); opacity: 0; }
         }
 
-        /* Мягкие предзакатные облака */
+        /* Предзакатные облака */
         .sunset-clouds {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2;
         }
@@ -54,7 +53,6 @@
             position: relative; z-index: 10; text-align: center; max-width: 600px; width: 90%;
         }
 
-        /* Иконка мысли с мягким свечением */
         .thought-icon-wrapper {
             width: 110px; height: 110px; margin: 0 auto 35px;
             background: rgba(255, 255, 255, 0.25); border-radius: 50%;
@@ -69,13 +67,11 @@
             50% { transform: scale(1.03); box-shadow: 0 0 50px rgba(255, 230, 200, 0.5); }
         }
 
-        /* Карточка вопроса */
         .card {
             background: rgba(255, 255, 255, 0.65); border-radius: 28px; padding: 50px 45px;
             box-shadow: 0 20px 60px rgba(91, 75, 138, 0.15); backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.5);
             opacity: 0; transform: translateY(25px); animation: fadeInSoft 1.5s ease forwards; animation-delay: 0.6s;
-            transition: all 0.6s ease;
         }
         @keyframes fadeInSoft { to { opacity: 1; transform: translateY(0); } }
 
@@ -96,7 +92,6 @@
             font-size: 1.7em; color: #4a3b59; line-height: 1.8; padding: 35px 25px;
             background: rgba(255, 255, 255, 0.4); border-radius: 20px;
             margin-bottom: 40px; position: relative; font-style: italic;
-            transition: all 0.6s ease;
         }
         .question-text::before, .question-text::after {
             content: '"'; position: absolute; font-size: 3.5em; color: #c4b5d9; opacity: 0.3;
@@ -105,52 +100,85 @@
         .question-text::before { top: -15px; left: 15px; }
         .question-text::after { bottom: -40px; right: 15px; transform: rotate(180deg); }
 
-        /* Кнопка "Я подумаю об этом" */
         .reflect-btn {
             display: inline-flex; align-items: center; justify-content: center; gap: 10px;
             padding: 16px 36px; background: rgba(255, 255, 255, 0.3);
             color: #6b5b95; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 50px;
             font-weight: 600; font-size: 1.05em; transition: all 0.5s ease; cursor: pointer;
-            position: relative; overflow: hidden; min-width: 260px;
+            min-width: 260px;
         }
         .reflect-btn:hover { 
             background: rgba(255, 255, 255, 0.45); border-color: rgba(255, 255, 255, 0.7);
             transform: translateY(-2px); box-shadow: 0 8px 25px rgba(161, 140, 209, 0.25);
         }
-        .reflect-btn:active { transform: translateY(0); }
-        
-        /* Состояние медитации */
-        .reflect-btn.meditating {
-            background: rgba(255, 255, 255, 0.5); border-color: #a18cd1; color: #5b4b8a;
-            pointer-events: none;
-        }
-        .reflect-btn.meditating .btn-text { opacity: 0; }
-        .reflect-btn.meditating .breath-circle { opacity: 1; }
-
-        /* Дыхательный круг внутри кнопки */
-        .breath-circle {
-            position: absolute; width: 40px; height: 40px; border-radius: 50%;
-            background: radial-gradient(circle, rgba(161, 140, 209, 0.4), transparent);
-            opacity: 0; transition: opacity 0.5s;
-            animation: breatheCircle 4s ease-in-out infinite;
-        }
-        @keyframes breatheCircle {
-            0%, 100% { transform: scale(0.8); opacity: 0.3; }
-            50% { transform: scale(1.5); opacity: 0.7; }
-        }
-
-        /* Текст медитации под кнопкой */
-        .meditation-hint {
-            margin-top: 20px; font-size: 0.95em; color: #7a6b9a; opacity: 0;
-            transform: translateY(10px); transition: all 0.6s ease; font-style: italic;
-        }
-        .meditation-hint.show { opacity: 1; transform: translateY(0); }
 
         .back-link {
             display: block; margin-top: 30px; color: #9a8bb0; text-decoration: none;
             font-size: 0.9em; transition: color 0.3s; font-weight: 300;
         }
         .back-link:hover { color: #6b5b95; }
+
+        /* === МОДАЛЬНОЕ ОКНО МЕДИТАЦИИ === */
+        .meditation-modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(91, 75, 138, 0.85); backdrop-filter: blur(15px);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.8s ease;
+        }
+        .meditation-modal.show { opacity: 1; pointer-events: auto; }
+
+        .meditation-content {
+            background: rgba(255, 255, 255, 0.9); border-radius: 32px; padding: 50px 40px;
+            max-width: 450px; width: 90%; text-align: center;
+            transform: scale(0.8) translateY(30px); transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+        }
+        .meditation-modal.show .meditation-content { transform: scale(1) translateY(0); }
+
+        .breath-container {
+            width: 120px; height: 120px; margin: 0 auto 30px; position: relative;
+        }
+        .breath-ring {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            border-radius: 50%; border: 3px solid rgba(161, 140, 209, 0.3);
+            animation: breatheRing 4s ease-in-out infinite;
+        }
+        .breath-core {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 40px; height: 40px; border-radius: 50%;
+            background: radial-gradient(circle, #a18cd1, #5b4b8a);
+            box-shadow: 0 0 30px rgba(161, 140, 209, 0.6);
+            animation: breatheCore 4s ease-in-out infinite;
+        }
+        @keyframes breatheRing {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.8); opacity: 0.8; }
+        }
+        @keyframes breatheCore {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 30px rgba(161, 140, 209, 0.6); }
+            50% { transform: translate(-50%, -50%) scale(1.5); box-shadow: 0 0 50px rgba(161, 140, 209, 0.9); }
+        }
+
+        .meditation-title {
+            font-family: 'Cormorant Garamond', serif; font-size: 1.8em; color: #5b4b8a;
+            margin-bottom: 15px; font-style: italic;
+        }
+        .meditation-step {
+            font-size: 1.1em; color: #7a6b9a; margin-bottom: 10px; min-height: 30px;
+            transition: opacity 0.5s ease;
+        }
+        .meditation-timer {
+            font-size: 0.9em; color: #a18cd1; margin-top: 20px; font-weight: 600;
+        }
+
+        .close-meditation {
+            margin-top: 25px; padding: 10px 28px; background: transparent;
+            border: 1px solid #a18cd1; border-radius: 50px; color: #6b5b95;
+            font-size: 0.9em; cursor: pointer; transition: all 0.3s; opacity: 0;
+            pointer-events: none;
+        }
+        .close-meditation.visible { opacity: 1; pointer-events: auto; }
+        .close-meditation:hover { background: rgba(161, 140, 209, 0.1); }
 
         /* Загрузка */
         .loading-screen {
@@ -178,6 +206,8 @@
             h1 { font-size: 2em; }
             .question-text { font-size: 1.4em; padding: 25px 15px; }
             .reflect-btn { min-width: 220px; font-size: 0.95em; padding: 14px 28px; }
+            .meditation-content { padding: 35px 25px; }
+            .breath-container { width: 100px; height: 100px; }
         }
     </style>
 </head>
@@ -194,22 +224,33 @@
             <div class="thought-icon">💭</div>
         </div>
 
-        <div class="card" id="mainCard">
+        <div class="card">
             <div class="code-badge" id="codeBadge">Код: ---</div>
             <h1>Вопрос для тебя</h1>
             
             <div class="question-text" id="questionText">Загрузка вопроса...</div>
             
-            <button class="reflect-btn" id="reflectBtn" onclick="startMeditation()">
-                <span class="btn-text">🌿 Я подумаю об этом</span>
-                <div class="breath-circle"></div>
+            <button class="reflect-btn" id="reflectBtn" onclick="openMeditation()">
+                🌿 Я подумаю об этом
             </button>
             
-            <div class="meditation-hint" id="meditationHint">
-                Сделай глубокий вдох... и медленный выдох... 🌸
-            </div>
-            
             <a href="../index.html" class="back-link">← Вернуться к звёздочкам</a>
+        </div>
+    </div>
+
+    <!-- Модальное окно медитации -->
+    <div class="meditation-modal" id="meditationModal" onclick="closeMeditationOnOverlay(event)">
+        <div class="meditation-content" onclick="event.stopPropagation()">
+            <div class="breath-container">
+                <div class="breath-ring"></div>
+                <div class="breath-core"></div>
+            </div>
+            <h2 class="meditation-title">Пространство для мыслей</h2>
+            <div class="meditation-step" id="meditationStep">Приготовься...</div>
+            <div class="meditation-timer" id="meditationTimer"></div>
+            <button class="close-meditation" id="closeMeditationBtn" onclick="closeMeditation()">
+                ✨ Я готов(а) вернуться
+            </button>
         </div>
     </div>
 
@@ -234,7 +275,6 @@
         function createSunsetClouds() {
             const container = document.getElementById('sunsetClouds');
             const colors = ['rgba(255, 230, 200, 0.4)', 'rgba(252, 182, 159, 0.3)', 'rgba(161, 140, 209, 0.25)'];
-            
             for (let i = 0; i < 5; i++) {
                 const cloud = document.createElement('div');
                 cloud.className = 'cloud';
@@ -249,36 +289,71 @@
             }
         }
 
-        // Медитативная реакция на кнопку
-        function startMeditation() {
-            const btn = document.getElementById('reflectBtn');
-            const hint = document.getElementById('meditationHint');
-            const card = document.getElementById('mainCard');
-            const questionText = document.getElementById('questionText');
+        // === ЛОГИКА МЕДИТАЦИИ ===
+        let meditationInterval = null;
+        let meditationTimeout = null;
+
+        function openMeditation() {
+            const modal = document.getElementById('meditationModal');
+            const stepEl = document.getElementById('meditationStep');
+            const timerEl = document.getElementById('meditationTimer');
+            const closeBtn = document.getElementById('closeMeditationBtn');
             
-            if (btn.classList.contains('meditating')) return;
+            modal.classList.add('show');
+            closeBtn.classList.remove('visible');
             
-            // Активируем режим медитации
-            btn.classList.add('meditating');
-            hint.classList.add('show');
+            // Последовательность шагов медитации
+            const steps = [
+                { text: 'Найди удобное положение...', duration: 2000 },
+                { text: 'Сделай глубокий вдох... 🌬️', duration: 4000 },
+                { text: 'Медленно выдохни... 🍃', duration: 4000 },
+                { text: 'Позволь мыслям течь свободно...', duration: 5000 },
+                { text: 'Ты в безопасности. Ты слышишь себя. 💜', duration: 6000 }
+            ];
             
-            // Мягкое затемнение карточки для фокуса
-            card.style.background = 'rgba(255, 255, 255, 0.8)';
-            card.style.boxShadow = '0 25px 70px rgba(91, 75, 138, 0.2)';
+            let currentStep = 0;
+            let totalElapsed = 0;
             
-            // Легкое свечение вокруг текста вопроса
-            questionText.style.background = 'rgba(255, 255, 255, 0.6)';
-            questionText.style.boxShadow = '0 0 30px rgba(255, 230, 200, 0.4)';
+            function showNextStep() {
+                if (currentStep >= steps.length) {
+                    // Медитация завершена, показываем кнопку закрытия
+                    stepEl.textContent = 'Когда будешь готов(а)...';
+                    timerEl.textContent = '';
+                    closeBtn.classList.add('visible');
+                    return;
+                }
+                
+                const step = steps[currentStep];
+                stepEl.style.opacity = 0;
+                
+                setTimeout(() => {
+                    stepEl.textContent = step.text;
+                    stepEl.style.opacity = 1;
+                    
+                    // Обновляем таймер
+                    totalElapsed += step.duration;
+                    const remaining = Math.max(0, Math.ceil((steps.reduce((sum, s) => sum + s.duration, 0) - totalElapsed) / 1000));
+                    timerEl.textContent = remaining > 0 ? `Осталось ~${remaining} сек` : '';
+                    
+                    currentStep++;
+                    meditationTimeout = setTimeout(showNextStep, step.duration);
+                }, 500);
+            }
             
-            // Через 8 секунд возвращаем все в исходное состояние
-            setTimeout(() => {
-                btn.classList.remove('meditating');
-                hint.classList.remove('show');
-                card.style.background = '';
-                card.style.boxShadow = '';
-                questionText.style.background = '';
-                questionText.style.boxShadow = '';
-            }, 8000);
+            showNextStep();
+        }
+
+        function closeMeditation() {
+            const modal = document.getElementById('meditationModal');
+            modal.classList.remove('show');
+            
+            // Очищаем таймеры
+            if (meditationTimeout) clearTimeout(meditationTimeout);
+            if (meditationInterval) clearInterval(meditationInterval);
+        }
+
+        function closeMeditationOnOverlay(e) {
+            if (e.target === e.currentTarget) closeMeditation();
         }
 
         // Загрузка данных
