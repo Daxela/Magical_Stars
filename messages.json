@@ -32,7 +32,7 @@
   "501": {
     "type": "interactive",
     "text": "🎮 Нажми кнопку ниже для сюрприза!",
-    "link": "interactive/game1.html"
+    "link": "pages/decision_wheel.html"
   },
   "502": {
     "type": "interactive",
