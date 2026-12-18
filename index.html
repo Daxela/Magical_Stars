@@ -165,62 +165,6 @@
             }
         }
 
-        /* Область результата */
-        .result-container {
-            margin-top: 30px;
-            min-height: 150px;
-            display: none;
-        }
-
-        .result-container.show {
-            display: block;
-        }
-
-        .result-text {
-            font-size: 1.3em;
-            color: #2a5298;
-            line-height: 1.6;
-            padding: 20px;
-            background: linear-gradient(135deg, #f0f4ff, #e8e0ff);
-            border-radius: 15px;
-            border-left: 5px solid #7e22ce;
-            opacity: 0;
-            transform: translateY(20px);
-        }
-
-        .result-text.animate {
-            animation: fadeInUp 1s ease forwards;
-        }
-
-        @keyframes fadeInUp {
-            0% {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .result-link {
-            display: inline-block;
-            margin-top: 15px;
-            padding: 10px 25px;
-            background: linear-gradient(135deg, #7e22ce, #2a5298);
-            color: white;
-            text-decoration: none;
-            border-radius: 8px;
-            font-weight: bold;
-            transition: all 0.3s ease;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
-        }
-
-        .result-link:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-        }
-
         .error-message {
             color: #e74c3c;
             font-size: 1.1em;
@@ -323,11 +267,6 @@
             ❌ Такой код не найден. Попробуй другой!
         </div>
 
-        <div class="result-container" id="resultContainer">
-            <div class="result-text" id="resultText"></div>
-            <a href="#" class="result-link" id="resultLink" target="_blank" style="display: none;">🔗 Открыть подарок</a>
-        </div>
-
         <div class="footer">
             <p>С любовью ❤️ | Новый Год 2027</p>
         </div>
@@ -337,6 +276,15 @@
         // Глобальная переменная для хранения данных
         let messagesData = {};
         let dataLoaded = false;
+
+        // Ссылки по типам (кроме interactive)
+        const typeLinks = {
+            'prediction': 'pages/prediction.html',
+            'task': 'pages/task.html',
+            'joke': 'pages/joke.html',
+            'fact': 'pages/fact.html',
+            'question': 'pages/question.html'
+        };
 
         // Зимние/новогодние эмодзи для взрыва
         const winterEmojis = ['❄️', '⭐', '🌟', '✨', '🎄', '🎅', '⛄', '🎁', '🔔', '🕯️', '🦌', '🧦', '🍪', '☃️', '💫'];
@@ -431,9 +379,6 @@
             }
 
             const codeInput = document.getElementById('codeInput');
-            const resultContainer = document.getElementById('resultContainer');
-            const resultText = document.getElementById('resultText');
-            const resultLink = document.getElementById('resultLink');
             const errorMessage = document.getElementById('errorMessage');
             const submitBtn = document.getElementById('submitBtn');
             
@@ -442,37 +387,38 @@
             // Блокируем кнопку во время анимации
             submitBtn.disabled = true;
             
-            // Сброс предыдущих результатов
-            resultContainer.classList.remove('show');
-            resultText.classList.remove('animate');
+            // Сброс предыдущих ошибок
             errorMessage.classList.remove('show');
-            resultLink.style.display = 'none';
             
             // Проверка кода
             if (messagesData[code]) {
                 const message = messagesData[code];
+                const messageType = message.type;
                 
                 // Создаём взрыв эмодзи
                 createEmojiExplosion();
                 
-                // Показываем результат после взрыва
-                setTimeout(() => {
-                    resultText.textContent = message.text;
+                // Определяем ссылку для перехода
+                let targetUrl = '';
+                
+                if (messageType === 'interactive') {
+                    // Для интерактива берём ссылку из данных
+                    targetUrl = message.link || '';
+                } else {
+                    // Для остальных типов берём из словаря typeLinks
+                    targetUrl = typeLinks[messageType] || '';
+                }
+                
+                // Добавляем код как параметр URL и переходим
+                if (targetUrl) {
+                    const separator = targetUrl.includes('?') ? '&' : '?';
+                    targetUrl = `${targetUrl}${separator}code=${code}`;
                     
-                    // Если есть ссылка, показываем кнопку
-                    if (message.link) {
-                        resultLink.href = message.link;
-                        resultLink.textContent = message.linkText || '🔗 Открыть подарок';
-                        resultLink.style.display = 'inline-block';
-                    }
-                    
-                    resultContainer.classList.add('show');
-                    
+                    // Перенаправление после завершения анимации взрыва
                     setTimeout(() => {
-                        resultText.classList.add('animate');
-                        submitBtn.disabled = false;
-                    }, 100);
-                }, 800);
+                        window.location.href = targetUrl;
+                    }, 1500);
+                }
             } else {
                 // Показываем ошибку
                 setTimeout(() => {
