@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ Волшебные Звёздочки ✨</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Снежинки на фоне */
+        .snowflakes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .snowflake {
+            position: absolute;
+            color: white;
+            font-size: 1.5em;
+            animation: fall linear infinite;
+            opacity: 0.8;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+
+        /* Основной контейнер */
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            color: #2a5298;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        /* Форма ввода кода */
+        .code-input-container {
+            margin: 30px 0;
+        }
+
+        .code-input {
+            width: 200px;
+            padding: 15px;
+            font-size: 1.5em;
+            text-align: center;
+            border: 3px solid #2a5298;
+            border-radius: 10px;
+            outline: none;
+            transition: all 0.3s ease;
+            letter-spacing: 5px;
+            font-weight: bold;
+        }
+
+        .code-input:focus {
+            border-color: #7e22ce;
+            box-shadow: 0 0 20px rgba(126, 34, 206, 0.3);
+            transform: scale(1.05);
+        }
+
+        .submit-btn {
+            margin-top: 20px;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            background: linear-gradient(135deg, #2a5298, #7e22ce);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 20;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Контейнер для взрыва эмодзи */
+        .emoji-explosion {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            display: none;
+        }
+
+        .emoji-particle {
+            position: absolute;
+            font-size: 2em;
+            pointer-events: none;
+            animation: explode 1.5s ease-out forwards;
+        }
+
+        @keyframes explode {
+            0% {
+                transform: translate(0, 0) scale(0) rotate(0deg);
+                opacity: 1;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(1.5) rotate(var(--rot));
+                opacity: 0;
+            }
+        }
+
+        /* Область результата */
+        .result-container {
+            margin-top: 30px;
+            min-height: 150px;
+            display: none;
+        }
+
+        .result-container.show {
+            display: block;
+        }
+
+        .result-text {
+            font-size: 1.3em;
+            color: #2a5298;
+            line-height: 1.6;
+            padding: 20px;
+            background: linear-gradient(135deg, #f0f4ff, #e8e0ff);
+            border-radius: 15px;
+            border-left: 5px solid #7e22ce;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .result-text.animate {
+            animation: fadeInUp 1s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            0% {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-link {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 25px;
+            background: linear-gradient(135deg, #7e22ce, #2a5298);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .result-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 1.1em;
+            margin-top: 15px;
+            opacity: 0;
+        }
+
+        .error-message.show {
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Декоративные элементы */
+        .stars-decoration {
+            font-size: 2em;
+            margin: 20px 0;
+            animation: twinkle 2s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .footer {
+            margin-top: 30px;
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        /* Индикатор загрузки */
+        .loading {
+            display: none;
+            color: #2a5298;
+            font-size: 1.1em;
+            margin-top: 15px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .container {
+                padding: 25px;
+            }
+            
+            .code-input {
+                width: 150px;
+                font-size: 1.2em;
+            }
+            
+            .emoji-particle {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Снежинки -->
+    <div class="snowflakes" id="snowflakes"></div>
+
+    <!-- Контейнер для взрыва эмодзи -->
+    <div class="emoji-explosion" id="emojiExplosion"></div>
+
+    <!-- Основной контент -->
+    <div class="container">
+        <div class="stars-decoration">⭐ 🌟 ⭐</div>
+        <h1>Волшебные Звёздочки</h1>
+        <p class="subtitle">Введи код со своей звёздочки и узнай своё послание</p>
+        
+        <div class="code-input-container">
+            <input 
+                type="text" 
+                class="code-input" 
+                id="codeInput" 
+                placeholder="000" 
+                maxlength="3"
+                autocomplete="off"
+            >
+            <br>
+            <button class="submit-btn" id="submitBtn" onclick="revealMessage()">✨ Узнать послание ✨</button>
+        </div>
+
+        <div class="loading" id="loading">
+            ⏳ Загрузка данных...
+        </div>
+
+        <div class="error-message" id="errorMessage">
+            ❌ Такой код не найден. Попробуй другой!
+        </div>
+
+        <div class="result-container" id="resultContainer">
+            <div class="result-text" id="resultText"></div>
+            <a href="#" class="result-link" id="resultLink" target="_blank" style="display: none;">🔗 Открыть подарок</a>
+        </div>
+
+        <div class="footer">
+            <p>С любовью ❤️ | Новый Год 2027</p>
+        </div>
+    </div>
+
+    <script>
+        // Глобальная переменная для хранения данных
+        let messagesData = {};
+        let dataLoaded = false;
+
+        // Зимние/новогодние эмодзи для взрыва
+        const winterEmojis = ['❄️', '⭐', '🌟', '✨', '🎄', '🎅', '⛄', '🎁', '🔔', '🕯️', '🦌', '🧦', '🍪', '☃️', '💫'];
+
+        // Генерация случайных снежинок
+        function createSnowflakes() {
+            const container = document.getElementById('snowflakes');
+            const snowflakeSymbols = ['❄', '❅', '❆', '✦', '✧'];
+            
+            for (let i = 0; i < 50; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                snowflake.textContent = snowflakeSymbols[Math.floor(Math.random() * snowflakeSymbols.length)];
+                snowflake.style.left = Math.random() * 100 + '%';
+                snowflake.style.animationDuration = (Math.random() * 5 + 5) + 's';
+                snowflake.style.animationDelay = Math.random() * 5 + 's';
+                snowflake.style.fontSize = (Math.random() * 1.5 + 0.5) + 'em';
+                container.appendChild(snowflake);
+            }
+        }
+
+        // Создание взрыва эмодзи
+        function createEmojiExplosion() {
+            const explosionContainer = document.getElementById('emojiExplosion');
+            explosionContainer.innerHTML = '';
+            explosionContainer.style.display = 'block';
+            
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            const particleCount = 40;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'emoji-particle';
+                particle.textContent = winterEmojis[Math.floor(Math.random() * winterEmojis.length)];
+                
+                // Случайное направление разлёта
+                const angle = (Math.PI * 2 * i) / particleCount;
+                const distance = 150 + Math.random() * 200;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance;
+                const rotation = Math.random() * 720 - 360;
+                
+                particle.style.left = centerX + 'px';
+                particle.style.top = centerY + 'px';
+                particle.style.setProperty('--tx', tx + 'px');
+                particle.style.setProperty('--ty', ty + 'px');
+                particle.style.setProperty('--rot', rotation + 'deg');
+                particle.style.animationDelay = (Math.random() * 0.3) + 's';
+                
+                explosionContainer.appendChild(particle);
+            }
+            
+            // Удаляем контейнер после анимации
+            setTimeout(() => {
+                explosionContainer.style.display = 'none';
+                explosionContainer.innerHTML = '';
+            }, 2000);
+        }
+
+        // Загрузка данных из JSON файла
+        async function loadMessages() {
+            const loading = document.getElementById('loading');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            loading.classList.add('show');
+            submitBtn.disabled = true;
+            
+            try {
+                const response = await fetch('messages.json');
+                if (!response.ok) {
+                    throw new Error('Не удалось загрузить файл');
+                }
+                messagesData = await response.json();
+                dataLoaded = true;
+                console.log('Данные успешно загружены:', Object.keys(messagesData).length, 'посланий');
+            } catch (error) {
+                console.error('Ошибка загрузки данных:', error);
+                document.getElementById('errorMessage').textContent = '❌ Ошибка загрузки данных. Обновите страницу.';
+                document.getElementById('errorMessage').classList.add('show');
+            } finally {
+                loading.classList.remove('show');
+                submitBtn.disabled = false;
+            }
+        }
+
+        // Функция открытия послания
+        function revealMessage() {
+            if (!dataLoaded) {
+                alert('Данные ещё загружаются. Подождите немного...');
+                return;
+            }
+
+            const codeInput = document.getElementById('codeInput');
+            const resultContainer = document.getElementById('resultContainer');
+            const resultText = document.getElementById('resultText');
+            const resultLink = document.getElementById('resultLink');
+            const errorMessage = document.getElementById('errorMessage');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            const code = codeInput.value.trim();
+            
+            // Блокируем кнопку во время анимации
+            submitBtn.disabled = true;
+            
+            // Сброс предыдущих результатов
+            resultContainer.classList.remove('show');
+            resultText.classList.remove('animate');
+            errorMessage.classList.remove('show');
+            resultLink.style.display = 'none';
+            
+            // Проверка кода
+            if (messagesData[code]) {
+                const message = messagesData[code];
+                
+                // Создаём взрыв эмодзи
+                createEmojiExplosion();
+                
+                // Показываем результат после взрыва
+                setTimeout(() => {
+                    resultText.textContent = message.text;
+                    
+                    // Если есть ссылка, показываем кнопку
+                    if (message.link) {
+                        resultLink.href = message.link;
+                        resultLink.textContent = message.linkText || '🔗 Открыть подарок';
+                        resultLink.style.display = 'inline-block';
+                    }
+                    
+                    resultContainer.classList.add('show');
+                    
+                    setTimeout(() => {
+                        resultText.classList.add('animate');
+                        submitBtn.disabled = false;
+                    }, 100);
+                }, 800);
+            } else {
+                // Показываем ошибку
+                setTimeout(() => {
+                    errorMessage.classList.add('show');
+                    submitBtn.disabled = false;
+                }, 300);
+            }
+        }
+
+        // Обработка нажатия Enter
+        document.getElementById('codeInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                revealMessage();
+            }
+        });
+
+        // Автоматическое форматирование ввода (только цифры)
+        document.getElementById('codeInput').addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        // Инициализация при загрузке страницы
+        window.addEventListener('DOMContentLoaded', function() {
+            createSnowflakes();
+            loadMessages();
+        });
+    </script>
+</body>
+</html>
