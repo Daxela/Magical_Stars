@@ -49,7 +49,6 @@
             font-style: italic;
         }
 
-        /* Дата дня */
         .date-display {
             font-size: 0.95em;
             opacity: 0.7;
@@ -198,47 +197,6 @@
             font-size: 0.85em;
         }
 
-        .controls {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        .btn {
-            flex: 1;
-            min-width: 150px;
-            padding: 16px 24px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 16px;
-            color: white;
-            font-weight: 700;
-            font-size: 1em;
-            cursor: pointer;
-            transition: all 0.3s;
-            backdrop-filter: blur(10px);
-        }
-
-        .btn:hover {
-            background: rgba(255, 255, 255, 0.15);
-            transform: translateY(-3px);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-        }
-
-        .btn-primary {
-            color: #12121a;
-            border: none;
-            font-size: 1.1em;
-            transition: background 0.8s ease, transform 0.3s, box-shadow 0.3s;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 12px 35px rgba(0,0,0,0.4);
-        }
-
         .info-box {
             background: rgba(255,255,255,0.05);
             border-radius: 16px;
@@ -352,7 +310,6 @@
             h1 { font-size: 1.8em; }
             .color-sample { width: 160px; height: 160px; }
             .color-name { font-size: 2em; }
-            .btn { min-width: 120px; font-size: 0.9em; padding: 14px 20px; }
         }
     </style>
 </head>
@@ -384,14 +341,9 @@
             </div>
         </div>
 
-        <div class="controls">
-            <button class="btn btn-primary" id="copyBtn" onclick="copyHex()">📋 Копировать HEX</button>
-            <button class="btn" onclick="previewTomorrow()">🌅 Цвет завтра</button>
-        </div>
-
         <div class="info-box">
             <strong>💡 Как это работает?</strong>
-            Цвет выбирается один раз в день и остаётся с тобой до полуночи. Обнови страницу хоть 100 раз — цвет не изменится. Новый цвет придёт с новым днём!
+            Цвет выбирается один раз в день и остаётся с тобой до полуночи. Обнови страницу хоть 100 раз — цвет не изменится. Новый цвет придёт с новым днём! А чтобы скопировать HEX — просто кликни на плашку с кодом. ✨
         </div>
 
         <div class="history" id="historySection" style="display: none;">
@@ -406,7 +358,6 @@
 
     <script>
         const colors = [
-            // 🔥 ТЁПЛЫЕ И ОГНЕННЫЕ
             { hex: '#FF6B6B', name: 'Коралловый закат', emoji: '🌅', mood: 'Тёплый и энергичный. Цвет страсти, радости и новых начинаний. Идеален для тех, кто готов к переменам.' },
             { hex: '#E74C3C', name: 'Пламя', emoji: '🔥', mood: 'Мощный и решительный. Цвет действия и смелости. Зажигает внутри огонь.' },
             { hex: '#EC7063', name: 'Спелая вишня', emoji: '🍒', mood: 'Насыщенный и чувственный. Цвет зрелости и полноты жизни.' },
@@ -426,8 +377,6 @@
             { hex: '#F7DC6F', name: 'Мимоза весной', emoji: '💛', mood: 'Радостный и лёгкий. Цвет праздника и хорошего настроения. Маленькое солнце в твоём дне.' },
             { hex: '#F4D03F', name: 'Подсолнух', emoji: '🌻', mood: 'Верный и радостный. Всегда поворачивается к свету. Символ оптимизма и преданности.' },
             { hex: '#FFC107', name: 'Шафран', emoji: '✨', mood: 'Драгоценный и редкий. Цвет восточных базаров и древних рукописей.' },
-            
-            // 🌿 ПРИРОДНЫЕ И ЗЕЛЁНЫЕ
             { hex: '#6BCB77', name: 'Весенняя листва', emoji: '🌱', mood: 'Живой и обновляющий. Символ роста, здоровья и гармонии с природой. Время действовать!' },
             { hex: '#82E0AA', name: 'Изумрудный лес', emoji: '🌲', mood: 'Благородный и спокойный. Цвет природы и гармонии. Возвращает к истокам.' },
             { hex: '#58D68D', name: 'Лайм и мята', emoji: '🍋', mood: 'Бодрящий и дерзкий. Для тех, кто любит жизнь во всех её проявлениях.' },
@@ -440,8 +389,6 @@
             { hex: '#6B8E23', name: 'Оливковая роща', emoji: '🫒', mood: 'Средиземноморский и мудрый. Цвет долголетия и неспешной жизни.' },
             { hex: '#556B2F', name: 'Тёмный папоротник', emoji: '🌾', mood: 'Лесной и загадочный. Цвет старых сказок и тайных троп.' },
             { hex: '#8B7355', name: 'Кедровая кора', emoji: '🪵', mood: 'Надёжный и основательный. Цвет дома, традиций и крепких корней.' },
-            
-            // 💙 ХОЛОДНЫЕ И СИНИЕ
             { hex: '#4D96FF', name: 'Небесная лазурь', emoji: '🦋', mood: 'Свободный и вдохновляющий. Как безоблачное небо. Цвет мечтателей и путешественников.' },
             { hex: '#5DADE2', name: 'Эгейское море', emoji: '⛵', mood: 'Приключенческий и свободный. Зовёт в путешествие и обещает открытия.' },
             { hex: '#85C1E9', name: 'Ледяная свежесть', emoji: '❄️', mood: 'Чистый и ясный. Как зимнее утро. Помогает увидеть ситуацию без иллюзий.' },
@@ -452,8 +399,6 @@
             { hex: '#00BCD4', name: 'Электрический циан', emoji: '⚡', mood: 'Современный и технологичный. Цвет будущего и инноваций.' },
             { hex: '#0097A7', name: 'Глубинный океан', emoji: '🐋', mood: 'Таинственный и мощный. Цвет того, что скрыто под поверхностью.' },
             { hex: '#3F51B5', name: 'Индиго сумерек', emoji: '🌆', mood: 'Загадочный и поэтичный. Цвет перехода между днём и ночью, между явью и сном.' },
-            
-            // 💜 ФИОЛЕТОВЫЕ И МИСТИЧЕСКИЕ
             { hex: '#9B59B6', name: 'Королевский пурпур', emoji: '👑', mood: 'Величественный и глубокий. Цвет мудрости и творчества. Для тех, кто видит мир шире.' },
             { hex: '#C9B1FF', name: 'Сиреневая мечта', emoji: '🔮', mood: 'Магический и таинственный. Цвет фантазий и интуиции. Открывает дверь в мир воображения.' },
             { hex: '#C7CEEA', name: 'Лавандовые сумерки', emoji: '💜', mood: 'Спокойный и задумчивый. Цвет медитации и глубоких размышлений. Помогает услышать свой внутренний голос.' },
@@ -462,8 +407,6 @@
             { hex: '#D7BDE2', name: 'Пыльная роза', emoji: '🥀', mood: 'Винтажный и элегантный. Цвет старых фотографий и тёплых воспоминаний.' },
             { hex: '#8E44AD', name: 'Тёмная орхидея', emoji: '🌺', mood: 'Роковой и притягательный. Цвет ночных городов и запретных желаний.' },
             { hex: '#6C3483', name: 'Сливовый бархат', emoji: '🍇', mood: 'Богатый и чувственный. Цвет осенних вечеров и тёплых свитеров.' },
-            
-            // 🤎 ЗЕМЛИСТЫЕ И УЮТНЫЕ
             { hex: '#A0522D', name: 'Корица', emoji: '🫙', mood: 'Пряный и домашний. Цвет уютных кухонь и бабушкиных пирогов.' },
             { hex: '#8B4513', name: 'Горький шоколад', emoji: '🍫', mood: 'Насыщенный и интеллектуальный. Цвет долгих бесед и крепкого кофе.' },
             { hex: '#D2691E', name: 'Медь', emoji: '🪙', mood: 'Древний и тёплый. Цвет старых монет и антикварных лавок.' },
@@ -474,16 +417,12 @@
             { hex: '#E6C9A8', name: 'Песок пустыни', emoji: '🏖️', mood: 'Тихий и бесконечный. Цвет медитации и простора.' },
             { hex: '#F5DEB3', name: 'Пшеница', emoji: '🌾', mood: 'Тёплый и плодородный. Цвет полей и урожая. Символ труда и награды.' },
             { hex: '#DEB887', name: 'Бурый лес', emoji: '🍁', mood: 'Осенний и задумчивый. Цвет перемен и отпускания старого.' },
-            
-            // 🖤 ТЁМНЫЕ И ГЛУБОКИЕ
             { hex: '#2C3E50', name: 'Мокрый асфальт', emoji: '🌧️', mood: 'Городской и меланхоличный. Цвет дождей и ночных прогулок под зонтом.' },
             { hex: '#34495E', name: 'Графит', emoji: '✏️', mood: 'Строгий и интеллектуальный. Цвет черновиков и важных записей.' },
             { hex: '#1C2833', name: 'Вороново крыло', emoji: '🐦‍⬛', mood: 'Мистический и элегантный. Цвет готических соборов и старинных библиотек.' },
             { hex: '#17202A', name: 'Оникс', emoji: '🖤', mood: 'Абсолютный и сильный. Цвет тишины перед важным решением.' },
             { hex: '#4A235A', name: 'Полночь', emoji: '🌑', mood: 'Глубокий и интимный. Цвет самых сокровенных мыслей.' },
             { hex: '#641E16', name: 'Тёмное вино', emoji: '🍷', mood: 'Изысканный и вечерний. Цвет важных тостов и закатов в бокале.' },
-            
-            // 💗 ПАСТЕЛЬНЫЕ И НЕЖНЫЕ
             { hex: '#FADBD8', name: 'Зефир', emoji: '🍬', mood: 'Воздушный и сладкий. Цвет детских праздников и беззаботности.' },
             { hex: '#FDEDEC', name: 'Молочная пена', emoji: '🥛', mood: 'Чистый и невинный. Цвет чистого листа и новых начинаний.' },
             { hex: '#F9EBEA', name: 'Пудра', emoji: '💄', mood: 'Утончённый и женственный. Цвет старых пудрениц и будуаров.' },
@@ -491,9 +430,6 @@
             { hex: '#D5F5E3', name: 'Мятный крем', emoji: '🍨', mood: 'Лёгкий и освежающий. Цвет летних десертов и беззаботных выходных.' },
             { hex: '#FCF3CF', name: 'Сливочное масло', emoji: '🧈', mood: 'Домашний и тёплый. Цвет свежевыпеченного хлеба и семейных завтраков.' },
             { hex: '#FDEBD0', name: 'Абрикосовый джем', emoji: '🍯', mood: 'Сладкий и летний. Цвет бабушкиного варенья и тёплых воспоминаний.' },
-            { hex: '#FAD7A0', name: 'Мёд', emoji: '🐝', mood: 'Тёплый и целебный. Цвет заботы и натуральных лекарств.' },
-            
-            // 🌸 ЦВЕТОЧНЫЕ И ЭКЗОТИЧЕСКИЕ
             { hex: '#FF69B4', name: 'Пион', emoji: '🌷', mood: 'Роскошный и женственный. Цвет больших букетов и важных признаний.' },
             { hex: '#FF1493', name: 'Гибискус', emoji: '🌺', mood: 'Тропический и смелый. Цвет каникул и свободы.' },
             { hex: '#DA70D6', name: 'Орхидея', emoji: '🪻', mood: 'Изысканный и редкий. Цвет коллекционеров и ценителей прекрасного.' },
@@ -523,7 +459,6 @@
             { hex: '#8A2BE2', name: 'Сине-фиолетовый', emoji: '🌌', mood: 'Космический и бесконечный. Цвет далёких галактик и больших мечтаний.' },
             { hex: '#9400D3', name: 'Тёмная фиалка', emoji: '💜', mood: 'Мистический и притягательный. Цвет ворожей и лунных ночей.' },
             { hex: '#FF00FF', name: 'Пурпурный неон', emoji: '🌃', mood: 'Ночной и городской. Цвет неоновых вывесок и вечеринок до рассвета.' },
-            { hex: '#FF1493', name: 'Глубокий розовый', emoji: '💗', mood: 'Яркий и бескомпромиссный. Цвет тех, кто любит громко и открыто.' },
             { hex: '#FF6347', name: 'Томат', emoji: '🍅', mood: 'Сочный и жизненный. Цвет лета, дачи и простых удовольствий.' },
             { hex: '#FA8072', name: 'Лосось', emoji: '🐟', mood: 'Мягкий и изысканный. Цвет утончённого вкуса и хороших манер.' },
             { hex: '#E9967A', name: 'Тёмный лосось', emoji: '🦐', mood: 'Тёплый и аппетитный. Цвет средиземноморской кухни и долгих обедов.' },
@@ -531,7 +466,6 @@
             { hex: '#CD5C5C', name: 'Индийский красный', emoji: '🧣', mood: 'Восточный и богатый. Цвет специй и шёлковых платков.' },
             { hex: '#F0E68C', name: 'Хаки светлый', emoji: '🌾', mood: 'Спокойный и нейтральный. Цвет полевых цветов и летних платьев.' },
             { hex: '#BDB76B', name: 'Тёмный хаки', emoji: '🎒', mood: 'Практичный и приключенческий. Цвет путешественников и исследователей.' },
-            { hex: '#DAA520', name: 'Золотарник', emoji: '🌼', mood: 'Осенний и щедрый. Цвет последних тёплых дней перед зимой.' },
             { hex: '#EEE8AA', name: 'Бледное золото', emoji: '🌟', mood: 'Скромный и элегантный. Цвет тихих побед и личных достижений.' },
             { hex: '#F5F5DC', name: 'Бежевый', emoji: '📜', mood: 'Классический и вечный. Цвет старых книг и проверенных временем ценностей.' },
             { hex: '#FAF0E6', name: 'Лён', emoji: '🧵', mood: 'Натуральный и простой. Цвет льняных рубашек и летних каникул.' },
@@ -544,21 +478,19 @@
             { hex: '#FFF0F5', name: 'Лавандовый румянец', emoji: '👸', mood: 'Принцессный и нежный. Цвет балов и хрустальных туфелек.' },
             { hex: '#FFF5EE', name: 'Ракушка', emoji: '🐚', mood: 'Морской и лёгкий. Цвет ракушек на берегу и летних воспоминаний.' },
             { hex: '#F0FFF0', name: 'Медвяная роса', emoji: '🍃', mood: 'Свежий и утренний. Цвет росы на траве и первых лучей солнца.' },
-            { hex: '#F0FFFF', name: 'Аzure', emoji: '🧊', mood: 'Холодный и чистый. Цвет зимнего неба и морозного утра.' },
+            { hex: '#F0FFFF', name: 'Azure', emoji: '🧊', mood: 'Холодный и чистый. Цвет зимнего неба и морозного утра.' },
             { hex: '#F0F8FF', name: 'Алиса-блю', emoji: '🫧', mood: 'Сказочный и лёгкий. Цвет страны чудес и невозможных историй.' },
             { hex: '#F5FFFA', name: 'Мятный крем', emoji: '🍦', mood: 'Прохладный и освежающий. Цвет летнего мороженого и беззаботности.' },
             { hex: '#FAEBD7', name: 'Античный белый', emoji: '🏛️', mood: 'Классический и благородный. Цвет античных колонн и вечной красоты.' },
             { hex: '#FFFAF0', name: 'Цветочный белый', emoji: '🤍', mood: 'Чистый и свадебный. Цвет новых обещаний и чистых сердец.' },
             { hex: '#F8F8FF', name: 'Призрачный белый', emoji: '👻', mood: 'Лёгкий и неземной. Цвет утреннего тумана и снов на рассвете.' },
             { hex: '#FFFAFA', name: 'Снежный', emoji: '❄️', mood: 'Абсолютно чистый. Цвет первого снега и чистых намерений.' },
-            { hex: '#FFFACD', name: 'Лимонный шифон', emoji: '🍋', mood: 'Лёгкий и летний. Цвет лимонада в жаркий полдень.' },
-            { hex: '#FFF8B0', name: 'Светлый крем', emoji: '🍦', mood: 'Сливочный и нежный. Цвет ванильного мороженого и летних каникул.' }
+            { hex: '#FFFACD', name: 'Лимонный шифон', emoji: '🍋', mood: 'Лёгкий и летний. Цвет лимонада в жаркий полдень.' }
         ];
 
         let currentColor = null;
         let colorHistory = [];
 
-        // === УТИЛИТЫ РАБОТЫ С ЦВЕТОМ ===
         function hexToRgb(hex) {
             const r = parseInt(hex.slice(1, 3), 16);
             const g = parseInt(hex.slice(3, 5), 16);
@@ -587,7 +519,6 @@
             return luminance > 0.6 ? '#12121a' : '#ffffff';
         }
 
-        // === ПОЛУЧЕНИЕ ДАТЫ В ФОРМАТЕ YYYY-MM-DD ===
         function getTodayString() {
             const now = new Date();
             const year = now.getFullYear();
@@ -596,16 +527,6 @@
             return `${year}-${month}-${day}`;
         }
 
-        function getTomorrowString() {
-            const now = new Date();
-            now.setDate(now.getDate() + 1);
-            const year = now.getFullYear();
-            const month = String(now.getMonth() + 1).padStart(2, '0');
-            const day = String(now.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
-        }
-
-        // === ФОРМАТИРОВАНИЕ ДАТЫ ДЛЯ ОТОБРАЖЕНИЯ ===
         function formatDateDisplay(dateStr) {
             const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 
                            'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
@@ -615,22 +536,17 @@
             return `${day} ${month}`;
         }
 
-        // === ДЕТЕРМИНИРОВАННЫЙ ВЫБОР ЦВЕТА ПО ДАТЕ ===
         function getColorForDate(dateStr) {
-            // Создаём хэш из строки даты
             let hash = 0;
             for (let i = 0; i < dateStr.length; i++) {
                 const char = dateStr.charCodeAt(i);
                 hash = ((hash << 5) - hash) + char;
-                hash = hash & hash; // Преобразуем в 32-битное целое
+                hash = hash & hash;
             }
-            
-            // Используем абсолютное значение хэша по модулю длины массива
             const index = Math.abs(hash) % colors.length;
             return colors[index];
         }
 
-        // === ЗАГРУЗКА ИСТОРИИ ИЗ LOCALSTORAGE ===
         function loadHistory() {
             const saved = localStorage.getItem('colorHistory');
             if (saved) {
@@ -642,51 +558,37 @@
             }
         }
 
-        // === СОХРАНЕНИЕ ИСТОРИИ ===
         function saveHistory() {
             localStorage.setItem('colorHistory', JSON.stringify(colorHistory));
         }
 
-        // === ГЕНЕРАЦИЯ/ЗАГРУЗКА ЦВЕТА ДНЯ ===
         function getDailyColor() {
             const today = getTodayString();
             const savedDate = localStorage.getItem('colorOfTheDay');
             const savedColor = localStorage.getItem('colorOfTheDayData');
             
-            // Если сохранённый цвет для сегодняшней даты — используем его
             if (savedDate === today && savedColor) {
                 try {
                     return JSON.parse(savedColor);
-                } catch (e) {
-                    // Если данные повреждены — генерируем новый
-                }
+                } catch (e) {}
             }
             
-            // Иначе генерируем новый цвет на основе даты
             const newColor = getColorForDate(today);
-            
-            // Сохраняем
             localStorage.setItem('colorOfTheDay', today);
             localStorage.setItem('colorOfTheDayData', JSON.stringify(newColor));
-            
-            // Добавляем в историю
             addToHistory(newColor, today);
-            
             return newColor;
         }
 
-        // === ДОБАВЛЕНИЕ В ИСТОРИЮ ===
         function addToHistory(color, date) {
-            // Проверяем, нет ли уже этого цвета в истории
             const exists = colorHistory.find(item => item.date === date);
             if (!exists) {
-                colorHistory.unshift({ color, date }); // Добавляем в начало
-                if (colorHistory.length > 7) colorHistory.pop(); // Храним 7 дней
+                colorHistory.unshift({ color, date });
+                if (colorHistory.length > 7) colorHistory.pop();
                 saveHistory();
             }
         }
 
-        // === ПРИМЕНЕНИЕ ЦВЕТА К ИНТЕРФЕЙСУ ===
         function applyColor(color) {
             currentColor = color;
             const hex = color.hex;
@@ -733,25 +635,8 @@
             shadeDark.style.background = dark;
             shadeDark.style.color = textColorFor(dark);
             document.getElementById('shadeDarkHex').textContent = dark;
-
-            const btn = document.getElementById('copyBtn');
-            btn.style.background = hex;
-            btn.style.color = textColorFor(hex);
         }
 
-        // === ПРЕДПРОСМОТР ЗАВТРАШНЕГО ЦВЕТА ===
-        function previewTomorrow() {
-            const tomorrow = getTomorrowString();
-            const tomorrowColor = getColorForDate(tomorrow);
-            
-            // Показываем уведомление
-            showToast(`🌅 Завтра: ${tomorrowColor.name} ${tomorrowColor.emoji}`);
-            
-            // Можно временно показать цвет завтра (опционально)
-            // applyColor(tomorrowColor);
-        }
-
-        // === ОТРИСОВКА ИСТОРИИ ===
         function renderHistory() {
             const section = document.getElementById('historySection');
             const container = document.getElementById('historyColors');
@@ -778,7 +663,6 @@
             });
         }
 
-        // === КОПИРОВАНИЕ ===
         function copyHex() {
             if (!currentColor) return;
             navigator.clipboard.writeText(currentColor.hex).then(() => {
@@ -801,18 +685,13 @@
             setTimeout(() => toast.classList.remove('show'), 2500);
         }
 
-        // === ИНИЦИАЛИЗАЦИЯ ===
         window.addEventListener('DOMContentLoaded', () => {
             loadHistory();
-            
             setTimeout(() => {
                 const todayColor = getDailyColor();
                 applyColor(todayColor);
                 renderHistory();
-                
-                // Показываем дату
                 document.getElementById('dateDisplay').textContent = formatDateDisplay(getTodayString());
-                
                 document.getElementById('loadingScreen').classList.add('hide');
             }, 1000);
         });
