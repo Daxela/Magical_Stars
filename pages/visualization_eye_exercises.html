@@ -756,29 +756,34 @@
             trajectoryPath.setAttribute('d', '');
         }
 
-        // === УПРАЖНЕНИЕ: МОРГАНИЕ ===
+        // === УПРАЖНЕНИЕ: МОРГАНИЕ (исправлено) ===
         function runBlinkExercise(exercise) {
             eyeBlink.classList.add('active');
             let blinkCount = 0;
-            const maxBlinks = 10;
+            const totalDuration = exercise.duration * 1000;
+            const startTime = performance.now();
             
             function doBlink() {
                 if (!isRunning || isPaused) return;
+                
+                const elapsed = performance.now() - startTime;
+                if (elapsed >= totalDuration) return; // Время вышло
+                
                 eyeBlink.classList.add('blinking');
                 setTimeout(() => {
                     eyeBlink.classList.remove('blinking');
                     blinkCount++;
-                    if (blinkCount < maxBlinks) {
-                        setTimeout(doBlink, 500);
-                    }
+                    
+                    // Моргаем каждые 1.5 секунды
+                    setTimeout(doBlink, 1500);
                 }, 300);
             }
             
             doBlink();
             scheduleNextExercise(exercise.duration);
         }
-
-        // === УПРАЖНЕНИЕ: КРУГ ===
+        
+        // === УПРАЖНЕНИЕ: КРУГ (ускорено) ===
         function runCircleExercise(exercise) {
             movingDot.classList.add('active');
             trajectoryPath.setAttribute('d', 'M 150 50 A 100 100 0 1 1 149.99 50');
@@ -786,14 +791,14 @@
             const radius = 100;
             const centerX = 150;
             const centerY = 150;
-            const duration = exercise.duration * 1000;
+            const cycleDuration = 3000; // 3 секунды на оборот (быстро!)
             const startTime = performance.now();
             
             function animate(now) {
                 if (!isRunning || isPaused) return;
                 
                 const elapsed = now - startTime;
-                const progress = (elapsed % duration) / duration;
+                const progress = (elapsed % cycleDuration) / cycleDuration;
                 const angle = progress * Math.PI * 2;
                 
                 const x = centerX + radius * Math.cos(angle);
@@ -808,20 +813,20 @@
             animationFrame = requestAnimationFrame(animate);
             scheduleNextExercise(exercise.duration);
         }
-
-        // === УПРАЖНЕНИЕ: ГОРИЗОНТАЛЬНОЕ ===
+        
+        // === УПРАЖНЕНИЕ: ГОРИЗОНТАЛЬНОЕ (ускорено) ===
         function runHorizontalExercise(exercise) {
             movingDot.classList.add('active');
             trajectoryPath.setAttribute('d', 'M 50 150 L 250 150');
             
-            const duration = exercise.duration * 1000;
+            const cycleDuration = 2000; // 2 секунды туда-обратно
             const startTime = performance.now();
             
             function animate(now) {
                 if (!isRunning || isPaused) return;
                 
                 const elapsed = now - startTime;
-                const progress = (elapsed % duration) / duration;
+                const progress = (elapsed % cycleDuration) / cycleDuration;
                 const x = 50 + (200 * Math.abs(Math.sin(progress * Math.PI)));
                 
                 movingDot.style.left = x + 'px';
@@ -833,20 +838,20 @@
             animationFrame = requestAnimationFrame(animate);
             scheduleNextExercise(exercise.duration);
         }
-
-        // === УПРАЖНЕНИЕ: ВЕРТИКАЛЬНОЕ ===
+        
+        // === УПРАЖНЕНИЕ: ВЕРТИКАЛЬНОЕ (ускорено) ===
         function runVerticalExercise(exercise) {
             movingDot.classList.add('active');
             trajectoryPath.setAttribute('d', 'M 150 50 L 150 250');
             
-            const duration = exercise.duration * 1000;
+            const cycleDuration = 2000; // 2 секунды вверх-вниз
             const startTime = performance.now();
             
             function animate(now) {
                 if (!isRunning || isPaused) return;
                 
                 const elapsed = now - startTime;
-                const progress = (elapsed % duration) / duration;
+                const progress = (elapsed % cycleDuration) / cycleDuration;
                 const y = 50 + (200 * Math.abs(Math.sin(progress * Math.PI)));
                 
                 movingDot.style.left = '150px';
@@ -858,20 +863,20 @@
             animationFrame = requestAnimationFrame(animate);
             scheduleNextExercise(exercise.duration);
         }
-
-        // === УПРАЖНЕНИЕ: ВОСЬМЕРКА ===
+        
+        // === УПРАЖНЕНИЕ: ВОСЬМЕРКА (ускорено) ===
         function runFigure8Exercise(exercise) {
             movingDot.classList.add('active');
             trajectoryPath.setAttribute('d', 'M 150 150 C 150 100, 200 100, 200 150 C 200 200, 150 200, 150 150 C 150 100, 100 100, 100 150 C 100 200, 150 200, 150 150');
             
-            const duration = exercise.duration * 1000;
+            const cycleDuration = 3000; // 3 секунды на восьмерку
             const startTime = performance.now();
             
             function animate(now) {
                 if (!isRunning || isPaused) return;
                 
                 const elapsed = now - startTime;
-                const progress = (elapsed % duration) / duration;
+                const progress = (elapsed % cycleDuration) / cycleDuration;
                 const t = progress * Math.PI * 2;
                 
                 const x = 150 + 50 * Math.sin(t);
@@ -886,19 +891,19 @@
             animationFrame = requestAnimationFrame(animate);
             scheduleNextExercise(exercise.duration);
         }
-
-        // === УПРАЖНЕНИЕ: ФОКУСИРОВКА ===
+        
+        // === УПРАЖНЕНИЕ: ФОКУСИРОВКА (ускорено) ===
         function runFocusExercise(exercise) {
             focusDot.classList.add('active');
             
-            const duration = exercise.duration * 1000;
+            const cycleDuration = 2000; // 2 секунды на цикл приближения/удаления
             const startTime = performance.now();
             
             function animate(now) {
                 if (!isRunning || isPaused) return;
                 
                 const elapsed = now - startTime;
-                const progress = (elapsed % duration) / duration;
+                const progress = (elapsed % cycleDuration) / cycleDuration;
                 const scale = 1 + 2 * Math.abs(Math.sin(progress * Math.PI));
                 
                 focusDot.style.transform = `translate(-50%, -50%) scale(${scale})`;
