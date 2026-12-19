@@ -25,7 +25,6 @@
             color: white;
         }
 
-        /* Фоновые круги */
         .bg-circles {
             position: fixed;
             top: 0;
@@ -71,7 +70,6 @@
             font-weight: 400;
         }
 
-        /* Область упражнения */
         .exercise-area {
             position: relative;
             width: 300px;
@@ -84,7 +82,6 @@
             overflow: hidden;
         }
 
-        /* Траектория движения (SVG) */
         .trajectory {
             position: absolute;
             top: 0;
@@ -101,7 +98,6 @@
             stroke-dasharray: 5, 5;
         }
 
-        /* Движущаяся точка */
         .moving-dot {
             position: absolute;
             width: 30px;
@@ -119,7 +115,6 @@
             display: block;
         }
 
-        /* Глаз для моргания */
         .eye-blink {
             position: absolute;
             top: 50%;
@@ -186,7 +181,6 @@
             50% { height: 100%; }
         }
 
-        /* Точка для фокусировки */
         .focus-dot {
             position: absolute;
             top: 50%;
@@ -210,7 +204,6 @@
             50% { transform: translate(-50%, -50%) scale(3); }
         }
 
-        /* Сообщение расслабления */
         .relax-message {
             position: absolute;
             top: 50%;
@@ -233,7 +226,6 @@
             50% { opacity: 1; }
         }
 
-        /* Информация об упражнении */
         .exercise-info {
             background: rgba(255, 255, 255, 0.15);
             backdrop-filter: blur(10px);
@@ -257,7 +249,6 @@
             min-height: 50px;
         }
 
-        /* Таймер и прогресс */
         .timer-display {
             font-size: 2.5em;
             font-weight: 900;
@@ -288,7 +279,6 @@
             margin-bottom: 20px;
         }
 
-        /* Кнопки управления */
         .controls {
             display: flex;
             gap: 10px;
@@ -331,7 +321,6 @@
             border: none;
         }
 
-        /* Выбор длительности */
         .duration-selector {
             display: flex;
             gap: 10px;
@@ -360,7 +349,6 @@
             border-color: white;
         }
 
-        /* Статистика */
         .stats {
             display: flex;
             justify-content: space-around;
@@ -385,7 +373,6 @@
             opacity: 0.8;
         }
 
-        /* Кнопка назад */
         .back-link {
             display: block;
             margin-top: 20px;
@@ -399,7 +386,6 @@
             color: white;
         }
 
-        /* Загрузка */
         .loading-screen {
             position: fixed;
             top: 0;
@@ -450,7 +436,6 @@
         <h1>👁️ Гимнастика для глаз</h1>
         <p class="subtitle">5 минут упражнений для здоровых глаз!</p>
 
-        <!-- Область упражнения -->
         <div class="exercise-area" id="exerciseArea">
             <svg class="trajectory" id="trajectory" viewBox="0 0 300 300">
                 <path id="trajectoryPath" d="" />
@@ -470,7 +455,6 @@
             </div>
         </div>
 
-        <!-- Информация -->
         <div class="exercise-info">
             <div class="exercise-name" id="exerciseName">Готов начать?</div>
             <div class="exercise-instruction" id="exerciseInstruction">
@@ -478,14 +462,12 @@
             </div>
         </div>
 
-        <!-- Таймер -->
         <div class="timer-display" id="timerDisplay">5:00</div>
         <div class="progress-bar">
             <div class="progress-fill" id="progressFill"></div>
         </div>
         <div class="exercise-counter" id="exerciseCounter">Упражнение 0 из 7</div>
 
-        <!-- Кнопки управления -->
         <div class="controls">
             <button class="control-btn primary" id="startBtn" onclick="toggleSession()">
                 ▶️ Старт
@@ -498,14 +480,12 @@
             </button>
         </div>
 
-        <!-- Выбор длительности -->
         <div class="duration-selector">
             <button class="duration-btn" data-duration="3" onclick="selectDuration(3)">3 мин</button>
             <button class="duration-btn active" data-duration="5" onclick="selectDuration(5)">5 мин</button>
             <button class="duration-btn" data-duration="7" onclick="selectDuration(7)">7 мин</button>
         </div>
 
-        <!-- Статистика -->
         <div class="stats">
             <div class="stat-item">
                 <span class="stat-value" id="completedExercises">0</span>
@@ -521,54 +501,17 @@
     </div>
 
     <script>
-        // === УПРАЖНЕНИЯ ===
         const exercises = [
-            {
-                name: '👁️ Моргание',
-                instruction: 'Моргай быстро и легко 10 раз. Это увлажняет глаза и снимает напряжение.',
-                duration: 30,
-                type: 'blink'
-            },
-            {
-                name: '⭕ Движение по кругу',
-                instruction: 'Следи глазами за точкой по кругу. Голова не двигается, только глаза!',
-                duration: 60,
-                type: 'circle'
-            },
-            {
-                name: '↔️ Влево-вправо',
-                instruction: 'Следи за точкой слева направо. Растягиваем глазные мышцы.',
-                duration: 45,
-                type: 'horizontal'
-            },
-            {
-                name: '↕️ Вверх-вниз',
-                instruction: 'Следи за точкой вверх и вниз. Плавно, без рывков.',
-                duration: 45,
-                type: 'vertical'
-            },
-            {
-                name: '♾️ Восьмерка',
-                instruction: 'Следи за точкой по восьмерке. Отличное упражнение для координации!',
-                duration: 45,
-                type: 'figure8'
-            },
-            {
-                name: '🔍 Фокусировка',
-                instruction: 'Смотри на точку: она приближается и удаляется. Тренируем фокус.',
-                duration: 45,
-                type: 'focus'
-            },
-            {
-                name: '😌 Расслабление',
-                instruction: 'Закрой глаза и расслабься. Представь что-то приятное...',
-                duration: 30,
-                type: 'relax'
-            }
+            { name: '👁️ Моргание', instruction: 'Моргай быстро и легко. Это увлажняет глаза и снимает напряжение.', duration: 30, type: 'blink' },
+            { name: '⭕ Движение по кругу', instruction: 'Следи глазами за точкой по кругу. Голова не двигается, только глаза!', duration: 60, type: 'circle' },
+            { name: '↔️ Влево-вправо', instruction: 'Следи за точкой слева направо. Растягиваем глазные мышцы.', duration: 45, type: 'horizontal' },
+            { name: '↕️ Вверх-вниз', instruction: 'Следи за точкой вверх и вниз. Плавно, без рывков.', duration: 45, type: 'vertical' },
+            { name: '♾️ Восьмерка', instruction: 'Следи за точкой по восьмерке. Отличное упражнение для координации!', duration: 45, type: 'figure8' },
+            { name: '🔍 Фокусировка', instruction: 'Смотри на точку: она приближается и удаляется. Тренируем фокус.', duration: 45, type: 'focus' },
+            { name: '😌 Расслабление', instruction: 'Закрой глаза и расслабься. Представь что-то приятное... Жди звонка! 🔔', duration: 30, type: 'relax' }
         ];
 
-        // === СОСТОЯНИЕ ===
-        let totalDuration = 5; // минуты
+        let totalDuration = 5;
         let isRunning = false;
         let isPaused = false;
         let currentExerciseIndex = 0;
@@ -579,7 +522,6 @@
         let animationFrame = null;
         let completedCount = 0;
 
-        // === ЭЛЕМЕНТЫ DOM ===
         const movingDot = document.getElementById('movingDot');
         const eyeBlink = document.getElementById('eyeBlink');
         const focusDot = document.getElementById('focusDot');
@@ -596,7 +538,35 @@
         const completedExercises = document.getElementById('completedExercises');
         const timeRemainingEl = document.getElementById('timeRemaining');
 
-        // === ГЕНЕРАЦИЯ ФОНОВЫХ КРУГОВ ===
+        // === ГЕНЕРАЦИЯ ЗВУКА (КОЛОКОЛЬЧИК) ===
+        function playBell() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const frequencies = [523.25, 659.25, 783.99];
+                
+                frequencies.forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    
+                    osc.type = 'sine';
+                    osc.frequency.value = freq;
+                    
+                    const startTime = ctx.currentTime + (i * 0.05);
+                    
+                    gain.gain.setValueAtTime(0, startTime);
+                    gain.gain.linearRampToValueAtTime(0.2, startTime + 0.05);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + 3);
+                    
+                    osc.start(startTime);
+                    osc.stop(startTime + 3);
+                });
+            } catch (e) {
+                console.log("Звук не поддерживается браузером", e);
+            }
+        }
+
         function createBgCircles() {
             const container = document.getElementById('bgCircles');
             for (let i = 0; i < 8; i++) {
@@ -613,7 +583,6 @@
             }
         }
 
-        // === ВЫБОР ДЛИТЕЛЬНОСТИ ===
         function selectDuration(min) {
             if (isRunning) return;
             totalDuration = min;
@@ -624,19 +593,16 @@
             updateTimeDisplay();
         }
 
-        // === ОБНОВЛЕНИЕ ТАЙМЕРА ===
         function updateTimeDisplay() {
             const mins = Math.floor(timeRemaining / 60);
             const secs = timeRemaining % 60;
             const timeStr = `${mins}:${secs.toString().padStart(2, '0')}`;
             timerDisplay.textContent = timeStr;
             timeRemainingEl.textContent = timeStr;
-            
             const progress = ((totalTime - timeRemaining) / totalTime) * 100;
             progressFill.style.width = progress + '%';
         }
 
-        // === УПРАВЛЕНИЕ СЕССИЕЙ ===
         function toggleSession() {
             if (isRunning && !isPaused) {
                 pauseSession();
@@ -666,10 +632,7 @@
                 if (!isPaused) {
                     timeRemaining--;
                     updateTimeDisplay();
-                    
-                    if (timeRemaining <= 0) {
-                        stopSession();
-                    }
+                    if (timeRemaining <= 0) stopSession();
                 }
             }, 1000);
         }
@@ -688,6 +651,7 @@
         }
 
         function stopSession() {
+            playBell();
             isRunning = false;
             isPaused = false;
             clearInterval(sessionInterval);
@@ -708,12 +672,11 @@
             stopBtn.style.display = 'none';
         }
 
-        // === ЗАПУСК УПРАЖНЕНИЯ ===
         function runExercise() {
             if (!isRunning || isPaused) return;
             
             if (currentExerciseIndex >= exercises.length) {
-                currentExerciseIndex = 0; // Повторяем цикл
+                currentExerciseIndex = 0;
             }
             
             const exercise = exercises[currentExerciseIndex];
@@ -724,27 +687,13 @@
             resetExerciseArea();
             
             switch (exercise.type) {
-                case 'blink':
-                    runBlinkExercise(exercise);
-                    break;
-                case 'circle':
-                    runCircleExercise(exercise);
-                    break;
-                case 'horizontal':
-                    runHorizontalExercise(exercise);
-                    break;
-                case 'vertical':
-                    runVerticalExercise(exercise);
-                    break;
-                case 'figure8':
-                    runFigure8Exercise(exercise);
-                    break;
-                case 'focus':
-                    runFocusExercise(exercise);
-                    break;
-                case 'relax':
-                    runRelaxExercise(exercise);
-                    break;
+                case 'blink': runBlinkExercise(exercise); break;
+                case 'circle': runCircleExercise(exercise); break;
+                case 'horizontal': runHorizontalExercise(exercise); break;
+                case 'vertical': runVerticalExercise(exercise); break;
+                case 'figure8': runFigure8Exercise(exercise); break;
+                case 'focus': runFocusExercise(exercise); break;
+                case 'relax': runRelaxExercise(exercise); break;
             }
         }
 
@@ -756,25 +705,19 @@
             trajectoryPath.setAttribute('d', '');
         }
 
-        // === УПРАЖНЕНИЕ: МОРГАНИЕ (исправлено) ===
         function runBlinkExercise(exercise) {
             eyeBlink.classList.add('active');
-            let blinkCount = 0;
             const totalDuration = exercise.duration * 1000;
             const startTime = performance.now();
             
             function doBlink() {
                 if (!isRunning || isPaused) return;
-                
                 const elapsed = performance.now() - startTime;
-                if (elapsed >= totalDuration) return; // Время вышло
+                if (elapsed >= totalDuration) return;
                 
                 eyeBlink.classList.add('blinking');
                 setTimeout(() => {
                     eyeBlink.classList.remove('blinking');
-                    blinkCount++;
-                    
-                    // Моргаем каждые 1.5 секунды
                     setTimeout(doBlink, 1500);
                 }, 300);
             }
@@ -782,8 +725,7 @@
             doBlink();
             scheduleNextExercise(exercise.duration);
         }
-        
-        // === УПРАЖНЕНИЕ: КРУГ (ускорено) ===
+
         function runCircleExercise(exercise) {
             movingDot.classList.add('active');
             trajectoryPath.setAttribute('d', 'M 150 50 A 100 100 0 1 1 149.99 50');
@@ -791,12 +733,11 @@
             const radius = 100;
             const centerX = 150;
             const centerY = 150;
-            const cycleDuration = 3000; // 3 секунды на оборот (быстро!)
+            const cycleDuration = 3000;
             const startTime = performance.now();
             
             function animate(now) {
                 if (!isRunning || isPaused) return;
-                
                 const elapsed = now - startTime;
                 const progress = (elapsed % cycleDuration) / cycleDuration;
                 const angle = progress * Math.PI * 2;
@@ -813,18 +754,16 @@
             animationFrame = requestAnimationFrame(animate);
             scheduleNextExercise(exercise.duration);
         }
-        
-        // === УПРАЖНЕНИЕ: ГОРИЗОНТАЛЬНОЕ (ускорено) ===
+
         function runHorizontalExercise(exercise) {
             movingDot.classList.add('active');
             trajectoryPath.setAttribute('d', 'M 50 150 L 250 150');
             
-            const cycleDuration = 2000; // 2 секунды туда-обратно
+            const cycleDuration = 2000;
             const startTime = performance.now();
             
             function animate(now) {
                 if (!isRunning || isPaused) return;
-                
                 const elapsed = now - startTime;
                 const progress = (elapsed % cycleDuration) / cycleDuration;
                 const x = 50 + (200 * Math.abs(Math.sin(progress * Math.PI)));
@@ -838,18 +777,16 @@
             animationFrame = requestAnimationFrame(animate);
             scheduleNextExercise(exercise.duration);
         }
-        
-        // === УПРАЖНЕНИЕ: ВЕРТИКАЛЬНОЕ (ускорено) ===
+
         function runVerticalExercise(exercise) {
             movingDot.classList.add('active');
             trajectoryPath.setAttribute('d', 'M 150 50 L 150 250');
             
-            const cycleDuration = 2000; // 2 секунды вверх-вниз
+            const cycleDuration = 2000;
             const startTime = performance.now();
             
             function animate(now) {
                 if (!isRunning || isPaused) return;
-                
                 const elapsed = now - startTime;
                 const progress = (elapsed % cycleDuration) / cycleDuration;
                 const y = 50 + (200 * Math.abs(Math.sin(progress * Math.PI)));
@@ -863,24 +800,24 @@
             animationFrame = requestAnimationFrame(animate);
             scheduleNextExercise(exercise.duration);
         }
-        
-        // === УПРАЖНЕНИЕ: ВОСЬМЕРКА (ускорено) ===
+
         function runFigure8Exercise(exercise) {
             movingDot.classList.add('active');
-            trajectoryPath.setAttribute('d', 'M 150 150 C 150 100, 200 100, 200 150 C 200 200, 150 200, 150 150 C 150 100, 100 100, 100 150 C 100 200, 150 200, 150 150');
+            // Большая восьмерка на весь контейнер
+            trajectoryPath.setAttribute('d', 'M 150 150 C 260 150, 260 70, 150 70 C 40 70, 40 150, 150 150 C 260 150, 260 230, 150 230 C 40 230, 40 150, 150 150');
             
-            const cycleDuration = 3000; // 3 секунды на восьмерку
+            const cycleDuration = 4000;
             const startTime = performance.now();
             
             function animate(now) {
                 if (!isRunning || isPaused) return;
-                
                 const elapsed = now - startTime;
                 const progress = (elapsed % cycleDuration) / cycleDuration;
                 const t = progress * Math.PI * 2;
                 
-                const x = 150 + 50 * Math.sin(t);
-                const y = 150 + 50 * Math.sin(t * 2);
+                // Увеличенная амплитуда
+                const x = 150 + 110 * Math.sin(t);
+                const y = 150 + 80 * Math.sin(t * 2);
                 
                 movingDot.style.left = x + 'px';
                 movingDot.style.top = y + 'px';
@@ -891,17 +828,15 @@
             animationFrame = requestAnimationFrame(animate);
             scheduleNextExercise(exercise.duration);
         }
-        
-        // === УПРАЖНЕНИЕ: ФОКУСИРОВКА (ускорено) ===
+
         function runFocusExercise(exercise) {
             focusDot.classList.add('active');
             
-            const cycleDuration = 2000; // 2 секунды на цикл приближения/удаления
+            const cycleDuration = 2000;
             const startTime = performance.now();
             
             function animate(now) {
                 if (!isRunning || isPaused) return;
-                
                 const elapsed = now - startTime;
                 const progress = (elapsed % cycleDuration) / cycleDuration;
                 const scale = 1 + 2 * Math.abs(Math.sin(progress * Math.PI));
@@ -915,32 +850,35 @@
             scheduleNextExercise(exercise.duration);
         }
 
-        // === УПРАЖНЕНИЕ: РАССЛАБЛЕНИЕ ===
         function runRelaxExercise(exercise) {
             relaxMessage.classList.add('active');
-            scheduleNextExercise(exercise.duration);
-        }
-
-        // === ПЛАНИРОВАНИЕ СЛЕДУЮЩЕГО УПРАЖНЕНИЯ ===
-        function scheduleNextExercise(duration) {
+            
+            // Звук в конце + переход к следующему упражнению
             exerciseTimeout = setTimeout(() => {
+                playBell();
                 if (!isRunning || isPaused) return;
-                
                 currentExerciseIndex++;
                 completedCount++;
                 completedExercises.textContent = completedCount;
-                
+                runExercise();
+            }, exercise.duration * 1000);
+        }
+
+        function scheduleNextExercise(duration) {
+            exerciseTimeout = setTimeout(() => {
+                if (!isRunning || isPaused) return;
+                currentExerciseIndex++;
+                completedCount++;
+                completedExercises.textContent = completedCount;
                 runExercise();
             }, duration * 1000);
         }
 
-        // === ИНИЦИАЛИЗАЦИЯ ===
         window.addEventListener('DOMContentLoaded', () => {
             createBgCircles();
             timeRemaining = totalDuration * 60;
             totalTime = totalDuration * 60;
             updateTimeDisplay();
-            
             setTimeout(() => {
                 document.getElementById('loadingScreen').classList.add('hide');
             }, 800);
