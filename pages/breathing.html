@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🌬️ Визуализация Дыхания</title>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <title>🌬️ Дыши с Медузой</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         
@@ -20,22 +20,40 @@
             color: white;
         }
 
-        /* Мягкие пульсирующие круги на фоне */
-        .bg-pulse {
+        /* Плавающие пузырьки на фоне */
+        .bubbles {
             position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 100vmax;
-            height: 100vmax;
-            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
-            animation: bgPulse 8s ease-in-out infinite;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
             pointer-events: none;
             z-index: 1;
         }
-        @keyframes bgPulse {
-            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.3; }
-            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.6; }
+
+        .bubble {
+            position: absolute;
+            bottom: -100px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: rise linear infinite;
+        }
+
+        @keyframes rise {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-120vh) scale(0.5);
+                opacity: 0;
+            }
         }
 
         .container {
@@ -49,7 +67,7 @@
         h1 {
             font-size: 2em;
             margin-bottom: 10px;
-            font-weight: 700;
+            font-weight: 900;
             text-shadow: 0 2px 10px rgba(0,0,0,0.2);
         }
 
@@ -57,11 +75,11 @@
             font-size: 1em;
             opacity: 0.9;
             margin-bottom: 30px;
-            font-weight: 300;
+            font-weight: 400;
         }
 
-        /* Главный круг дыхания */
-        .breath-circle-container {
+        /* Медуза */
+        .jellyfish-container {
             position: relative;
             width: 300px;
             height: 300px;
@@ -71,63 +89,261 @@
             align-items: center;
         }
 
-        .breath-circle {
-            width: 100px;
-            height: 100px;
+        .jellyfish {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            transition: transform 0.3s ease;
+        }
+
+        .jellyfish-body {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9) 0%, rgba(255,200,255,0.6) 50%, rgba(200,150,255,0.4) 100%);
+            border-radius: 50% 50% 45% 45%;
+            box-shadow: 0 0 60px rgba(255,255,255,0.5), inset 0 -20px 40px rgba(255,255,255,0.3);
+            position: relative;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Глазки */
+        .eyes {
+            position: absolute;
+            top: 35%;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+        }
+
+        .eye {
+            width: 20px;
+            height: 25px;
+            background: white;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.4) 100%);
-            box-shadow: 0 0 60px rgba(255,255,255,0.5), inset 0 0 30px rgba(255,255,255,0.3);
-            transition: all 0.3s ease;
+            position: relative;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .eye::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 12px;
+            height: 15px;
+            background: #333;
+            border-radius: 50%;
+            animation: blink 4s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 96%, 100% { transform: translate(-50%, -50%) scaleY(1); }
+            98% { transform: translate(-50%, -50%) scaleY(0.1); }
+        }
+
+        /* Щёчки */
+        .cheeks {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 50px;
+        }
+
+        .cheek {
+            width: 15px;
+            height: 10px;
+            background: rgba(255, 150, 200, 0.6);
+            border-radius: 50%;
+        }
+
+        /* Улыбка */
+        .mouth {
+            position: absolute;
+            top: 55%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 15px;
+            border-bottom: 3px solid #333;
+            border-radius: 0 0 50% 50%;
+        }
+
+        /* Щупальца */
+        .tentacles {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+        }
+
+        .tentacle {
+            width: 8px;
+            height: 40px;
+            background: linear-gradient(to bottom, rgba(255,200,255,0.6), rgba(200,150,255,0.3));
+            border-radius: 0 0 50% 50%;
+            animation: wave 2s ease-in-out infinite;
+        }
+
+        .tentacle:nth-child(2) { animation-delay: 0.2s; }
+        .tentacle:nth-child(3) { animation-delay: 0.4s; }
+        .tentacle:nth-child(4) { animation-delay: 0.6s; }
+        .tentacle:nth-child(5) { animation-delay: 0.8s; }
+
+        @keyframes wave {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        /* Анимации дыхания */
+        .jellyfish.inhale {
+            animation: jellyfishInhale var(--inhale-duration) ease-in-out forwards;
+        }
+
+        .jellyfish.exhale {
+            animation: jellyfishExhale var(--exhale-duration) ease-in-out forwards;
+        }
+
+        @keyframes jellyfishInhale {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.8); }
+        }
+
+        @keyframes jellyfishExhale {
+            0% { transform: scale(1.8); }
+            100% { transform: scale(1); }
+        }
+
+        /* Частицы при дыхании */
+        .particles {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        .particle.inhale {
+            animation: particleInhale var(--inhale-duration) ease-out forwards;
+        }
+
+        .particle.exhale {
+            animation: particleExhale var(--exhale-duration) ease-out forwards;
+        }
+
+        @keyframes particleInhale {
+            0% {
+                transform: translate(var(--start-x), var(--start-y)) scale(0);
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0;
+            }
+        }
+
+        @keyframes particleExhale {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--end-x), var(--end-y)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* Текст инструкции */
+        .breath-text {
+            font-size: 1.8em;
+            font-weight: 900;
+            margin-bottom: 10px;
+            min-height: 50px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            animation: textPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes textPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .fun-message {
+            font-size: 1.1em;
+            opacity: 0.9;
+            margin-bottom: 30px;
+            min-height: 30px;
+            font-style: italic;
+        }
+
+        /* Таймер */
+        .timer {
+            font-size: 2.5em;
+            font-weight: 900;
+            margin-bottom: 30px;
+            text-shadow: 0 2px 15px rgba(0,0,0,0.3);
+        }
+
+        /* Уровень спокойствия */
+        .calm-meter {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .calm-label {
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .calm-bar {
+            width: 100%;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
             position: relative;
         }
 
-        .breath-circle.inhale {
-            animation: inhale var(--inhale-duration) ease-in-out forwards;
+        .calm-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ffd700 0%, #ff6b6b 50%, #4ecdc4 100%);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            width: 0%;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
         }
 
-        .breath-circle.hold {
-            /* Остаётся в текущем размере */
-        }
-
-        .breath-circle.exhale {
-            animation: exhale var(--exhale-duration) ease-in-out forwards;
-        }
-
-        @keyframes inhale {
-            0% { transform: scale(1); box-shadow: 0 0 60px rgba(255,255,255,0.5); }
-            100% { transform: scale(2.5); box-shadow: 0 0 100px rgba(255,255,255,0.8); }
-        }
-
-        @keyframes exhale {
-            0% { transform: scale(2.5); box-shadow: 0 0 100px rgba(255,255,255,0.8); }
-            100% { transform: scale(1); box-shadow: 0 0 60px rgba(255,255,255,0.5); }
-        }
-
-        /* Текст инструкции внутри круга */
-        .breath-text {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-size: 1.5em;
-            font-weight: 700;
-            color: #667eea;
-            text-shadow: 0 2px 10px rgba(255,255,255,0.5);
-            pointer-events: none;
-            transition: opacity 0.3s;
-        }
-
-        /* Таймер внутри круга */
-        .breath-timer {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-size: 3em;
-            font-weight: 300;
-            color: white;
-            text-shadow: 0 2px 15px rgba(0,0,0,0.3);
-            margin-top: 40px;
+        .calm-emoji {
+            font-size: 2em;
+            margin-top: 10px;
         }
 
         /* Панель управления */
@@ -216,8 +432,8 @@
             color: #667eea;
             border: none;
             border-radius: 12px;
-            font-weight: 700;
-            font-size: 1.1em;
+            font-weight: 900;
+            font-size: 1.2em;
             cursor: pointer;
             transition: all 0.3s;
             box-shadow: 0 5px 20px rgba(0,0,0,0.2);
@@ -252,30 +468,14 @@
 
         .stat-value {
             font-size: 1.8em;
-            font-weight: 700;
+            font-weight: 900;
             display: block;
         }
 
         .stat-label {
             font-size: 0.8em;
             opacity: 0.8;
-            font-weight: 300;
-        }
-
-        /* Информация о технике */
-        .info-box {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            padding: 15px;
-            margin-top: 15px;
-            font-size: 0.9em;
-            line-height: 1.6;
-        }
-
-        .info-box strong {
-            display: block;
-            margin-bottom: 8px;
-            font-size: 1.1em;
+            font-weight: 400;
         }
 
         /* Кнопка назад */
@@ -312,23 +512,24 @@
             pointer-events: none;
         }
 
-        .loading-circle {
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.3);
-            animation: loadPulse 1.5s ease-in-out infinite;
+        .loading-jellyfish {
+            font-size: 4em;
+            animation: loadBounce 1s ease-in-out infinite;
         }
 
-        @keyframes loadPulse {
-            0%, 100% { transform: scale(1); opacity: 0.5; }
-            50% { transform: scale(1.3); opacity: 0.8; }
+        @keyframes loadBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.1); }
         }
 
         @media (max-width: 600px) {
-            .breath-circle-container {
+            .jellyfish-container {
                 width: 250px;
                 height: 250px;
+            }
+            .jellyfish {
+                width: 120px;
+                height: 120px;
             }
             h1 { font-size: 1.6em; }
             .technique-btn { min-width: 120px; font-size: 0.85em; }
@@ -337,20 +538,54 @@
 </head>
 <body>
     <div class="loading-screen" id="loadingScreen">
-        <div class="loading-circle"></div>
+        <div class="loading-jellyfish">🪼</div>
     </div>
 
-    <div class="bg-pulse"></div>
+    <div class="bubbles" id="bubbles"></div>
 
     <div class="container">
-        <h1>🌬️ Визуализация Дыхания</h1>
-        <p class="subtitle">Успокойся за 2-3 минуты с помощью осознанного дыхания</p>
+        <h1>🌬️ Дыши с Медузой</h1>
+        <p class="subtitle">Милая медуза поможет тебе успокоиться!</p>
 
-        <!-- Круг дыхания -->
-        <div class="breath-circle-container">
-            <div class="breath-circle" id="breathCircle"></div>
-            <div class="breath-text" id="breathText">Готов?</div>
-            <div class="breath-timer" id="breathTimer"></div>
+        <!-- Медуза -->
+        <div class="jellyfish-container">
+            <div class="jellyfish" id="jellyfish">
+                <div class="jellyfish-body">
+                    <div class="eyes">
+                        <div class="eye"></div>
+                        <div class="eye"></div>
+                    </div>
+                    <div class="cheeks">
+                        <div class="cheek"></div>
+                        <div class="cheek"></div>
+                    </div>
+                    <div class="mouth"></div>
+                </div>
+                <div class="tentacles">
+                    <div class="tentacle"></div>
+                    <div class="tentacle"></div>
+                    <div class="tentacle"></div>
+                    <div class="tentacle"></div>
+                    <div class="tentacle"></div>
+                </div>
+            </div>
+            <div class="particles" id="particles"></div>
+        </div>
+
+        <!-- Текст -->
+        <div class="breath-text" id="breathText">Готов дышать?</div>
+        <div class="fun-message" id="funMessage">Нажми кнопку ниже, чтобы начать! 🎉</div>
+
+        <!-- Таймер -->
+        <div class="timer" id="timer">3:00</div>
+
+        <!-- Уровень спокойствия -->
+        <div class="calm-meter">
+            <div class="calm-label">Уровень спокойствия:</div>
+            <div class="calm-bar">
+                <div class="calm-fill" id="calmFill"></div>
+            </div>
+            <div class="calm-emoji" id="calmEmoji">😰</div>
         </div>
 
         <!-- Панель управления -->
@@ -376,7 +611,7 @@
 
             <!-- Кнопка старт/стоп -->
             <button class="main-btn" id="mainBtn" onclick="toggleBreathing()">
-                Начать дыхание
+                🚀 Начать дыхание
             </button>
 
             <!-- Статистика -->
@@ -389,12 +624,6 @@
                     <span class="stat-value" id="timeRemaining">3:00</span>
                     <span class="stat-label">Осталось</span>
                 </div>
-            </div>
-
-            <!-- Информация о технике -->
-            <div class="info-box" id="infoBox">
-                <strong>Техника 4-7-8:</strong>
-                Вдох через нос (4 сек) → Задержка дыхания (7 сек) → Выдох через рот (8 сек). Идеально для снятия стресса и улучшения сна.
             </div>
         </div>
 
@@ -409,36 +638,131 @@
                 inhale: 4,
                 hold: 7,
                 exhale: 8,
-                holdAfterExhale: 0,
-                description: 'Вдох через нос (4 сек) → Задержка дыхания (7 сек) → Выдох через рот (8 сек). Идеально для снятия стресса и улучшения сна.'
+                holdAfterExhale: 0
             },
             'box': {
                 name: 'Квадратное дыхание',
                 inhale: 4,
                 hold: 4,
                 exhale: 4,
-                holdAfterExhale: 4,
-                description: 'Вдох (4 сек) → Задержка (4 сек) → Выдох (4 сек) → Задержка (4 сек). Используется спецназом для сохранения фокуса в стрессе.'
+                holdAfterExhale: 4
             }
         };
 
+        // === ЗАБАВНЫЕ ФРАЗЫ ===
+        const inhaleMessages = [
+            "Вдыхай спокойствие... 🌸",
+            "Набирайся сил! 💪",
+            "Вдохни радость! 😊",
+            "Заполняйся светом! ✨",
+            "Вдыхай мир! 🕊️"
+        ];
+
+        const holdMessages = [
+            "Задержи... ты молодец! 🎯",
+            "Терпение... ⏳",
+            "Держись! 💫",
+            "Отлично! 🌟",
+            "Супер! 🎉"
+        ];
+
+        const exhaleMessages = [
+            "Выдыхай стресс! 💨",
+            "Отпускай тревоги! 🍃",
+            "Выдохни всё лишнее! 🌊",
+            "Освобождайся! 🦋",
+            "Ты справляешься! 💜"
+        ];
+
+        const funMessages = [
+            "Медуза довольна тобой! 🪼",
+            "Ты дышишь как профессионал! 🎓",
+            "Спокойствие растёт! 📈",
+            "Ты на волне! 🌊",
+            "Дзен-мастер активирован! 🧘",
+            "Медуза гордится тобой! 💕",
+            "Ты почти как рыба! 🐠",
+            "Океан спокойствия! 🌊"
+        ];
+
+        const calmEmojis = ['😰', '😟', '😐', '🙂', '😊', '😌', '🥰', '😇', '🧘'];
+
         // === СОСТОЯНИЕ ===
         let currentTechnique = '478';
-        let duration = 3; // минуты
+        let duration = 3;
         let isRunning = false;
         let currentCycle = 0;
         let timeRemaining = 0;
-        let breathInterval = null;
+        let breathTimeout = null;
         let timerInterval = null;
+        let calmLevel = 0;
 
         // === ЭЛЕМЕНТЫ DOM ===
-        const circle = document.getElementById('breathCircle');
-        const text = document.getElementById('breathText');
-        const timer = document.getElementById('breathTimer');
+        const jellyfish = document.getElementById('jellyfish');
+        const breathText = document.getElementById('breathText');
+        const funMessage = document.getElementById('funMessage');
+        const timer = document.getElementById('timer');
         const mainBtn = document.getElementById('mainBtn');
         const cycleCount = document.getElementById('cycleCount');
         const timeRemainingEl = document.getElementById('timeRemaining');
-        const infoBox = document.getElementById('infoBox');
+        const calmFill = document.getElementById('calmFill');
+        const calmEmoji = document.getElementById('calmEmoji');
+        const particlesContainer = document.getElementById('particles');
+
+        // === ГЕНЕРАЦИЯ ПУЗЫРЬКОВ ===
+        function createBubbles() {
+            const container = document.getElementById('bubbles');
+            for (let i = 0; i < 20; i++) {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                const size = Math.random() * 60 + 20;
+                bubble.style.width = size + 'px';
+                bubble.style.height = size + 'px';
+                bubble.style.left = Math.random() * 100 + '%';
+                bubble.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                bubble.style.animationDelay = Math.random() * 10 + 's';
+                container.appendChild(bubble);
+            }
+        }
+
+        // === СОЗДАНИЕ ЧАСТИЦ ===
+        function createParticles(phase) {
+            particlesContainer.innerHTML = '';
+            const particleCount = 12;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = `particle ${phase}`;
+                
+                const angle = (Math.PI * 2 * i) / particleCount;
+                const distance = 100 + Math.random() * 50;
+                
+                if (phase === 'inhale') {
+                    particle.style.setProperty('--start-x', Math.cos(angle) * distance + 'px');
+                    particle.style.setProperty('--start-y', Math.sin(angle) * distance + 'px');
+                } else {
+                    particle.style.setProperty('--end-x', Math.cos(angle) * distance + 'px');
+                    particle.style.setProperty('--end-y', Math.sin(angle) * distance + 'px');
+                }
+                
+                particle.style.animationDelay = (Math.random() * 0.5) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // === ОБНОВЛЕНИЕ УРОВНЯ СПОКОЙСТВИЯ ===
+        function updateCalmLevel() {
+            calmLevel = Math.min(100, calmLevel + 5);
+            calmFill.style.width = calmLevel + '%';
+            
+            const emojiIndex = Math.floor((calmLevel / 100) * (calmEmojis.length - 1));
+            calmEmoji.textContent = calmEmojis[emojiIndex];
+            
+            // Случайное забавное сообщение
+            if (Math.random() < 0.3) {
+                funMessage.textContent = funMessages[Math.floor(Math.random() * funMessages.length)];
+            }
+        }
 
         // === ВЫБОР ТЕХНИКИ ===
         function selectTechnique(tech) {
@@ -449,8 +773,6 @@
                 btn.classList.remove('active');
             });
             document.querySelector(`[data-technique="${tech}"]`).classList.add('active');
-            
-            infoBox.innerHTML = `<strong>${techniques[tech].name}:</strong> ${techniques[tech].description}`;
         }
 
         // === ВЫБОР ДЛИТЕЛЬНОСТИ ===
@@ -472,6 +794,7 @@
             const mins = Math.floor(timeRemaining / 60);
             const secs = timeRemaining % 60;
             timeRemainingEl.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+            timer.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
         }
 
         // === ЗАПУСК/ОСТАНОВКА ===
@@ -487,16 +810,17 @@
             isRunning = true;
             currentCycle = 0;
             timeRemaining = duration * 60;
+            calmLevel = 0;
             cycleCount.textContent = '0';
+            calmFill.style.width = '0%';
+            calmEmoji.textContent = calmEmojis[0];
             updateTimeDisplay();
             
-            mainBtn.textContent = 'Остановить';
+            mainBtn.textContent = '⏹️ Остановить';
             mainBtn.classList.add('stop');
             
-            // Запускаем первый цикл
             runBreathCycle();
             
-            // Таймер обратного отсчёта
             timerInterval = setInterval(() => {
                 timeRemaining--;
                 updateTimeDisplay();
@@ -509,16 +833,16 @@
 
         function stopBreathing() {
             isRunning = false;
-            clearTimeout(breathInterval);
+            clearTimeout(breathTimeout);
             clearInterval(timerInterval);
             
-            // Сброс анимации
-            circle.className = 'breath-circle';
-            circle.style.transform = 'scale(1)';
-            text.textContent = 'Готов?';
-            timer.textContent = '';
+            jellyfish.className = 'jellyfish';
+            jellyfish.style.transform = 'scale(1)';
+            breathText.textContent = 'Отлично! 🎉';
+            funMessage.textContent = 'Ты справился! Медуза гордится тобой! 🪼💕';
+            timer.textContent = '0:00';
             
-            mainBtn.textContent = 'Начать дыхание';
+            mainBtn.textContent = '🚀 Начать дыхание';
             mainBtn.classList.remove('stop');
         }
 
@@ -531,101 +855,66 @@
             cycleCount.textContent = currentCycle;
             
             // ВДОХ
-            text.textContent = 'Вдох';
-            timer.textContent = tech.inhale;
-            circle.className = 'breath-circle inhale';
-            circle.style.setProperty('--inhale-duration', tech.inhale + 's');
+            breathText.textContent = 'ВДОХ';
+            funMessage.textContent = inhaleMessages[Math.floor(Math.random() * inhaleMessages.length)];
+            jellyfish.className = 'jellyfish inhale';
+            jellyfish.style.setProperty('--inhale-duration', tech.inhale + 's');
+            createParticles('inhale');
             
-            // Обратный отсчёт для вдоха
-            let countdown = tech.inhale;
-            const inhaleTimer = setInterval(() => {
-                countdown--;
-                if (countdown > 0) {
-                    timer.textContent = countdown;
-                } else {
-                    clearInterval(inhaleTimer);
-                }
-            }, 1000);
-            
-            breathInterval = setTimeout(() => {
+            breathTimeout = setTimeout(() => {
                 if (!isRunning) return;
                 
-                // ЗАДЕРЖКА ПОСЛЕ ВДОХА
                 if (tech.hold > 0) {
-                    text.textContent = 'Задержка';
-                    timer.textContent = tech.hold;
-                    circle.className = 'breath-circle hold';
-                    
-                    countdown = tech.hold;
-                    const holdTimer = setInterval(() => {
-                        countdown--;
-                        if (countdown > 0) {
-                            timer.textContent = countdown;
-                        } else {
-                            clearInterval(holdTimer);
-                        }
-                    }, 1000);
-                    
-                    breathInterval = setTimeout(() => {
-                        if (!isRunning) return;
-                        runExhale(tech);
-                    }, tech.hold * 1000);
+                    runHold(tech, 'afterInhale');
                 } else {
                     runExhale(tech);
                 }
             }, tech.inhale * 1000);
         }
 
+        function runHold(tech, phase) {
+            if (!isRunning) return;
+            
+            breathText.textContent = 'ЗАДЕРЖКА';
+            funMessage.textContent = holdMessages[Math.floor(Math.random() * holdMessages.length)];
+            jellyfish.className = 'jellyfish';
+            jellyfish.style.transform = phase === 'afterInhale' ? 'scale(1.8)' : 'scale(1)';
+            
+            breathTimeout = setTimeout(() => {
+                if (!isRunning) return;
+                
+                if (phase === 'afterInhale') {
+                    runExhale(tech);
+                } else {
+                    runBreathCycle();
+                }
+            }, tech.hold * 1000);
+        }
+
         function runExhale(tech) {
             if (!isRunning) return;
             
-            // ВЫДОХ
-            text.textContent = 'Выдох';
-            timer.textContent = tech.exhale;
-            circle.className = 'breath-circle exhale';
-            circle.style.setProperty('--exhale-duration', tech.exhale + 's');
+            breathText.textContent = 'ВЫДОХ';
+            funMessage.textContent = exhaleMessages[Math.floor(Math.random() * exhaleMessages.length)];
+            jellyfish.className = 'jellyfish exhale';
+            jellyfish.style.setProperty('--exhale-duration', tech.exhale + 's');
+            createParticles('exhale');
+            updateCalmLevel();
             
-            let countdown = tech.exhale;
-            const exhaleTimer = setInterval(() => {
-                countdown--;
-                if (countdown > 0) {
-                    timer.textContent = countdown;
-                } else {
-                    clearInterval(exhaleTimer);
-                }
-            }, 1000);
-            
-            breathInterval = setTimeout(() => {
+            breathTimeout = setTimeout(() => {
                 if (!isRunning) return;
                 
-                // ЗАДЕРЖКА ПОСЛЕ ВЫДОХА (для квадратного дыхания)
                 if (tech.holdAfterExhale > 0) {
-                    text.textContent = 'Задержка';
-                    timer.textContent = tech.holdAfterExhale;
-                    circle.className = 'breath-circle hold';
-                    
-                    countdown = tech.holdAfterExhale;
-                    const holdTimer = setInterval(() => {
-                        countdown--;
-                        if (countdown > 0) {
-                            timer.textContent = countdown;
-                        } else {
-                            clearInterval(holdTimer);
-                        }
-                    }, 1000);
-                    
-                    breathInterval = setTimeout(() => {
-                        if (!isRunning) return;
-                        runBreathCycle(); // Начинаем новый цикл
-                    }, tech.holdAfterExhale * 1000);
+                    runHold(tech, 'afterExhale');
                 } else {
-                    runBreathCycle(); // Начинаем новый цикл
+                    runBreathCycle();
                 }
             }, tech.exhale * 1000);
         }
 
         // === ИНИЦИАЛИЗАЦИЯ ===
         window.addEventListener('DOMContentLoaded', () => {
+            createBubbles();
             timeRemaining = duration * 60;
             updateTimeDisplay();
             
