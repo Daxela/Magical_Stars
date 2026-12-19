@@ -314,25 +314,65 @@
             isSpinning = false;
             document.getElementById('spinBtn').disabled = false;
             
-            // Определение победителя
-            // Указатель сверху (угол -PI/2 или 3*PI/2)
-            const normalizedRotation = currentRotation % (2 * Math.PI);
             const sliceAngle = (2 * Math.PI) / options.length;
             
+            // Нормализуем угол поворота в диапазон [0, 2π)
+            const normalizedRotation = ((currentRotation % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+            
+            // Указатель находится сверху (угол 3π/2 или -π/2 в системе Canvas)
+            // Вычисляем угол указателя ОТНОСИТЕЛЬНО повернутого колеса
+            const pointerAngle = ((3 * Math.PI / 2 - normalizedRotation) + 2 * Math.PI) % (2 * Math.PI);
+            
             // Индекс сектора под указателем
-            let winningIndex = Math.floor(((2 * Math.PI - normalizedRotation + Math.PI / 2) % (2 * Math.PI)) / sliceAngle);
-            winningIndex = (winningIndex + options.length) % options.length;
+            const winningIndex = Math.floor(pointerAngle / sliceAngle);
             
             const winner = options[winningIndex];
             
-            // Показ результата
+            // Подсвечиваем winning-сектор для наглядности
+            highlightWinner(winningIndex);
+            
+            // Показ результата с небольшой задержкой
             setTimeout(() => {
                 document.getElementById('resultText').textContent = winner;
                 document.getElementById('resultOverlay').classList.add('show');
                 launchCelebration();
-            }, 300);
+            }, 800);
         }
-
+        
+        // Подсветка winning-сектора
+        function highlightWinner(winningIndex) {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = canvas.width / 2 - 10;
+            const sliceAngle = (2 * Math.PI) / options.length;
+            
+            // Перерисовываем колесо
+            drawWheel();
+            
+            // Рисуем золотую рамку вокруг winning-сектора
+            const startAngle = winningIndex * sliceAngle + currentRotation;
+            const endAngle = (winningIndex + 1) * sliceAngle + currentRotation;
+            
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+            ctx.closePath();
+            ctx.strokeStyle = '#ffd700';
+            ctx.lineWidth = 8;
+            ctx.shadowColor = '#ffd700';
+            ctx.shadowBlur = 20;
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+            
+            // Маленькая анимация "пульса" указателя
+            const pointer = document.querySelector('.pointer');
+            pointer.style.transform = 'translateX(-50%) scale(1.3)';
+            pointer.style.filter = 'drop-shadow(0 4px 15px rgba(255, 215, 0, 0.9))';
+            setTimeout(() => {
+                pointer.style.transform = 'translateX(-50%) scale(1)';
+                pointer.style.filter = 'drop-shadow(0 4px 6px rgba(0,0,0,0.5))';
+            }, 600);
+        }
         // === КОНФЕТТИ ПРИ ПОБЕДЕ ===
         function launchCelebration() {
             const duration = 3000;
