@@ -19,179 +19,187 @@
             display: flex;
             justify-content: center;
             align-items: flex-start;
-            padding: 30px 20px;
+            padding: 40px 20px;
             position: relative;
             color: white;
-            transition: background 1.5s ease;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        }
-
-        /* Плавающие круги на фоне */
-        .bg-orbs {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 1;
-            overflow: hidden;
-        }
-
-        .orb {
-            position: absolute;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.1);
-            filter: blur(40px);
-            animation: floatOrb 15s ease-in-out infinite;
-        }
-
-        @keyframes floatOrb {
-            0%, 100% { transform: translate(0, 0) scale(1); }
-            33% { transform: translate(30px, -50px) scale(1.1); }
-            66% { transform: translate(-20px, 20px) scale(0.9); }
+            transition: background 1.2s ease;
+            /* Тёмный фон по умолчанию */
+            background: #12121a;
         }
 
         .container {
             position: relative;
             z-index: 10;
             text-align: center;
-            max-width: 550px;
+            max-width: 520px;
             width: 100%;
         }
 
         h1 {
             font-size: 2.2em;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
             font-weight: 900;
-            text-shadow: 0 2px 20px rgba(0,0,0,0.2);
+            letter-spacing: 1px;
         }
 
         .subtitle {
             font-size: 1em;
-            opacity: 0.9;
+            opacity: 0.6;
             margin-bottom: 30px;
             font-weight: 400;
             font-style: italic;
         }
 
-        /* Главная карточка цвета */
+        /* Главная карточка — тёмное стекло */
         .color-card {
-            background: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(20px);
-            border-radius: 30px;
-            padding: 30px;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            background: rgba(20, 20, 30, 0.75);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: 32px;
+            padding: 40px 30px 35px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 70px rgba(0,0,0,0.5);
             margin-bottom: 25px;
             opacity: 0;
             transform: translateY(30px) scale(0.95);
             animation: cardAppear 0.8s ease forwards;
+            transition: border-color 1s ease, box-shadow 1s ease;
         }
 
         @keyframes cardAppear {
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
-        /* Образец цвета */
+        /* Образец цвета — сочный светящийся шар */
         .color-sample {
-            width: 180px;
-            height: 180px;
-            margin: 0 auto 25px;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 30px;
             border-radius: 50%;
-            box-shadow: 
-                0 10px 40px rgba(0,0,0,0.3),
-                inset 0 -10px 30px rgba(0,0,0,0.2),
-                inset 0 10px 30px rgba(255,255,255,0.3);
             position: relative;
+            transition: background 0.8s ease, box-shadow 0.8s ease;
             animation: colorPulse 3s ease-in-out infinite;
-            transition: background 1s ease;
         }
 
         @keyframes colorPulse {
-            0%, 100% { transform: scale(1); box-shadow: 0 10px 40px rgba(0,0,0,0.3), inset 0 -10px 30px rgba(0,0,0,0.2), inset 0 10px 30px rgba(255,255,255,0.3); }
-            50% { transform: scale(1.05); box-shadow: 0 15px 50px rgba(0,0,0,0.4), inset 0 -10px 30px rgba(0,0,0,0.2), inset 0 10px 30px rgba(255,255,255,0.4); }
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
         }
 
         .color-sample::before {
             content: '';
             position: absolute;
-            top: 15%;
-            left: 20%;
-            width: 30%;
-            height: 20%;
-            background: rgba(255,255,255,0.4);
+            top: 12%;
+            left: 22%;
+            width: 28%;
+            height: 18%;
+            background: rgba(255,255,255,0.55);
             border-radius: 50%;
-            filter: blur(10px);
+            filter: blur(8px);
+        }
+
+        .color-sample::after {
+            content: '';
+            position: absolute;
+            bottom: 18%;
+            right: 25%;
+            width: 15%;
+            height: 10%;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            filter: blur(6px);
         }
 
         /* Название цвета */
         .color-name {
             font-family: 'Cormorant Garamond', serif;
-            font-size: 2.5em;
+            font-size: 2.6em;
             font-weight: 600;
             font-style: italic;
-            margin-bottom: 15px;
-            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
-            min-height: 60px;
-            transition: opacity 0.3s;
+            margin-bottom: 18px;
+            min-height: 55px;
+            transition: color 0.8s ease;
         }
 
-        /* HEX код */
+        /* HEX на плашке цвета */
         .hex-container {
             display: inline-flex;
             align-items: center;
-            gap: 10px;
-            background: rgba(0,0,0,0.2);
-            padding: 10px 20px;
+            gap: 12px;
+            padding: 12px 28px;
             border-radius: 50px;
-            margin-bottom: 20px;
+            margin-bottom: 25px;
             cursor: pointer;
             transition: all 0.3s;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
         }
 
-        .hex-container:hover {
-            background: rgba(0,0,0,0.3);
-            transform: scale(1.05);
-        }
+        .hex-container:hover { transform: scale(1.06); }
 
         .hex-code {
             font-family: 'Courier New', monospace;
-            font-size: 1.3em;
+            font-size: 1.4em;
             font-weight: 700;
-            letter-spacing: 2px;
+            letter-spacing: 3px;
+            color: white;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
         }
 
-        .copy-icon {
-            font-size: 1.2em;
-            opacity: 0.7;
-        }
+        .copy-icon { font-size: 1.1em; }
 
         /* Описание настроения */
+        .mood-emoji { font-size: 2.2em; margin-bottom: 12px; }
+
         .mood-description {
-            font-size: 1.1em;
-            line-height: 1.6;
+            font-size: 1.05em;
+            line-height: 1.7;
             padding: 20px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 15px;
-            border-left: 4px solid rgba(255,255,255,0.5);
-            margin-bottom: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            border-left: 4px solid;
+            margin-bottom: 25px;
             min-height: 80px;
-            transition: opacity 0.3s;
+            color: rgba(255,255,255,0.85);
+            transition: border-color 0.8s ease;
         }
 
-        .mood-emoji {
-            font-size: 2em;
+        /* Блок оттенков */
+        .shades {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
             margin-bottom: 10px;
+        }
+
+        .shade {
+            flex: 1;
+            max-width: 140px;
+            border-radius: 14px;
+            padding: 14px 8px;
+            font-size: 0.8em;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: white;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+            transition: background 0.8s ease, transform 0.3s;
+            cursor: default;
+        }
+
+        .shade:hover { transform: translateY(-3px); }
+
+        .shade small {
+            display: block;
+            font-weight: 400;
+            opacity: 0.8;
+            margin-top: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
         }
 
         /* Кнопки */
         .controls {
             display: flex;
-            gap: 10px;
+            gap: 12px;
             margin-bottom: 20px;
             flex-wrap: wrap;
             justify-content: center;
@@ -199,11 +207,11 @@
 
         .btn {
             flex: 1;
-            min-width: 140px;
+            min-width: 150px;
             padding: 16px 24px;
-            background: rgba(255, 255, 255, 0.2);
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
             color: white;
             font-weight: 700;
             font-size: 1em;
@@ -213,74 +221,69 @@
         }
 
         .btn:hover {
-            background: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.15);
             transform: translateY(-3px);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-        }
-
-        .btn:active {
-            transform: translateY(-1px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
         }
 
         .btn-primary {
-            background: rgba(255, 255, 255, 0.9);
-            color: #333;
+            color: #12121a;
             border: none;
             font-size: 1.1em;
+            transition: background 0.8s ease, transform 0.3s, box-shadow 0.3s;
         }
 
         .btn-primary:hover {
-            background: white;
-            box-shadow: 0 10px 30px rgba(255,255,255,0.4);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.4);
         }
 
-        /* История цветов */
+        /* История */
         .history {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
+            background: rgba(20, 20, 30, 0.6);
+            backdrop-filter: blur(15px);
             border-radius: 20px;
             padding: 20px;
             margin-bottom: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
         .history-title {
-            font-size: 0.9em;
-            opacity: 0.8;
+            font-size: 0.85em;
+            opacity: 0.6;
             margin-bottom: 15px;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 2px;
         }
 
         .history-colors {
             display: flex;
-            gap: 10px;
+            gap: 12px;
             justify-content: center;
             flex-wrap: wrap;
         }
 
         .history-color {
-            width: 40px;
-            height: 40px;
+            width: 42px;
+            height: 42px;
             border-radius: 50%;
             cursor: pointer;
             transition: all 0.3s;
-            border: 2px solid rgba(255,255,255,0.3);
-            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            border: 2px solid rgba(255,255,255,0.2);
         }
 
         .history-color:hover {
-            transform: scale(1.2);
+            transform: scale(1.25);
             border-color: white;
         }
 
-        /* Уведомление о копировании */
+        /* Toast */
         .toast {
             position: fixed;
             bottom: 30px;
             left: 50%;
             transform: translateX(-50%) translateY(100px);
-            background: rgba(0,0,0,0.8);
+            background: rgba(20,20,30,0.95);
             color: white;
             padding: 15px 30px;
             border-radius: 50px;
@@ -289,6 +292,7 @@
             opacity: 0;
             transition: all 0.4s ease;
             z-index: 1000;
+            border: 1px solid rgba(255,255,255,0.15);
         }
 
         .toast.show {
@@ -296,39 +300,26 @@
             transform: translateX(-50%) translateY(0);
         }
 
-        /* Кнопка назад */
         .back-link {
             display: block;
             margin-top: 20px;
-            color: rgba(255,255,255,0.7);
+            color: rgba(255,255,255,0.5);
             text-decoration: none;
             font-size: 0.9em;
             transition: color 0.3s;
         }
 
-        .back-link:hover {
-            color: white;
-        }
+        .back-link:hover { color: white; }
 
-        /* Загрузка */
         .loading-screen {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-            transition: opacity 0.5s;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #12121a;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 1000; transition: opacity 0.6s;
         }
 
-        .loading-screen.hide {
-            opacity: 0;
-            pointer-events: none;
-        }
+        .loading-screen.hide { opacity: 0; pointer-events: none; }
 
         .loading-palette {
             font-size: 4em;
@@ -341,9 +332,9 @@
         }
 
         @media (max-width: 600px) {
-            body { padding: 20px 15px; }
+            body { padding: 25px 15px; }
             h1 { font-size: 1.8em; }
-            .color-sample { width: 150px; height: 150px; }
+            .color-sample { width: 160px; height: 160px; }
             .color-name { font-size: 2em; }
             .btn { min-width: 120px; font-size: 0.9em; padding: 14px 20px; }
         }
@@ -354,58 +345,49 @@
         <div class="loading-palette">🎨</div>
     </div>
 
-    <div class="bg-orbs" id="bgOrbs"></div>
-
     <div class="container">
         <h1>🎨 Цвет Дня</h1>
         <p class="subtitle">Позволь цвету говорить с тобой</p>
 
-        <!-- Карточка цвета -->
         <div class="color-card" id="colorCard">
             <div class="color-sample" id="colorSample"></div>
-            
             <div class="color-name" id="colorName">Загрузка...</div>
-            
             <div class="hex-container" id="hexContainer" onclick="copyHex()">
                 <span class="hex-code" id="hexCode">#------</span>
                 <span class="copy-icon">📋</span>
             </div>
-
             <div class="mood-emoji" id="moodEmoji">✨</div>
             <div class="mood-description" id="moodDescription">
                 Нажми кнопку, чтобы узнать свой цвет дня...
             </div>
+            <div class="shades" id="shades">
+                <div class="shade" id="shadeLight">СВЕТЛЫЙ<small id="shadeLightHex"></small></div>
+                <div class="shade" id="shadeMain">ОСНОВНОЙ<small id="shadeMainHex"></small></div>
+                <div class="shade" id="shadeDark">ГЛУБОКИЙ<small id="shadeDarkHex"></small></div>
+            </div>
         </div>
 
-        <!-- Кнопки управления -->
         <div class="controls">
-            <button class="btn btn-primary" onclick="generateColor()">
-                🎲 Новый цвет
-            </button>
-            <button class="btn" onclick="copyHex()">
-                📋 Копировать HEX
-            </button>
+            <button class="btn btn-primary" id="newColorBtn" onclick="generateColor()">🎲 Новый цвет</button>
+            <button class="btn" onclick="copyHex()">📋 Копировать HEX</button>
         </div>
 
-        <!-- История цветов -->
         <div class="history" id="historySection" style="display: none;">
-            <div class="history-title">Твоя палитра дня</div>
+            <div class="history-title">Твоя палитра</div>
             <div class="history-colors" id="historyColors"></div>
         </div>
 
         <a href="../index.html" class="back-link">← Вернуться к звёздочкам</a>
     </div>
 
-    <!-- Уведомление -->
     <div class="toast" id="toast">HEX скопирован! 🎉</div>
 
     <script>
-        // === БАЗА ЦВЕТОВ ===
         const colors = [
             { hex: '#FF6B6B', name: 'Коралловый закат', emoji: '🌅', mood: 'Тёплый и энергичный. Цвет страсти, радости и новых начинаний. Идеален для тех, кто готов к переменам.' },
             { hex: '#4ECDC4', name: 'Бирюза океана', emoji: '🌊', mood: 'Свежий и успокаивающий. Напоминает о глубине моря и ясности мысли. Помогает найти внутреннее равновесие.' },
             { hex: '#FFE66D', name: 'Солнечный луч', emoji: '☀️', mood: 'Яркий и оптимистичный. Цвет счастья, творчества и детского смеха. Заряжает энергией на весь день.' },
-            { hex: '#A8E6CF', name: 'Мятная свежесть', emoji: '🌿', mood: 'Лёгкий и обновляющий. Как первый весенний ветер. symbolзирует рост, надежду и новые возможности.' },
+            { hex: '#A8E6CF', name: 'Мятная свежесть', emoji: '🌿', mood: 'Лёгкий и обновляющий. Как первый весенний ветер. Символизирует рост, надежду и новые возможности.' },
             { hex: '#FF8B94', name: 'Розовый рассвет', emoji: '🌸', mood: 'Нежный и романтичный. Цвет мечтателей и поэтов. Напоминает о важности любить себя и мир вокруг.' },
             { hex: '#C7CEEA', name: 'Лавандовые сумерки', emoji: '💜', mood: 'Спокойный и задумчивый. Цвет медитации и глубоких размышлений. Помогает услышать свой внутренний голос.' },
             { hex: '#FFD93D', name: 'Золото осени', emoji: '🍂', mood: 'Тёплый и мудрый. Цвет урожая и благодарности. Напоминает ценить то, что имеешь.' },
@@ -418,166 +400,177 @@
             { hex: '#F7DC6F', name: 'Мимоза весной', emoji: '💛', mood: 'Радостный и лёгкий. Цвет праздника и хорошего настроения. Маленькое солнце в твоём дне.' },
             { hex: '#BB8FCE', name: 'Аметистовая ночь', emoji: '🌙', mood: 'Глубокий и интригующий. Цвет мудрости и духовности. Для вечерних размышлений.' },
             { hex: '#85C1E9', name: 'Ледяная свежесть', emoji: '❄️', mood: 'Чистый и ясный. Как зимнее утро. Помогает увидеть ситуацию без иллюзий.' },
-            { hex: '#F1948A', name: 'Тёплый коралл', emoji: '🪸', mood: 'Дружелюбный и открытый. Цвет гостеприимства и сердечности. Обнимает взглядом.' },
             { hex: '#82E0AA', name: 'Изумрудный лес', emoji: '🌲', mood: 'Благородный и спокойный. Цвет природы и гармонии. Возвращает к истокам.' },
             { hex: '#F0B27A', name: 'Карамельный ирис', emoji: '🍮', mood: 'Сладкий и ностальгический. Напоминает о детстве и простых радостях жизни.' },
             { hex: '#AED6F1', name: 'Хрустальное утро', emoji: '💎', mood: 'Прозрачный и чистый. Как первый снег. Символ новых начинаний и чистого листа.' },
             { hex: '#D7BDE2', name: 'Пыльная роза', emoji: '🥀', mood: 'Винтажный и элегантный. Цвет старых фотографий и тёплых воспоминаний.' },
             { hex: '#A3E4D7', name: 'Тиффани', emoji: '💍', mood: 'Изысканный и утончённый. Цвет особых моментов и маленьких роскошей.' },
             { hex: '#FAD7A0', name: 'Ванильное небо', emoji: '🌤️', mood: 'Мягкий и умиротворяющий. Как тёплый плед в холодный день. Утешает и согревает.' },
-            { hex: '#F1948A', name: 'Закат в пустыне', emoji: '🏜️', mood: 'Драматичный и величественный. Напоминает о красоте мира и его бесконечности.' },
             { hex: '#7FB3D5', name: 'Стальной океан', emoji: '⚓', mood: 'Надёжный и сильный. Цвет уверенности в себе. Для тех, кто идёт своим путём.' },
             { hex: '#F4D03F', name: 'Подсолнух', emoji: '🌻', mood: 'Верный и радостный. Всегда поворачивается к свету. Символ оптимизма и преданности.' },
             { hex: '#AF7AC5', name: 'Фиалковый туман', emoji: '🌫️', mood: 'Загадочный и поэтичный. Цвет утренних грёз и недосказанности.' },
             { hex: '#5DADE2', name: 'Эгейское море', emoji: '⛵', mood: 'Приключенческий и свободный. Зовёт в путешествие и обещает открытия.' },
             { hex: '#58D68D', name: 'Лайм и мята', emoji: '🍋', mood: 'Бодрящий и дерзкий. Для тех, кто любит жизнь во всех её проявлениях.' },
-            { hex: '#EC7063', name: 'Спелая вишня', emoji: '🍒', mood: 'Насыщенный и чувственный. Цвет зрелости и полноты жизни.' }
+            { hex: '#EC7063', name: 'Спелая вишня', emoji: '🍒', mood: 'Насыщенный и чувственный. Цвет зрелости и полноты жизни.' },
+            { hex: '#E74C3C', name: 'Пламя', emoji: '🔥', mood: 'Мощный и решительный. Цвет действия и смелости. Зажигает внутри огонь.' },
+            { hex: '#9B59B6', name: 'Королевский пурпур', emoji: '👑', mood: 'Величественный и глубокий. Цвет мудрости и творчества. Для тех, кто видит мир шире.' }
         ];
 
         let currentColor = null;
         let colorHistory = [];
 
-        // === ГЕНЕРАЦИЯ ФОНОВЫХ КРУГОВ ===
-        function createBgOrbs() {
-            const container = document.getElementById('bgOrbs');
-            for (let i = 0; i < 6; i++) {
-                const orb = document.createElement('div');
-                orb.className = 'orb';
-                const size = Math.random() * 300 + 150;
-                orb.style.width = size + 'px';
-                orb.style.height = size + 'px';
-                orb.style.left = Math.random() * 100 + '%';
-                orb.style.top = Math.random() * 100 + '%';
-                orb.style.animationDuration = (Math.random() * 15 + 15) + 's';
-                orb.style.animationDelay = Math.random() * 10 + 's';
-                container.appendChild(orb);
-            }
+        // === УТИЛИТЫ РАБОТЫ С ЦВЕТОМ ===
+        function hexToRgb(hex) {
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
+            return { r, g, b };
+        }
+
+        function rgbToHex(r, g, b) {
+            const toHex = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+            return `#${toHex(r)}${toHex(g)}${toHex(b)}`.toUpperCase();
+        }
+
+        // Смешивание цвета с белым (lighten) или чёрным (darken)
+        function mixColor(hex, target, amount) {
+            const c1 = hexToRgb(hex);
+            const c2 = hexToRgb(target);
+            return rgbToHex(
+                c1.r + (c2.r - c1.r) * amount,
+                c1.g + (c2.g - c1.g) * amount,
+                c1.b + (c2.b - c1.b) * amount
+            );
+        }
+
+        // Читаемость текста на цвете (белый или чёрный)
+        function textColorFor(hex) {
+            const { r, g, b } = hexToRgb(hex);
+            const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+            return luminance > 0.6 ? '#12121a' : '#ffffff';
         }
 
         // === ГЕНЕРАЦИЯ ЦВЕТА ===
         function generateColor() {
-            // Выбираем случайный цвет, отличающийся от текущего
             let newColor;
             do {
                 newColor = colors[Math.floor(Math.random() * colors.length)];
             } while (newColor === currentColor && colors.length > 1);
-            
             currentColor = newColor;
-            
-            // Анимация исчезновения
-            const card = document.getElementById('colorCard');
-            card.style.animation = 'none';
-            void card.offsetWidth;
-            card.style.animation = 'cardAppear 0.8s ease forwards';
-            
-            // Обновляем фон страницы
-            updateBackground(newColor.hex);
-            
-            // Обновляем карточку
-            document.getElementById('colorSample').style.background = newColor.hex;
-            document.getElementById('colorName').textContent = newColor.name;
-            document.getElementById('hexCode').textContent = newColor.hex;
-            document.getElementById('moodEmoji').textContent = newColor.emoji;
-            document.getElementById('moodDescription').textContent = newColor.mood;
-            
-            // Добавляем в историю
+            applyColor(newColor);
             addToHistory(newColor);
         }
 
-        // === ОБНОВЛЕНИЕ ФОНА ===
-        function updateBackground(hex) {
-            // Создаём градиент на основе выбранного цвета
-            const r = parseInt(hex.slice(1, 3), 16);
-            const g = parseInt(hex.slice(3, 5), 16);
-            const b = parseInt(hex.slice(5, 7), 16);
-            
-            // Затемняем для градиента
-            const darker = `rgb(${Math.floor(r * 0.6)}, ${Math.floor(g * 0.6)}, ${Math.floor(b * 0.6)})`;
-            const lighter = `rgb(${Math.floor(r * 0.8)}, ${Math.floor(g * 0.8)}, ${Math.floor(b * 0.8)})`;
-            
-            document.body.style.background = `linear-gradient(135deg, ${darker} 0%, ${lighter} 50%, ${hex} 100%)`;
+        // === ПРИМЕНЕНИЕ ЦВЕТА К ИНТЕРФЕЙСУ ===
+        function applyColor(color) {
+            const hex = color.hex;
+            const rgb = hexToRgb(hex);
+
+            // Тёмный фон с лёгким подтоном цвета (цвет «горит» на тёмном)
+            const bgDark = `rgb(${Math.floor(rgb.r * 0.12)}, ${Math.floor(rgb.g * 0.12)}, ${Math.floor(rgb.b * 0.14)})`;
+            const bgMid = `rgb(${Math.floor(rgb.r * 0.22)}, ${Math.floor(rgb.g * 0.22)}, ${Math.floor(rgb.b * 0.28)})`;
+            document.body.style.background = `radial-gradient(circle at 50% 20%, ${bgMid} 0%, ${bgDark} 100%)`;
+
+            // Карточка: рамка в цвет
+            const card = document.getElementById('colorCard');
+            card.style.borderColor = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.4)`;
+            card.style.boxShadow = `0 25px 70px rgba(0,0,0,0.5), 0 0 40px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.15)`;
+
+            // Шар цвета с мощным свечением
+            const sample = document.getElementById('colorSample');
+            sample.style.background = `radial-gradient(circle at 35% 30%, ${mixColor(hex, '#FFFFFF', 0.25)}, ${hex} 60%, ${mixColor(hex, '#000000', 0.2)})`;
+            sample.style.boxShadow = `0 0 60px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.6), 0 0 120px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.3), inset 0 -15px 35px rgba(0,0,0,0.25)`;
+
+            // Название цвета окрашено в сам цвет
+            const nameEl = document.getElementById('colorName');
+            nameEl.textContent = color.name;
+            nameEl.style.color = mixColor(hex, '#FFFFFF', 0.3);
+
+            // HEX на плашке цвета
+            const hexContainer = document.getElementById('hexContainer');
+            hexContainer.style.background = hex;
+            document.getElementById('hexCode').textContent = hex;
+            document.getElementById('hexCode').style.color = textColorFor(hex);
+            document.querySelector('.copy-icon').style.filter = textColorFor(hex) === '#12121a' ? 'none' : 'brightness(0) invert(1)';
+
+            // Описание
+            document.getElementById('moodEmoji').textContent = color.emoji;
+            const desc = document.getElementById('moodDescription');
+            desc.textContent = color.mood;
+            desc.style.borderLeftColor = hex;
+
+            // Оттенки
+            const light = mixColor(hex, '#FFFFFF', 0.45);
+            const dark = mixColor(hex, '#000000', 0.4);
+            const shadeLight = document.getElementById('shadeLight');
+            const shadeMain = document.getElementById('shadeMain');
+            const shadeDark = document.getElementById('shadeDark');
+            shadeLight.style.background = light;
+            shadeLight.style.color = textColorFor(light);
+            document.getElementById('shadeLightHex').textContent = light;
+            shadeMain.style.background = hex;
+            shadeMain.style.color = textColorFor(hex);
+            document.getElementById('shadeMainHex').textContent = hex;
+            shadeDark.style.background = dark;
+            shadeDark.style.color = textColorFor(dark);
+            document.getElementById('shadeDarkHex').textContent = dark;
+
+            // Кнопка «Новый цвет» в текущем цвете
+            const btn = document.getElementById('newColorBtn');
+            btn.style.background = hex;
+            btn.style.color = textColorFor(hex);
         }
 
-        // === ДОБАВЛЕНИЕ В ИСТОРИЮ ===
+        // === ИСТОРИЯ ===
         function addToHistory(color) {
-            // Не добавляем дубликаты подряд
-            if (colorHistory.length > 0 && colorHistory[colorHistory.length - 1].hex === color.hex) {
-                return;
-            }
-            
+            if (colorHistory.length > 0 && colorHistory[colorHistory.length - 1].hex === color.hex) return;
             colorHistory.push(color);
-            if (colorHistory.length > 8) {
-                colorHistory.shift(); // Храним только последние 8
-            }
-            
+            if (colorHistory.length > 8) colorHistory.shift();
             renderHistory();
         }
 
-        // === ОТРИСОВКА ИСТОРИИ ===
         function renderHistory() {
             const section = document.getElementById('historySection');
             const container = document.getElementById('historyColors');
-            
-            if (colorHistory.length === 0) {
-                section.style.display = 'none';
-                return;
-            }
-            
+            if (colorHistory.length === 0) { section.style.display = 'none'; return; }
             section.style.display = 'block';
             container.innerHTML = '';
-            
-            colorHistory.forEach((color, index) => {
+            colorHistory.forEach(color => {
                 const el = document.createElement('div');
                 el.className = 'history-color';
                 el.style.background = color.hex;
+                el.style.boxShadow = `0 0 15px ${color.hex}`;
                 el.title = color.name;
-                el.onclick = () => {
-                    currentColor = color;
-                    document.getElementById('colorSample').style.background = color.hex;
-                    document.getElementById('colorName').textContent = color.name;
-                    document.getElementById('hexCode').textContent = color.hex;
-                    document.getElementById('moodEmoji').textContent = color.emoji;
-                    document.getElementById('moodDescription').textContent = color.mood;
-                    updateBackground(color.hex);
-                };
+                el.onclick = () => { currentColor = color; applyColor(color); };
                 container.appendChild(el);
             });
         }
 
-        // === КОПИРОВАНИЕ HEX ===
+        // === КОПИРОВАНИЕ ===
         function copyHex() {
             if (!currentColor) return;
-            
             navigator.clipboard.writeText(currentColor.hex).then(() => {
                 showToast(`Скопировано: ${currentColor.hex} 🎉`);
             }).catch(() => {
-                // Fallback для старых браузеров
-                const textArea = document.createElement('textarea');
-                textArea.value = currentColor.hex;
-                document.body.appendChild(textArea);
-                textArea.select();
+                const ta = document.createElement('textarea');
+                ta.value = currentColor.hex;
+                document.body.appendChild(ta);
+                ta.select();
                 document.execCommand('copy');
-                document.body.removeChild(textArea);
+                document.body.removeChild(ta);
                 showToast(`Скопировано: ${currentColor.hex} 🎉`);
             });
         }
 
-        // === ПОКАЗ УВЕДОМЛЕНИЯ ===
         function showToast(message) {
             const toast = document.getElementById('toast');
             toast.textContent = message;
             toast.classList.add('show');
-            
-            setTimeout(() => {
-                toast.classList.remove('show');
-            }, 2500);
+            setTimeout(() => toast.classList.remove('show'), 2500);
         }
 
         // === ИНИЦИАЛИЗАЦИЯ ===
         window.addEventListener('DOMContentLoaded', () => {
-            createBgOrbs();
-            
-            // Генерируем первый цвет при загрузке
             setTimeout(() => {
                 generateColor();
                 document.getElementById('loadingScreen').classList.add('hide');
