@@ -23,7 +23,6 @@
             position: relative;
             color: white;
             transition: background 1.2s ease;
-            /* Тёмный фон по умолчанию */
             background: #12121a;
         }
 
@@ -45,12 +44,20 @@
         .subtitle {
             font-size: 1em;
             opacity: 0.6;
-            margin-bottom: 30px;
+            margin-bottom: 10px;
             font-weight: 400;
             font-style: italic;
         }
 
-        /* Главная карточка — тёмное стекло */
+        /* Дата дня */
+        .date-display {
+            font-size: 0.95em;
+            opacity: 0.7;
+            margin-bottom: 25px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
         .color-card {
             background: rgba(20, 20, 30, 0.75);
             backdrop-filter: blur(25px);
@@ -70,7 +77,6 @@
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
-        /* Образец цвета — сочный светящийся шар */
         .color-sample {
             width: 200px;
             height: 200px;
@@ -110,7 +116,6 @@
             filter: blur(6px);
         }
 
-        /* Название цвета */
         .color-name {
             font-family: 'Cormorant Garamond', serif;
             font-size: 2.6em;
@@ -121,7 +126,6 @@
             transition: color 0.8s ease;
         }
 
-        /* HEX на плашке цвета */
         .hex-container {
             display: inline-flex;
             align-items: center;
@@ -147,7 +151,6 @@
 
         .copy-icon { font-size: 1.1em; }
 
-        /* Описание настроения */
         .mood-emoji { font-size: 2.2em; margin-bottom: 12px; }
 
         .mood-description {
@@ -163,7 +166,6 @@
             transition: border-color 0.8s ease;
         }
 
-        /* Блок оттенков */
         .shades {
             display: flex;
             gap: 12px;
@@ -196,7 +198,6 @@
             font-size: 0.85em;
         }
 
-        /* Кнопки */
         .controls {
             display: flex;
             gap: 12px;
@@ -238,7 +239,23 @@
             box-shadow: 0 12px 35px rgba(0,0,0,0.4);
         }
 
-        /* История */
+        .info-box {
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+            line-height: 1.5;
+            color: rgba(255,255,255,0.7);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .info-box strong {
+            color: white;
+            display: block;
+            margin-bottom: 5px;
+        }
+
         .history {
             background: rgba(20, 20, 30, 0.6);
             backdrop-filter: blur(15px);
@@ -277,7 +294,6 @@
             border-color: white;
         }
 
-        /* Toast */
         .toast {
             position: fixed;
             bottom: 30px;
@@ -348,6 +364,7 @@
     <div class="container">
         <h1>🎨 Цвет Дня</h1>
         <p class="subtitle">Позволь цвету говорить с тобой</p>
+        <div class="date-display" id="dateDisplay">Загрузка...</div>
 
         <div class="color-card" id="colorCard">
             <div class="color-sample" id="colorSample"></div>
@@ -368,12 +385,17 @@
         </div>
 
         <div class="controls">
-            <button class="btn btn-primary" id="newColorBtn" onclick="generateColor()">🎲 Новый цвет</button>
-            <button class="btn" onclick="copyHex()">📋 Копировать HEX</button>
+            <button class="btn btn-primary" id="copyBtn" onclick="copyHex()">📋 Копировать HEX</button>
+            <button class="btn" onclick="previewTomorrow()">🌅 Цвет завтра</button>
+        </div>
+
+        <div class="info-box">
+            <strong>💡 Как это работает?</strong>
+            Цвет выбирается один раз в день и остаётся с тобой до полуночи. Обнови страницу хоть 100 раз — цвет не изменится. Новый цвет придёт с новым днём!
         </div>
 
         <div class="history" id="historySection" style="display: none;">
-            <div class="history-title">Твоя палитра</div>
+            <div class="history-title">Твоя палитра недели</div>
             <div class="history-colors" id="historyColors"></div>
         </div>
 
@@ -549,7 +571,6 @@
             return `#${toHex(r)}${toHex(g)}${toHex(b)}`.toUpperCase();
         }
 
-        // Смешивание цвета с белым (lighten) или чёрным (darken)
         function mixColor(hex, target, amount) {
             const c1 = hexToRgb(hex);
             const c2 = hexToRgb(target);
@@ -560,63 +581,144 @@
             );
         }
 
-        // Читаемость текста на цвете (белый или чёрный)
         function textColorFor(hex) {
             const { r, g, b } = hexToRgb(hex);
             const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
             return luminance > 0.6 ? '#12121a' : '#ffffff';
         }
 
-        // === ГЕНЕРАЦИЯ ЦВЕТА ===
-        function generateColor() {
-            let newColor;
-            do {
-                newColor = colors[Math.floor(Math.random() * colors.length)];
-            } while (newColor === currentColor && colors.length > 1);
-            currentColor = newColor;
-            applyColor(newColor);
-            addToHistory(newColor);
+        // === ПОЛУЧЕНИЕ ДАТЫ В ФОРМАТЕ YYYY-MM-DD ===
+        function getTodayString() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function getTomorrowString() {
+            const now = new Date();
+            now.setDate(now.getDate() + 1);
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // === ФОРМАТИРОВАНИЕ ДАТЫ ДЛЯ ОТОБРАЖЕНИЯ ===
+        function formatDateDisplay(dateStr) {
+            const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 
+                           'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+            const parts = dateStr.split('-');
+            const day = parseInt(parts[2]);
+            const month = months[parseInt(parts[1]) - 1];
+            return `${day} ${month}`;
+        }
+
+        // === ДЕТЕРМИНИРОВАННЫЙ ВЫБОР ЦВЕТА ПО ДАТЕ ===
+        function getColorForDate(dateStr) {
+            // Создаём хэш из строки даты
+            let hash = 0;
+            for (let i = 0; i < dateStr.length; i++) {
+                const char = dateStr.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash; // Преобразуем в 32-битное целое
+            }
+            
+            // Используем абсолютное значение хэша по модулю длины массива
+            const index = Math.abs(hash) % colors.length;
+            return colors[index];
+        }
+
+        // === ЗАГРУЗКА ИСТОРИИ ИЗ LOCALSTORAGE ===
+        function loadHistory() {
+            const saved = localStorage.getItem('colorHistory');
+            if (saved) {
+                try {
+                    colorHistory = JSON.parse(saved);
+                } catch (e) {
+                    colorHistory = [];
+                }
+            }
+        }
+
+        // === СОХРАНЕНИЕ ИСТОРИИ ===
+        function saveHistory() {
+            localStorage.setItem('colorHistory', JSON.stringify(colorHistory));
+        }
+
+        // === ГЕНЕРАЦИЯ/ЗАГРУЗКА ЦВЕТА ДНЯ ===
+        function getDailyColor() {
+            const today = getTodayString();
+            const savedDate = localStorage.getItem('colorOfTheDay');
+            const savedColor = localStorage.getItem('colorOfTheDayData');
+            
+            // Если сохранённый цвет для сегодняшней даты — используем его
+            if (savedDate === today && savedColor) {
+                try {
+                    return JSON.parse(savedColor);
+                } catch (e) {
+                    // Если данные повреждены — генерируем новый
+                }
+            }
+            
+            // Иначе генерируем новый цвет на основе даты
+            const newColor = getColorForDate(today);
+            
+            // Сохраняем
+            localStorage.setItem('colorOfTheDay', today);
+            localStorage.setItem('colorOfTheDayData', JSON.stringify(newColor));
+            
+            // Добавляем в историю
+            addToHistory(newColor, today);
+            
+            return newColor;
+        }
+
+        // === ДОБАВЛЕНИЕ В ИСТОРИЮ ===
+        function addToHistory(color, date) {
+            // Проверяем, нет ли уже этого цвета в истории
+            const exists = colorHistory.find(item => item.date === date);
+            if (!exists) {
+                colorHistory.unshift({ color, date }); // Добавляем в начало
+                if (colorHistory.length > 7) colorHistory.pop(); // Храним 7 дней
+                saveHistory();
+            }
         }
 
         // === ПРИМЕНЕНИЕ ЦВЕТА К ИНТЕРФЕЙСУ ===
         function applyColor(color) {
+            currentColor = color;
             const hex = color.hex;
             const rgb = hexToRgb(hex);
 
-            // Тёмный фон с лёгким подтоном цвета (цвет «горит» на тёмном)
             const bgDark = `rgb(${Math.floor(rgb.r * 0.12)}, ${Math.floor(rgb.g * 0.12)}, ${Math.floor(rgb.b * 0.14)})`;
             const bgMid = `rgb(${Math.floor(rgb.r * 0.22)}, ${Math.floor(rgb.g * 0.22)}, ${Math.floor(rgb.b * 0.28)})`;
             document.body.style.background = `radial-gradient(circle at 50% 20%, ${bgMid} 0%, ${bgDark} 100%)`;
 
-            // Карточка: рамка в цвет
             const card = document.getElementById('colorCard');
             card.style.borderColor = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.4)`;
             card.style.boxShadow = `0 25px 70px rgba(0,0,0,0.5), 0 0 40px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.15)`;
 
-            // Шар цвета с мощным свечением
             const sample = document.getElementById('colorSample');
             sample.style.background = `radial-gradient(circle at 35% 30%, ${mixColor(hex, '#FFFFFF', 0.25)}, ${hex} 60%, ${mixColor(hex, '#000000', 0.2)})`;
             sample.style.boxShadow = `0 0 60px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.6), 0 0 120px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.3), inset 0 -15px 35px rgba(0,0,0,0.25)`;
 
-            // Название цвета окрашено в сам цвет
             const nameEl = document.getElementById('colorName');
             nameEl.textContent = color.name;
             nameEl.style.color = mixColor(hex, '#FFFFFF', 0.3);
 
-            // HEX на плашке цвета
             const hexContainer = document.getElementById('hexContainer');
             hexContainer.style.background = hex;
             document.getElementById('hexCode').textContent = hex;
             document.getElementById('hexCode').style.color = textColorFor(hex);
             document.querySelector('.copy-icon').style.filter = textColorFor(hex) === '#12121a' ? 'none' : 'brightness(0) invert(1)';
 
-            // Описание
             document.getElementById('moodEmoji').textContent = color.emoji;
             const desc = document.getElementById('moodDescription');
             desc.textContent = color.mood;
             desc.style.borderLeftColor = hex;
 
-            // Оттенки
             const light = mixColor(hex, '#FFFFFF', 0.45);
             const dark = mixColor(hex, '#000000', 0.4);
             const shadeLight = document.getElementById('shadeLight');
@@ -632,33 +734,46 @@
             shadeDark.style.color = textColorFor(dark);
             document.getElementById('shadeDarkHex').textContent = dark;
 
-            // Кнопка «Новый цвет» в текущем цвете
-            const btn = document.getElementById('newColorBtn');
+            const btn = document.getElementById('copyBtn');
             btn.style.background = hex;
             btn.style.color = textColorFor(hex);
         }
 
-        // === ИСТОРИЯ ===
-        function addToHistory(color) {
-            if (colorHistory.length > 0 && colorHistory[colorHistory.length - 1].hex === color.hex) return;
-            colorHistory.push(color);
-            if (colorHistory.length > 8) colorHistory.shift();
-            renderHistory();
+        // === ПРЕДПРОСМОТР ЗАВТРАШНЕГО ЦВЕТА ===
+        function previewTomorrow() {
+            const tomorrow = getTomorrowString();
+            const tomorrowColor = getColorForDate(tomorrow);
+            
+            // Показываем уведомление
+            showToast(`🌅 Завтра: ${tomorrowColor.name} ${tomorrowColor.emoji}`);
+            
+            // Можно временно показать цвет завтра (опционально)
+            // applyColor(tomorrowColor);
         }
 
+        // === ОТРИСОВКА ИСТОРИИ ===
         function renderHistory() {
             const section = document.getElementById('historySection');
             const container = document.getElementById('historyColors');
-            if (colorHistory.length === 0) { section.style.display = 'none'; return; }
+            
+            if (colorHistory.length === 0) {
+                section.style.display = 'none';
+                return;
+            }
+            
             section.style.display = 'block';
             container.innerHTML = '';
-            colorHistory.forEach(color => {
+            
+            colorHistory.forEach(item => {
                 const el = document.createElement('div');
                 el.className = 'history-color';
-                el.style.background = color.hex;
-                el.style.boxShadow = `0 0 15px ${color.hex}`;
-                el.title = color.name;
-                el.onclick = () => { currentColor = color; applyColor(color); };
+                el.style.background = item.color.hex;
+                el.style.boxShadow = `0 0 15px ${item.color.hex}`;
+                el.title = `${item.color.name} (${formatDateDisplay(item.date)})`;
+                el.onclick = () => {
+                    applyColor(item.color);
+                    document.getElementById('dateDisplay').textContent = formatDateDisplay(item.date);
+                };
                 container.appendChild(el);
             });
         }
@@ -688,8 +803,16 @@
 
         // === ИНИЦИАЛИЗАЦИЯ ===
         window.addEventListener('DOMContentLoaded', () => {
+            loadHistory();
+            
             setTimeout(() => {
-                generateColor();
+                const todayColor = getDailyColor();
+                applyColor(todayColor);
+                renderHistory();
+                
+                // Показываем дату
+                document.getElementById('dateDisplay').textContent = formatDateDisplay(getTodayString());
+                
                 document.getElementById('loadingScreen').classList.add('hide');
             }, 1000);
         });
