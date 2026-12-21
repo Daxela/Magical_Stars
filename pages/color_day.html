@@ -566,14 +566,13 @@
             const today = getTodayString();
             const savedDate = localStorage.getItem('colorOfTheDay');
             const savedColor = localStorage.getItem('colorOfTheDayData');
-            
+        
             if (savedDate === today && savedColor) {
-                try {
-                    return JSON.parse(savedColor);
-                } catch (e) {}
+                try { return JSON.parse(savedColor); } catch (e) {}
             }
-            
-            const newColor = getColorForDate(today);
+        
+            // Настоящая случайность, но цвет фиксируется на день
+            const newColor = colors[Math.floor(Math.random() * colors.length)];
             localStorage.setItem('colorOfTheDay', today);
             localStorage.setItem('colorOfTheDayData', JSON.stringify(newColor));
             addToHistory(newColor, today);
