@@ -74,7 +74,6 @@
             font-weight: 400;
         }
 
-        /* === КНОПКА ПОМОЩИ === */
         .help-top-btn {
             display: inline-flex;
             align-items: center;
@@ -129,7 +128,6 @@
             gap: 10px;
         }
 
-        /* === ВВОД ПОРЦИЙ === */
         .portions-control {
             display: flex;
             align-items: center;
@@ -190,7 +188,6 @@
             transform: scale(1.1);
         }
 
-        /* === ДОБАВЛЕНИЕ ИНГРЕДИЕНТА === */
         .ingredient-input-group {
             display: flex;
             gap: 10px;
@@ -243,7 +240,6 @@
             box-shadow: 0 5px 20px rgba(255, 165, 0, 0.5);
         }
 
-        /* === СПИСОК ИНГРЕДИЕНТОВ === */
         .ingredients-list {
             display: flex;
             flex-direction: column;
@@ -296,7 +292,6 @@
             transform: scale(1.1);
         }
 
-        /* === ПЕРЕСЧИТАННЫЙ РЕЦЕПТ === */
         .scaled-recipe {
             background: linear-gradient(135deg, rgba(255, 165, 0, 0.1), rgba(255, 140, 0, 0.1));
             border: 2px solid rgba(255, 165, 0, 0.4);
@@ -312,7 +307,6 @@
             font-size: 1.1em;
         }
 
-        /* === КНОПКИ ДЕЙСТВИЙ === */
         .action-buttons {
             display: flex;
             gap: 15px;
@@ -351,7 +345,6 @@
             background: rgba(255, 255, 255, 0.2);
         }
 
-        /* === МОДАЛЬНОЕ ОКНО ПОМОЩИ === */
         .help-modal {
             position: fixed;
             top: 0;
@@ -552,13 +545,11 @@
         <h1>🍳 Масштабирование Рецептов</h1>
         <p class="subtitle">Пересчитай ингредиенты на любое количество порций</p>
 
-        <!-- КНОПКА ПОМОЩИ -->
         <button class="help-top-btn" onclick="openHelp()">
             <span class="help-icon">❓</span>
             <span>Как пользоваться?</span>
         </button>
 
-        <!-- Базовый рецепт -->
         <div class="section">
             <div class="section-title">
                 <span>📝</span>
@@ -586,7 +577,6 @@
             <div class="ingredients-list" id="baseIngredients"></div>
         </div>
 
-        <!-- Новое количество порций -->
         <div class="section">
             <div class="section-title">
                 <span>🎯</span>
@@ -605,7 +595,6 @@
             </div>
         </div>
 
-        <!-- Пересчитанный рецепт -->
         <div class="section scaled-recipe" id="scaledSection">
             <div class="section-title">
                 <span>✨</span>
@@ -617,13 +606,11 @@
             <div class="ingredients-list" id="scaledIngredients"></div>
         </div>
 
-        <!-- Кнопки действий -->
         <div class="action-buttons">
             <button class="btn-action btn-example" onclick="loadExample()">📋 Загрузить пример</button>
             <button class="btn-action btn-reset" onclick="resetAll()">🔄 Сбросить</button>
         </div>
 
-        <!-- Модальное окно помощи -->
         <div class="help-modal" id="helpModal" onclick="closeHelpOutside(event)">
             <div class="help-modal-content" onclick="event.stopPropagation()">
                 <div class="help-modal-header">
@@ -709,7 +696,6 @@
     <script>
         let ingredients = [];
 
-        // === ГЕНЕРАЦИЯ ФОНОВЫХ ЧАСТИЦ ===
         function createParticles() {
             const container = document.getElementById('bgParticles');
             for (let i = 0; i < 30; i++) {
@@ -722,7 +708,6 @@
             }
         }
 
-        // === ИЗМЕНЕНИЕ БАЗОВЫХ ПОРЦИЙ ===
         function changeBasePortions(delta) {
             const input = document.getElementById('basePortions');
             let value = parseInt(input.value) + delta;
@@ -732,7 +717,6 @@
             recalculate();
         }
 
-        // === ИЗМЕНЕНИЕ НОВЫХ ПОРЦИЙ ===
         function changeNewPortions(delta) {
             const input = document.getElementById('newPortions');
             let value = parseInt(input.value) + delta;
@@ -742,7 +726,6 @@
             recalculate();
         }
 
-        // === ДОБАВЛЕНИЕ ИНГРЕДИЕНТА ===
         function addIngredient() {
             const nameInput = document.getElementById('ingredientName');
             const amountInput = document.getElementById('ingredientAmount');
@@ -776,14 +759,12 @@
             recalculate();
         }
 
-        // === УДАЛЕНИЕ ИНГРЕДИЕНТА ===
         function removeIngredient(index) {
             ingredients.splice(index, 1);
             renderIngredients();
             recalculate();
         }
 
-        // === ОТРИСОВКА ИНГРЕДИЕНТОВ ===
         function renderIngredients() {
             const container = document.getElementById('baseIngredients');
             container.innerHTML = '';
@@ -800,24 +781,27 @@
             });
         }
 
-        // === ФОРМАТИРОВАНИЕ КОЛИЧЕСТВА ===
+        // === ИСПРАВЛЕННАЯ ФУНКЦИЯ ФОРМАТИРОВАНИЯ ===
         function formatAmount(amount) {
-            // Округляем до 2 знаков после запятой
+            // Округляем до 2 знаков после запятой (избегаем проблем JS-арифметики)
             const rounded = Math.round(amount * 100) / 100;
-            // Убираем лишние нули
-            return rounded.toString().replace(/\.?0+$/, '');
+            
+            // Если целое число — возвращаем как есть (без всяких замен!)
+            if (Number.isInteger(rounded)) {
+                return rounded.toString();
+            }
+            
+            // Для дробных — форматируем с 2 знаками и убираем trailing zeros
+            return rounded.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
         }
 
-        // === ПЕРЕСЧЁТ ===
         function recalculate() {
             const basePortions = parseInt(document.getElementById('basePortions').value) || 1;
             const newPortions = parseInt(document.getElementById('newPortions').value) || 1;
             const scaleFactor = newPortions / basePortions;
 
-            // Обновляем коэффициент
             document.getElementById('scaleFactor').textContent = `Масштаб: ×${scaleFactor.toFixed(1)}`;
 
-            // Пересчитываем ингредиенты
             const scaledContainer = document.getElementById('scaledIngredients');
             scaledContainer.innerHTML = '';
 
@@ -839,7 +823,6 @@
             });
         }
 
-        // === ЗАГРУЗКА ПРИМЕРА ===
         function loadExample() {
             ingredients = [
                 { name: 'Мука', amount: 200, unit: 'г' },
@@ -855,7 +838,6 @@
             recalculate();
         }
 
-        // === СБРОС ===
         function resetAll() {
             if (confirm('Точно сбросить все данные?')) {
                 ingredients = [];
@@ -866,7 +848,6 @@
             }
         }
 
-        // === МОДАЛЬНОЕ ОКНО ПОМОЩИ ===
         function openHelp() {
             document.getElementById('helpModal').classList.add('show');
             document.body.style.overflow = 'hidden';
@@ -887,7 +868,6 @@
             if (e.key === 'Escape') closeHelp();
         });
 
-        // Обработка Enter в полях ввода
         document.getElementById('ingredientName').addEventListener('keypress', function(e) {
             if (e.key === 'Enter') addIngredient();
         });
@@ -900,7 +880,6 @@
             if (e.key === 'Enter') addIngredient();
         });
 
-        // === ИНИЦИАЛИЗАЦИЯ ===
         window.addEventListener('DOMContentLoaded', () => {
             createParticles();
             recalculate();
