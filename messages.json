@@ -32,7 +32,7 @@
   "501": {
     "type": "interactive",
     "text": "🎮 Нажми кнопку ниже для сюрприза!",
-    "link": "pages/mandala_generator.html"
+    "link": "pages/fraction_visualizer.html"
   },
   "502": {
     "type": "interactive",
