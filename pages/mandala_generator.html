@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎨 Генератор мандал</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body {
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+            position: relative;
+            color: #2c3e50;
+            background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 50%, #f6d365 100%);
+        }
+
+        .bg-pattern {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.08;
+            background-image: 
+                radial-gradient(circle at 20% 30%, #fff 0%, transparent 2%),
+                radial-gradient(circle at 70% 60%, #fff 0%, transparent 2%),
+                radial-gradient(circle at 40% 80%, #fff 0%, transparent 2%),
+                radial-gradient(circle at 85% 20%, #fff 0%, transparent 2%);
+            background-size: 100px 100px;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 2.4em;
+            margin-bottom: 10px;
+            font-weight: 900;
+            text-align: center;
+            color: white;
+            text-shadow: 0 2px 20px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            text-align: center;
+            opacity: 0.95;
+            margin-bottom: 30px;
+            color: white;
+            font-weight: 400;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .main-layout { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 25px;
+            border: 1px solid rgba(255,255,255,0.6);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .panel-title {
+            font-size: 1.1em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #6b5b95;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-section {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(107, 91, 149, 0.15);
+        }
+
+        .panel-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .symmetry-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .symmetry-btn {
+            padding: 12px;
+            background: rgba(161, 140, 209, 0.15);
+            border: 2px solid rgba(161, 140, 209, 0.3);
+            border-radius: 12px;
+            color: #6b5b95;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            text-align: center;
+        }
+
+        .symmetry-btn:hover {
+            background: rgba(161, 140, 209, 0.25);
+        }
+
+        .symmetry-btn.active {
+            background: linear-gradient(135deg, #a18cd1, #fbc2eb);
+            color: white;
+            border-color: white;
+            box-shadow: 0 5px 15px rgba(161, 140, 209, 0.4);
+        }
+
+        .symmetry-btn .num {
+            font-size: 1.4em;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .symmetry-btn .label {
+            font-size: 0.75em;
+            font-weight: 600;
+        }
+
+        .palette-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .palette-btn {
+            padding: 10px;
+            border-radius: 12px;
+            border: 2px solid rgba(107, 91, 149, 0.2);
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            background: white;
+        }
+
+        .palette-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .palette-btn.active {
+            border-color: #6b5b95;
+            box-shadow: 0 0 0 3px rgba(107, 91, 149, 0.2);
+        }
+
+        .palette-colors {
+            display: flex;
+            height: 20px;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .palette-colors div {
+            flex: 1;
+        }
+
+        .palette-name {
+            font-size: 0.8em;
+            font-weight: 700;
+            color: #6b5b95;
+            text-align: center;
+        }
+
+        .color-picker-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .color-picker-wrap input[type="color"] {
+            width: 50px;
+            height: 40px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            background: none;
+        }
+
+        .color-picker-wrap label {
+            font-size: 0.85em;
+            color: #6b5b95;
+            font-weight: 600;
+        }
+
+        .brush-size {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brush-size input[type="range"] {
+            flex: 1;
+            accent-color: #a18cd1;
+        }
+
+        .brush-size-value {
+            min-width: 35px;
+            text-align: center;
+            font-weight: 700;
+            color: #6b5b95;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .tool-btn {
+            padding: 12px 8px;
+            background: rgba(161, 140, 209, 0.15);
+            border: 2px solid rgba(161, 140, 209, 0.3);
+            border-radius: 12px;
+            color: #6b5b95;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            font-size: 0.85em;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tool-btn:hover {
+            background: rgba(161, 140, 209, 0.25);
+        }
+
+        .tool-btn.active {
+            background: linear-gradient(135deg, #a18cd1, #fbc2eb);
+            color: white;
+            border-color: white;
+        }
+
+        .tool-btn .icon {
+            font-size: 1.3em;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .action-btn:last-child {
+            margin-bottom: 0;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #27ae60, #229954);
+            color: white;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(39, 174, 96, 0.4);
+        }
+
+        .btn-clear {
+            background: rgba(231, 76, 60, 0.15);
+            color: #e74c3c;
+            border: 2px solid rgba(231, 76, 60, 0.3);
+        }
+
+        .btn-clear:hover {
+            background: rgba(231, 76, 60, 0.25);
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        .canvas-container {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 600px;
+        }
+
+        #mandalaCanvas {
+            border-radius: 50%;
+            cursor: crosshair;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            max-width: 100%;
+            height: auto;
+        }
+
+        .info-box {
+            background: rgba(161, 140, 209, 0.1);
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 0.85em;
+            color: #6b5b95;
+            line-height: 1.5;
+            margin-top: 15px;
+        }
+
+        .info-box strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #6b5b95;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 3000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.success { background: #27ae60; }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 30px;
+            color: rgba(255,255,255,0.9);
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover { color: white; }
+
+        .loading-screen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, #a18cd1, #fbc2eb, #f6d365);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.6s;
+        }
+
+        .loading-screen.hide { opacity: 0; pointer-events: none; }
+
+        .loading-icon {
+            font-size: 4em;
+            animation: loadSpin 3s ease-in-out infinite;
+        }
+
+        @keyframes loadSpin {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.2); }
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 20px 10px; }
+            h1 { font-size: 1.8em; }
+            .panel { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-icon">🎨</div>
+    </div>
+
+    <div class="bg-pattern"></div>
+
+    <div class="container">
+        <h1>🎨 Генератор мандал</h1>
+        <p class="subtitle">Рисуй в одном секторе — магия симметрии сделает остальное</p>
+
+        <div class="main-layout">
+            <!-- Панель управления -->
+            <div class="panel">
+                <div class="panel-section">
+                    <div class="panel-title">
+                        <span>✦</span>
+                        <span>Симметрия</span>
+                    </div>
+                    <div class="symmetry-options">
+                        <button class="symmetry-btn" data-sym="6" onclick="setSymmetry(6)">
+                            <span class="num">6</span>
+                            <span class="label">лучей</span>
+                        </button>
+                        <button class="symmetry-btn active" data-sym="8" onclick="setSymmetry(8)">
+                            <span class="num">8</span>
+                            <span class="label">лучей</span>
+                        </button>
+                        <button class="symmetry-btn" data-sym="12" onclick="setSymmetry(12)">
+                            <span class="num">12</span>
+                            <span class="label">лучей</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <div class="panel-title">
+                        <span>🎨</span>
+                        <span>Палитра</span>
+                    </div>
+                    <div class="palette-grid" id="paletteGrid"></div>
+                    <div class="color-picker-wrap">
+                        <input type="color" id="customColor" value="#a18cd1">
+                        <label for="customColor">Свой цвет</label>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <div class="panel-title">
+                        <span>✏️</span>
+                        <span>Инструменты</span>
+                    </div>
+                    <div class="tools-grid">
+                        <button class="tool-btn active" data-tool="brush" onclick="setTool('brush')">
+                            <span class="icon">🖌️</span>
+                            <span>Кисть</span>
+                        </button>
+                        <button class="tool-btn" data-tool="eraser" onclick="setTool('eraser')">
+                            <span class="icon">🧽</span>
+                            <span>Ластик</span>
+                        </button>
+                    </div>
+
+                    <div style="margin-top: 15px;">
+                        <div class="panel-title" style="font-size: 0.95em;">
+                            <span>⭕</span>
+                            <span>Размер кисти</span>
+                        </div>
+                        <div class="brush-size">
+                            <input type="range" id="brushSize" min="1" max="30" value="4">
+                            <span class="brush-size-value" id="brushSizeValue">4</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <div class="panel-title">
+                        <span>💾</span>
+                        <span>Действия</span>
+                    </div>
+                    <button class="action-btn btn-download" onclick="downloadPNG()">
+                        📥 Скачать PNG
+                    </button>
+                    <button class="action-btn btn-save" onclick="saveForPrint()">
+                        🖨️ Сохранить для печати
+                    </button>
+                    <button class="action-btn btn-clear" onclick="clearCanvas()">
+                        🗑️ Очистить всё
+                    </button>
+                </div>
+
+                <div class="info-box">
+                    <strong>💡 Как рисовать?</strong>
+                    Рисуй в любом месте круга — рисунок автоматически отразится во все сектора. Используй разные цвета и размеры кисти для создания узоров!
+                </div>
+            </div>
+
+            <!-- Холст -->
+            <div class="canvas-container">
+                <canvas id="mandalaCanvas" width="700" height="700"></canvas>
+            </div>
+        </div>
+
+        <a href="../index.html" class="back-link">← Вернуться к звёздочкам</a>
+    </div>
+
+    <div class="toast" id="toast">Готово! 🎨</div>
+
+    <script>
+        // === ПАЛИТРЫ ===
+        const palettes = [
+            { name: 'Лаванда', colors: ['#a18cd1', '#fbc2eb', '#f6d365', '#84fab0', '#8fd3f4'] },
+            { name: 'Закат', colors: ['#ff6b6b', '#feca57', '#ff9ff3', '#f368e0', '#ee5a6f'] },
+            { name: 'Океан', colors: ['#48dbfb', '#0abde3', '#10ac84', '#1dd1a1', '#22a6b3'] },
+            { name: 'Лес', colors: ['#1dd1a1', '#10ac84', '#22a6b3', '#badc58', '#6ab04c'] },
+            { name: 'Пастель', colors: ['#ffcccc', '#ccffcc', '#ccccff', '#ffffcc', '#ffccff'] },
+            { name: 'Моно', colors: ['#2c3e50', '#34495e', '#7f8c8d', '#95a5a6', '#bdc3c7'] },
+            { name: 'Огонь', colors: ['#e74c3c', '#c0392b', '#f39c12', '#e67e22', '#d35400'] },
+            { name: 'Космос', colors: ['#2c3e50', '#8e44ad', '#9b59b6', '#3498db', '#1abc9c'] }
+        ];
+
+        // === СОСТОЯНИЕ ===
+        let symmetry = 8;
+        let currentColor = palettes[0].colors[0];
+        let currentTool = 'brush';
+        let brushSize = 4;
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        const canvas = document.getElementById('mandalaCanvas');
+        const ctx = canvas.getContext('2d');
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+        const radius = Math.min(centerX, centerY) - 10;
+
+        // Отдельный canvas для одного сектора (логический)
+        const sectorCanvas = document.createElement('canvas');
+        sectorCanvas.width = canvas.width;
+        sectorCanvas.height = canvas.height;
+        const sectorCtx = sectorCanvas.getContext('2d');
+
+        // === ИНИЦИАЛИЗАЦИЯ ПАЛИТР ===
+        function renderPalettes() {
+            const grid = document.getElementById('paletteGrid');
+            grid.innerHTML = '';
+            palettes.forEach((palette, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'palette-btn' + (idx === 0 ? ' active' : '');
+                btn.dataset.palette = idx;
+                btn.onclick = () => selectPalette(idx);
+                
+                const colorsDiv = document.createElement('div');
+                colorsDiv.className = 'palette-colors';
+                palette.colors.forEach(c => {
+                    const colorDiv = document.createElement('div');
+                    colorDiv.style.background = c;
+                    colorsDiv.appendChild(colorDiv);
+                });
+                
+                const nameDiv = document.createElement('div');
+                nameDiv.className = 'palette-name';
+                nameDiv.textContent = palette.name;
+                
+                btn.appendChild(colorsDiv);
+                btn.appendChild(nameDiv);
+                grid.appendChild(btn);
+            });
+        }
+
+        function selectPalette(idx) {
+            document.querySelectorAll('.palette-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-palette="${idx}"]`).classList.add('active');
+            currentColor = palettes[idx].colors[0];
+            document.getElementById('customColor').value = currentColor;
+        }
+
+        // === НАСТРОЙКИ ===
+        function setSymmetry(n) {
+            symmetry = n;
+            document.querySelectorAll('.symmetry-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-sym="${n}"]`).classList.add('active');
+            redrawMandala();
+        }
+
+        function setTool(tool) {
+            currentTool = tool;
+            document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-tool="${tool}"]`).classList.add('active');
+        }
+
+        document.getElementById('brushSize').addEventListener('input', (e) => {
+            brushSize = parseInt(e.target.value);
+            document.getElementById('brushSizeValue').textContent = brushSize;
+        });
+
+        document.getElementById('customColor').addEventListener('input', (e) => {
+            currentColor = e.target.value;
+            document.querySelectorAll('.palette-btn').forEach(b => b.classList.remove('active'));
+        });
+
+        // === РИСОВАНИЕ ===
+        function getMousePos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            return {
+                x: (e.clientX - rect.left) * scaleX,
+                y: (e.clientY - rect.top) * scaleY
+            };
+        }
+
+        function isInsideCircle(x, y) {
+            const dx = x - centerX;
+            const dy = y - centerY;
+            return Math.sqrt(dx * dx + dy * dy) <= radius;
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            const pos = getMousePos(e);
+            if (!isInsideCircle(pos.x, pos.y)) return;
+            isDrawing = true;
+            lastX = pos.x;
+            lastY = pos.y;
+            drawLine(pos.x, pos.y, pos.x, pos.y);
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (!isDrawing) return;
+            const pos = getMousePos(e);
+            if (!isInsideCircle(pos.x, pos.y)) {
+                isDrawing = false;
+                return;
+            }
+            drawLine(lastX, lastY, pos.x, pos.y);
+            lastX = pos.x;
+            lastY = pos.y;
+        });
+
+        canvas.addEventListener('mouseup', () => isDrawing = false);
+        canvas.addEventListener('mouseleave', () => isDrawing = false);
+
+        // Сенсорные события
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent('mousedown', { clientX: touch.clientX, clientY: touch.clientY });
+            canvas.dispatchEvent(mouseEvent);
+        });
+
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent('mousemove', { clientX: touch.clientX, clientY: touch.clientY });
+            canvas.dispatchEvent(mouseEvent);
+        });
+
+        canvas.addEventListener('touchend', () => {
+            isDrawing = false;
+        });
+
+        function drawLine(x1, y1, x2, y2) {
+            // Рисуем на логическом секторе
+            sectorCtx.strokeStyle = currentTool === 'eraser' ? '#ffffff' : currentColor;
+            sectorCtx.lineWidth = brushSize;
+            sectorCtx.lineCap = 'round';
+            sectorCtx.lineJoin = 'round';
+            
+            if (currentTool === 'eraser') {
+                sectorCtx.globalCompositeOperation = 'destination-out';
+            } else {
+                sectorCtx.globalCompositeOperation = 'source-over';
+            }
+            
+            sectorCtx.beginPath();
+            sectorCtx.moveTo(x1, y1);
+            sectorCtx.lineTo(x2, y2);
+            sectorCtx.stroke();
+            
+            sectorCtx.globalCompositeOperation = 'source-over';
+            
+            redrawMandala();
+        }
+
+        // === ОТРИСОВКА МАНДАЛЫ ===
+        function redrawMandala() {
+            // Очищаем основной canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Белый фон круга
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Рисуем N копий сектора с поворотом и отражением
+            const angleStep = (Math.PI * 2) / symmetry;
+            
+            for (let i = 0; i < symmetry; i++) {
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(i * angleStep);
+                
+                // Рисуем оригинальный сектор
+                ctx.drawImage(sectorCanvas, -centerX, -centerY);
+                
+                // Рисуем зеркальное отражение (для полной симметрии)
+                ctx.scale(1, -1);
+                ctx.drawImage(sectorCanvas, -centerX, -centerY);
+                
+                ctx.restore();
+            }
+            
+            // Обводка круга
+            ctx.strokeStyle = 'rgba(107, 91, 149, 0.3)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+
+        // === ДЕЙСТВИЯ ===
+        function clearCanvas() {
+            if (!confirm('Очистить весь рисунок?')) return;
+            sectorCtx.clearRect(0, 0, sectorCanvas.width, sectorCanvas.height);
+            redrawMandala();
+            showToast('Холст очищен 🗑️');
+        }
+
+        function downloadPNG() {
+            const link = document.createElement('a');
+            link.download = `mandala_${symmetry}sym_${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('PNG сохранён! 📥', 'success');
+        }
+
+        function saveForPrint() {
+            // Создаём версию с белым фоном и контурами для раскрашивания
+            const printCanvas = document.createElement('canvas');
+            printCanvas.width = canvas.width;
+            printCanvas.height = canvas.height;
+            const printCtx = printCanvas.getContext('2d');
+            
+            // Белый фон
+            printCtx.fillStyle = '#ffffff';
+            printCtx.fillRect(0, 0, printCanvas.width, printCanvas.height);
+            
+            // Копируем мандалу
+            printCtx.drawImage(canvas, 0, 0);
+            
+            const link = document.createElement('a');
+            link.download = `mandala_print_${symmetry}sym_${Date.now()}.png`;
+            link.href = printCanvas.toDataURL('image/png');
+            link.click();
+            showToast('Сохранено для печати! 🖨️', 'success');
+        }
+
+        function showToast(message, type = '') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast show ' + type;
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // === СТАРТ ===
+        window.addEventListener('DOMContentLoaded', () => {
+            renderPalettes();
+            
+            // Начальный фон сектора — белый круг
+            sectorCtx.fillStyle = '#ffffff';
+            sectorCtx.beginPath();
+            sectorCtx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+            sectorCtx.fill();
+            
+            redrawMandala();
+            
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hide');
+            }, 600);
+        });
+    </script>
+</body>
+</html>
