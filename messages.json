@@ -32,7 +32,7 @@
   "501": {
     "type": "interactive",
     "text": "🎮 Нажми кнопку ниже для сюрприза!",
-    "link": "pages/weighted_decision_matrix.html"
+    "link": "pages/scaling_recipes.html"
   },
   "502": {
     "type": "interactive",
