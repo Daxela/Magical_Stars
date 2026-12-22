@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💬 Генератор тем для разговоров</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body {
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+            position: relative;
+            color: white;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 50%, #ffd700 100%);
+        }
+
+        /* Плавающие эмодзи на фоне */
+        .bg-emojis {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .bg-emoji {
+            position: absolute;
+            font-size: 2em;
+            opacity: 0.15;
+            animation: floatEmoji 25s linear infinite;
+        }
+
+        @keyframes floatEmoji {
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.2; }
+            90% { opacity: 0.2; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 2.4em;
+            margin-bottom: 10px;
+            font-weight: 900;
+            text-shadow: 0 2px 20px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+            margin-bottom: 30px;
+            font-weight: 400;
+        }
+
+        /* Селектор категории */
+        .category-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .category-btn {
+            padding: 14px 16px;
+            background: rgba(255,255,255,0.15);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 14px;
+            color: white;
+            font-weight: 700;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+            font-family: inherit;
+        }
+
+        .category-btn:hover {
+            background: rgba(255,255,255,0.25);
+            transform: translateY(-2px);
+        }
+
+        .category-btn.active {
+            background: rgba(255,255,255,0.4);
+            border-color: white;
+            box-shadow: 0 0 20px rgba(255,255,255,0.3);
+        }
+
+        .category-btn .emoji {
+            font-size: 1.5em;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        /* Кнопка генерации */
+        .generate-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #fff 0%, #ffe6f0 100%);
+            color: #f5576c;
+            border: none;
+            border-radius: 16px;
+            font-weight: 900;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            margin-bottom: 25px;
+            font-family: inherit;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+        }
+
+        .generate-btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* Карточка темы */
+        .topic-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 24px;
+            padding: 35px;
+            color: #333;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            margin-bottom: 25px;
+            display: none;
+        }
+
+        .topic-card.show {
+            display: block;
+            animation: topicAppear 0.6s ease;
+        }
+
+        @keyframes topicAppear {
+            0% { opacity: 0; transform: scale(0.9) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .topic-category {
+            display: inline-block;
+            padding: 6px 16px;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .topic-text {
+            font-size: 1.6em;
+            font-weight: 700;
+            line-height: 1.4;
+            color: #333;
+            margin-bottom: 25px;
+            min-height: 80px;
+        }
+
+        .topic-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: inherit;
+        }
+
+        .btn-copy {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+        }
+
+        .btn-copy:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-another {
+            background: rgba(245, 87, 108, 0.15);
+            color: #f5576c;
+            border: 2px solid rgba(245, 87, 108, 0.3);
+        }
+
+        .btn-another:hover {
+            background: rgba(245, 87, 108, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .btn-favorite {
+            background: rgba(255, 215, 0, 0.15);
+            color: #d4a017;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .btn-favorite:hover {
+            background: rgba(255, 215, 0, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .btn-favorite.active {
+            background: rgba(255, 215, 0, 0.4);
+            border-color: #ffd700;
+        }
+
+        /* Счётчики */
+        .counters {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .counter-item {
+            background: rgba(255,255,255,0.2);
+            padding: 12px 20px;
+            border-radius: 14px;
+            text-align: center;
+            min-width: 120px;
+            backdrop-filter: blur(10px);
+        }
+
+        .counter-value {
+            font-size: 1.8em;
+            font-weight: 900;
+            display: block;
+        }
+
+        .counter-label {
+            font-size: 0.85em;
+            opacity: 0.9;
+        }
+
+        /* Избранные темы */
+        .favorites-section {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255,255,255,0.3);
+            display: none;
+        }
+
+        .favorites-section.show {
+            display: block;
+        }
+
+        .favorites-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .favorites-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .favorite-item {
+            background: rgba(255,255,255,0.2);
+            padding: 16px 20px;
+            border-radius: 12px;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .favorite-text {
+            flex: 1;
+            font-size: 0.95em;
+            line-height: 1.4;
+        }
+
+        .favorite-remove {
+            background: rgba(255,0,0,0.3);
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            font-size: 1em;
+            color: white;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .favorite-remove:hover {
+            background: rgba(255,0,0,0.6);
+            transform: scale(1.1);
+        }
+
+        .empty-favorites {
+            text-align: center;
+            padding: 30px;
+            opacity: 0.7;
+        }
+
+        .empty-favorites-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        /* Информация */
+        .info-box {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255,255,255,0.3);
+            text-align: left;
+        }
+
+        .info-title {
+            font-size: 1.2em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-text {
+            font-size: 0.95em;
+            line-height: 1.6;
+            opacity: 0.95;
+        }
+
+        .info-text ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        .info-text li {
+            margin-bottom: 8px;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 30px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover { color: white; }
+
+        .loading-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #f093fb, #f5576c, #ffd700);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 1000; transition: opacity 0.6s;
+        }
+
+        .loading-screen.hide { opacity: 0; pointer-events: none; }
+
+        .loading-icon {
+            font-size: 4em;
+            animation: loadBounce 2s ease-in-out infinite;
+        }
+
+        @keyframes loadBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.1); }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(255,255,255,0.95);
+            color: #f5576c;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 3000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 20px 10px; }
+            h1 { font-size: 1.8em; }
+            .category-selector { grid-template-columns: repeat(2, 1fr); }
+            .topic-text { font-size: 1.3em; }
+        }
+
+        @media (max-width: 600px) {
+            .category-btn { font-size: 0.8em; padding: 12px; }
+            .action-btn { font-size: 0.9em; padding: 10px 18px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-icon">💬</div>
+    </div>
+
+    <div class="bg-emojis" id="bgEmojis"></div>
+
+    <div class="container">
+        <h1>💬 Генератор тем для разговоров</h1>
+        <p class="subtitle">Случайная тема для интересного обсуждения</p>
+
+        <!-- Селектор категории -->
+        <div class="category-selector">
+            <button class="category-btn active" data-category="all" onclick="selectCategory('all')">
+                <span class="emoji">🎲</span>
+                Все темы
+            </button>
+            <button class="category-btn" data-category="light" onclick="selectCategory('light')">
+                <span class="emoji">☀️</span>
+                Лёгкие
+            </button>
+            <button class="category-btn" data-category="deep" onclick="selectCategory('deep')">
+                <span class="emoji">🌊</span>
+                Глубокие
+            </button>
+            <button class="category-btn" data-category="friends" onclick="selectCategory('friends')">
+                <span class="emoji">👥</span>
+                Для друзей
+            </button>
+            <button class="category-btn" data-category="family" onclick="selectCategory('family')">
+                <span class="emoji">👨‍👩‍👧</span>
+                Для семьи
+            </button>
+            <button class="category-btn" data-category="work" onclick="selectCategory('work')">
+                <span class="emoji">💼</span>
+                Для коллег
+            </button>
+            <button class="category-btn" data-category="philosophy" onclick="selectCategory('philosophy')">
+                <span class="emoji">🤔</span>
+                Философские
+            </button>
+            <button class="category-btn" data-category="fun" onclick="selectCategory('fun')">
+                <span class="emoji">😄</span>
+                Весёлые
+            </button>
+        </div>
+
+        <!-- Кнопка генерации -->
+        <button class="generate-btn" onclick="generateTopic()">
+            ✨ Сгенерировать тему для разговора
+        </button>
+
+        <!-- Карточка темы -->
+        <div class="topic-card" id="topicCard">
+            <div class="topic-category" id="topicCategory">—</div>
+            <div class="topic-text" id="topicText">—</div>
+            <div class="topic-actions">
+                <button class="action-btn btn-copy" onclick="copyTopic()">
+                    📋 Скопировать
+                </button>
+                <button class="action-btn btn-another" onclick="generateTopic()">
+                    🔄 Другая тема
+                </button>
+                <button class="action-btn btn-favorite" id="favoriteBtn" onclick="toggleFavorite()">
+                    ⭐ В избранное
+                </button>
+            </div>
+        </div>
+
+        <!-- Счётчики -->
+        <div class="counters">
+            <div class="counter-item">
+                <span class="counter-value" id="generatedCount">0</span>
+                <span class="counter-label">Тем сгенерировано</span>
+            </div>
+            <div class="counter-item">
+                <span class="counter-value" id="favoriteCount">0</span>
+                <span class="counter-label">В избранном ⭐</span>
+            </div>
+        </div>
+
+        <!-- Избранные темы -->
+        <div class="favorites-section" id="favoritesSection">
+            <div class="favorites-title">
+                <span>⭐</span>
+                <span>Избранные темы</span>
+            </div>
+            <div class="favorites-list" id="favoritesList"></div>
+        </div>
+
+        <!-- Информация -->
+        <div class="info-box">
+            <div class="info-title">
+                <span>💡</span>
+                <span>Как использовать?</span>
+            </div>
+            <div class="info-text">
+                Выбери категорию или оставь «Все темы» для случайного выбора. Нажми кнопку генерации и получи тему для обсуждения!
+                <ul>
+                    <li><strong>☀️ Лёгкие</strong> — для начала разговора,破冰 темы</li>
+                    <li><strong>🌊 Глубокие</strong> — для серьёзных обсуждений</li>
+                    <li><strong>👥 Для друзей</strong> — чтобы узнать друг друга лучше</li>
+                    <li><strong>👨‍👩‍👧 Для семьи</strong> — для семейных вечеров</li>
+                    <li><strong>💼 Для коллег</strong> — для тимбилдинга и неформального общения</li>
+                    <li><strong>🤔 Философские</strong> — для размышлений о жизни</li>
+                    <li><strong>😄 Весёлые</strong> — для смеха и хорошего настроения</li>
+                </ul>
+                Добавляй интересные темы в избранное, чтобы вернуться к ним позже!
+            </div>
+        </div>
+
+        <a href="../index.html" class="back-link">← Вернуться к звёздочкам</a>
+    </div>
+
+    <div class="toast" id="toast">Скопировано! 💬</div>
+
+    <script>
+        // === БАЗА ТЕМ ===
+        const topics = {
+            light: [
+                "Какой твой любимый фильм всех времён?",
+                "Если бы ты мог есть только одно блюдо до конца жизни, что бы это было?",
+                "Какое самое странное место, где ты засыпал?",
+                "Какой суперспособностью ты бы хотел обладать?",
+                "Какую песню ты можешь петь целиком, не подглядывая в текст?",
+                "Какое самое смешное прозвище у тебя было в детстве?",
+                "Если бы ты мог мгновенно освоить любой навык, что бы это было?",
+                "Какой самый странный подарок ты получал?",
+                "Какую еду ты терпеть не можешь, но все остальные обожают?",
+                "Если бы ты был животным, то каким?",
+                "Какой самый нелепый страх у тебя есть?",
+                "Какую книгу ты перечитывал больше всего раз?",
+                "Если бы ты мог поужинать с любым человеком (живым или мёртвым), кто бы это был?",
+                "Какой самый странный сон ты помнишь?",
+                "Какую привычку ты хотел бы приобрести?",
+                "Какой твой любимый способ проводить выходные?",
+                "Если бы ты мог жить в любую эпоху, какую бы выбрал?",
+                "Какой самый бесполезный факт ты знаешь?",
+                "Какую песню ты бы выбрал для саундтрека своей жизни?",
+                "Какой самый странный талант у тебя есть?"
+            ],
+            deep: [
+                "Что для тебя значит успех?",
+                "Какой самый важный урок ты усвоил за последний год?",
+                "Что бы ты изменил в своём прошлом, если бы мог?",
+                "Как ты понимаешь счастье?",
+                "Что тебя больше всего мотивирует в жизни?",
+                "Какой твой самый большой страх и как ты с ним справляешься?",
+                "Что бы ты хотел, чтобы люди говорили о тебе после твоей смерти?",
+                "Какое решение изменило твою жизнь больше всего?",
+                "Что для тебя значит настоящая дружба?",
+                "Как ты справляешься с трудными временами?",
+                "Что бы ты сказал себе 10-летнему?",
+                "Какой твой самый большой regret (сожаление)?",
+                "Что делает жизнь стоящей того, чтобы её жить?",
+                "Как ты определяешь, что находишься на правильном пути?",
+                "Что бы ты хотел изменить в мире?",
+                "Какой момент в жизни ты бы пережил снова?",
+                "Что для тебя значит свобода?",
+                "Как ты справляешься с неопределённостью?",
+                "Что ты ценишь больше: стабильность или приключения?",
+                "Как ты понимаешь любовь?"
+            ],
+            friends: [
+                "Какое самое безумное приключение мы могли бы пережить вместе?",
+                "Что ты ценишь в нашей дружбе больше всего?",
+                "Какую тайну ты мне ещё не рассказывал?",
+                "Если бы мы могли поехать куда угодно прямо сейчас, куда бы мы отправились?",
+                "Какое самое смешное воспоминание у нас вместе?",
+                "Что бы ты хотел, чтобы мы делали вместе чаще?",
+                "Как ты думаешь, какими мы будем через 10 лет?",
+                "Какую поддержку ты ценишь больше всего?",
+                "Что бы ты никогда не сделал, даже если бы все делали?",
+                "Какое качество ты ценишь в людях больше всего?",
+                "Если бы мы снимали фильм о нашей дружбе, какой жанр бы выбрали?",
+                "Что ты хотел бы попробовать, но боишься?",
+                "Какую традицию ты бы хотел установить для нас?",
+                "Что тебя больше всего раздражает в людях?",
+                "Как ты думаешь, в чём наша сила как друзей?",
+                "Какое самое странное совпадение случалось с нами?",
+                "Что бы ты хотел узнать обо мне, но не спрашивал?",
+                "Какую цель ты бы хотел достичь в этом году?",
+                "Что делает тебя по-настоящему счастливым?",
+                "Как ты хочешь, чтобы я поддерживал тебя в трудные времена?"
+            ],
+            family: [
+                "Какое твоё самое тёплое воспоминание из детства?",
+                "Что ты хотел бы передать следующему поколению?",
+                "Какая семейная традиция для тебя самая важная?",
+                "Что ты ценишь в нашей семье больше всего?",
+                "Какое качество ты унаследовал от родителей?",
+                "Что бы ты хотел изменить в нашем семейном общении?",
+                "Какое самое смешное семейное воспоминание ты помнишь?",
+                "Что для тебя значит дом?",
+                "Какую мечту ты хотел бы осуществить вместе с семьёй?",
+                "Что ты хотел бы, чтобы дети/внуки знали о тебе?",
+                "Какое семейное правило ты бы установил?",
+                "Что тебя больше всего радует в семейных gatherings?",
+                "Как ты хочешь, чтобы тебя запомнили?",
+                "Что бы ты хотел улучшить в наших отношениях?",
+                "Какое самое важное решение ты принял ради семьи?",
+                "Что ты ценишь в каждом члене нашей семьи?",
+                "Какую историю из семейной истории ты бы хотел сохранить?",
+                "Что бы ты хотел делать вместе чаще?",
+                "Как ты понимаешь безусловную любовь?",
+                "Что ты хотел бы сказать каждому члену семьи прямо сейчас?"
+            ],
+            work: [
+                "Какой проект тебя больше всего вдохновлял?",
+                "Что ты ценишь в хорошей рабочей атмосфере?",
+                "Какой навык ты бы хотел развить для карьеры?",
+                "Что мотивирует тебя работать лучше?",
+                "Как ты справляешься с выгоранием?",
+                "Какой самый ценный совет по карьере ты получал?",
+                "Что бы ты изменил в своей индустрии?",
+                "Как ты балансируешь работу и личную жизнь?",
+                "Какой проект ты бы хотел реализовать в будущем?",
+                "Что тебя больше всего раздражает на работе?",
+                "Как ты думаешь, что делает команду успешной?",
+                "Какой риск ты бы хотел предпринять в карьере?",
+                "Что ты ценишь в хорошем руководителе?",
+                "Как ты справляешься с конфликтами на работе?",
+                "Какой навык стал для тебя самым полезным?",
+                "Что бы ты хотел достичь через 5 лет?",
+                "Как ты думаешь, что изменится в твоей профессии через 10 лет?",
+                "Что тебя вдохновляет в твоей работе?",
+                "Как ты предпочитаешь получать обратную связь?",
+                "Что бы ты хотел улучшить в рабочем процессе?"
+            ],
+            philosophy: [
+                "Если бы ты мог знать абсолютную истину об одном вопросе, что бы ты спросил?",
+                "Существует ли свобода воли?",
+                "Что делает человека человеком?",
+                "Является ли мораль относительной или абсолютной?",
+                "Что важнее: быть счастливым или быть правым?",
+                "Если бы ты мог жить вечно, хотел бы ты этого?",
+                "Что такое сознание и откуда оно берётся?",
+                "Имеет ли жизнь предопределённую цель?",
+                "Что такое время на самом деле?",
+                "Можно ли быть полностью объективным?",
+                "Что такое красота и кто её определяет?",
+                "Является ли одиночество неизбежным?",
+                "Что важнее: намерение или результат?",
+                "Существует ли объективная реальность?",
+                "Что такое мудрость и как её достичь?",
+                "Является ли страдание необходимым для роста?",
+                "Что такое справедливость?",
+                "Можно ли по-настоящему знать другого человека?",
+                "Что такое свобода?",
+                "Имеет ли смысл жизнь, если всё конечно?"
+            ],
+            fun: [
+                "Если бы животные могли говорить, какое было бы самым грубым?",
+                "Какую самую нелепую вещь ты гуглил?",
+                "Если бы ты был суперзлодеем, какая была бы твоя злодейская схема?",
+                "Какой самый странный способ ты использовал, чтобы избежать социальной ситуации?",
+                "Если бы ты мог заменить все звуки в мире на один, что бы это было?",
+                "Какую самую нелепую покупку ты совершал?",
+                "Если бы ты был боссом в видеоигре, какая была бы твая слабость?",
+                "Какой самый странный комплимент ты получал?",
+                "Если бы ты мог сделать любой предмет размером с дом, что бы это было?",
+                "Какую самую нелепую ложь ты рассказывал, чтобы впечатлить кого-то?",
+                "Если бы ты мог иметь любую бесполезную суперспособность, что бы это было?",
+                "Какой самый странный способ ты засыпал?",
+                "Если бы ты был едой, то какой и почему?",
+                "Какую самую нелепую вещь ты делал, думая, что никто не видит?",
+                "Если бы ты мог сделать любой запах своим парфюмом, что бы это было?",
+                "Какой самый странный сон у тебя был?",
+                "Если бы ты мог мгновенно телепортироваться, но только в туалет, как бы ты это использовал?",
+                "Какую самую нелепую вещь ты коллекционируешь?",
+                "Если бы ты мог сделать любой день праздником, что бы это было?",
+                "Какой самый странный способ ты использовал, чтобы произвести впечатление?"
+            ]
+        };
+
+        const categoryNames = {
+            light: '☀️ Лёгкая тема',
+            deep: '🌊 Глубокая тема',
+            friends: '👥 Для друзей',
+            family: '👨‍👩‍👧 Для семьи',
+            work: '💼 Для коллег',
+            philosophy: '🤔 Философская',
+            fun: '😄 Весёлая'
+        };
+
+        // === СОСТОЯНИЕ ===
+        let currentCategory = 'all';
+        let currentTopic = '';
+        let currentTopicCategory = '';
+        let generatedCount = 0;
+        let favorites = [];
+
+        // === ИНИЦИАЛИЗАЦИЯ ===
+        function createBgEmojis() {
+            const container = document.getElementById('bgEmojis');
+            const emojis = ['💬', '💭', '🗨️', '💡', '✨', '🎭', '🎪', '🎨'];
+            for (let i = 0; i < 20; i++) {
+                const emoji = document.createElement('div');
+                emoji.className = 'bg-emoji';
+                emoji.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                emoji.style.left = Math.random() * 100 + '%';
+                emoji.style.animationDuration = (Math.random() * 20 + 20) + 's';
+                emoji.style.animationDelay = Math.random() * 15 + 's';
+                emoji.style.fontSize = (Math.random() * 1.5 + 1.5) + 'em';
+                container.appendChild(emoji);
+            }
+        }
+
+        function selectCategory(category) {
+            currentCategory = category;
+            document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-category="${category}"]`).classList.add('active');
+        }
+
+        // === ГЕНЕРАЦИЯ ТЕМЫ ===
+        function generateTopic() {
+            let availableTopics = [];
+            
+            if (currentCategory === 'all') {
+                Object.values(topics).forEach(categoryTopics => {
+                    availableTopics = availableTopics.concat(categoryTopics);
+                });
+            } else {
+                availableTopics = topics[currentCategory];
+            }
+
+            if (availableTopics.length === 0) {
+                showToast('Нет тем в этой категории! 😅');
+                return;
+            }
+
+            // Выбираем случайную тему, стараясь не повторять последнюю
+            let randomIndex;
+            let attempts = 0;
+            do {
+                randomIndex = Math.floor(Math.random() * availableTopics.length);
+                attempts++;
+            } while (availableTopics[randomIndex] === currentTopic && attempts < 10 && availableTopics.length > 1);
+
+            currentTopic = availableTopics[randomIndex];
+            
+            // Определяем категорию темы
+            if (currentCategory === 'all') {
+                for (const [cat, catTopics] of Object.entries(topics)) {
+                    if (catTopics.includes(currentTopic)) {
+                        currentTopicCategory = cat;
+                        break;
+                    }
+                }
+            } else {
+                currentTopicCategory = currentCategory;
+            }
+
+            // Отображаем
+            document.getElementById('topicCategory').textContent = categoryNames[currentTopicCategory];
+            document.getElementById('topicText').textContent = currentTopic;
+            document.getElementById('topicCard').classList.add('show');
+
+            // Обновляем кнопку избранного
+            updateFavoriteButton();
+
+            // Счётчик
+            generatedCount++;
+            document.getElementById('generatedCount').textContent = generatedCount;
+
+            // Прокрутка к результату
+            setTimeout(() => {
+                document.getElementById('topicCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+        }
+
+        // === КОПИРОВАНИЕ ===
+        function copyTopic() {
+            if (!currentTopic) return;
+            navigator.clipboard.writeText(currentTopic).then(() => {
+                showToast('Тема скопирована! 💬');
+            }).catch(() => {
+                const ta = document.createElement('textarea');
+                ta.value = currentTopic;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast('Тема скопирована! 💬');
+            });
+        }
+
+        // === ИЗБРАННОЕ ===
+        function toggleFavorite() {
+            if (!currentTopic) return;
+
+            const index = favorites.indexOf(currentTopic);
+            if (index > -1) {
+                favorites.splice(index, 1);
+                showToast('Удалено из избранного');
+            } else {
+                favorites.push(currentTopic);
+                showToast('Добавлено в избранное! ⭐');
+            }
+
+            saveFavorites();
+            updateFavoriteButton();
+            renderFavorites();
+        }
+
+        function updateFavoriteButton() {
+            const btn = document.getElementById('favoriteBtn');
+            if (favorites.includes(currentTopic)) {
+                btn.classList.add('active');
+                btn.innerHTML = '⭐ В избранном';
+            } else {
+                btn.classList.remove('active');
+                btn.innerHTML = '⭐ В избранное';
+            }
+        }
+
+        function renderFavorites() {
+            const section = document.getElementById('favoritesSection');
+            const list = document.getElementById('favoritesList');
+            
+            document.getElementById('favoriteCount').textContent = favorites.length;
+
+            if (favorites.length === 0) {
+                section.classList.remove('show');
+                return;
+            }
+
+            section.classList.add('show');
+            list.innerHTML = '';
+
+            favorites.forEach((topic, index) => {
+                const item = document.createElement('div');
+                item.className = 'favorite-item';
+                item.innerHTML = `
+                    <div class="favorite-text">${topic}</div>
+                    <button class="favorite-remove" onclick="removeFavorite(${index})">✕</button>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function removeFavorite(index) {
+            favorites.splice(index, 1);
+            saveFavorites();
+            updateFavoriteButton();
+            renderFavorites();
+            showToast('Удалено из избранного');
+        }
+
+        function saveFavorites() {
+            localStorage.setItem('conversationFavorites', JSON.stringify(favorites));
+        }
+
+        function loadFavorites() {
+            try {
+                const stored = localStorage.getItem('conversationFavorites');
+                if (stored) {
+                    favorites = JSON.parse(stored);
+                }
+            } catch (e) {
+                favorites = [];
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // === СТАРТ ===
+        window.addEventListener('DOMContentLoaded', () => {
+            createBgEmojis();
+            loadFavorites();
+            renderFavorites();
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hide');
+            }, 800);
+        });
+    </script>
+</body>
+</html>
