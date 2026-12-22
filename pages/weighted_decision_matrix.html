@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -26,7 +25,6 @@
             background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
         }
 
-        /* Фоновые частицы */
         .bg-particles {
             position: fixed;
             top: 0;
@@ -76,7 +74,6 @@
             font-weight: 400;
         }
 
-        /* Карточки секций */
         .section {
             background: rgba(20, 20, 40, 0.7);
             backdrop-filter: blur(20px);
@@ -98,7 +95,6 @@
             gap: 10px;
         }
 
-        /* Ввод вариантов и критериев */
         .input-group {
             display: flex;
             gap: 10px;
@@ -144,7 +140,6 @@
             box-shadow: 0 5px 20px rgba(138, 43, 226, 0.5);
         }
 
-        /* Список элементов */
         .items-list {
             display: flex;
             flex-wrap: wrap;
@@ -178,13 +173,13 @@
             cursor: pointer;
             font-size: 0.8em;
             transition: all 0.2s;
+            color: white;
         }
 
         .item-tag .remove-btn:hover {
             background: rgba(255, 0, 0, 0.5);
         }
 
-        /* Таблица оценок */
         .matrix-table {
             width: 100%;
             border-collapse: collapse;
@@ -237,7 +232,6 @@
             margin-top: 5px;
         }
 
-        /* Кнопки действий */
         .action-buttons {
             display: flex;
             gap: 15px;
@@ -276,7 +270,6 @@
             background: rgba(255, 255, 255, 0.2);
         }
 
-        /* Результаты */
         .results-section {
             display: none;
             margin-top: 30px;
@@ -320,7 +313,6 @@
             font-weight: 700;
         }
 
-        /* Диаграмма результатов */
         .results-chart {
             display: flex;
             flex-direction: column;
@@ -365,6 +357,7 @@
         .result-fill.winner {
             background: linear-gradient(90deg, #00c9ff, #92fe9d);
             box-shadow: 0 0 20px rgba(0, 201, 255, 0.5);
+            color: #0f0c29;
         }
 
         .info-box {
@@ -426,6 +419,200 @@
             50% { transform: rotate(180deg) scale(1.2); }
         }
 
+        /* === КНОПКА ПОМОЩИ === */
+        .help-btn {
+            background: rgba(138, 43, 226, 0.3);
+            border: 1px solid rgba(138, 43, 226, 0.5);
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            font-size: 1em;
+            color: white;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .help-btn:hover {
+            background: rgba(138, 43, 226, 0.6);
+            transform: scale(1.1);
+        }
+
+        /* === МОДАЛЬНОЕ ОКНО ПОМОЩИ === */
+        .help-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            padding: 20px;
+        }
+
+        .help-modal.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .help-modal-content {
+            background: linear-gradient(135deg, #1a1a3e, #302b63);
+            border-radius: 24px;
+            padding: 35px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            border: 1px solid rgba(138, 43, 226, 0.4);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            transform: scale(0.9);
+            transition: transform 0.3s;
+            text-align: left;
+        }
+
+        .help-modal.show .help-modal-content {
+            transform: scale(1);
+        }
+
+        .help-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .help-modal-title {
+            font-size: 1.6em;
+            font-weight: 900;
+            color: #9370db;
+        }
+
+        .help-close {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            font-size: 1.2em;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .help-close:hover {
+            background: rgba(255, 0, 0, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .help-step {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #8a2be2;
+        }
+
+        .help-step-title {
+            font-size: 1.1em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .help-step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #8a2be2, #9370db);
+            border-radius: 50%;
+            font-weight: 900;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .help-step-text {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+            padding-left: 44px;
+        }
+
+        .help-step-text strong {
+            color: white;
+        }
+
+        .help-example {
+            background: rgba(0, 201, 255, 0.1);
+            border: 1px solid rgba(0, 201, 255, 0.3);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .help-example-title {
+            font-weight: 700;
+            color: #00c9ff;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .mini-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+
+        .mini-table th,
+        .mini-table td {
+            padding: 10px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .mini-table th {
+            background: rgba(138, 43, 226, 0.3);
+            font-weight: 700;
+        }
+
+        .mini-table th:first-child,
+        .mini-table td:first-child {
+            text-align: left;
+        }
+
+        .mini-table .highlight {
+            background: rgba(0, 201, 255, 0.2);
+            font-weight: 700;
+        }
+
+        .help-tip {
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .help-tip strong {
+            color: #ffd700;
+        }
+
         @media (max-width: 768px) {
             body { padding: 20px 10px; }
             h1 { font-size: 1.8em; }
@@ -434,6 +621,12 @@
             .matrix-table th, .matrix-table td { padding: 8px; }
             .rating-input { width: 50px; padding: 6px; }
             .result-label { min-width: 100px; font-size: 0.9em; }
+        }
+
+        @media (max-width: 600px) {
+            .help-modal-content { padding: 25px 20px; }
+            .help-step-text { padding-left: 0; margin-top: 10px; }
+            .help-step-title { flex-wrap: wrap; }
         }
     </style>
 </head>
@@ -479,6 +672,7 @@
             <div class="section-title">
                 <span>📝</span>
                 <span>Оцени каждый вариант (1-10)</span>
+                <button class="help-btn" onclick="openHelp()" title="Как пользоваться?">❓</button>
             </div>
             <div style="overflow-x: auto;">
                 <table class="matrix-table" id="matrixTable"></table>
@@ -519,6 +713,106 @@
             </div>
         </div>
 
+        <!-- Модальное окно помощи -->
+        <div class="help-modal" id="helpModal" onclick="closeHelpOutside(event)">
+            <div class="help-modal-content" onclick="event.stopPropagation()">
+                <div class="help-modal-header">
+                    <div class="help-modal-title">📖 Как пользоваться матрицей?</div>
+                    <button class="help-close" onclick="closeHelp()">✕</button>
+                </div>
+
+                <div class="help-step">
+                    <div class="help-step-title">
+                        <span class="help-step-number">1</span>
+                        <span>Добавь варианты выбора</span>
+                    </div>
+                    <div class="help-step-text">
+                        Введи то, между чем выбираешь. Например: «Работа в офисе», «Фриланс», «Свой бизнес».
+                    </div>
+                </div>
+
+                <div class="help-step">
+                    <div class="help-step-title">
+                        <span class="help-step-number">2</span>
+                        <span>Добавь критерии оценки</span>
+                    </div>
+                    <div class="help-step-text">
+                        Это параметры, по которым будешь сравнивать. Например: «Доход», «Свободное время», «Стабильность», «Интересность».
+                    </div>
+                </div>
+
+                <div class="help-step">
+                    <div class="help-step-title">
+                        <span class="help-step-number">3</span>
+                        <span>Настрой вес каждого критерия</span>
+                    </div>
+                    <div class="help-step-text">
+                        Ползунок под названием критерия — это его <strong>важность для тебя</strong> (от 1 до 10).<br>
+                        💡 Если «Доход» для тебя критичен — ставь 9-10. Если «Свободное время» не очень важно — ставь 3-4.
+                    </div>
+                </div>
+
+                <div class="help-step">
+                    <div class="help-step-title">
+                        <span class="help-step-number">4</span>
+                        <span>Оцени каждый вариант по каждому критерию</span>
+                    </div>
+                    <div class="help-step-text">
+                        В ячейках таблицы ставь оценку от <strong>1 до 10</strong>:<br>
+                        • <strong>10</strong> — идеально подходит<br>
+                        • <strong>7-9</strong> — хорошо<br>
+                        • <strong>4-6</strong> — средне<br>
+                        • <strong>1-3</strong> — плохо подходит<br><br>
+                        🎯 Отвечай честно: «Насколько этот вариант хорош по этому критерию?»
+                    </div>
+                </div>
+
+                <div class="help-step">
+                    <div class="help-step-title">
+                        <span class="help-step-number">5</span>
+                        <span>Нажми «Рассчитать»</span>
+                    </div>
+                    <div class="help-step-text">
+                        Матрица умножит каждую оценку на вес критерия и сложит. Вариант с наибольшим баллом — оптимальный выбор с учётом твоих приоритетов!
+                    </div>
+                </div>
+
+                <div class="help-example">
+                    <div class="help-example-title">💼 Пример: выбор между двумя работами</div>
+                    <table class="mini-table">
+                        <tr>
+                            <th>Вариант</th>
+                            <th>Доход<br><small>(вес: 9)</small></th>
+                            <th>Свободное время<br><small>(вес: 6)</small></th>
+                            <th>Интерес<br><small>(вес: 8)</small></th>
+                        </tr>
+                        <tr>
+                            <td>🏢 Офис</td>
+                            <td class="highlight">9</td>
+                            <td>4</td>
+                            <td>5</td>
+                        </tr>
+                        <tr>
+                            <td>💻 Фриланс</td>
+                            <td>6</td>
+                            <td class="highlight">9</td>
+                            <td class="highlight">8</td>
+                        </tr>
+                    </table>
+                    <div class="help-tip">
+                        <strong>🧮 Как считается:</strong><br>
+                        Офис: (9×9) + (4×6) + (5×8) = 81 + 24 + 40 = <strong>145</strong><br>
+                        Фриланс: (6×9) + (9×6) + (8×8) = 54 + 54 + 64 = <strong>172</strong> ✅<br><br>
+                        <strong>Победитель: Фриланс!</strong> Потому что свободное время и интерес для тебя важнее максимального дохода.
+                    </div>
+                </div>
+
+                <div class="help-tip">
+                    <strong>💡 Совет:</strong> Если два варианта набрали почти одинаково — значит, выбор действительно сложный. Доверься интуиции или добавь ещё один критерий, который поможет определиться.
+                </div>
+            </div>
+        </div>
+
         <a href="../index.html" class="back-link">← Вернуться к звёздочкам</a>
     </div>
 
@@ -528,7 +822,6 @@
         let weights = {};
         let ratings = {};
 
-        // === ГЕНЕРАЦИЯ ФОНОВЫХ ЧАСТИЦ ===
         function createParticles() {
             const container = document.getElementById('bgParticles');
             for (let i = 0; i < 30; i++) {
@@ -541,35 +834,29 @@
             }
         }
 
-        // === ДОБАВЛЕНИЕ ВАРИАНТА ===
         function addOption() {
             const input = document.getElementById('optionInput');
             const value = input.value.trim();
-            
             if (!value) return;
             if (options.includes(value)) {
                 alert('Такой вариант уже есть!');
                 return;
             }
-            
             options.push(value);
             input.value = '';
             renderOptions();
             updateMatrix();
         }
 
-        // === УДАЛЕНИЕ ВАРИАНТА ===
         function removeOption(index) {
             options.splice(index, 1);
             renderOptions();
             updateMatrix();
         }
 
-        // === ОТРИСОВКА ВАРИАНТОВ ===
         function renderOptions() {
             const container = document.getElementById('optionsList');
             container.innerHTML = '';
-            
             options.forEach((option, index) => {
                 const tag = document.createElement('div');
                 tag.className = 'item-tag';
@@ -581,25 +868,21 @@
             });
         }
 
-        // === ДОБАВЛЕНИЕ КРИТЕРИЯ ===
         function addCriteria() {
             const input = document.getElementById('criteriaInput');
             const value = input.value.trim();
-            
             if (!value) return;
             if (criteria.includes(value)) {
                 alert('Такой критерий уже есть!');
                 return;
             }
-            
             criteria.push(value);
-            weights[value] = 5; // Вес по умолчанию
+            weights[value] = 5;
             input.value = '';
             renderCriteria();
             updateMatrix();
         }
 
-        // === УДАЛЕНИЕ КРИТЕРИЯ ===
         function removeCriteria(index) {
             const criteriaName = criteria[index];
             criteria.splice(index, 1);
@@ -608,11 +891,9 @@
             updateMatrix();
         }
 
-        // === ОТРИСОВКА КРИТЕРИЕВ ===
         function renderCriteria() {
             const container = document.getElementById('criteriaList');
             container.innerHTML = '';
-            
             criteria.forEach((criteriaName, index) => {
                 const tag = document.createElement('div');
                 tag.className = 'item-tag';
@@ -624,7 +905,6 @@
             });
         }
 
-        // === ОБНОВЛЕНИЕ МАТРИЦЫ ===
         function updateMatrix() {
             const section = document.getElementById('matrixSection');
             const table = document.getElementById('matrixTable');
@@ -637,7 +917,6 @@
             section.style.display = 'block';
             table.innerHTML = '';
             
-            // Заголовок таблицы
             const headerRow = document.createElement('tr');
             headerRow.innerHTML = '<th>Вариант</th>';
             criteria.forEach(c => {
@@ -645,7 +924,6 @@
             });
             table.appendChild(headerRow);
             
-            // Строки с вариантами
             options.forEach(option => {
                 const row = document.createElement('tr');
                 row.innerHTML = `<td>${option}</td>`;
@@ -658,19 +936,16 @@
             });
         }
 
-        // === ОБНОВЛЕНИЕ ВЕСА ===
         function updateWeight(criteriaName, value) {
             weights[criteriaName] = parseInt(value);
             document.getElementById(`weight-${criteriaName}`).textContent = value;
         }
 
-        // === ОБНОВЛЕНИЕ ОЦЕНКИ ===
         function updateRating(option, criteriaName, value) {
             const key = `${option}-${criteriaName}`;
             ratings[key] = parseInt(value);
         }
 
-        // === РАСЧЁТ РЕЗУЛЬТАТОВ ===
         function calculate() {
             if (options.length === 0 || criteria.length === 0) {
                 alert('Добавь хотя бы один вариант и один критерий!');
@@ -690,7 +965,6 @@
                 scores[option] = totalScore;
             });
             
-            // Находим победителя
             let winner = null;
             let maxScore = -1;
             Object.entries(scores).forEach(([option, score]) => {
@@ -700,11 +974,9 @@
                 }
             });
             
-            // Показываем результаты
             document.getElementById('winnerName').textContent = winner;
             document.getElementById('winnerScore').textContent = `${maxScore} баллов`;
             
-            // Строим диаграмму
             const chart = document.getElementById('resultsChart');
             chart.innerHTML = '';
             
@@ -731,13 +1003,11 @@
             
             document.getElementById('resultsSection').classList.add('show');
             
-            // Прокрутка к результатам
             setTimeout(() => {
                 document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
             }, 100);
         }
 
-        // === СБРОС ВСЕГО ===
         function resetAll() {
             if (confirm('Точно сбросить все данные?')) {
                 options = [];
@@ -751,7 +1021,29 @@
             }
         }
 
-        // === ОБРАБОТКА ENTER В ПОЛЯХ ВВОДА ===
+        // === ФУНКЦИИ МОДАЛЬНОГО ОКНА ПОМОЩИ ===
+        function openHelp() {
+            document.getElementById('helpModal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeHelp() {
+            document.getElementById('helpModal').classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        function closeHelpOutside(event) {
+            if (event.target === event.currentTarget) {
+                closeHelp();
+            }
+        }
+
+        // Закрытие по Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeHelp();
+        });
+
+        // Обработка Enter в полях ввода
         document.getElementById('optionInput').addEventListener('keypress', function(e) {
             if (e.key === 'Enter') addOption();
         });
@@ -760,7 +1052,6 @@
             if (e.key === 'Enter') addCriteria();
         });
 
-        // === ИНИЦИАЛИЗАЦИЯ ===
         window.addEventListener('DOMContentLoaded', () => {
             createParticles();
             setTimeout(() => {
