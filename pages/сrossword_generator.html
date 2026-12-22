@@ -6,6 +6,7 @@
     <title>🧩 Генератор кроссвордов</title>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Patrick+Hand&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         
@@ -80,7 +81,6 @@
             gap: 10px;
         }
 
-        /* Ввод слов */
         .word-entry {
             display: grid;
             grid-template-columns: 1fr 2fr auto;
@@ -149,7 +149,6 @@
             border-style: solid;
         }
 
-        /* Настройки */
         .settings-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -184,7 +183,6 @@
             border-color: #3498db;
         }
 
-        /* Кнопки действий */
         .action-buttons {
             display: flex;
             gap: 12px;
@@ -254,7 +252,6 @@
             background: rgba(231, 76, 60, 0.25);
         }
 
-        /* Кроссворд */
         .crossword-section {
             display: none;
         }
@@ -353,7 +350,6 @@
             color: #e74c3c;
         }
 
-        /* Определения */
         .clues-container {
             max-height: 600px;
             overflow-y: auto;
@@ -409,7 +405,6 @@
             user-select: none;
         }
 
-        /* Статус */
         .status-bar {
             display: flex;
             justify-content: space-between;
@@ -448,7 +443,6 @@
             transform: translateY(-2px);
         }
 
-        /* Сохранённые кроссворды */
         .saved-list {
             display: flex;
             flex-direction: column;
@@ -536,7 +530,6 @@
             margin-bottom: 10px;
         }
 
-        /* Toast */
         .toast {
             position: fixed;
             bottom: 30px;
@@ -618,7 +611,6 @@
         <h1>🧩 Генератор кроссвордов</h1>
         <p class="subtitle">Создай кроссворд из своих слов и определений</p>
 
-        <!-- Ввод слов -->
         <div class="section">
             <div class="section-title">
                 <span>📝</span>
@@ -632,7 +624,6 @@
             </button>
         </div>
 
-        <!-- Настройки -->
         <div class="section">
             <div class="section-title">
                 <span>⚙️</span>
@@ -676,7 +667,6 @@
             </div>
         </div>
 
-        <!-- Кроссворд -->
         <div class="crossword-section" id="crosswordSection">
             <div class="section">
                 <div class="section-title">
@@ -714,7 +704,6 @@
             </div>
         </div>
 
-        <!-- Сохранённые кроссворды -->
         <div class="section">
             <div class="section-title">
                 <span>📚</span>
@@ -729,14 +718,13 @@
     <div class="toast" id="toast">Готово! 🧩</div>
 
     <script>
-        // === СОСТОЯНИЕ ===
         let wordRows = [];
         let wordIdCounter = 0;
         let currentCrossword = null;
         let answersVisible = false;
         let savedCrosswords = [];
+        let placedWordsCount = 0;
 
-        // === ИНИЦИАЛИЗАЦИЯ ===
         function loadSaved() {
             const stored = localStorage.getItem('savedCrosswords');
             if (stored) {
@@ -748,7 +736,6 @@
             localStorage.setItem('savedCrosswords', JSON.stringify(savedCrosswords));
         }
 
-        // === УПРАВЛЕНИЕ СТРОКАМИ ВВОДА ===
         function addWordRow(word = '', definition = '') {
             const container = document.getElementById('wordsContainer');
             const id = wordIdCounter++;
@@ -764,7 +751,6 @@
             container.appendChild(row);
             wordRows.push(id);
 
-            // Автопереход фокуса
             const wordInput = row.querySelector('.word-input');
             wordInput.addEventListener('input', (e) => {
                 e.target.value = e.target.value.toUpperCase().replace(/[^А-ЯЁA-Z]/g, '');
@@ -795,7 +781,6 @@
             return words;
         }
 
-        // === АЛГОРИТМ ГЕНЕРАЦИИ КРОССВОРДА ===
         function generateCrossword() {
             const words = getWords();
             if (words.length < 2) {
@@ -807,15 +792,12 @@
             const difficulty = document.getElementById('difficulty').value;
             const name = document.getElementById('crosswordName').value.trim() || 'Мой кроссворд';
 
-            // Сортировка: длинные слова сначала (лучше размещаются)
             const sorted = [...words].sort((a, b) => b.word.length - a.word.length);
-
-            // Инициализация сетки
             const grid = Array(gridSize).fill(null).map(() => Array(gridSize).fill(null));
             const placed = [];
             const cellNumbers = {};
 
-            // Размещение первого слова по центру горизонтально
+            // Первое слово по центру горизонтально
             const first = sorted[0];
             const startX = Math.floor((gridSize - first.word.length) / 2);
             const startY = Math.floor(gridSize / 2);
@@ -824,25 +806,22 @@
             placed.push({ ...first, x: startX, y: startY, direction: 'across' });
 
             // Размещение остальных слов
-            const maxAttempts = difficulty === 'easy' ? 50 : difficulty === 'medium' ? 30 : 15;
+            const maxAttempts = difficulty === 'easy' ? 100 : difficulty === 'medium' ? 60 : 30;
             
             for (let i = 1; i < sorted.length; i++) {
                 const wordObj = sorted[i];
                 let placed_flag = false;
                 
-                // Пробуем найти пересечение с уже размещёнными словами
                 for (let attempt = 0; attempt < maxAttempts && !placed_flag; attempt++) {
                     for (const placedWord of placed) {
                         if (placed_flag) break;
                         
-                        // Ищем общую букву
                         for (let bi = 0; bi < wordObj.word.length; bi++) {
                             if (placed_flag) break;
                             const letter = wordObj.word[bi];
                             
                             for (let pi = 0; pi < placedWord.word.length; pi++) {
                                 if (placedWord.word[pi] === letter) {
-                                    // Пробуем разместить перпендикулярно
                                     const newDir = placedWord.direction === 'across' ? 'down' : 'across';
                                     let nx, ny;
                                     
@@ -868,19 +847,20 @@
             }
 
             // Нумерация клеток
+            const numberMap = {};
             let number = 1;
-            const sortedPlaced = placed.sort((a, b) => {
+            const sortedPlaced = [...placed].sort((a, b) => {
                 if (a.y !== b.y) return a.y - b.y;
                 return a.x - b.x;
             });
 
-            const numberMap = {};
+            const cellNumberMap = {};
             sortedPlaced.forEach(p => {
                 const key = `${p.x},${p.y}`;
-                if (!numberMap[key]) {
-                    numberMap[key] = number++;
+                if (!cellNumberMap[key]) {
+                    cellNumberMap[key] = number++;
                 }
-                p.number = numberMap[key];
+                p.number = cellNumberMap[key];
             });
 
             currentCrossword = {
@@ -889,10 +869,11 @@
                 difficulty,
                 grid,
                 placed,
-                numberMap,
+                numberMap: cellNumberMap,
                 createdAt: new Date().toISOString()
             };
 
+            placedWordsCount = placed.length;
             renderCrossword();
             document.getElementById('crosswordTitle').textContent = `🧩 ${name}`;
             document.getElementById('placedCount').textContent = placed.length;
@@ -905,7 +886,7 @@
             }, 100);
 
             if (placed.length < words.length) {
-                showToast(`Размещено ${placed.length} из ${words.length} слов. Попробуй изменить размер сетки!`, 'error');
+                showToast(`Размещено ${placed.length} из ${words.length} слов. Попробуй увеличить сетку!`, 'error');
             } else {
                 showToast('Кроссворд создан! 🎉', 'success');
             }
@@ -927,7 +908,6 @@
                     if (cell !== word[i]) return false;
                     hasIntersection = true;
                 } else {
-                    // Проверяем соседние клетки (не должно быть букв рядом, кроме пересечения)
                     if (direction === 'across') {
                         if (cy > 0 && grid[cy-1][cx] !== null) return false;
                         if (cy < size-1 && grid[cy+1][cx] !== null) return false;
@@ -938,7 +918,6 @@
                 }
             }
 
-            // Проверяем клетки до и после слова
             if (direction === 'across') {
                 if (x > 0 && grid[y][x-1] !== null) return false;
                 if (x + word.length < size && grid[y][x + word.length] !== null) return false;
@@ -947,7 +926,7 @@
                 if (y + word.length < size && grid[y + word.length][x] !== null) return false;
             }
 
-            return hasIntersection || placed.length === 0;
+            return hasIntersection;
         }
 
         function placeWord(grid, word, x, y, direction) {
@@ -958,14 +937,12 @@
             }
         }
 
-        // === РЕНДЕРИНГ КРОССВОРДА ===
         function renderCrossword() {
             if (!currentCrossword) return;
 
             const { grid, placed, numberMap, gridSize } = currentCrossword;
             const gridEl = document.getElementById('crosswordGrid');
             
-            // Определяем границы
             let minX = gridSize, maxX = 0, minY = gridSize, maxY = 0;
             for (let y = 0; y < gridSize; y++) {
                 for (let x = 0; x < gridSize; x++) {
@@ -1084,7 +1061,6 @@
             }
         }
 
-        // === ПРОВЕРКА ОТВЕТОВ ===
         function checkAnswers() {
             const inputs = document.querySelectorAll('.cell input');
             let correct = 0;
@@ -1109,7 +1085,7 @@
             if (correct === total) {
                 showToast('🎉 Все ответы правильные! Отличная работа!', 'success');
             } else {
-                showToast(`Правильно: ${correct} из ${total} 🎯`, total === correct ? 'success' : 'error');
+                showToast(`Правильно: ${correct} из ${total} 🎯`, 'error');
             }
         }
 
@@ -1119,7 +1095,7 @@
             showToast(answersVisible ? 'Ответы показаны 👁️' : 'Ответы скрыты 🙈');
         }
 
-        // === ЭКСПОРТ В PDF ===
+        // === ЭКСПОРТ В PDF (с поддержкой кириллицы) ===
         function exportPDF() {
             if (!currentCrossword) {
                 showToast('Сначала создай кроссворд! 🧩', 'error');
@@ -1127,8 +1103,9 @@
             }
 
             const { jsPDF } = window.jspdf;
-            const doc = new jsPDF();
-            const { grid, placed, numberMap, gridSize, name } = currentCrossword;
+            const { placed, name, grid, numberMap, gridSize } = currentCrossword;
+            const across = placed.filter(p => p.direction === 'across').sort((a, b) => a.number - b.number);
+            const down = placed.filter(p => p.direction === 'down').sort((a, b) => a.number - b.number);
 
             // Определяем границы
             let minX = gridSize, maxX = 0, minY = gridSize, maxY = 0;
@@ -1146,101 +1123,133 @@
             const width = maxX - minX + 1;
             const height = maxY - minY + 1;
 
-            // Заголовок
-            doc.setFontSize(20);
-            doc.setFont('helvetica', 'bold');
-            doc.text(name, 105, 20, { align: 'center' });
+            // Создаём временный контейнер для рендеринга
+            const tempDiv = document.createElement('div');
+            tempDiv.style.cssText = `
+                position: fixed;
+                left: -9999px;
+                top: 0;
+                width: 800px;
+                background: white;
+                padding: 40px;
+                font-family: 'Nunito', sans-serif;
+                color: #2c3e50;
+            `;
 
-            doc.setFontSize(10);
-            doc.setFont('helvetica', 'normal');
-            doc.text(`Кроссворд: ${width}×${height} клеток`, 105, 28, { align: 'center' });
+            // Считаем размер ячейки
+            const cellSize = Math.min(360 / width, 360 / height);
 
-            // Рисуем сетку
-            const cellSize = Math.min(180 / width, 120 / height);
-            const startX = (210 - width * cellSize) / 2;
-            const startY = 35;
-
-            doc.setDrawColor(0);
-            doc.setLineWidth(0.3);
+            let gridHTML = `<div style="display: grid; grid-template-columns: repeat(${width}, ${cellSize}px); gap: 1px; background: #2c3e50; padding: 1px; border-radius: 4px; margin: 0 auto; width: fit-content;">`;
 
             for (let y = minY; y <= maxY; y++) {
                 for (let x = minX; x <= maxX; x++) {
-                    const px = startX + (x - minX) * cellSize;
-                    const py = startY + (y - minY) * cellSize;
+                    const letter = grid[y][x];
+                    const numKey = `${x},${y}`;
+                    const num = numberMap[numKey] || '';
                     
-                    if (grid[y][x] === null) {
-                        doc.setFillColor(50);
-                        doc.rect(px, py, cellSize, cellSize, 'F');
+                    if (letter === null) {
+                        gridHTML += `<div style="width: ${cellSize}px; height: ${cellSize}px; background: #2c3e50;"></div>`;
                     } else {
-                        doc.setFillColor(255);
-                        doc.rect(px, py, cellSize, cellSize, 'FD');
-                        
-                        const numKey = `${x},${y}`;
-                        if (numberMap[numKey]) {
-                            doc.setFontSize(6);
-                            doc.text(String(numberMap[numKey]), px + 1, py + 3);
-                        }
+                        gridHTML += `
+                            <div style="width: ${cellSize}px; height: ${cellSize}px; background: white; position: relative; display: flex; align-items: center; justify-content: center; font-family: 'Patrick Hand', cursive; font-size: ${cellSize * 0.6}px; font-weight: 700; color: #2c3e50;">
+                                ${num ? `<span style="position: absolute; top: 2px; left: 3px; font-size: ${Math.max(7, cellSize * 0.25)}px; font-family: 'Nunito', sans-serif; font-weight: 700; color: #7f8c8d;">${num}</span>` : ''}
+                            </div>
+                        `;
                     }
                 }
             }
+            gridHTML += '</div>';
 
-            // Определения
-            let yPos = startY + height * cellSize + 10;
-            doc.setFontSize(12);
-            doc.setFont('helvetica', 'bold');
-            doc.text('По горизонтали:', 20, yPos);
-            yPos += 6;
+            tempDiv.innerHTML = `
+                <h1 style="text-align: center; font-size: 28px; margin-bottom: 8px; font-weight: 900;">🧩 ${name}</h1>
+                <p style="text-align: center; color: #7f8c8d; margin-bottom: 30px; font-size: 14px;">
+                    Кроссворд • ${placed.length} слов
+                </p>
+                
+                <div style="display: flex; gap: 30px; margin-bottom: 30px; align-items: flex-start;">
+                    <div style="flex: 1;">
+                        ${gridHTML}
+                    </div>
+                    <div style="flex: 1; font-size: 13px; line-height: 1.6;">
+                        <h3 style="color: #3498db; border-bottom: 2px solid #3498db; padding-bottom: 5px; margin-bottom: 10px;">
+                            ➡️ По горизонтали
+                        </h3>
+                        ${across.map(p => `<div style="margin-bottom: 8px;"><strong style="color: #3498db;">${p.number}.</strong> ${p.definition}</div>`).join('')}
+                        
+                        <h3 style="color: #3498db; border-bottom: 2px solid #3498db; padding-bottom: 5px; margin: 20px 0 10px;">
+                            ⬇️ По вертикали
+                        </h3>
+                        ${down.map(p => `<div style="margin-bottom: 8px;"><strong style="color: #3498db;">${p.number}.</strong> ${p.definition}</div>`).join('')}
+                    </div>
+                </div>
+            `;
 
-            doc.setFontSize(9);
-            doc.setFont('helvetica', 'normal');
-            const across = placed.filter(p => p.direction === 'across').sort((a, b) => a.number - b.number);
-            across.forEach(p => {
-                const text = `${p.number}. ${p.definition}`;
-                const split = doc.splitTextToSize(text, 170);
-                if (yPos > 280) { doc.addPage(); yPos = 20; }
-                doc.text(split, 20, yPos);
-                yPos += split.length * 4 + 2;
+            document.body.appendChild(tempDiv);
+
+            // Рендерим в canvas и создаём PDF
+            html2canvas(tempDiv, {
+                scale: 2,
+                backgroundColor: '#ffffff',
+                useCORS: true,
+                logging: false
+            }).then(canvas => {
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+                
+                pdf.addImage(imgData, 'PNG', 0, 10, pdfWidth, pdfHeight);
+
+                // Вторая страница с ответами
+                pdf.addPage();
+                
+                let answersHTML = `
+                    <div style="padding: 40px; font-family: 'Nunito', sans-serif; color: #2c3e50;">
+                        <h1 style="text-align: center; font-size: 24px; margin-bottom: 20px; color: #27ae60;">
+                            ✅ Ответы: ${name}
+                        </h1>
+                        <div style="font-size: 14px; line-height: 1.8;">
+                `;
+
+                placed.sort((a, b) => a.number - b.number).forEach(p => {
+                    const arrow = p.direction === 'across' ? '→' : '↓';
+                    answersHTML += `
+                        <div style="margin-bottom: 10px; padding: 8px; background: #f8f9fa; border-radius: 6px; border-left: 3px solid #27ae60;">
+                            <strong style="color: #27ae60;">${p.number}.</strong> 
+                            <span style="color: #3498db;">${arrow}</span> 
+                            <strong style="font-family: 'Patrick Hand', cursive; letter-spacing: 2px; font-size: 16px;">${p.word}</strong>
+                            <div style="color: #7f8c8d; font-size: 12px; margin-top: 3px;">${p.definition}</div>
+                        </div>
+                    `;
+                });
+
+                answersHTML += `</div></div>`;
+
+                const answersDiv = document.createElement('div');
+                answersDiv.style.cssText = 'position: fixed; left: -9999px; top: 0; width: 800px; background: white;';
+                answersDiv.innerHTML = answersHTML;
+                document.body.appendChild(answersDiv);
+
+                html2canvas(answersDiv, {
+                    scale: 2,
+                    backgroundColor: '#ffffff',
+                    useCORS: true,
+                    logging: false
+                }).then(answersCanvas => {
+                    const answersImgData = answersCanvas.toDataURL('image/png');
+                    const answersPdfHeight = (answersCanvas.height * pdfWidth) / answersCanvas.width;
+                    
+                    pdf.addImage(answersImgData, 'PNG', 0, 10, pdfWidth, answersPdfHeight);
+                    pdf.save(`crossword_${name.replace(/\s+/g, '_')}.pdf`);
+
+                    // Удаляем временные элементы
+                    document.body.removeChild(tempDiv);
+                    document.body.removeChild(answersDiv);
+                    showToast('PDF сохранён! 📄', 'success');
+                });
             });
-
-            yPos += 5;
-            doc.setFontSize(12);
-            doc.setFont('helvetica', 'bold');
-            doc.text('По вертикали:', 20, yPos);
-            yPos += 6;
-
-            doc.setFontSize(9);
-            doc.setFont('helvetica', 'normal');
-            const down = placed.filter(p => p.direction === 'down').sort((a, b) => a.number - b.number);
-            down.forEach(p => {
-                const text = `${p.number}. ${p.definition}`;
-                const split = doc.splitTextToSize(text, 170);
-                if (yPos > 280) { doc.addPage(); yPos = 20; }
-                doc.text(split, 20, yPos);
-                yPos += split.length * 4 + 2;
-            });
-
-            // Вторая страница с ответами
-            doc.addPage();
-            doc.setFontSize(16);
-            doc.setFont('helvetica', 'bold');
-            doc.text(`Ответы: ${name}`, 105, 20, { align: 'center' });
-
-            doc.setFontSize(10);
-            doc.setFont('helvetica', 'normal');
-            yPos = 35;
-            placed.sort((a, b) => a.number - b.number).forEach(p => {
-                const text = `${p.number}. ${p.direction === 'across' ? '→' : '↓'} ${p.word} — ${p.definition}`;
-                const split = doc.splitTextToSize(text, 170);
-                if (yPos > 280) { doc.addPage(); yPos = 20; }
-                doc.text(split, 20, yPos);
-                yPos += split.length * 5 + 3;
-            });
-
-            doc.save(`crossword_${name.replace(/\s+/g, '_')}.pdf`);
-            showToast('PDF сохранён! 📄', 'success');
         }
 
-        // === СОХРАНЕНИЕ КРОССВОРДОВ ===
         function saveCrossword() {
             if (!currentCrossword) {
                 showToast('Сначала создай кроссворд! 🧩', 'error');
@@ -1300,18 +1309,15 @@
             const item = savedCrosswords.find(s => s.id === id);
             if (!item) return;
 
-            // Очищаем текущие поля
             document.getElementById('wordsContainer').innerHTML = '';
             wordRows = [];
             wordIdCounter = 0;
 
-            // Заполняем слова
             item.words.forEach(w => addWordRow(w.word, w.definition));
             document.getElementById('crosswordName').value = item.name;
             document.getElementById('gridSize').value = item.gridSize;
             document.getElementById('difficulty').value = item.difficulty;
 
-            // Генерируем
             generateCrossword();
             showToast('Кроссворд загружен! 📂', 'success');
         }
@@ -1324,7 +1330,6 @@
             showToast('Кроссворд удалён 🗑️');
         }
 
-        // === ПРИМЕР ===
         function loadExample() {
             document.getElementById('wordsContainer').innerHTML = '';
             wordRows = [];
@@ -1357,7 +1362,6 @@
             addWordRow();
         }
 
-        // === TOAST ===
         function showToast(message, type = '') {
             const toast = document.getElementById('toast');
             toast.textContent = message;
@@ -1365,7 +1369,6 @@
             setTimeout(() => toast.classList.remove('show'), 3000);
         }
 
-        // === СТАРТ ===
         window.addEventListener('DOMContentLoaded', () => {
             loadSaved();
             renderSaved();
