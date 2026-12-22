@@ -335,6 +335,26 @@
             box-shadow: 0 10px 30px rgba(0, 201, 255, 0.5);
         }
 
+        .btn-save {
+            background: linear-gradient(135deg, #ffa500, #ff8c00);
+            color: white;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 165, 0, 0.5);
+        }
+
+        .btn-recipes {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            color: white;
+        }
+
+        .btn-recipes:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(155, 89, 182, 0.5);
+        }
+
         .btn-reset {
             background: rgba(255, 255, 255, 0.1);
             color: white;
@@ -345,6 +365,213 @@
             background: rgba(255, 255, 255, 0.2);
         }
 
+        /* === МОДАЛЬНЫЕ ОКНА === */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            padding: 20px;
+        }
+
+        .modal.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a3e, #16213e);
+            border-radius: 24px;
+            padding: 35px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 165, 0, 0.4);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            transform: scale(0.9);
+            transition: transform 0.3s;
+            text-align: left;
+        }
+
+        .modal.show .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-title {
+            font-size: 1.6em;
+            font-weight: 900;
+            color: #ffa500;
+        }
+
+        .modal-close {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            font-size: 1.2em;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 0, 0, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .save-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .save-input {
+            flex: 1;
+            padding: 14px 18px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 165, 0, 0.3);
+            border-radius: 12px;
+            color: white;
+            font-family: inherit;
+            font-size: 1.1em;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .save-input:focus {
+            border-color: #ffa500;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .save-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .btn-confirm-save {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #ffa500, #ff8c00);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 700;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-confirm-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 165, 0, 0.5);
+        }
+
+        .saved-recipes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .saved-recipe-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 16px 20px;
+            background: rgba(255, 165, 0, 0.1);
+            border: 1px solid rgba(255, 165, 0, 0.3);
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+
+        .saved-recipe-item:hover {
+            background: rgba(255, 165, 0, 0.2);
+            transform: translateX(5px);
+        }
+
+        .recipe-info {
+            flex: 1;
+            text-align: left;
+        }
+
+        .recipe-name {
+            font-size: 1.2em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .recipe-meta {
+            font-size: 0.9em;
+            opacity: 0.7;
+        }
+
+        .recipe-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-load {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #00c9ff, #92fe9d);
+            border: none;
+            border-radius: 10px;
+            color: #0f0c29;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-load:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 201, 255, 0.5);
+        }
+
+        .btn-delete {
+            padding: 10px 20px;
+            background: rgba(255, 0, 0, 0.3);
+            border: 1px solid rgba(255, 0, 0, 0.5);
+            border-radius: 10px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-delete:hover {
+            background: rgba(255, 0, 0, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            opacity: 0.6;
+        }
+
+        .empty-state-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        /* === МОДАЛЬНОЕ ОКНО ПОМОЩИ === */
         .help-modal {
             position: fixed;
             top: 0;
@@ -524,10 +751,12 @@
             .section { padding: 20px; }
             .ingredient-input-group { flex-direction: column; }
             .input-field { min-width: 100%; }
+            .saved-recipe-item { flex-direction: column; align-items: flex-start; }
+            .recipe-actions { width: 100%; justify-content: flex-end; }
         }
 
         @media (max-width: 600px) {
-            .help-modal-content { padding: 25px 20px; }
+            .help-modal-content, .modal-content { padding: 25px 20px; }
             .help-step-text { padding-left: 0; margin-top: 10px; }
             .help-step-title { flex-wrap: wrap; }
             .help-top-btn { font-size: 0.9em; padding: 10px 18px; }
@@ -608,9 +837,40 @@
 
         <div class="action-buttons">
             <button class="btn-action btn-example" onclick="loadExample()">📋 Загрузить пример</button>
+            <button class="btn-action btn-save" onclick="openSaveModal()">💾 Сохранить рецепт</button>
+            <button class="btn-action btn-recipes" onclick="openRecipesModal()">📚 Мои рецепты</button>
             <button class="btn-action btn-reset" onclick="resetAll()">🔄 Сбросить</button>
         </div>
 
+        <!-- Модальное окно сохранения -->
+        <div class="modal" id="saveModal" onclick="closeSaveModalOutside(event)">
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <div class="modal-header">
+                    <div class="modal-title">💾 Сохранить рецепт</div>
+                    <button class="modal-close" onclick="closeSaveModal()">✕</button>
+                </div>
+                <div class="save-input-group">
+                    <input type="text" class="save-input" id="recipeNameInput" placeholder="Название рецепта (например: Блины)" maxlength="50">
+                    <button class="btn-confirm-save" onclick="saveRecipe()">Сохранить</button>
+                </div>
+                <div class="help-tip">
+                    <strong>💡 Совет:</strong> Дай рецепту понятное название, чтобы легко найти его потом в списке "Мои рецепты".
+                </div>
+            </div>
+        </div>
+
+        <!-- Модальное окно списка рецептов -->
+        <div class="modal" id="recipesModal" onclick="closeRecipesModalOutside(event)">
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <div class="modal-header">
+                    <div class="modal-title">📚 Мои рецепты</div>
+                    <button class="modal-close" onclick="closeRecipesModal()">✕</button>
+                </div>
+                <div class="saved-recipes-list" id="savedRecipesList"></div>
+            </div>
+        </div>
+
+        <!-- Модальное окно помощи -->
         <div class="help-modal" id="helpModal" onclick="closeHelpOutside(event)">
             <div class="help-modal-content" onclick="event.stopPropagation()">
                 <div class="help-modal-header">
@@ -659,6 +919,16 @@
                     </div>
                     <div class="help-step-text">
                         Все ингредиенты автоматически пересчитаются! Коэффициент масштабирования покажет, во сколько раз увеличился или уменьшился рецепт.
+                    </div>
+                </div>
+
+                <div class="help-step">
+                    <div class="help-step-title">
+                        <span class="help-step-number">5</span>
+                        <span>Сохрани рецепт (опционально)</span>
+                    </div>
+                    <div class="help-step-text">
+                        Нажми «💾 Сохранить рецепт», введи название, и рецепт сохранится в браузере. Потом сможешь быстро загрузить его из списка «📚 Мои рецепты».
                     </div>
                 </div>
 
@@ -781,17 +1051,13 @@
             });
         }
 
-        // === ИСПРАВЛЕННАЯ ФУНКЦИЯ ФОРМАТИРОВАНИЯ ===
         function formatAmount(amount) {
-            // Округляем до 2 знаков после запятой (избегаем проблем JS-арифметики)
             const rounded = Math.round(amount * 100) / 100;
             
-            // Если целое число — возвращаем как есть (без всяких замен!)
             if (Number.isInteger(rounded)) {
                 return rounded.toString();
             }
             
-            // Для дробных — форматируем с 2 знаками и убираем trailing zeros
             return rounded.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
         }
 
@@ -848,6 +1114,163 @@
             }
         }
 
+        // === СОХРАНЕНИЕ РЕЦЕПТОВ ===
+        function openSaveModal() {
+            if (ingredients.length === 0) {
+                alert('Сначала добавь ингредиенты!');
+                return;
+            }
+            document.getElementById('saveModal').classList.add('show');
+            document.getElementById('recipeNameInput').value = '';
+            document.getElementById('recipeNameInput').focus();
+        }
+
+        function closeSaveModal() {
+            document.getElementById('saveModal').classList.remove('show');
+        }
+
+        function closeSaveModalOutside(event) {
+            if (event.target === event.currentTarget) {
+                closeSaveModal();
+            }
+        }
+
+        function saveRecipe() {
+            const name = document.getElementById('recipeNameInput').value.trim();
+            
+            if (!name) {
+                alert('Введи название рецепта!');
+                return;
+            }
+
+            const basePortions = parseInt(document.getElementById('basePortions').value) || 1;
+            
+            const recipe = {
+                name: name,
+                basePortions: basePortions,
+                ingredients: [...ingredients],
+                savedAt: new Date().toLocaleDateString('ru-RU')
+            };
+
+            let savedRecipes = [];
+            try {
+                const stored = localStorage.getItem('savedRecipes');
+                if (stored) {
+                    savedRecipes = JSON.parse(stored);
+                }
+            } catch (e) {
+                savedRecipes = [];
+            }
+
+            savedRecipes.push(recipe);
+            localStorage.setItem('savedRecipes', JSON.stringify(savedRecipes));
+
+            closeSaveModal();
+            alert(`Рецепт "${name}" сохранён! 🎉`);
+        }
+
+        // === СПИСОК СОХРАНЕННЫХ РЕЦЕПТОВ ===
+        function openRecipesModal() {
+            renderSavedRecipes();
+            document.getElementById('recipesModal').classList.add('show');
+        }
+
+        function closeRecipesModal() {
+            document.getElementById('recipesModal').classList.remove('show');
+        }
+
+        function closeRecipesModalOutside(event) {
+            if (event.target === event.currentTarget) {
+                closeRecipesModal();
+            }
+        }
+
+        function renderSavedRecipes() {
+            const container = document.getElementById('savedRecipesList');
+            container.innerHTML = '';
+
+            let savedRecipes = [];
+            try {
+                const stored = localStorage.getItem('savedRecipes');
+                if (stored) {
+                    savedRecipes = JSON.parse(stored);
+                }
+            } catch (e) {
+                savedRecipes = [];
+            }
+
+            if (savedRecipes.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <div>Пока нет сохранённых рецептов</div>
+                        <div style="font-size: 0.9em; margin-top: 10px; opacity: 0.6;">Добавь ингредиенты и нажми "Сохранить рецепт"</div>
+                    </div>
+                `;
+                return;
+            }
+
+            savedRecipes.forEach((recipe, index) => {
+                const item = document.createElement('div');
+                item.className = 'saved-recipe-item';
+                item.innerHTML = `
+                    <div class="recipe-info">
+                        <div class="recipe-name">${recipe.name}</div>
+                        <div class="recipe-meta">${recipe.ingredients.length} ингредиентов • ${recipe.basePortions} порций • ${recipe.savedAt}</div>
+                    </div>
+                    <div class="recipe-actions">
+                        <button class="btn-load" onclick="loadRecipe(${index})">Загрузить</button>
+                        <button class="btn-delete" onclick="deleteRecipe(${index})">Удалить</button>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function loadRecipe(index) {
+            let savedRecipes = [];
+            try {
+                const stored = localStorage.getItem('savedRecipes');
+                if (stored) {
+                    savedRecipes = JSON.parse(stored);
+                }
+            } catch (e) {
+                return;
+            }
+
+            if (index >= 0 && index < savedRecipes.length) {
+                const recipe = savedRecipes[index];
+                ingredients = [...recipe.ingredients];
+                document.getElementById('basePortions').value = recipe.basePortions;
+                document.getElementById('newPortions').value = recipe.basePortions;
+                renderIngredients();
+                recalculate();
+                closeRecipesModal();
+                alert(`Рецепт "${recipe.name}" загружен! 🎉`);
+            }
+        }
+
+        function deleteRecipe(index) {
+            if (!confirm('Удалить этот рецепт?')) {
+                return;
+            }
+
+            let savedRecipes = [];
+            try {
+                const stored = localStorage.getItem('savedRecipes');
+                if (stored) {
+                    savedRecipes = JSON.parse(stored);
+                }
+            } catch (e) {
+                return;
+            }
+
+            savedRecipes.splice(index, 1);
+            localStorage.setItem('savedRecipes', JSON.stringify(savedRecipes));
+            renderSavedRecipes();
+        }
+
+        // === МОДАЛЬНОЕ ОКНО ПОМОЩИ ===
         function openHelp() {
             document.getElementById('helpModal').classList.add('show');
             document.body.style.overflow = 'hidden';
@@ -865,7 +1288,11 @@
         }
 
         document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') closeHelp();
+            if (e.key === 'Escape') {
+                closeHelp();
+                closeSaveModal();
+                closeRecipesModal();
+            }
         });
 
         document.getElementById('ingredientName').addEventListener('keypress', function(e) {
@@ -878,6 +1305,10 @@
 
         document.getElementById('ingredientUnit').addEventListener('keypress', function(e) {
             if (e.key === 'Enter') addIngredient();
+        });
+
+        document.getElementById('recipeNameInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') saveRecipe();
         });
 
         window.addEventListener('DOMContentLoaded', () => {
