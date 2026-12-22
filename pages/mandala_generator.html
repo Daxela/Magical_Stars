@@ -126,9 +126,7 @@
             text-align: center;
         }
 
-        .symmetry-btn:hover {
-            background: rgba(161, 140, 209, 0.25);
-        }
+        .symmetry-btn:hover { background: rgba(161, 140, 209, 0.25); }
 
         .symmetry-btn.active {
             background: linear-gradient(135deg, #a18cd1, #fbc2eb);
@@ -137,16 +135,8 @@
             box-shadow: 0 5px 15px rgba(161, 140, 209, 0.4);
         }
 
-        .symmetry-btn .num {
-            font-size: 1.4em;
-            display: block;
-            margin-bottom: 2px;
-        }
-
-        .symmetry-btn .label {
-            font-size: 0.75em;
-            font-weight: 600;
-        }
+        .symmetry-btn .num { font-size: 1.4em; display: block; margin-bottom: 2px; }
+        .symmetry-btn .label { font-size: 0.75em; font-weight: 600; }
 
         .palette-grid {
             display: grid;
@@ -184,9 +174,7 @@
             overflow: hidden;
         }
 
-        .palette-colors div {
-            flex: 1;
-        }
+        .palette-colors div { flex: 1; }
 
         .palette-name {
             font-size: 0.8em;
@@ -195,7 +183,6 @@
             text-align: center;
         }
 
-        /* === НОВЫЙ БЛОК: цвета активной палитры === */
         .active-colors-label {
             font-size: 0.85em;
             color: #6b5b95;
@@ -237,9 +224,7 @@
             text-shadow: 0 1px 3px rgba(0,0,0,0.5);
         }
 
-        .swatch:hover {
-            transform: scale(1.15) translateY(-3px);
-        }
+        .swatch:hover { transform: scale(1.15) translateY(-3px); }
 
         .swatch.active {
             transform: scale(1.2);
@@ -346,9 +331,7 @@
             gap: 4px;
         }
 
-        .tool-btn:hover {
-            background: rgba(161, 140, 209, 0.25);
-        }
+        .tool-btn:hover { background: rgba(161, 140, 209, 0.25); }
 
         .tool-btn.active {
             background: linear-gradient(135deg, #a18cd1, #fbc2eb);
@@ -356,8 +339,52 @@
             border-color: white;
         }
 
-        .tool-btn .icon {
-            font-size: 1.3em;
+        .tool-btn .icon { font-size: 1.3em; }
+
+        /* === НОВЫЙ ФЛАЖОК СЛОЁВ === */
+        .layer-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            background: rgba(161, 140, 209, 0.1);
+            border-radius: 12px;
+            margin-top: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid rgba(161, 140, 209, 0.2);
+        }
+
+        .layer-toggle:hover {
+            background: rgba(161, 140, 209, 0.2);
+        }
+
+        .layer-toggle.active {
+            background: rgba(161, 140, 209, 0.25);
+            border-color: #a18cd1;
+        }
+
+        .layer-toggle input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #a18cd1;
+            cursor: pointer;
+        }
+
+        .layer-toggle-label {
+            flex: 1;
+            font-size: 0.9em;
+            font-weight: 700;
+            color: #6b5b95;
+            cursor: pointer;
+        }
+
+        .layer-toggle-label small {
+            display: block;
+            font-weight: 400;
+            font-size: 0.85em;
+            opacity: 0.7;
+            margin-top: 2px;
         }
 
         .action-btn {
@@ -377,9 +404,7 @@
             margin-bottom: 10px;
         }
 
-        .action-btn:last-child {
-            margin-bottom: 0;
-        }
+        .action-btn:last-child { margin-bottom: 0; }
 
         .btn-save {
             background: linear-gradient(135deg, #27ae60, #229954);
@@ -397,9 +422,7 @@
             border: 2px solid rgba(231, 76, 60, 0.3);
         }
 
-        .btn-clear:hover {
-            background: rgba(231, 76, 60, 0.25);
-        }
+        .btn-clear:hover { background: rgba(231, 76, 60, 0.25); }
 
         .btn-download {
             background: linear-gradient(135deg, #3498db, #2980b9);
@@ -440,10 +463,7 @@
             margin-top: 15px;
         }
 
-        .info-box strong {
-            display: block;
-            margin-bottom: 5px;
-        }
+        .info-box strong { display: block; margin-bottom: 5px; }
 
         .toast {
             position: fixed;
@@ -554,14 +574,12 @@
                     </div>
                     <div class="palette-grid" id="paletteGrid"></div>
 
-                    <!-- НОВЫЙ БЛОК: все цвета активной палитры -->
                     <div class="active-colors-label">
                         <span>Цвета палитры:</span>
                         <span class="hint">клавиши 1-5</span>
                     </div>
                     <div class="color-swatches" id="colorSwatches"></div>
 
-                    <!-- НОВЫЙ БЛОК: превью текущего цвета -->
                     <div class="current-color-preview">
                         <div class="current-color-dot" id="currentColorDot"></div>
                         <div class="current-color-info">
@@ -602,6 +620,15 @@
                             <span class="brush-size-value" id="brushSizeValue">4</span>
                         </div>
                     </div>
+
+                    <!-- === НОВЫЙ ФЛАЖОК: РИСОВАТЬ ПОД ЛИНИЯМИ === -->
+                    <label class="layer-toggle" id="layerToggle">
+                        <input type="checkbox" id="drawUnderToggle">
+                        <div class="layer-toggle-label">
+                            📥 Рисовать под линиями
+                            <small>Новые штрихи будут ПОД уже нарисованными</small>
+                        </div>
+                    </label>
                 </div>
 
                 <div class="panel-section">
@@ -622,7 +649,7 @@
 
                 <div class="info-box">
                     <strong>💡 Как рисовать?</strong>
-                    Выбери палитру, потом кликни на любой из её цветов (или нажми клавишу 1-5). Рисуй в любом месте круга — рисунок отразится во все сектора!
+                    Выбери палитру и цвет (клавиши 1-5). Рисуй в любом месте круга — рисунок отразится во все сектора. Флажок "Рисовать под" позволяет добавлять детали на задний план.
                 </div>
             </div>
 
@@ -654,6 +681,7 @@
         let currentColor = palettes[0].colors[0];
         let currentTool = 'brush';
         let brushSize = 4;
+        let drawUnder = false;
         let isDrawing = false;
         let lastX = 0;
         let lastY = 0;
@@ -664,10 +692,16 @@
         const centerY = canvas.height / 2;
         const radius = Math.min(centerX, centerY) - 10;
 
-        const sectorCanvas = document.createElement('canvas');
-        sectorCanvas.width = canvas.width;
-        sectorCanvas.height = canvas.height;
-        const sectorCtx = sectorCanvas.getContext('2d');
+        // === ДВА CANVAS ДЛЯ СЛОЁВ (без белого фона — прозрачные!) ===
+        const lowerSectorCanvas = document.createElement('canvas');
+        lowerSectorCanvas.width = canvas.width;
+        lowerSectorCanvas.height = canvas.height;
+        const lowerSectorCtx = lowerSectorCanvas.getContext('2d');
+
+        const upperSectorCanvas = document.createElement('canvas');
+        upperSectorCanvas.width = canvas.width;
+        upperSectorCanvas.height = canvas.height;
+        const upperSectorCtx = upperSectorCanvas.getContext('2d');
 
         // === РЕНДЕР ПАЛИТР ===
         function renderPalettes() {
@@ -697,7 +731,6 @@
             });
         }
 
-        // === РЕНДЕР SWATCHES АКТИВНОЙ ПАЛИТРЫ ===
         function renderSwatches() {
             const container = document.getElementById('colorSwatches');
             container.innerHTML = '';
@@ -769,15 +802,26 @@
             updateColorPreview();
         });
 
-        // === ГОРЯЧИЕ КЛАВИШИ 1-5 ДЛЯ ЦВЕТОВ ===
+        // === ФЛАЖОК "РИСОВАТЬ ПОД" ===
+        const drawUnderToggle = document.getElementById('drawUnderToggle');
+        const layerToggleLabel = document.getElementById('layerToggle');
+        
+        drawUnderToggle.addEventListener('change', (e) => {
+            drawUnder = e.target.checked;
+            if (drawUnder) {
+                layerToggleLabel.classList.add('active');
+            } else {
+                layerToggleLabel.classList.remove('active');
+            }
+        });
+
+        // Горячие клавиши
         document.addEventListener('keydown', (e) => {
             const num = parseInt(e.key);
             if (num >= 1 && num <= 5 && !e.ctrlKey && !e.metaKey) {
                 selectColor(num - 1);
             }
-            // Ластик на клавишу E
             if (e.key.toLowerCase() === 'e') setTool('eraser');
-            // Кисть на клавишу B
             if (e.key.toLowerCase() === 'b') setTool('brush');
         });
 
@@ -836,36 +880,39 @@
             canvas.dispatchEvent(mouseEvent);
         });
 
-        canvas.addEventListener('touchend', () => {
-            isDrawing = false;
-        });
+        canvas.addEventListener('touchend', () => { isDrawing = false; });
 
         function drawLine(x1, y1, x2, y2) {
-            sectorCtx.strokeStyle = currentTool === 'eraser' ? '#ffffff' : currentColor;
-            sectorCtx.lineWidth = brushSize;
-            sectorCtx.lineCap = 'round';
-            sectorCtx.lineJoin = 'round';
+            // Выбираем нужный слой
+            const targetCtx = drawUnder ? lowerSectorCtx : upperSectorCtx;
+            
+            targetCtx.strokeStyle = currentTool === 'eraser' ? '#ffffff' : currentColor;
+            targetCtx.lineWidth = brushSize;
+            targetCtx.lineCap = 'round';
+            targetCtx.lineJoin = 'round';
             
             if (currentTool === 'eraser') {
-                sectorCtx.globalCompositeOperation = 'destination-out';
+                targetCtx.globalCompositeOperation = 'destination-out';
             } else {
-                sectorCtx.globalCompositeOperation = 'source-over';
+                targetCtx.globalCompositeOperation = 'source-over';
             }
             
-            sectorCtx.beginPath();
-            sectorCtx.moveTo(x1, y1);
-            sectorCtx.lineTo(x2, y2);
-            sectorCtx.stroke();
+            targetCtx.beginPath();
+            targetCtx.moveTo(x1, y1);
+            targetCtx.lineTo(x2, y2);
+            targetCtx.stroke();
             
-            sectorCtx.globalCompositeOperation = 'source-over';
+            targetCtx.globalCompositeOperation = 'source-over';
             
             redrawMandala();
         }
 
-        // === ОТРИСОВКА МАНДАЛЫ ===
+        // === ОТРИСОВКА МАНДАЛЫ (ИСПРАВЛЕННАЯ) ===
         function redrawMandala() {
+            // Очищаем основной canvas
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             
+            // Белый фон круга (рисуется ОДИН раз)
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
             ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
@@ -873,19 +920,35 @@
             
             const angleStep = (Math.PI * 2) / symmetry;
             
+            // Сначала рисуем НИЖНИЙ слой (если есть)
             for (let i = 0; i < symmetry; i++) {
                 ctx.save();
                 ctx.translate(centerX, centerY);
                 ctx.rotate(i * angleStep);
                 
-                ctx.drawImage(sectorCanvas, -centerX, -centerY);
+                ctx.drawImage(lowerSectorCanvas, -centerX, -centerY);
                 
                 ctx.scale(1, -1);
-                ctx.drawImage(sectorCanvas, -centerX, -centerY);
+                ctx.drawImage(lowerSectorCanvas, -centerX, -centerY);
                 
                 ctx.restore();
             }
             
+            // Потом рисуем ВЕРХНИЙ слой (поверх нижнего)
+            for (let i = 0; i < symmetry; i++) {
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(i * angleStep);
+                
+                ctx.drawImage(upperSectorCanvas, -centerX, -centerY);
+                
+                ctx.scale(1, -1);
+                ctx.drawImage(upperSectorCanvas, -centerX, -centerY);
+                
+                ctx.restore();
+            }
+            
+            // Обводка круга
             ctx.strokeStyle = 'rgba(107, 91, 149, 0.3)';
             ctx.lineWidth = 2;
             ctx.beginPath();
@@ -896,7 +959,8 @@
         // === ДЕЙСТВИЯ ===
         function clearCanvas() {
             if (!confirm('Очистить весь рисунок?')) return;
-            sectorCtx.clearRect(0, 0, sectorCanvas.width, sectorCanvas.height);
+            lowerSectorCtx.clearRect(0, 0, lowerSectorCanvas.width, lowerSectorCanvas.height);
+            upperSectorCtx.clearRect(0, 0, upperSectorCanvas.width, upperSectorCanvas.height);
             redrawMandala();
             showToast('Холст очищен 🗑️');
         }
@@ -939,10 +1003,8 @@
             renderSwatches();
             updateColorPreview();
             
-            sectorCtx.fillStyle = '#ffffff';
-            sectorCtx.beginPath();
-            sectorCtx.arc(centerX, centerY, radius, 0, Math.PI * 2);
-            sectorCtx.fill();
+            // ВАЖНО: НЕ рисуем белый круг в sector canvas — он должен быть прозрачным!
+            // Белый фон рисуется только один раз в redrawMandala на основном canvas
             
             redrawMandala();
             
