@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⏱️ Таймер урока</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body {
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            padding: 30px 20px;
+            color: #e0e0ff;
+            background: radial-gradient(ellipse at top, #1a1a3e 0%, #0f0f23 50%, #000010 100%);
+            position: relative;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--dur) ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 2.6em;
+            margin-bottom: 8px;
+            text-align: center;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00ffff 0%, #ff00ff 50%, #ffaa00 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(224, 224, 255, 0.6);
+            margin-bottom: 35px;
+            font-size: 1.1em;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        @media (max-width: 1100px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background: rgba(20, 20, 40, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 25px;
+            border: 1px solid rgba(0, 255, 255, 0.15);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .panel-title {
+            font-size: 1.15em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #00ffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* === ПРЕСЕТЫ === */
+        .presets {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .preset-btn {
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #e0e0ff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .preset-btn:hover {
+            background: rgba(0, 255, 255, 0.1);
+            border-color: rgba(0, 255, 255, 0.3);
+            transform: translateX(5px);
+        }
+
+        .preset-btn .emoji { font-size: 1.3em; }
+        .preset-btn .name { flex: 1; }
+        .preset-btn .time { font-size: 0.85em; opacity: 0.7; font-family: 'JetBrains Mono', monospace; }
+
+        /* === ЭТАПЫ === */
+        .stages-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .stages-list::-webkit-scrollbar { width: 6px; }
+        .stages-list::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 255, 0.3);
+            border-radius: 3px;
+        }
+
+        .stage-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .stage-item.active {
+            border-color: #00ffff;
+            background: rgba(0, 255, 255, 0.1);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        .stage-item.done {
+            opacity: 0.5;
+        }
+
+        .stage-item.done .stage-name {
+            text-decoration: line-through;
+        }
+
+        .stage-drag {
+            cursor: grab;
+            font-size: 1.2em;
+            opacity: 0.5;
+            user-select: none;
+        }
+
+        .stage-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .stage-name {
+            font-weight: 700;
+            font-size: 0.95em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .stage-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8em;
+            opacity: 0.7;
+        }
+
+        .stage-remove {
+            background: rgba(255, 100, 100, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 26px;
+            height: 26px;
+            cursor: pointer;
+            color: #ff6464;
+            font-size: 0.9em;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stage-remove:hover {
+            background: rgba(255, 100, 100, 0.4);
+            transform: scale(1.1);
+        }
+
+        .add-stage-form {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .add-stage-form input {
+            padding: 10px 14px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(0, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #e0e0ff;
+            font-family: inherit;
+            font-size: 0.95em;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .add-stage-form input:focus {
+            border-color: #00ffff;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+        }
+
+        .add-stage-form input::placeholder {
+            color: rgba(224, 224, 255, 0.4);
+        }
+
+        .add-stage-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .add-stage-row input { flex: 1; }
+
+        .btn-add {
+            padding: 10px 16px;
+            background: linear-gradient(135deg, #00ffff, #00b3b3);
+            border: none;
+            border-radius: 10px;
+            color: #0f0f23;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 255, 255, 0.4);
+        }
+
+        /* === ТАЙМЕР === */
+        .timer-panel {
+            text-align: center;
+            padding: 35px 25px;
+        }
+
+        .current-stage-name {
+            font-size: 1.4em;
+            font-weight: 900;
+            margin-bottom: 10px;
+            min-height: 40px;
+            transition: color 0.5s;
+        }
+
+        .stage-progress-text {
+            font-size: 0.9em;
+            opacity: 0.7;
+            margin-bottom: 25px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .timer-circle {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            margin: 0 auto 30px;
+        }
+
+        @media (max-width: 500px) {
+            .timer-circle { width: 260px; height: 260px; }
+        }
+
+        .timer-svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .timer-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.08);
+            stroke-width: 12;
+        }
+
+        .timer-progress {
+            fill: none;
+            stroke-width: 12;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s linear, stroke 0.5s;
+            filter: drop-shadow(0 0 15px currentColor);
+        }
+
+        .timer-display {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .timer-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 4.5em;
+            font-weight: 700;
+            line-height: 1;
+            transition: color 0.5s;
+        }
+
+        @media (max-width: 500px) {
+            .timer-time { font-size: 3.5em; }
+        }
+
+        .timer-label {
+            font-size: 0.9em;
+            opacity: 0.6;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .ctrl-btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #00ff88, #00b366);
+            color: #0f0f23;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 255, 136, 0.4);
+        }
+
+        .btn-pause {
+            background: linear-gradient(135deg, #ffaa00, #ff8800);
+            color: #0f0f23;
+        }
+
+        .btn-pause:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 170, 0, 0.4);
+        }
+
+        .btn-reset {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e0e0ff;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-reset:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .btn-skip {
+            background: rgba(255, 0, 255, 0.2);
+            color: #ff00ff;
+            border: 2px solid rgba(255, 0, 255, 0.3);
+        }
+
+        .btn-skip:hover {
+            background: rgba(255, 0, 255, 0.3);
+            transform: translateY(-3px);
+        }
+
+        .total-progress {
+            font-size: 0.85em;
+            opacity: 0.7;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .total-progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .total-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ffff, #ff00ff, #ffaa00);
+            border-radius: 3px;
+            transition: width 1s linear;
+        }
+
+        /* === СТАТИСТИКА === */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(0, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #00ffff;
+            line-height: 1;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            opacity: 0.7;
+        }
+
+        .stat-card.break .stat-value { color: #ff00ff; }
+        .stat-card.total .stat-value { color: #ffaa00; }
+        .stat-card.streak .stat-value { color: #00ff88; }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .history-list::-webkit-scrollbar { width: 6px; }
+        .history-list::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 255, 0.3);
+            border-radius: 3px;
+        }
+
+        .history-item {
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            font-size: 0.85em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-item .date {
+            opacity: 0.7;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9em;
+        }
+
+        .history-item .duration {
+            color: #00ffff;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .btn-clear-stats {
+            width: 100%;
+            padding: 10px;
+            margin-top: 12px;
+            background: rgba(255, 100, 100, 0.15);
+            border: 2px solid rgba(255, 100, 100, 0.3);
+            border-radius: 10px;
+            color: #ff6464;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-clear-stats:hover {
+            background: rgba(255, 100, 100, 0.25);
+        }
+
+        /* === ЗВУК === */
+        .sound-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            margin-top: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .sound-toggle:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .sound-toggle input {
+            width: 18px;
+            height: 18px;
+            accent-color: #00ffff;
+            cursor: pointer;
+        }
+
+        .sound-toggle label {
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        /* === УВЕДОМЛЕНИЕ === */
+        .notification {
+            position: fixed;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-150%);
+            background: linear-gradient(135deg, #00ffff, #ff00ff);
+            color: #0f0f23;
+            padding: 20px 40px;
+            border-radius: 20px;
+            font-weight: 900;
+            font-size: 1.3em;
+            z-index: 2000;
+            box-shadow: 0 10px 40px rgba(0, 255, 255, 0.5);
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            text-align: center;
+        }
+
+        .notification.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .notification .sub {
+            font-size: 0.7em;
+            font-weight: 600;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 30px;
+            color: rgba(224, 224, 255, 0.5);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover { color: #00ffff; }
+
+        .loading-screen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #000010;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.6s;
+        }
+
+        .loading-screen.hide { opacity: 0; pointer-events: none; }
+
+        .loading-icon {
+            font-size: 4em;
+            animation: loadPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes loadPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .timer-time.pulsing {
+            animation: pulse 1s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-icon">⏱️</div>
+    </div>
+
+    <div class="stars" id="stars"></div>
+
+    <div class="notification" id="notification">
+        <div id="notifText">Этап завершён!</div>
+        <div class="sub" id="notifSub"></div>
+    </div>
+
+    <div class="container">
+        <h1>⏱️ Таймер урока</h1>
+        <p class="subtitle">Помодоро для учителя — контролируй время каждого этапа</p>
+
+        <div class="main-grid">
+            <!-- Левая панель: этапы -->
+            <div class="panel">
+                <div class="panel-title">
+                    <span>📋</span>
+                    <span>Этапы урока</span>
+                </div>
+
+                <div class="presets">
+                    <div style="font-size: 0.85em; opacity: 0.7; margin-bottom: 5px;">⚡ Быстрые пресеты:</div>
+                    <button class="preset-btn" onclick="loadPreset('standard')">
+                        <span class="emoji">📚</span>
+                        <span class="name">Стандартный урок</span>
+                        <span class="time">45 мин</span>
+                    </button>
+                    <button class="preset-btn" onclick="loadPreset('pomodoro')">
+                        <span class="emoji">🍅</span>
+                        <span class="name">Помодоро</span>
+                        <span class="time">25+5</span>
+                    </button>
+                    <button class="preset-btn" onclick="loadPreset('seminar')">
+                        <span class="emoji">🎓</span>
+                        <span class="name">Семинар</span>
+                        <span class="time">90 мин</span>
+                    </button>
+                    <button class="preset-btn" onclick="loadPreset('test')">
+                        <span class="emoji">📝</span>
+                        <span class="name">Контрольная</span>
+                        <span class="time">40 мин</span>
+                    </button>
+                </div>
+
+                <div class="stages-list" id="stagesList"></div>
+
+                <div class="add-stage-form">
+                    <input type="text" id="newStageName" placeholder="Название этапа" maxlength="30">
+                    <div class="add-stage-row">
+                        <input type="number" id="newStageTime" placeholder="Минуты" min="1" max="120">
+                        <button class="btn-add" onclick="addStage()">➕ Добавить</button>
+                    </div>
+                </div>
+
+                <div class="sound-toggle">
+                    <input type="checkbox" id="soundEnabled" checked>
+                    <label for="soundEnabled">🔔 Звуковые сигналы</label>
+                </div>
+            </div>
+
+            <!-- Центральная панель: таймер -->
+            <div class="panel timer-panel">
+                <div class="current-stage-name" id="currentStageName">Готов к уроку</div>
+                <div class="stage-progress-text" id="stageProgressText">Этап 0 из 0</div>
+
+                <div class="timer-circle">
+                    <svg class="timer-svg" viewBox="0 0 200 200">
+                        <circle class="timer-bg" cx="100" cy="100" r="90"></circle>
+                        <circle class="timer-progress" id="timerProgress" cx="100" cy="100" r="90"
+                                stroke-dasharray="565.48" stroke-dashoffset="0"></circle>
+                    </svg>
+                    <div class="timer-display">
+                        <div class="timer-time" id="timerTime">00:00</div>
+                        <div class="timer-label">осталось</div>
+                    </div>
+                </div>
+
+                <div class="timer-controls">
+                    <button class="ctrl-btn btn-start" id="btnStart" onclick="toggleTimer()">▶️ Старт</button>
+                    <button class="ctrl-btn btn-reset" onclick="resetTimer()">🔄 Сброс</button>
+                    <button class="ctrl-btn btn-skip" onclick="skipStage()">⏭️ Пропустить</button>
+                </div>
+
+                <div class="total-progress">
+                    <div>Прогресс урока: <span id="totalPercent">0%</span></div>
+                    <div class="total-progress-bar">
+                        <div class="total-progress-fill" id="totalProgressFill" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Правая панель: статистика -->
+            <div class="panel">
+                <div class="panel-title">
+                    <span>📊</span>
+                    <span>Статистика</span>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card total">
+                        <div class="stat-value" id="statLessons">0</div>
+                        <div class="stat-label">Уроков</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statMinutes">0</div>
+                        <div class="stat-label">Минут всего</div>
+                    </div>
+                    <div class="stat-card break">
+                        <div class="stat-value" id="statBreaks">0</div>
+                        <div class="stat-label">Перерывов</div>
+                    </div>
+                    <div class="stat-card streak">
+                        <div class="stat-value" id="statStreak">0</div>
+                        <div class="stat-label">Дней подряд</div>
+                    </div>
+                </div>
+
+                <div class="panel-title" style="font-size: 1em; margin-top: 10px;">
+                    <span>🕐</span>
+                    <span>Последние уроки</span>
+                </div>
+
+                <div class="history-list" id="historyList">
+                    <div style="opacity: 0.5; text-align: center; padding: 20px;">
+                        Пока нет проведённых уроков
+                    </div>
+                </div>
+
+                <button class="btn-clear-stats" onclick="clearStats()">🗑️ Очистить статистику</button>
+            </div>
+        </div>
+
+        <a href="../index.html" class="back-link">← Вернуться к звёздочкам</a>
+    </div>
+
+    <script>
+        // === СОСТОЯНИЕ ===
+        let stages = [];
+        let currentStageIdx = 0;
+        let timeLeft = 0;
+        let totalTimeForStage = 0;
+        let isRunning = false;
+        let timerInterval = null;
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        // === ЗВЁЗДЫ ===
+        function createStars() {
+            const container = document.getElementById('stars');
+            for (let i = 0; i < 80; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 3 + 1;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.setProperty('--dur', (Math.random() * 3 + 2) + 's');
+                star.style.animationDelay = Math.random() * 3 + 's';
+                container.appendChild(star);
+            }
+        }
+
+        // === ПРЕСЕТЫ ===
+        const presets = {
+            standard: [
+                { name: 'Орг. момент', minutes: 3, type: 'work' },
+                { name: 'Объяснение', minutes: 15, type: 'work' },
+                { name: 'Перерыв', minutes: 3, type: 'break' },
+                { name: 'Практика', minutes: 18, type: 'work' },
+                { name: 'Подведение итогов', minutes: 6, type: 'work' }
+            ],
+            pomodoro: [
+                { name: 'Фокус', minutes: 25, type: 'work' },
+                { name: 'Перерыв', minutes: 5, type: 'break' },
+                { name: 'Фокус', minutes: 25, type: 'work' },
+                { name: 'Длинный перерыв', minutes: 15, type: 'break' }
+            ],
+            seminar: [
+                { name: 'Введение', minutes: 10, type: 'work' },
+                { name: 'Лекция', minutes: 30, type: 'work' },
+                { name: 'Перерыв', minutes: 10, type: 'break' },
+                { name: 'Дискуссия', minutes: 25, type: 'work' },
+                { name: 'Заключение', minutes: 15, type: 'work' }
+            ],
+            test: [
+                { name: 'Инструктаж', minutes: 5, type: 'work' },
+                { name: 'Написание работы', minutes: 30, type: 'work' },
+                { name: 'Проверка', minutes: 5, type: 'work' }
+            ]
+        };
+
+        function loadPreset(name) {
+            if (isRunning) {
+                if (!confirm('Таймер работает. Заменить этапы?')) return;
+                stopTimer();
+            }
+            stages = presets[name].map(s => ({ ...s, id: Date.now() + Math.random() }));
+            currentStageIdx = 0;
+            renderStages();
+            resetTimer();
+            showNotification(`Загружен пресет: ${name === 'standard' ? 'Стандартный урок' : name === 'pomodoro' ? 'Помодоро' : name === 'seminar' ? 'Семинар' : 'Контрольная'}`, `${stages.length} этапов • ${getTotalMinutes()} мин`);
+        }
+
+        // === УПРАВЛЕНИЕ ЭТАПАМИ ===
+        function addStage() {
+            const nameInput = document.getElementById('newStageName');
+            const timeInput = document.getElementById('newStageTime');
+            
+            const name = nameInput.value.trim();
+            const minutes = parseInt(timeInput.value);
+            
+            if (!name) { nameInput.focus(); return; }
+            if (!minutes || minutes < 1) { timeInput.focus(); return; }
+            
+            const isBreak = name.toLowerCase().includes('перерыв') || name.toLowerCase().includes('break');
+            stages.push({
+                id: Date.now(),
+                name,
+                minutes,
+                type: isBreak ? 'break' : 'work'
+            });
+            
+            nameInput.value = '';
+            timeInput.value = '';
+            nameInput.focus();
+            
+            renderStages();
+            if (!isRunning) resetTimer();
+        }
+
+        function removeStage(id) {
+            stages = stages.filter(s => s.id !== id);
+            if (currentStageIdx >= stages.length) currentStageIdx = Math.max(0, stages.length - 1);
+            renderStages();
+            if (!isRunning) resetTimer();
+        }
+
+        function moveStage(id, direction) {
+            const idx = stages.findIndex(s => s.id === id);
+            if (idx < 0) return;
+            const newIdx = idx + direction;
+            if (newIdx < 0 || newIdx >= stages.length) return;
+            [stages[idx], stages[newIdx]] = [stages[newIdx], stages[idx]];
+            renderStages();
+        }
+
+        function renderStages() {
+            const list = document.getElementById('stagesList');
+            list.innerHTML = '';
+            
+            if (stages.length === 0) {
+                list.innerHTML = '<div style="opacity: 0.5; text-align: center; padding: 20px;">Добавь этапы или выбери пресет</div>';
+                return;
+            }
+            
+            stages.forEach((stage, idx) => {
+                const item = document.createElement('div');
+                item.className = 'stage-item';
+                if (idx === currentStageIdx && isRunning) item.classList.add('active');
+                if (idx < currentStageIdx) item.classList.add('done');
+                
+                item.innerHTML = `
+                    <span class="stage-drag" title="Переместить">⇅</span>
+                    <div class="stage-info">
+                        <div class="stage-name">${stage.type === 'break' ? '☕' : '📖'} ${stage.name}</div>
+                        <div class="stage-time">${stage.minutes} мин</div>
+                    </div>
+                    <button class="stage-remove" onclick="removeStage(${stage.id})" title="Удалить">✕</button>
+                `;
+                
+                // Клик по стрелкам для перемещения
+                const drag = item.querySelector('.stage-drag');
+                drag.onclick = () => {
+                    if (idx < stages.length - 1) moveStage(stage.id, 1);
+                    else moveStage(stage.id, -stages.length + 1);
+                };
+                
+                list.appendChild(item);
+            });
+        }
+
+        function getTotalMinutes() {
+            return stages.reduce((sum, s) => sum + s.minutes, 0);
+        }
+
+        // === ТАЙМЕР ===
+        function resetTimer() {
+            stopTimer();
+            currentStageIdx = 0;
+            if (stages.length > 0) {
+                totalTimeForStage = stages[0].minutes * 60;
+                timeLeft = totalTimeForStage;
+            } else {
+                totalTimeForStage = 0;
+                timeLeft = 0;
+            }
+            updateTimerDisplay();
+            updateStageInfo();
+            document.getElementById('btnStart').innerHTML = '▶️ Старт';
+        }
+
+        function toggleTimer() {
+            if (stages.length === 0) {
+                showNotification('⚠️ Добавь этапы', 'Сначала настрой этапы урока');
+                return;
+            }
+            
+            if (isRunning) {
+                pauseTimer();
+            } else {
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            isRunning = true;
+            document.getElementById('btnStart').innerHTML = '⏸️ Пауза';
+            document.getElementById('btnStart').classList.remove('btn-start');
+            document.getElementById('btnStart').classList.add('btn-pause');
+            
+            // Инициализация AudioContext по первому клику (требование браузеров)
+            if (!audioCtx) {
+                try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+            }
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                if (timeLeft <= 0) {
+                    completeStage();
+                }
+                updateTimerDisplay();
+            }, 1000);
+            
+            renderStages();
+        }
+
+        function pauseTimer() {
+            isRunning = false;
+            clearInterval(timerInterval);
+            document.getElementById('btnStart').innerHTML = '▶️ Продолжить';
+            document.getElementById('btnStart').classList.remove('btn-pause');
+            document.getElementById('btnStart').classList.add('btn-start');
+            renderStages();
+        }
+
+        function stopTimer() {
+            isRunning = false;
+            clearInterval(timerInterval);
+            document.getElementById('btnStart').innerHTML = '▶️ Старт';
+            document.getElementById('btnStart').classList.remove('btn-pause');
+            document.getElementById('btnStart').classList.add('btn-start');
+        }
+
+        function skipStage() {
+            if (stages.length === 0) return;
+            completeStage(true);
+        }
+
+        function completeStage(skipped = false) {
+            clearInterval(timerInterval);
+            
+            const currentStage = stages[currentStageIdx];
+            
+            // Звук завершения
+            if (soundEnabled) {
+                if (currentStage.type === 'break') {
+                    playBreakSound();
+                } else {
+                    playWorkSound();
+                }
+            }
+            
+            // Переход к следующему этапу
+            currentStageIdx++;
+            
+            if (currentStageIdx >= stages.length) {
+                // Урок завершён!
+                saveLessonStats();
+                showNotification('🎉 Урок завершён!', `Продолжительность: ${getTotalMinutes()} мин`);
+                stopTimer();
+                currentStageIdx = 0;
+                if (stages.length > 0) {
+                    totalTimeForStage = stages[0].minutes * 60;
+                    timeLeft = totalTimeForStage;
+                }
+            } else {
+                const nextStage = stages[currentStageIdx];
+                totalTimeForStage = nextStage.minutes * 60;
+                timeLeft = totalTimeForStage;
+                
+                const msg = skipped ? `⏭️ Пропущено: ${currentStage.name}` : `✅ Завершено: ${currentStage.name}`;
+                const sub = `Следующий: ${nextStage.name} (${nextStage.minutes} мин)`;
+                showNotification(msg, sub);
+            }
+            
+            updateTimerDisplay();
+            updateStageInfo();
+            renderStages();
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timeLeft / 60);
+            const secs = timeLeft % 60;
+            const timeStr = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            
+            const timerEl = document.getElementById('timerTime');
+            timerEl.textContent = timeStr;
+            
+            // Прогресс текущего этапа
+            const progress = totalTimeForStage > 0 ? (totalTimeForStage - timeLeft) / totalTimeForStage : 0;
+            const circumference = 2 * Math.PI * 90;
+            const offset = circumference * (1 - progress);
+            document.getElementById('timerProgress').style.strokeDashoffset = offset;
+            
+            // Цвет таймера
+            const stage = stages[currentStageIdx];
+            let color = '#00ffff';
+            if (stage) {
+                color = stage.type === 'break' ? '#ff00ff' : '#00ffff';
+            }
+            if (timeLeft <= 30 && timeLeft > 0 && isRunning) {
+                color = '#ff6464';
+                timerEl.classList.add('pulsing');
+            } else {
+                timerEl.classList.remove('pulsing');
+            }
+            
+            timerEl.style.color = color;
+            document.getElementById('timerProgress').style.stroke = color;
+            document.getElementById('timerProgress').style.color = color;
+            
+            // Общий прогресс урока
+            let elapsedTotal = 0;
+            for (let i = 0; i < currentStageIdx; i++) {
+                elapsedTotal += stages[i].minutes * 60;
+            }
+            elapsedTotal += (totalTimeForStage - timeLeft);
+            const totalDuration = getTotalMinutes() * 60;
+            const totalPercent = totalDuration > 0 ? Math.round((elapsedTotal / totalDuration) * 100) : 0;
+            
+            document.getElementById('totalPercent').textContent = `${totalPercent}%`;
+            document.getElementById('totalProgressFill').style.width = `${totalPercent}%`;
+        }
+
+        function updateStageInfo() {
+            const stage = stages[currentStageIdx];
+            const nameEl = document.getElementById('currentStageName');
+            const progressEl = document.getElementById('stageProgressText');
+            
+            if (stage) {
+                nameEl.textContent = `${stage.type === 'break' ? '☕' : '📖'} ${stage.name}`;
+                nameEl.style.color = stage.type === 'break' ? '#ff00ff' : '#00ffff';
+                progressEl.textContent = `Этап ${currentStageIdx + 1} из ${stages.length} • ${stage.minutes} мин`;
+            } else {
+                nameEl.textContent = 'Урок завершён';
+                nameEl.style.color = '#ffaa00';
+                progressEl.textContent = 'Нажми Сброс, чтобы начать заново';
+            }
+        }
+
+        // === ЗВУКИ (Web Audio API) ===
+        function playTone(freq, duration, type = 'sine', volume = 0.3) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.type = type;
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.start(audioCtx.currentTime);
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playWorkSound() {
+            // Мажорный аккорд — сигнал к работе
+            playTone(523.25, 0.3, 'sine', 0.3); // C5
+            setTimeout(() => playTone(659.25, 0.3, 'sine', 0.3), 150); // E5
+            setTimeout(() => playTone(783.99, 0.5, 'sine', 0.3), 300); // G5
+        }
+
+        function playBreakSound() {
+            // Мягкий нисходящий — сигнал к отдыху
+            playTone(783.99, 0.3, 'sine', 0.25); // G5
+            setTimeout(() => playTone(659.25, 0.3, 'sine', 0.25), 200); // E5
+            setTimeout(() => playTone(523.25, 0.5, 'sine', 0.25), 400); // C5
+        }
+
+        function playTickSound() {
+            playTone(800, 0.05, 'square', 0.1);
+        }
+
+        // === УВЕДОМЛЕНИЯ ===
+        function showNotification(text, sub) {
+            const notif = document.getElementById('notification');
+            document.getElementById('notifText').textContent = text;
+            document.getElementById('notifSub').textContent = sub || '';
+            notif.classList.add('show');
+            setTimeout(() => notif.classList.remove('show'), 3500);
+        }
+
+        // === СТАТИСТИКА ===
+        function loadStats() {
+            const stored = localStorage.getItem('lessonTimerStats');
+            if (stored) {
+                try {
+                    return JSON.parse(stored);
+                } catch(e) {}
+            }
+            return { lessons: 0, totalMinutes: 0, breaks: 0, history: [], lastDate: null, streak: 0 };
+        }
+
+        function saveStats(stats) {
+            localStorage.setItem('lessonTimerStats', JSON.stringify(stats));
+        }
+
+        function saveLessonStats() {
+            const stats = loadStats();
+            const totalMin = getTotalMinutes();
+            const breaks = stages.filter(s => s.type === 'break').reduce((sum, s) => sum + s.minutes, 0);
+            
+            stats.lessons++;
+            stats.totalMinutes += totalMin;
+            stats.breaks += breaks;
+            
+            const today = new Date().toLocaleDateString('ru-RU');
+            stats.history.unshift({
+                date: today,
+                time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
+                duration: totalMin,
+                stages: stages.length
+            });
+            
+            if (stats.history.length > 20) stats.history = stats.history.slice(0, 20);
+            
+            // Подсчёт серии дней
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            const yesterdayStr = yesterday.toLocaleDateString('ru-RU');
+            
+            if (stats.lastDate === yesterdayStr || stats.lastDate === today) {
+                if (stats.lastDate !== today) stats.streak++;
+            } else {
+                stats.streak = 1;
+            }
+            stats.lastDate = today;
+            
+            saveStats(stats);
+            renderStats();
+        }
+
+        function renderStats() {
+            const stats = loadStats();
+            document.getElementById('statLessons').textContent = stats.lessons;
+            document.getElementById('statMinutes').textContent = stats.totalMinutes;
+            document.getElementById('statBreaks').textContent = stats.breaks;
+            document.getElementById('statStreak').textContent = stats.streak;
+            
+            const historyList = document.getElementById('historyList');
+            if (stats.history.length === 0) {
+                historyList.innerHTML = '<div style="opacity: 0.5; text-align: center; padding: 20px;">Пока нет проведённых уроков</div>';
+            } else {
+                historyList.innerHTML = stats.history.map(h => `
+                    <div class="history-item">
+                        <div>
+                            <div style="font-weight: 700;">${h.date}</div>
+                            <div class="date">${h.time} • ${h.stages} этапов</div>
+                        </div>
+                        <div class="duration">${h.duration} мин</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function clearStats() {
+            if (!confirm('Удалить всю статистику?')) return;
+            localStorage.removeItem('lessonTimerStats');
+            renderStats();
+            showNotification('🗑️ Статистика очищена', '');
+        }
+
+        // === ОБРАБОТЧИКИ ===
+        document.getElementById('soundEnabled').addEventListener('change', (e) => {
+            soundEnabled = e.target.checked;
+        });
+
+        document.getElementById('newStageName').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') document.getElementById('newStageTime').focus();
+        });
+
+        document.getElementById('newStageTime').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addStage();
+        });
+
+        // Горячие клавиши
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT') return;
+            if (e.code === 'Space') { e.preventDefault(); toggleTimer(); }
+            if (e.code === 'KeyR') resetTimer();
+            if (e.code === 'KeyS') skipStage();
+        });
+
+        // === СТАРТ ===
+        window.addEventListener('DOMContentLoaded', () => {
+            createStars();
+            loadPreset('standard');
+            renderStats();
+            
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hide');
+            }, 600);
+        });
+    </script>
+</body>
+</html>
