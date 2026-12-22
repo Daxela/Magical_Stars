@@ -25,7 +25,6 @@
             background: linear-gradient(135deg, #ffdde1 0%, #ee9ca7 50%, #c9a0dc 100%);
         }
 
-        /* Плавающие клубки на фоне */
         .bg-yarn {
             position: fixed;
             top: 0;
@@ -97,7 +96,6 @@
             gap: 10px;
         }
 
-        /* Поиск пряжи */
         .search-box {
             position: relative;
             margin-bottom: 15px;
@@ -129,10 +127,7 @@
             border: 1px solid rgba(139, 90, 131, 0.1);
         }
 
-        .yarn-list::-webkit-scrollbar {
-            width: 8px;
-        }
-
+        .yarn-list::-webkit-scrollbar { width: 8px; }
         .yarn-list::-webkit-scrollbar-thumb {
             background: rgba(139, 90, 131, 0.3);
             border-radius: 4px;
@@ -148,31 +143,18 @@
             align-items: center;
         }
 
-        .yarn-item:hover {
-            background: rgba(201, 160, 220, 0.2);
-        }
+        .yarn-item:hover { background: rgba(201, 160, 220, 0.2); }
 
         .yarn-item.selected {
             background: linear-gradient(135deg, #c9a0dc, #ee9ca7);
             color: white;
         }
 
-        .yarn-item.selected .yarn-meta {
-            color: rgba(255,255,255,0.9);
-        }
+        .yarn-item.selected .yarn-meta { color: rgba(255,255,255,0.9); }
 
-        .yarn-name {
-            font-weight: 700;
-            font-size: 0.95em;
-        }
+        .yarn-name { font-weight: 700; font-size: 0.95em; }
+        .yarn-meta { font-size: 0.8em; opacity: 0.7; margin-top: 2px; }
 
-        .yarn-meta {
-            font-size: 0.8em;
-            opacity: 0.7;
-            margin-top: 2px;
-        }
-
-        /* Ручной ввод */
         .manual-input {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -206,11 +188,8 @@
             color: #4a3b59;
         }
 
-        .input-group input:focus {
-            border-color: #c9a0dc;
-        }
+        .input-group input:focus { border-color: #c9a0dc; }
 
-        /* Изделия */
         .items-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
@@ -240,23 +219,10 @@
             box-shadow: 0 8px 25px rgba(201, 160, 220, 0.5);
         }
 
-        .item-emoji {
-            font-size: 2.2em;
-            margin-bottom: 6px;
-        }
+        .item-emoji { font-size: 2.2em; margin-bottom: 6px; }
+        .item-name { font-size: 0.9em; font-weight: 700; margin-bottom: 3px; }
+        .item-weight { font-size: 0.75em; opacity: 0.8; }
 
-        .item-name {
-            font-size: 0.9em;
-            font-weight: 700;
-            margin-bottom: 3px;
-        }
-
-        .item-weight {
-            font-size: 0.75em;
-            opacity: 0.8;
-        }
-
-        /* Кнопка расчёта */
         .calc-btn {
             width: 100%;
             padding: 18px;
@@ -277,16 +243,9 @@
             box-shadow: 0 12px 35px rgba(201, 160, 220, 0.6);
         }
 
-        .calc-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
+        .calc-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-        /* Результат */
-        .result-section {
-            display: none;
-        }
-
+        .result-section { display: none; }
         .result-section.show {
             display: block;
             animation: fadeIn 0.5s ease;
@@ -329,10 +288,7 @@
             opacity: 0.9;
         }
 
-        .result-sub {
-            font-size: 1em;
-            opacity: 0.95;
-        }
+        .result-sub { font-size: 1em; opacity: 0.95; }
 
         .result-details {
             display: grid;
@@ -380,7 +336,6 @@
             transform: translateY(-2px);
         }
 
-        /* Проекты */
         .projects-list {
             display: flex;
             flex-direction: column;
@@ -403,18 +358,13 @@
             transform: translateX(5px);
         }
 
-        .project-info {
-            flex: 1;
-            text-align: left;
-        }
-
+        .project-info { flex: 1; text-align: left; }
         .project-name {
             font-size: 1.1em;
             font-weight: 700;
             color: #8b5a83;
             margin-bottom: 4px;
         }
-
         .project-meta {
             font-size: 0.85em;
             opacity: 0.7;
@@ -428,10 +378,7 @@
             margin-right: 10px;
         }
 
-        .project-actions {
-            display: flex;
-            gap: 8px;
-        }
+        .project-actions { display: flex; gap: 8px; }
 
         .project-btn {
             width: 32px;
@@ -450,7 +397,6 @@
             background: rgba(201, 160, 220, 0.3);
             color: #8b5a83;
         }
-
         .btn-load:hover {
             background: rgba(201, 160, 220, 0.5);
             transform: scale(1.1);
@@ -460,7 +406,6 @@
             background: rgba(255, 100, 100, 0.2);
             color: #ff6464;
         }
-
         .btn-delete:hover {
             background: rgba(255, 100, 100, 0.4);
             transform: scale(1.1);
@@ -471,19 +416,12 @@
             padding: 30px;
             opacity: 0.6;
         }
+        .empty-icon { font-size: 3em; margin-bottom: 10px; }
 
-        .empty-icon {
-            font-size: 3em;
-            margin-bottom: 10px;
-        }
-
-        /* Модальное окно */
         .modal {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
             background: rgba(0,0,0,0.6);
             backdrop-filter: blur(10px);
             display: flex;
@@ -496,10 +434,7 @@
             padding: 20px;
         }
 
-        .modal.show {
-            opacity: 1;
-            pointer-events: auto;
-        }
+        .modal.show { opacity: 1; pointer-events: auto; }
 
         .modal-content {
             background: white;
@@ -514,9 +449,7 @@
             transition: transform 0.3s;
         }
 
-        .modal.show .modal-content {
-            transform: scale(1);
-        }
+        .modal.show .modal-content { transform: scale(1); }
 
         .modal-header {
             display: flex;
@@ -557,9 +490,7 @@
             margin-bottom: 15px;
         }
 
-        .add-yarn-form .full-width {
-            grid-column: 1 / -1;
-        }
+        .add-yarn-form .full-width { grid-column: 1 / -1; }
 
         .add-btn {
             width: 100%;
@@ -614,10 +545,14 @@
 
         .loading-screen {
             position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
             background: linear-gradient(135deg, #ffdde1, #ee9ca7, #c9a0dc);
-            display: flex; justify-content: center; align-items: center;
-            z-index: 1000; transition: opacity 0.6s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.6s;
         }
 
         .loading-screen.hide { opacity: 0; pointer-events: none; }
@@ -658,7 +593,6 @@
         <h1>🧶 Конвертер пряжи</h1>
         <p class="subtitle">Рассчитай, сколько мотков нужно для твоего проекта</p>
 
-        <!-- Выбор пряжи -->
         <div class="section">
             <div class="section-title">
                 <span>🧵</span>
@@ -683,22 +617,18 @@
             </div>
         </div>
 
-        <!-- Выбор изделия -->
         <div class="section">
             <div class="section-title">
                 <span>👕</span>
                 <span>2. Выбери изделие</span>
             </div>
-
             <div class="items-grid" id="itemsGrid"></div>
         </div>
 
-        <!-- Кнопка расчёта -->
         <button class="calc-btn" id="calcBtn" onclick="calculate()" disabled>
             🧮 Рассчитать количество мотков
         </button>
 
-        <!-- Результат -->
         <div class="result-section" id="resultSection">
             <div class="section">
                 <div class="section-title">
@@ -737,7 +667,6 @@
             </div>
         </div>
 
-        <!-- Сохранённые проекты -->
         <div class="section">
             <div class="section-title">
                 <span>📚</span>
@@ -749,7 +678,6 @@
         <a href="../index.html" class="back-link">← Вернуться к звёздочкам</a>
     </div>
 
-    <!-- Модальное окно добавления пряжи -->
     <div class="modal" id="yarnModal" onclick="closeYarnModalOutside(event)">
         <div class="modal-content" onclick="event.stopPropagation()">
             <div class="modal-header">
@@ -785,54 +713,157 @@
     <div class="toast" id="toast">Готово! 🧶</div>
 
     <script>
-        // === БАЗА ПРЯЖИ ===
+        // === РАСШИРЕННАЯ БАЗА ПРЯЖИ (70 видов) ===
         const defaultYarns = [
-            { name: 'Alize Lanagold Classic', meters: 240, weight: 100, price: 280, composition: '49% шерсть, 51% акрил' },
-            { name: 'YarnArt Jeans', meters: 160, weight: 50, price: 180, composition: '55% хлопок, 45% акрил' },
-            { name: 'Gazzal Baby Cotton', meters: 165, weight: 50, price: 170, composition: '60% хлопок, 40% акрил' },
-            { name: 'Drops Cotton Merino', meters: 125, weight: 50, price: 220, composition: '50% хлопок, 50% шерсть' },
-            { name: 'Nako Bambino', meters: 130, weight: 50, price: 150, composition: '25% шерсть, 75% акрил' },
-            { name: 'Kartopu Baby One', meters: 185, weight: 100, price: 250, composition: '100% акрил' },
-            { name: 'Himalaya Dolphin Baby', meters: 120, weight: 100, price: 320, composition: '100% микрополиэстер' },
-            { name: 'Alize Baby Wool', meters: 175, weight: 50, price: 200, composition: '40% шерсть, 40% акрил, 20% бамбук' },
-            { name: 'YarnArt Baby', meters: 150, weight: 50, price: 160, composition: '100% акрил' },
-            { name: 'Gazzal Baby Wool', meters: 200, weight: 50, price: 190, composition: '40% шерсть, 40% акрил, 20% полиамид' },
-            { name: 'Drops Baby Merino', meters: 175, weight: 50, price: 240, composition: '100% шерсть' },
-            { name: 'Nako Pırlanta', meters: 330, weight: 100, price: 280, composition: '100% акрил' },
-            { name: 'Alize Superwash', meters: 420, weight: 100, price: 380, composition: '75% шерсть, 25% полиамид' },
-            { name: 'YarnArt Merino De Luxe', meters: 280, weight: 100, price: 320, composition: '50% шерсть, 50% акрил' },
-            { name: 'Kartopu Flora', meters: 210, weight: 100, price: 200, composition: '70% акрил, 30% шерсть' },
-            { name: 'Himalaya Peruvian Wool', meters: 100, weight: 100, price: 350, composition: '70% шерсть, 30% акрил' },
-            { name: 'Drops Alpaca', meters: 167, weight: 50, price: 280, composition: '100% альпака' },
-            { name: 'Alize Angora Gold', meters: 550, weight: 100, price: 380, composition: '80% акрил, 20% ангора' },
-            { name: 'YarnArt Angora De Luxe', meters: 500, weight: 100, price: 350, composition: '70% акрил, 30% ангора' },
-            { name: 'Nako Mohair Delicate', meters: 500, weight: 100, price: 300, composition: '40% мохер, 60% акрил' },
+            // ТОНКАЯ ПРЯЖА (Lace / Fingering)
             { name: 'Drops Kid-Silk', meters: 210, weight: 25, price: 320, composition: '75% мохер, 25% шёлк' },
             { name: 'Alize Kid Royal', meters: 620, weight: 50, price: 420, composition: '62% кид-мохер, 38% полиамид' },
             { name: 'Gazzal Mohair Classic', meters: 240, weight: 25, price: 250, composition: '40% мохер, 60% акрил' },
+            { name: 'Drops Alpaca Lace', meters: 400, weight: 50, price: 350, composition: '70% альпака, 30% шёлк' },
+            { name: 'Alize Angora Gold Simli', meters: 570, weight: 100, price: 450, composition: '75% акрил, 20% ангора, 5% люрекс' },
+            { name: 'YarnArt Angora Ram', meters: 500, weight: 100, price: 380, composition: '55% акрил, 45% ангора' },
+            { name: 'Drops Fabel', meters: 205, weight: 50, price: 220, composition: '75% шерсть, 25% полиамид' },
+            { name: 'Regia 4-ply', meters: 210, weight: 50, price: 480, composition: '75% шерсть, 25% полиамид' },
+            { name: 'Opal Sockenwolle', meters: 425, weight: 100, price: 720, composition: '75% шерсть, 25% полиамид' },
+            { name: 'Drops Baby Merino Silk', meters: 175, weight: 50, price: 290, composition: '50% шерсть, 50% шёлк' },
+            
+            // ЛЁГКАЯ ПРЯЖА (Sport / DK)
+            { name: 'Alize Lanagold Classic', meters: 240, weight: 100, price: 280, composition: '49% шерсть, 51% акрил' },
+            { name: 'YarnArt Merino De Luxe', meters: 280, weight: 100, price: 320, composition: '50% шерсть, 50% акрил' },
+            { name: 'Nako Pırlanta', meters: 330, weight: 100, price: 280, composition: '100% акрил' },
+            { name: 'Kartopu Baby One', meters: 185, weight: 100, price: 250, composition: '100% акрил' },
+            { name: 'Himalaya Everyday Lux', meters: 300, weight: 100, price: 260, composition: '100% акрил' },
+            { name: 'Nako Elit Baby', meters: 300, weight: 100, price: 220, composition: '100% акрил' },
+            { name: 'YarnArt Baby', meters: 150, weight: 50, price: 160, composition: '100% акрил' },
+            { name: 'Alize Baby Wool', meters: 175, weight: 50, price: 200, composition: '40% шерсть, 40% акрил, 20% бамбук' },
+            { name: 'Gazzal Baby Cotton', meters: 165, weight: 50, price: 170, composition: '60% хлопок, 40% акрил' },
+            { name: 'YarnArt Jeans', meters: 160, weight: 50, price: 180, composition: '55% хлопок, 45% акрил' },
+            { name: 'YarnArt Cotton Soft', meters: 175, weight: 50, price: 180, composition: '55% хлопок, 45% полиакрил' },
+            { name: 'Drops Cotton Merino', meters: 125, weight: 50, price: 220, composition: '50% хлопок, 50% шерсть' },
+            { name: 'Nako Bambino', meters: 130, weight: 50, price: 150, composition: '25% шерсть, 75% акрил' },
+            { name: 'Gazzal Baby Wool', meters: 200, weight: 50, price: 190, composition: '40% шерсть, 40% акрил, 20% полиамид' },
+            { name: 'Drops Baby Merino', meters: 175, weight: 50, price: 240, composition: '100% шерсть' },
+            { name: 'Kartopu Flora', meters: 210, weight: 100, price: 200, composition: '70% акрил, 30% шерсть' },
+            { name: 'Alize Superwash', meters: 420, weight: 100, price: 380, composition: '75% шерсть, 25% полиамид' },
+            { name: 'Drops Merino Extra Fine', meters: 105, weight: 50, price: 280, composition: '100% шерсть' },
+            { name: 'Himalaya Peruvian Wool', meters: 100, weight: 100, price: 350, composition: '70% шерсть, 30% акрил' },
+            { name: 'Drops Alpaca', meters: 167, weight: 50, price: 280, composition: '100% альпака' },
+            { name: 'Himalaya Dolphin Baby', meters: 120, weight: 100, price: 320, composition: '100% микрополиэстер' },
+            { name: 'YarnArt Dolce', meters: 120, weight: 100, price: 290, composition: '100% микрополиэстер' },
+            { name: 'Alize Puffy', meters: 92, weight: 100, price: 380, composition: '100% микрополиэстер' },
+            
+            // СРЕДНЯЯ ПРЯЖА (Worsted / Aran)
+            { name: 'Alize Cotton Gold', meters: 330, weight: 100, price: 240, composition: '55% хлопок, 45% акрил' },
+            { name: 'YarnArt Summer', meters: 400, weight: 100, price: 260, composition: '70% хлопок, 30% вискоза' },
+            { name: 'Drops Paris', meters: 75, weight: 50, price: 150, composition: '100% хлопок' },
+            { name: 'YarnArt Violet', meters: 282, weight: 50, price: 140, composition: '100% мерсеризованный хлопок' },
+            { name: 'Alize Bella', meters: 180, weight: 50, price: 130, composition: '100% мерсеризованный хлопок' },
+            { name: 'Nako Bonbon', meters: 130, weight: 50, price: 120, composition: '100% акрил' },
+            { name: 'YarnArt Iris', meters: 150, weight: 50, price: 110, composition: '100% мерсеризованный хлопок' },
+            { name: 'Drops Safran', meters: 180, weight: 50, price: 180, composition: '100% хлопок' },
+            { name: 'Kartopu Bambı', meters: 330, weight: 100, price: 220, composition: '50% бамбук, 50% хлопок' },
+            { name: 'Himalaya Bamboo Silk', meters: 230, weight: 100, price: 320, composition: '60% бамбук, 40% шёлк' },
+            { name: 'Drops Lin', meters: 120, weight: 50, price: 350, composition: '100% лён' },
+            { name: 'Alize Linen Gold', meters: 390, weight: 100, price: 290, composition: '70% акрил, 20% лён, 10% вискоза' },
+            { name: 'YarnArt Linen', meters: 390, weight: 100, price: 270, composition: '55% лён, 45% хлопок' },
+            { name: 'Drops Nepal', meters: 75, weight: 50, price: 240, composition: '65% шерсть, 35% альпака' },
+            { name: 'Drops Big Delight', meters: 190, weight: 100, price: 380, composition: '100% шерсть' },
+            { name: 'Alize Lanagold Fine', meters: 390, weight: 100, price: 310, composition: '49% шерсть, 51% акрил' },
+            { name: 'Nako Arktik', meters: 100, weight: 100, price: 280, composition: '25% шерсть, 25% акрил, 25% полиамид, 25% метанит' },
+            { name: 'YarnArt Harmony', meters: 110, weight: 100, price: 320, composition: '45% шерсть, 25% акрил, 25% полиамид, 5% метанит' },
+            
+            // ТОЛСТАЯ ПРЯЖА (Bulky / Super Bulky)
+            { name: 'Himalaya Everyday Wool', meters: 120, weight: 100, price: 290, composition: '51% акрил, 49% шерсть' },
+            { name: 'Alize Lanagold 800', meters: 800, weight: 100, price: 350, composition: '49% шерсть, 51% акрил' },
+            { name: 'YarnArt Shetland', meters: 180, weight: 100, price: 320, composition: '50% шерсть, 50% акрил' },
+            { name: 'Drops Eskimo', meters: 50, weight: 50, price: 180, composition: '100% шерсть' },
+            { name: 'Drops Andes', meters: 96, weight: 100, price: 320, composition: '65% шерсть, 35% альпака' },
+            { name: 'Drops Brushed Alpaca Silk', meters: 140, weight: 25, price: 320, composition: '68% альпака, 26% полиамид, 6% шёлк' },
+            { name: 'Alize Angora Real 40', meters: 480, weight: 100, price: 420, composition: '60% акрил, 40% ангора' },
+            { name: 'Nako Mohair Delicate', meters: 500, weight: 100, price: 300, composition: '40% мохер, 60% акрил' },
+            { name: 'YarnArt Angora De Luxe', meters: 500, weight: 100, price: 350, composition: '70% акрил, 30% ангора' },
             { name: 'Himalaya Angora Gold', meters: 500, weight: 100, price: 340, composition: '70% акрил, 30% ангора' },
             { name: 'Kartopu Angora', meters: 550, weight: 100, price: 360, composition: '80% акрил, 20% ангора' },
-            { name: 'Alize Cotton Gold', meters: 330, weight: 100, price: 240, composition: '55% хлопок, 45% акрил' },
-            { name: 'YarnArt Cotton Soft', meters: 175, weight: 50, price: 180, composition: '55% хлопок, 45% полиакрил' },
-            { name: 'Drops Paris', meters: 75, weight: 50, price: 150, composition: '100% хлопок' },
-            { name: 'Nako Elit Baby', meters: 300, weight: 100, price: 220, composition: '100% акрил' },
-            { name: 'Himalaya Everyday Lux', meters: 300, weight: 100, price: 260, composition: '100% акрил' }
+            { name: 'Alize Angora Gold', meters: 550, weight: 100, price: 380, composition: '80% акрил, 20% ангора' },
+            { name: 'Himalaya Roving', meters: 100, weight: 100, price: 380, composition: '100% шерсть' },
+            { name: 'Drops Snow', meters: 50, weight: 50, price: 220, composition: '41% шерсть, 33% альпака, 26% полиамид' },
+            { name: 'Alize Macrame', meters: 9, weight: 250, price: 450, composition: '100% полиэстер' },
+            { name: 'YarnArt Macrame', meters: 15, weight: 250, price: 420, composition: '100% полиэстер' },
+            { name: 'Himalaya Dolphin Fine', meters: 170, weight: 100, price: 350, composition: '100% микрополиэстер' },
+            { name: 'YarnArt Jeans Big', meters: 100, weight: 100, price: 280, composition: '55% хлопок, 45% акрил' },
+            { name: 'Alize Baby Best', meters: 240, weight: 100, price: 260, composition: '49% шерсть, 51% акрил' },
+            { name: 'Nako Sport', meters: 130, weight: 50, price: 170, composition: '25% шерсть, 75% акрил' },
+            { name: 'YarnArt Shetland Fine', meters: 220, weight: 100, price: 290, composition: '50% шерсть, 50% акрил' },
+            { name: 'Drops Lima', meters: 100, weight: 50, price: 200, composition: '65% шерсть, 35% альпака' },
+            { name: 'Alize Diva', meters: 350, weight: 100, price: 240, composition: '100% микрофибра' },
+            { name: 'YarnArt Satin', meters: 100, weight: 100, price: 200, composition: '100% акрил' },
+            { name: 'Himalaya Every Day', meters: 250, weight: 100, price: 230, composition: '100% акрил' },
+            { name: 'Kartopu Fun Fur', meters: 80, weight: 100, price: 320, composition: '70% акрил, 30% полиамид' },
+            { name: 'YarnArt Fur', meters: 100, weight: 100, price: 310, composition: '100% полиэстер' },
+            { name: 'Alize Velluto', meters: 110, weight: 100, price: 340, composition: '100% микрополиэстер' },
+            { name: 'Drops Alpaca Boucle', meters: 140, weight: 50, price: 380, composition: '81% альпака, 10% полиамид, 9% шерсть' },
+            { name: 'YarnArt Lana', meters: 80, weight: 100, price: 260, composition: '50% шерсть, 50% акрил' }
         ];
 
-        // === ИЗДЕЛИЯ ===
+        // === РАСШИРЕННЫЙ СПИСОК ИЗДЕЛИЙ (45 видов) ===
         const items = [
-            { name: 'Шапка', emoji: '🧢', weight: 100 },
-            { name: 'Шарф', emoji: '🧣', weight: 200 },
-            { name: 'Снуд', emoji: '🔄', weight: 300 },
-            { name: 'Носки', emoji: '🧦', weight: 100 },
+            // АКСЕССУАРЫ
+            { name: 'Шапка', emoji: '🧢', weight: 80 },
+            { name: 'Шапка с отворотом', emoji: '🎩', weight: 120 },
+            { name: 'Шапка бини', emoji: '🧶', weight: 100 },
+            { name: 'Шарф узкий', emoji: '🧣', weight: 150 },
+            { name: 'Шарф широкий', emoji: '🧣', weight: 250 },
+            { name: 'Шарф-снуд', emoji: '🔄', weight: 200 },
+            { name: 'Снуд-хомут', emoji: '⭕', weight: 300 },
+            { name: 'Берет', emoji: '🎨', weight: 100 },
+            { name: 'Повязка на голову', emoji: '🎀', weight: 50 },
             { name: 'Варежки', emoji: '🧤', weight: 80 },
-            { name: 'Жилет', emoji: '🦺', weight: 400 },
+            { name: 'Перчатки', emoji: '🤚', weight: 100 },
+            { name: 'Митенки', emoji: '✋', weight: 60 },
+            { name: 'Носки короткие', emoji: '🧦', weight: 80 },
+            { name: 'Носки длинные', emoji: '🦵', weight: 120 },
+            { name: 'Гетры', emoji: '🦿', weight: 100 },
+            { name: 'Тапочки', emoji: '🥿', weight: 150 },
+            { name: 'Балетки', emoji: '👟', weight: 200 },
+            
+            // ОДЕЖДА
+            { name: 'Топ / маечка', emoji: '👚', weight: 200 },
+            { name: 'Жилет', emoji: '🦺', weight: 350 },
+            { name: 'Болеро', emoji: '🩱', weight: 250 },
+            { name: 'Кардиган короткий', emoji: '🧥', weight: 450 },
+            { name: 'Кардиган длинный', emoji: '🧥', weight: 700 },
             { name: 'Свитер', emoji: '👕', weight: 500 },
-            { name: 'Кардиган', emoji: '🧥', weight: 700 },
-            { name: 'Платье', emoji: '👗', weight: 800 },
-            { name: 'Игрушка', emoji: '🧸', weight: 50 },
-            { name: 'Плед детский', emoji: '👶', weight: 1000 },
-            { name: 'Плед взрослый', emoji: '🛋️', weight: 2000 }
+            { name: 'Джемпер', emoji: '👔', weight: 450 },
+            { name: 'Пуловер', emoji: '👕', weight: 400 },
+            { name: 'Платье короткое', emoji: '👗', weight: 600 },
+            { name: 'Платье длинное', emoji: '👗', weight: 900 },
+            { name: 'Юбка', emoji: '👗', weight: 400 },
+            { name: 'Пончо', emoji: '🪄', weight: 600 },
+            { name: 'Шаль', emoji: '🦋', weight: 200 },
+            { name: 'Палантин', emoji: '🧣', weight: 400 },
+            { name: 'Кейп', emoji: '🦸', weight: 800 },
+            
+            // ДЕТСКОЕ
+            { name: 'Пинетки', emoji: '👶', weight: 40 },
+            { name: 'Чепчик', emoji: '👼', weight: 50 },
+            { name: 'Комбинезон', emoji: '🧒', weight: 400 },
+            { name: 'Игрушка малая', emoji: '🧸', weight: 50 },
+            { name: 'Игрушка средняя', emoji: '🐻', weight: 150 },
+            { name: 'Игрушка большая', emoji: '🐰', weight: 300 },
+            { name: 'Плед детский', emoji: '🛏️', weight: 800 },
+            { name: 'Одеяло детское', emoji: '👼', weight: 600 },
+            
+            // ДЛЯ ДОМА
+            { name: 'Салфетка', emoji: '🌸', weight: 50 },
+            { name: 'Подушка декоративная', emoji: '🛋️', weight: 500 },
+            { name: 'Наволочка', emoji: '🛏️', weight: 300 },
+            { name: 'Плед взрослый', emoji: '🛋️', weight: 1500 },
+            { name: 'Одеяло взрослое', emoji: '🛌', weight: 2000 },
+            { name: 'Коврик', emoji: '🟫', weight: 800 },
+            { name: 'Корзина', emoji: '🧺', weight: 600 },
+            { name: 'Абажур', emoji: '💡', weight: 400 },
+            { name: 'Сумка', emoji: '👜', weight: 500 },
+            { name: 'Рюкзак', emoji: '🎒', weight: 700 }
         ];
 
         // === СОСТОЯНИЕ ===
@@ -918,7 +949,6 @@
                 list.appendChild(item);
             });
 
-            // Кнопка добавления своей пряжи
             const addBtn = document.createElement('div');
             addBtn.className = 'yarn-item';
             addBtn.style.background = 'rgba(201, 160, 220, 0.15)';
@@ -978,7 +1008,6 @@
                 return;
             }
 
-            // Расчёт
             const neededGrams = selectedItem.weight;
             const neededMeters = (neededGrams / weight) * meters;
             const skeinsExact = neededGrams / weight;
@@ -999,7 +1028,6 @@
                 price: price
             };
 
-            // Отображение
             document.getElementById('resultNumber').innerHTML = `${skeinsRounded} <small>мотков</small>`;
             document.getElementById('resultSub').textContent = 
                 `${selectedYarn.name} на изделие "${selectedItem.name}"`;
@@ -1149,7 +1177,6 @@
         });
 
         document.getElementById('manualMeters').addEventListener('input', () => {
-            // Сброс выбора из базы при ручном вводе
             if (selectedYarn) {
                 const meters = parseFloat(document.getElementById('manualMeters').value);
                 const weight = parseFloat(document.getElementById('manualWeight').value);
