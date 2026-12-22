@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍳 Масштабирование Рецептов</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body {
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+            position: relative;
+            color: white;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        }
+
+        .bg-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 165, 0, 0.3);
+            border-radius: 50%;
+            animation: floatParticle 20s linear infinite;
+        }
+
+        @keyframes floatParticle {
+            0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-10vh) translateX(100px); opacity: 0; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 2.4em;
+            margin-bottom: 10px;
+            font-weight: 900;
+            text-shadow: 0 0 20px rgba(255, 165, 0, 0.5);
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.7;
+            margin-bottom: 20px;
+            font-weight: 400;
+        }
+
+        /* === КНОПКА ПОМОЩИ === */
+        .help-top-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, rgba(255, 165, 0, 0.3), rgba(255, 140, 0, 0.3));
+            border: 2px solid rgba(255, 165, 0, 0.5);
+            border-radius: 50px;
+            color: white;
+            font-weight: 700;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 30px;
+            animation: helpPulse 3s ease-in-out infinite;
+        }
+
+        .help-top-btn:hover {
+            background: linear-gradient(135deg, rgba(255, 165, 0, 0.6), rgba(255, 140, 0, 0.6));
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 165, 0, 0.4);
+            animation: none;
+        }
+
+        .help-top-btn .help-icon {
+            font-size: 1.3em;
+        }
+
+        @keyframes helpPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 165, 0, 0.4); }
+            50% { box-shadow: 0 0 0 15px rgba(255, 165, 0, 0); }
+        }
+
+        .section {
+            background: rgba(20, 20, 40, 0.7);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 165, 0, 0.3);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .section-title {
+            font-size: 1.4em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #ffa500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* === ВВОД ПОРЦИЙ === */
+        .portions-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .portions-label {
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .portions-input {
+            width: 100px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 165, 0, 0.3);
+            border-radius: 12px;
+            color: white;
+            font-family: inherit;
+            font-size: 1.3em;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .portions-input:focus {
+            border-color: #ffa500;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .portions-arrows {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .arrow-btn {
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 165, 0, 0.3);
+            border: 1px solid rgba(255, 165, 0, 0.5);
+            border-radius: 8px;
+            color: white;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .arrow-btn:hover {
+            background: rgba(255, 165, 0, 0.6);
+            transform: scale(1.1);
+        }
+
+        /* === ДОБАВЛЕНИЕ ИНГРЕДИЕНТА === */
+        .ingredient-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .input-field {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: white;
+            font-family: inherit;
+            font-size: 1em;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .input-field:focus {
+            border-color: #ffa500;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .input-small {
+            flex: 0.5;
+            min-width: 80px;
+        }
+
+        .btn-add {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #ffa500, #ff8c00);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 165, 0, 0.5);
+        }
+
+        /* === СПИСОК ИНГРЕДИЕНТОВ === */
+        .ingredients-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .ingredient-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 16px;
+            background: rgba(255, 165, 0, 0.1);
+            border: 1px solid rgba(255, 165, 0, 0.3);
+            border-radius: 12px;
+            animation: itemAppear 0.3s ease;
+        }
+
+        @keyframes itemAppear {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .ingredient-name {
+            flex: 1;
+            font-weight: 600;
+            text-align: left;
+        }
+
+        .ingredient-amount {
+            font-weight: 700;
+            color: #ffa500;
+            min-width: 80px;
+        }
+
+        .remove-btn {
+            background: rgba(255, 0, 0, 0.3);
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            font-size: 1em;
+            color: white;
+            transition: all 0.2s;
+        }
+
+        .remove-btn:hover {
+            background: rgba(255, 0, 0, 0.6);
+            transform: scale(1.1);
+        }
+
+        /* === ПЕРЕСЧИТАННЫЙ РЕЦЕПТ === */
+        .scaled-recipe {
+            background: linear-gradient(135deg, rgba(255, 165, 0, 0.1), rgba(255, 140, 0, 0.1));
+            border: 2px solid rgba(255, 165, 0, 0.4);
+        }
+
+        .scale-factor {
+            display: inline-block;
+            padding: 8px 20px;
+            background: rgba(255, 165, 0, 0.3);
+            border-radius: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        /* === КНОПКИ ДЕЙСТВИЙ === */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-example {
+            background: linear-gradient(135deg, #00c9ff, #92fe9d);
+            color: #0f0c29;
+        }
+
+        .btn-example:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 201, 255, 0.5);
+        }
+
+        .btn-reset {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-reset:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* === МОДАЛЬНОЕ ОКНО ПОМОЩИ === */
+        .help-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            padding: 20px;
+        }
+
+        .help-modal.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .help-modal-content {
+            background: linear-gradient(135deg, #1a1a3e, #16213e);
+            border-radius: 24px;
+            padding: 35px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 165, 0, 0.4);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            transform: scale(0.9);
+            transition: transform 0.3s;
+            text-align: left;
+        }
+
+        .help-modal.show .help-modal-content {
+            transform: scale(1);
+        }
+
+        .help-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .help-modal-title {
+            font-size: 1.6em;
+            font-weight: 900;
+            color: #ffa500;
+        }
+
+        .help-close {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            font-size: 1.2em;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .help-close:hover {
+            background: rgba(255, 0, 0, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .help-step {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #ffa500;
+        }
+
+        .help-step-title {
+            font-size: 1.1em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .help-step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #ffa500, #ff8c00);
+            border-radius: 50%;
+            font-weight: 900;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .help-step-text {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+            padding-left: 44px;
+        }
+
+        .help-step-text strong {
+            color: white;
+        }
+
+        .help-example {
+            background: rgba(0, 201, 255, 0.1);
+            border: 1px solid rgba(0, 201, 255, 0.3);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .help-example-title {
+            font-weight: 700;
+            color: #00c9ff;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .help-tip {
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .help-tip strong {
+            color: #ffd700;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 30px;
+            color: rgba(255, 255, 255, 0.5);
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover { color: white; }
+
+        .loading-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 1000; transition: opacity 0.6s;
+        }
+
+        .loading-screen.hide { opacity: 0; pointer-events: none; }
+
+        .loading-icon {
+            font-size: 4em;
+            animation: loadBounce 2s ease-in-out infinite;
+        }
+
+        @keyframes loadBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.1); }
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 20px 10px; }
+            h1 { font-size: 1.8em; }
+            .section { padding: 20px; }
+            .ingredient-input-group { flex-direction: column; }
+            .input-field { min-width: 100%; }
+        }
+
+        @media (max-width: 600px) {
+            .help-modal-content { padding: 25px 20px; }
+            .help-step-text { padding-left: 0; margin-top: 10px; }
+            .help-step-title { flex-wrap: wrap; }
+            .help-top-btn { font-size: 0.9em; padding: 10px 18px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-icon">🍳</div>
+    </div>
+
+    <div class="bg-particles" id="bgParticles"></div>
+
+    <div class="container">
+        <h1>🍳 Масштабирование Рецептов</h1>
+        <p class="subtitle">Пересчитай ингредиенты на любое количество порций</p>
+
+        <!-- КНОПКА ПОМОЩИ -->
+        <button class="help-top-btn" onclick="openHelp()">
+            <span class="help-icon">❓</span>
+            <span>Как пользоваться?</span>
+        </button>
+
+        <!-- Базовый рецепт -->
+        <div class="section">
+            <div class="section-title">
+                <span>📝</span>
+                <span>Базовый рецепт</span>
+            </div>
+
+            <div class="portions-control">
+                <span class="portions-label">Количество порций:</span>
+                <div class="portions-arrows">
+                    <button class="arrow-btn" onclick="changeBasePortions(1)">▲</button>
+                </div>
+                <input type="number" class="portions-input" id="basePortions" value="4" min="1" max="100" onchange="recalculate()">
+                <div class="portions-arrows">
+                    <button class="arrow-btn" onclick="changeBasePortions(-1)">▼</button>
+                </div>
+            </div>
+
+            <div class="ingredient-input-group">
+                <input type="text" class="input-field" id="ingredientName" placeholder="Название (например: Мука)" maxlength="50">
+                <input type="number" class="input-field input-small" id="ingredientAmount" placeholder="Кол-во" min="0" step="0.1">
+                <input type="text" class="input-field input-small" id="ingredientUnit" placeholder="Ед. (г, мл, шт)" maxlength="10">
+                <button class="btn-add" onclick="addIngredient()">Добавить</button>
+            </div>
+
+            <div class="ingredients-list" id="baseIngredients"></div>
+        </div>
+
+        <!-- Новое количество порций -->
+        <div class="section">
+            <div class="section-title">
+                <span>🎯</span>
+                <span>Новое количество порций</span>
+            </div>
+
+            <div class="portions-control">
+                <span class="portions-label">Нужно порций:</span>
+                <div class="portions-arrows">
+                    <button class="arrow-btn" onclick="changeNewPortions(1)">▲</button>
+                </div>
+                <input type="number" class="portions-input" id="newPortions" value="8" min="1" max="1000" onchange="recalculate()">
+                <div class="portions-arrows">
+                    <button class="arrow-btn" onclick="changeNewPortions(-1)">▼</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Пересчитанный рецепт -->
+        <div class="section scaled-recipe" id="scaledSection">
+            <div class="section-title">
+                <span>✨</span>
+                <span>Пересчитанный рецепт</span>
+            </div>
+
+            <div class="scale-factor" id="scaleFactor">Масштаб: ×2.0</div>
+
+            <div class="ingredients-list" id="scaledIngredients"></div>
+        </div>
+
+        <!-- Кнопки действий -->
+        <div class="action-buttons">
+            <button class="btn-action btn-example" onclick="loadExample()">📋 Загрузить пример</button>
+            <button class="btn-action btn-reset" onclick="resetAll()">🔄 Сбросить</button>
+        </div>
+
+        <!-- Модальное окно помощи -->
+        <div class="help-modal" id="helpModal" onclick="closeHelpOutside(event)">
+            <div class="help-modal-content" onclick="event.stopPropagation()">
+                <div class="help-modal-header">
+                    <div class="help-modal-title">📖 Как пользоваться?</div>
+                    <button class="help-close" onclick="closeHelp()">✕</button>
+                </div>
+
+                <div class="help-step">
+                    <div class="help-step-title">
+                        <span class="help-step-number">1</span>
+                        <span>Укажи базовое количество порций</span>
+                    </div>
+                    <div class="help-step-text">
+                        Это количество порций, на которое рассчитан исходный рецепт. Например, если рецепт из книги на 4 порции — ставь 4.
+                    </div>
+                </div>
+
+                <div class="help-step">
+                    <div class="help-step-title">
+                        <span class="help-step-number">2</span>
+                        <span>Добавь ингредиенты</span>
+                    </div>
+                    <div class="help-step-text">
+                        Для каждого ингредиента укажи:<br>
+                        • <strong>Название</strong> (например: «Мука», «Яйца»)<br>
+                        • <strong>Количество</strong> (например: 200, 3, 1.5)<br>
+                        • <strong>Единицу измерения</strong> (г, мл, шт, ст.л., ч.л., стакан)<br><br>
+                        💡 Можно использовать десятичные числа: 1.5, 0.25 и т.д.
+                    </div>
+                </div>
+
+                <div class="help-step">
+                    <div class="help-step-title">
+                        <span class="help-step-number">3</span>
+                        <span>Укажи нужное количество порций</span>
+                    </div>
+                    <div class="help-step-text">
+                        На сколько порций ты хочешь приготовить? Например, если базовый рецепт на 4 порции, а тебе нужно на 8 — ставь 8.
+                    </div>
+                </div>
+
+                <div class="help-step">
+                    <div class="help-step-title">
+                        <span class="help-step-number">4</span>
+                        <span>Смотри пересчитанный рецепт</span>
+                    </div>
+                    <div class="help-step-text">
+                        Все ингредиенты автоматически пересчитаются! Коэффициент масштабирования покажет, во сколько раз увеличился или уменьшился рецепт.
+                    </div>
+                </div>
+
+                <div class="help-example">
+                    <div class="help-example-title">🥞 Пример: блины</div>
+                    <div class="help-step-text">
+                        <strong>Базовый рецепт (4 порции):</strong><br>
+                        • Мука — 200 г<br>
+                        • Молоко — 500 мл<br>
+                        • Яйца — 2 шт<br>
+                        • Сахар — 2 ст.л.<br><br>
+                        <strong>Нужно порций: 8</strong><br><br>
+                        <strong>Пересчитанный рецепт:</strong><br>
+                        • Мука — 400 г<br>
+                        • Молоко — 1000 мл<br>
+                        • Яйца — 4 шт<br>
+                        • Сахар — 4 ст.л.<br><br>
+                        <strong>Масштаб: ×2.0</strong> (все ингредиенты умножены на 2)
+                    </div>
+                </div>
+
+                <div class="help-tip">
+                    <strong>💡 Совет:</strong> Если нужно уменьшить рецепт (например, с 6 порций до 2), просто поставь меньшее число в поле «Нужно порций». Все ингредиенты автоматически уменьшатся!
+                </div>
+
+                <div class="help-tip">
+                    <strong>🎯 Быстрый старт:</strong> Нажми кнопку «Загрузить пример» ниже, чтобы увидеть готовый рецепт блинов и поэкспериментировать с количеством порций.
+                </div>
+            </div>
+        </div>
+
+        <a href="../index.html" class="back-link">← Вернуться к звёздочкам</a>
+    </div>
+
+    <script>
+        let ingredients = [];
+
+        // === ГЕНЕРАЦИЯ ФОНОВЫХ ЧАСТИЦ ===
+        function createParticles() {
+            const container = document.getElementById('bgParticles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDuration = (Math.random() * 20 + 15) + 's';
+                particle.style.animationDelay = Math.random() * 10 + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // === ИЗМЕНЕНИЕ БАЗОВЫХ ПОРЦИЙ ===
+        function changeBasePortions(delta) {
+            const input = document.getElementById('basePortions');
+            let value = parseInt(input.value) + delta;
+            if (value < 1) value = 1;
+            if (value > 100) value = 100;
+            input.value = value;
+            recalculate();
+        }
+
+        // === ИЗМЕНЕНИЕ НОВЫХ ПОРЦИЙ ===
+        function changeNewPortions(delta) {
+            const input = document.getElementById('newPortions');
+            let value = parseInt(input.value) + delta;
+            if (value < 1) value = 1;
+            if (value > 1000) value = 1000;
+            input.value = value;
+            recalculate();
+        }
+
+        // === ДОБАВЛЕНИЕ ИНГРЕДИЕНТА ===
+        function addIngredient() {
+            const nameInput = document.getElementById('ingredientName');
+            const amountInput = document.getElementById('ingredientAmount');
+            const unitInput = document.getElementById('ingredientUnit');
+
+            const name = nameInput.value.trim();
+            const amount = parseFloat(amountInput.value);
+            const unit = unitInput.value.trim();
+
+            if (!name) {
+                alert('Введи название ингредиента!');
+                return;
+            }
+            if (isNaN(amount) || amount <= 0) {
+                alert('Введи корректное количество!');
+                return;
+            }
+            if (!unit) {
+                alert('Введи единицу измерения!');
+                return;
+            }
+
+            ingredients.push({ name, amount, unit });
+            
+            nameInput.value = '';
+            amountInput.value = '';
+            unitInput.value = '';
+            nameInput.focus();
+
+            renderIngredients();
+            recalculate();
+        }
+
+        // === УДАЛЕНИЕ ИНГРЕДИЕНТА ===
+        function removeIngredient(index) {
+            ingredients.splice(index, 1);
+            renderIngredients();
+            recalculate();
+        }
+
+        // === ОТРИСОВКА ИНГРЕДИЕНТОВ ===
+        function renderIngredients() {
+            const container = document.getElementById('baseIngredients');
+            container.innerHTML = '';
+
+            ingredients.forEach((ing, index) => {
+                const item = document.createElement('div');
+                item.className = 'ingredient-item';
+                item.innerHTML = `
+                    <span class="ingredient-name">${ing.name}</span>
+                    <span class="ingredient-amount">${formatAmount(ing.amount)} ${ing.unit}</span>
+                    <button class="remove-btn" onclick="removeIngredient(${index})">✕</button>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // === ФОРМАТИРОВАНИЕ КОЛИЧЕСТВА ===
+        function formatAmount(amount) {
+            // Округляем до 2 знаков после запятой
+            const rounded = Math.round(amount * 100) / 100;
+            // Убираем лишние нули
+            return rounded.toString().replace(/\.?0+$/, '');
+        }
+
+        // === ПЕРЕСЧЁТ ===
+        function recalculate() {
+            const basePortions = parseInt(document.getElementById('basePortions').value) || 1;
+            const newPortions = parseInt(document.getElementById('newPortions').value) || 1;
+            const scaleFactor = newPortions / basePortions;
+
+            // Обновляем коэффициент
+            document.getElementById('scaleFactor').textContent = `Масштаб: ×${scaleFactor.toFixed(1)}`;
+
+            // Пересчитываем ингредиенты
+            const scaledContainer = document.getElementById('scaledIngredients');
+            scaledContainer.innerHTML = '';
+
+            if (ingredients.length === 0) {
+                scaledContainer.innerHTML = '<div style="opacity: 0.5; padding: 20px;">Добавь ингредиенты выше, чтобы увидеть пересчитанный рецепт</div>';
+                return;
+            }
+
+            ingredients.forEach(ing => {
+                const scaledAmount = ing.amount * scaleFactor;
+                const item = document.createElement('div');
+                item.className = 'ingredient-item';
+                item.style.background = 'rgba(255, 165, 0, 0.2)';
+                item.innerHTML = `
+                    <span class="ingredient-name">${ing.name}</span>
+                    <span class="ingredient-amount">${formatAmount(scaledAmount)} ${ing.unit}</span>
+                `;
+                scaledContainer.appendChild(item);
+            });
+        }
+
+        // === ЗАГРУЗКА ПРИМЕРА ===
+        function loadExample() {
+            ingredients = [
+                { name: 'Мука', amount: 200, unit: 'г' },
+                { name: 'Молоко', amount: 500, unit: 'мл' },
+                { name: 'Яйца', amount: 2, unit: 'шт' },
+                { name: 'Сахар', amount: 2, unit: 'ст.л.' },
+                { name: 'Соль', amount: 0.5, unit: 'ч.л.' },
+                { name: 'Масло растительное', amount: 3, unit: 'ст.л.' }
+            ];
+            document.getElementById('basePortions').value = 4;
+            document.getElementById('newPortions').value = 8;
+            renderIngredients();
+            recalculate();
+        }
+
+        // === СБРОС ===
+        function resetAll() {
+            if (confirm('Точно сбросить все данные?')) {
+                ingredients = [];
+                document.getElementById('basePortions').value = 4;
+                document.getElementById('newPortions').value = 8;
+                renderIngredients();
+                recalculate();
+            }
+        }
+
+        // === МОДАЛЬНОЕ ОКНО ПОМОЩИ ===
+        function openHelp() {
+            document.getElementById('helpModal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeHelp() {
+            document.getElementById('helpModal').classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        function closeHelpOutside(event) {
+            if (event.target === event.currentTarget) {
+                closeHelp();
+            }
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeHelp();
+        });
+
+        // Обработка Enter в полях ввода
+        document.getElementById('ingredientName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addIngredient();
+        });
+
+        document.getElementById('ingredientAmount').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') document.getElementById('ingredientUnit').focus();
+        });
+
+        document.getElementById('ingredientUnit').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addIngredient();
+        });
+
+        // === ИНИЦИАЛИЗАЦИЯ ===
+        window.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            recalculate();
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hide');
+            }, 800);
+        });
+    </script>
+</body>
+</html>
