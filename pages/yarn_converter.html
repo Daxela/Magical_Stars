@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧶 Конвертер пряжи</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body {
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+            position: relative;
+            color: #4a3b59;
+            background: linear-gradient(135deg, #ffdde1 0%, #ee9ca7 50%, #c9a0dc 100%);
+        }
+
+        /* Плавающие клубки на фоне */
+        .bg-yarn {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .yarn-ball {
+            position: absolute;
+            font-size: 2em;
+            opacity: 0.15;
+            animation: floatYarn 25s linear infinite;
+        }
+
+        @keyframes floatYarn {
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.2; }
+            90% { opacity: 0.2; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 2.4em;
+            margin-bottom: 10px;
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 2px 20px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.95;
+            margin-bottom: 30px;
+            font-weight: 400;
+            color: white;
+        }
+
+        .section {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255,255,255,0.6);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            text-align: left;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #8b5a83;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Поиск пряжи */
+        .search-box {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 20px;
+            background: rgba(255,255,255,0.9);
+            border: 2px solid rgba(139, 90, 131, 0.2);
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 1em;
+            outline: none;
+            transition: all 0.3s;
+            color: #4a3b59;
+        }
+
+        .search-input:focus {
+            border-color: #c9a0dc;
+            box-shadow: 0 0 15px rgba(201, 160, 220, 0.3);
+        }
+
+        .yarn-list {
+            max-height: 250px;
+            overflow-y: auto;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.5);
+            border: 1px solid rgba(139, 90, 131, 0.1);
+        }
+
+        .yarn-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .yarn-list::-webkit-scrollbar-thumb {
+            background: rgba(139, 90, 131, 0.3);
+            border-radius: 4px;
+        }
+
+        .yarn-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 1px solid rgba(139, 90, 131, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .yarn-item:hover {
+            background: rgba(201, 160, 220, 0.2);
+        }
+
+        .yarn-item.selected {
+            background: linear-gradient(135deg, #c9a0dc, #ee9ca7);
+            color: white;
+        }
+
+        .yarn-item.selected .yarn-meta {
+            color: rgba(255,255,255,0.9);
+        }
+
+        .yarn-name {
+            font-weight: 700;
+            font-size: 0.95em;
+        }
+
+        .yarn-meta {
+            font-size: 0.8em;
+            opacity: 0.7;
+            margin-top: 2px;
+        }
+
+        /* Ручной ввод */
+        .manual-input {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed rgba(139, 90, 131, 0.2);
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-group label {
+            font-size: 0.85em;
+            font-weight: 600;
+            color: #8b5a83;
+        }
+
+        .input-group input {
+            padding: 10px 14px;
+            background: rgba(255,255,255,0.9);
+            border: 2px solid rgba(139, 90, 131, 0.2);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 1em;
+            outline: none;
+            transition: all 0.3s;
+            color: #4a3b59;
+        }
+
+        .input-group input:focus {
+            border-color: #c9a0dc;
+        }
+
+        /* Изделия */
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+        }
+
+        .item-card {
+            padding: 18px 12px;
+            background: rgba(255,255,255,0.6);
+            border: 2px solid rgba(139, 90, 131, 0.15);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .item-card:hover {
+            background: rgba(255,255,255,0.85);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .item-card.selected {
+            background: linear-gradient(135deg, #c9a0dc, #ee9ca7);
+            border-color: white;
+            color: white;
+            box-shadow: 0 8px 25px rgba(201, 160, 220, 0.5);
+        }
+
+        .item-emoji {
+            font-size: 2.2em;
+            margin-bottom: 6px;
+        }
+
+        .item-name {
+            font-size: 0.9em;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .item-weight {
+            font-size: 0.75em;
+            opacity: 0.8;
+        }
+
+        /* Кнопка расчёта */
+        .calc-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #c9a0dc 0%, #ee9ca7 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-weight: 900;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 25px rgba(201, 160, 220, 0.4);
+            font-family: inherit;
+        }
+
+        .calc-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(201, 160, 220, 0.6);
+        }
+
+        .calc-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Результат */
+        .result-section {
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-main {
+            background: linear-gradient(135deg, #c9a0dc, #ee9ca7);
+            border-radius: 20px;
+            padding: 30px;
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 15px 40px rgba(201, 160, 220, 0.4);
+        }
+
+        .result-label {
+            font-size: 0.95em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .result-number {
+            font-size: 4em;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .result-number small {
+            font-size: 0.4em;
+            font-weight: 700;
+            opacity: 0.9;
+        }
+
+        .result-sub {
+            font-size: 1em;
+            opacity: 0.95;
+        }
+
+        .result-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .detail-card {
+            background: rgba(255,255,255,0.7);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .detail-value {
+            font-size: 1.5em;
+            font-weight: 900;
+            color: #8b5a83;
+            display: block;
+        }
+
+        .detail-label {
+            font-size: 0.8em;
+            color: #8b5a83;
+            opacity: 0.8;
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 14px;
+            background: rgba(139, 90, 131, 0.15);
+            border: 2px solid rgba(139, 90, 131, 0.3);
+            border-radius: 12px;
+            color: #8b5a83;
+            font-weight: 700;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .save-btn:hover {
+            background: rgba(139, 90, 131, 0.25);
+            transform: translateY(-2px);
+        }
+
+        /* Проекты */
+        .projects-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .project-card {
+            background: rgba(255,255,255,0.7);
+            border-radius: 14px;
+            padding: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s;
+        }
+
+        .project-card:hover {
+            background: rgba(255,255,255,0.9);
+            transform: translateX(5px);
+        }
+
+        .project-info {
+            flex: 1;
+            text-align: left;
+        }
+
+        .project-name {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #8b5a83;
+            margin-bottom: 4px;
+        }
+
+        .project-meta {
+            font-size: 0.85em;
+            opacity: 0.7;
+            color: #4a3b59;
+        }
+
+        .project-result {
+            font-size: 1.3em;
+            font-weight: 900;
+            color: #c9a0dc;
+            margin-right: 10px;
+        }
+
+        .project-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .project-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-load {
+            background: rgba(201, 160, 220, 0.3);
+            color: #8b5a83;
+        }
+
+        .btn-load:hover {
+            background: rgba(201, 160, 220, 0.5);
+            transform: scale(1.1);
+        }
+
+        .btn-delete {
+            background: rgba(255, 100, 100, 0.2);
+            color: #ff6464;
+        }
+
+        .btn-delete:hover {
+            background: rgba(255, 100, 100, 0.4);
+            transform: scale(1.1);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            opacity: 0.6;
+        }
+
+        .empty-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        /* Модальное окно */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            padding: 20px;
+        }
+
+        .modal.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 30px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+
+        .modal.show .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(139, 90, 131, 0.1);
+        }
+
+        .modal-title {
+            font-size: 1.4em;
+            font-weight: 900;
+            color: #8b5a83;
+        }
+
+        .modal-close {
+            background: rgba(139, 90, 131, 0.1);
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            font-size: 1.2em;
+            color: #8b5a83;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: rgba(255,0,0,0.2);
+            transform: rotate(90deg);
+        }
+
+        .add-yarn-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .add-yarn-form .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .add-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #c9a0dc, #ee9ca7);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(201, 160, 220, 0.4);
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 30px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover { color: white; }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(139, 90, 131, 0.95);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 3000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .loading-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #ffdde1, #ee9ca7, #c9a0dc);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 1000; transition: opacity 0.6s;
+        }
+
+        .loading-screen.hide { opacity: 0; pointer-events: none; }
+
+        .loading-icon {
+            font-size: 4em;
+            animation: loadBounce 2s ease-in-out infinite;
+        }
+
+        @keyframes loadBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.1); }
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 20px 10px; }
+            h1 { font-size: 1.8em; }
+            .section { padding: 20px; }
+            .manual-input { grid-template-columns: 1fr; }
+            .items-grid { grid-template-columns: repeat(3, 1fr); }
+            .result-number { font-size: 3em; }
+        }
+
+        @media (max-width: 600px) {
+            .items-grid { grid-template-columns: repeat(2, 1fr); }
+            .add-yarn-form { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-icon">🧶</div>
+    </div>
+
+    <div class="bg-yarn" id="bgYarn"></div>
+
+    <div class="container">
+        <h1>🧶 Конвертер пряжи</h1>
+        <p class="subtitle">Рассчитай, сколько мотков нужно для твоего проекта</p>
+
+        <!-- Выбор пряжи -->
+        <div class="section">
+            <div class="section-title">
+                <span>🧵</span>
+                <span>1. Выбери пряжу</span>
+            </div>
+
+            <div class="search-box">
+                <input type="text" class="search-input" id="yarnSearch" placeholder="🔍 Поиск пряжи по названию...">
+            </div>
+
+            <div class="yarn-list" id="yarnList"></div>
+
+            <div class="manual-input">
+                <div class="input-group">
+                    <label for="manualMeters">Метраж (м)</label>
+                    <input type="number" id="manualMeters" placeholder="Например: 240" min="1">
+                </div>
+                <div class="input-group">
+                    <label for="manualWeight">Вес мотка (г)</label>
+                    <input type="number" id="manualWeight" placeholder="Например: 100" min="1">
+                </div>
+            </div>
+        </div>
+
+        <!-- Выбор изделия -->
+        <div class="section">
+            <div class="section-title">
+                <span>👕</span>
+                <span>2. Выбери изделие</span>
+            </div>
+
+            <div class="items-grid" id="itemsGrid"></div>
+        </div>
+
+        <!-- Кнопка расчёта -->
+        <button class="calc-btn" id="calcBtn" onclick="calculate()" disabled>
+            🧮 Рассчитать количество мотков
+        </button>
+
+        <!-- Результат -->
+        <div class="result-section" id="resultSection">
+            <div class="section">
+                <div class="section-title">
+                    <span>✨</span>
+                    <span>Результат расчёта</span>
+                </div>
+
+                <div class="result-main">
+                    <div class="result-label">Тебе понадобится</div>
+                    <div class="result-number" id="resultNumber">0 <small>мотков</small></div>
+                    <div class="result-sub" id="resultSub">—</div>
+                </div>
+
+                <div class="result-details">
+                    <div class="detail-card">
+                        <span class="detail-value" id="detailTotalMeters">0</span>
+                        <span class="detail-label">Всего метров</span>
+                    </div>
+                    <div class="detail-card">
+                        <span class="detail-value" id="detailTotalGrams">0</span>
+                        <span class="detail-label">Всего граммов</span>
+                    </div>
+                    <div class="detail-card">
+                        <span class="detail-value" id="detailWithReserve">0</span>
+                        <span class="detail-label">С запасом 10%</span>
+                    </div>
+                    <div class="detail-card">
+                        <span class="detail-value" id="detailPrice">—</span>
+                        <span class="detail-label">Примерная цена</span>
+                    </div>
+                </div>
+
+                <button class="save-btn" onclick="saveProject()">
+                    💾 Сохранить проект
+                </button>
+            </div>
+        </div>
+
+        <!-- Сохранённые проекты -->
+        <div class="section">
+            <div class="section-title">
+                <span>📚</span>
+                <span>Мои проекты</span>
+            </div>
+            <div class="projects-list" id="projectsList"></div>
+        </div>
+
+        <a href="../index.html" class="back-link">← Вернуться к звёздочкам</a>
+    </div>
+
+    <!-- Модальное окно добавления пряжи -->
+    <div class="modal" id="yarnModal" onclick="closeYarnModalOutside(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div class="modal-title">➕ Добавить свою пряжу</div>
+                <button class="modal-close" onclick="closeYarnModal()">✕</button>
+            </div>
+            <div class="add-yarn-form">
+                <div class="input-group full-width">
+                    <label for="newYarnName">Название пряжи</label>
+                    <input type="text" id="newYarnName" placeholder="Например: Моя любимая пряжа">
+                </div>
+                <div class="input-group">
+                    <label for="newYarnMeters">Метраж (м)</label>
+                    <input type="number" id="newYarnMeters" placeholder="240" min="1">
+                </div>
+                <div class="input-group">
+                    <label for="newYarnWeight">Вес мотка (г)</label>
+                    <input type="number" id="newYarnWeight" placeholder="100" min="1">
+                </div>
+                <div class="input-group">
+                    <label for="newYarnPrice">Цена за моток (₽)</label>
+                    <input type="number" id="newYarnPrice" placeholder="350" min="0">
+                </div>
+                <div class="input-group">
+                    <label for="newYarnComposition">Состав</label>
+                    <input type="text" id="newYarnComposition" placeholder="50% шерсть, 50% акрил">
+                </div>
+            </div>
+            <button class="add-btn" onclick="addCustomYarn()">Добавить в базу</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Готово! 🧶</div>
+
+    <script>
+        // === БАЗА ПРЯЖИ ===
+        const defaultYarns = [
+            { name: 'Alize Lanagold Classic', meters: 240, weight: 100, price: 280, composition: '49% шерсть, 51% акрил' },
+            { name: 'YarnArt Jeans', meters: 160, weight: 50, price: 180, composition: '55% хлопок, 45% акрил' },
+            { name: 'Gazzal Baby Cotton', meters: 165, weight: 50, price: 170, composition: '60% хлопок, 40% акрил' },
+            { name: 'Drops Cotton Merino', meters: 125, weight: 50, price: 220, composition: '50% хлопок, 50% шерсть' },
+            { name: 'Nako Bambino', meters: 130, weight: 50, price: 150, composition: '25% шерсть, 75% акрил' },
+            { name: 'Kartopu Baby One', meters: 185, weight: 100, price: 250, composition: '100% акрил' },
+            { name: 'Himalaya Dolphin Baby', meters: 120, weight: 100, price: 320, composition: '100% микрополиэстер' },
+            { name: 'Alize Baby Wool', meters: 175, weight: 50, price: 200, composition: '40% шерсть, 40% акрил, 20% бамбук' },
+            { name: 'YarnArt Baby', meters: 150, weight: 50, price: 160, composition: '100% акрил' },
+            { name: 'Gazzal Baby Wool', meters: 200, weight: 50, price: 190, composition: '40% шерсть, 40% акрил, 20% полиамид' },
+            { name: 'Drops Baby Merino', meters: 175, weight: 50, price: 240, composition: '100% шерсть' },
+            { name: 'Nako Pırlanta', meters: 330, weight: 100, price: 280, composition: '100% акрил' },
+            { name: 'Alize Superwash', meters: 420, weight: 100, price: 380, composition: '75% шерсть, 25% полиамид' },
+            { name: 'YarnArt Merino De Luxe', meters: 280, weight: 100, price: 320, composition: '50% шерсть, 50% акрил' },
+            { name: 'Kartopu Flora', meters: 210, weight: 100, price: 200, composition: '70% акрил, 30% шерсть' },
+            { name: 'Himalaya Peruvian Wool', meters: 100, weight: 100, price: 350, composition: '70% шерсть, 30% акрил' },
+            { name: 'Drops Alpaca', meters: 167, weight: 50, price: 280, composition: '100% альпака' },
+            { name: 'Alize Angora Gold', meters: 550, weight: 100, price: 380, composition: '80% акрил, 20% ангора' },
+            { name: 'YarnArt Angora De Luxe', meters: 500, weight: 100, price: 350, composition: '70% акрил, 30% ангора' },
+            { name: 'Nako Mohair Delicate', meters: 500, weight: 100, price: 300, composition: '40% мохер, 60% акрил' },
+            { name: 'Drops Kid-Silk', meters: 210, weight: 25, price: 320, composition: '75% мохер, 25% шёлк' },
+            { name: 'Alize Kid Royal', meters: 620, weight: 50, price: 420, composition: '62% кид-мохер, 38% полиамид' },
+            { name: 'Gazzal Mohair Classic', meters: 240, weight: 25, price: 250, composition: '40% мохер, 60% акрил' },
+            { name: 'Himalaya Angora Gold', meters: 500, weight: 100, price: 340, composition: '70% акрил, 30% ангора' },
+            { name: 'Kartopu Angora', meters: 550, weight: 100, price: 360, composition: '80% акрил, 20% ангора' },
+            { name: 'Alize Cotton Gold', meters: 330, weight: 100, price: 240, composition: '55% хлопок, 45% акрил' },
+            { name: 'YarnArt Cotton Soft', meters: 175, weight: 50, price: 180, composition: '55% хлопок, 45% полиакрил' },
+            { name: 'Drops Paris', meters: 75, weight: 50, price: 150, composition: '100% хлопок' },
+            { name: 'Nako Elit Baby', meters: 300, weight: 100, price: 220, composition: '100% акрил' },
+            { name: 'Himalaya Everyday Lux', meters: 300, weight: 100, price: 260, composition: '100% акрил' }
+        ];
+
+        // === ИЗДЕЛИЯ ===
+        const items = [
+            { name: 'Шапка', emoji: '🧢', weight: 100 },
+            { name: 'Шарф', emoji: '🧣', weight: 200 },
+            { name: 'Снуд', emoji: '🔄', weight: 300 },
+            { name: 'Носки', emoji: '🧦', weight: 100 },
+            { name: 'Варежки', emoji: '🧤', weight: 80 },
+            { name: 'Жилет', emoji: '🦺', weight: 400 },
+            { name: 'Свитер', emoji: '👕', weight: 500 },
+            { name: 'Кардиган', emoji: '🧥', weight: 700 },
+            { name: 'Платье', emoji: '👗', weight: 800 },
+            { name: 'Игрушка', emoji: '🧸', weight: 50 },
+            { name: 'Плед детский', emoji: '👶', weight: 1000 },
+            { name: 'Плед взрослый', emoji: '🛋️', weight: 2000 }
+        ];
+
+        // === СОСТОЯНИЕ ===
+        let yarns = [];
+        let selectedYarn = null;
+        let selectedItem = null;
+        let projects = [];
+        let lastResult = null;
+
+        // === ИНИЦИАЛИЗАЦИЯ ===
+        function createBgYarn() {
+            const container = document.getElementById('bgYarn');
+            const emojis = ['🧶', '🧵', '🪡', '🧷', '✂️', '🎀'];
+            for (let i = 0; i < 20; i++) {
+                const el = document.createElement('div');
+                el.className = 'yarn-ball';
+                el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                el.style.left = Math.random() * 100 + '%';
+                el.style.animationDuration = (Math.random() * 20 + 20) + 's';
+                el.style.animationDelay = Math.random() * 15 + 's';
+                el.style.fontSize = (Math.random() * 1.5 + 1.5) + 'em';
+                container.appendChild(el);
+            }
+        }
+
+        function loadYarns() {
+            const stored = localStorage.getItem('customYarns');
+            if (stored) {
+                try {
+                    yarns = [...defaultYarns, ...JSON.parse(stored)];
+                } catch (e) {
+                    yarns = [...defaultYarns];
+                }
+            } else {
+                yarns = [...defaultYarns];
+            }
+        }
+
+        function saveCustomYarns() {
+            const custom = yarns.filter(y => !defaultYarns.includes(y));
+            localStorage.setItem('customYarns', JSON.stringify(custom));
+        }
+
+        function loadProjects() {
+            const stored = localStorage.getItem('yarnProjects');
+            if (stored) {
+                try {
+                    projects = JSON.parse(stored);
+                } catch (e) {
+                    projects = [];
+                }
+            }
+        }
+
+        function saveProjects() {
+            localStorage.setItem('yarnProjects', JSON.stringify(projects));
+        }
+
+        // === ОТРИСОВКА СПИСКА ПРЯЖИ ===
+        function renderYarnList(filter = '') {
+            const list = document.getElementById('yarnList');
+            list.innerHTML = '';
+
+            const filtered = yarns.filter(y => 
+                y.name.toLowerCase().includes(filter.toLowerCase())
+            );
+
+            if (filtered.length === 0) {
+                list.innerHTML = '<div style="padding: 20px; text-align: center; opacity: 0.6;">Ничего не найдено 😔</div>';
+                return;
+            }
+
+            filtered.forEach(yarn => {
+                const item = document.createElement('div');
+                item.className = 'yarn-item' + (selectedYarn && selectedYarn.name === yarn.name ? ' selected' : '');
+                item.innerHTML = `
+                    <div>
+                        <div class="yarn-name">${yarn.name}</div>
+                        <div class="yarn-meta">${yarn.meters}м / ${yarn.weight}г • ${yarn.composition || '—'}</div>
+                    </div>
+                `;
+                item.onclick = () => selectYarn(yarn);
+                list.appendChild(item);
+            });
+
+            // Кнопка добавления своей пряжи
+            const addBtn = document.createElement('div');
+            addBtn.className = 'yarn-item';
+            addBtn.style.background = 'rgba(201, 160, 220, 0.15)';
+            addBtn.style.justifyContent = 'center';
+            addBtn.style.fontWeight = '700';
+            addBtn.style.color = '#8b5a83';
+            addBtn.innerHTML = '➕ Добавить свою пряжу';
+            addBtn.onclick = () => openYarnModal();
+            list.appendChild(addBtn);
+        }
+
+        function selectYarn(yarn) {
+            selectedYarn = yarn;
+            document.getElementById('manualMeters').value = yarn.meters;
+            document.getElementById('manualWeight').value = yarn.weight;
+            renderYarnList(document.getElementById('yarnSearch').value);
+            checkCalcReady();
+        }
+
+        // === ОТРИСОВКА ИЗДЕЛИЙ ===
+        function renderItems() {
+            const grid = document.getElementById('itemsGrid');
+            grid.innerHTML = '';
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'item-card' + (selectedItem && selectedItem.name === item.name ? ' selected' : '');
+                card.innerHTML = `
+                    <div class="item-emoji">${item.emoji}</div>
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-weight">~${item.weight}г</div>
+                `;
+                card.onclick = () => selectItem(item);
+                grid.appendChild(card);
+            });
+        }
+
+        function selectItem(item) {
+            selectedItem = item;
+            renderItems();
+            checkCalcReady();
+        }
+
+        function checkCalcReady() {
+            const meters = parseFloat(document.getElementById('manualMeters').value);
+            const weight = parseFloat(document.getElementById('manualWeight').value);
+            const ready = selectedYarn && selectedItem && meters > 0 && weight > 0;
+            document.getElementById('calcBtn').disabled = !ready;
+        }
+
+        // === РАСЧЁТ ===
+        function calculate() {
+            const meters = parseFloat(document.getElementById('manualMeters').value);
+            const weight = parseFloat(document.getElementById('manualWeight').value);
+
+            if (!selectedYarn || !selectedItem || !meters || !weight) {
+                showToast('Заполни все поля! 🧶');
+                return;
+            }
+
+            // Расчёт
+            const neededGrams = selectedItem.weight;
+            const neededMeters = (neededGrams / weight) * meters;
+            const skeinsExact = neededGrams / weight;
+            const skeinsRounded = Math.ceil(skeinsExact);
+            const skeinsWithReserve = Math.ceil(skeinsExact * 1.1);
+            const totalMeters = skeinsRounded * meters;
+            const totalGrams = skeinsRounded * weight;
+            const price = selectedYarn.price ? skeinsRounded * selectedYarn.price : null;
+
+            lastResult = {
+                yarn: selectedYarn,
+                item: selectedItem,
+                skeins: skeinsRounded,
+                skeinsWithReserve: skeinsWithReserve,
+                totalMeters: totalMeters,
+                totalGrams: totalGrams,
+                neededMeters: Math.round(neededMeters),
+                price: price
+            };
+
+            // Отображение
+            document.getElementById('resultNumber').innerHTML = `${skeinsRounded} <small>мотков</small>`;
+            document.getElementById('resultSub').textContent = 
+                `${selectedYarn.name} на изделие "${selectedItem.name}"`;
+            document.getElementById('detailTotalMeters').textContent = totalMeters + 'м';
+            document.getElementById('detailTotalGrams').textContent = totalGrams + 'г';
+            document.getElementById('detailWithReserve').textContent = skeinsWithReserve + ' мот.';
+            document.getElementById('detailPrice').textContent = price ? price + '₽' : '—';
+
+            document.getElementById('resultSection').classList.add('show');
+
+            setTimeout(() => {
+                document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+
+        // === ПРОЕКТЫ ===
+        function saveProject() {
+            if (!lastResult) return;
+
+            const name = prompt('Название проекта:', `${lastResult.item.name} из ${lastResult.yarn.name}`);
+            if (!name) return;
+
+            const project = {
+                id: Date.now(),
+                name: name,
+                yarn: lastResult.yarn,
+                item: lastResult.item,
+                skeins: lastResult.skeins,
+                skeinsWithReserve: lastResult.skeinsWithReserve,
+                totalMeters: lastResult.totalMeters,
+                totalGrams: lastResult.totalGrams,
+                price: lastResult.price,
+                createdAt: new Date().toLocaleDateString('ru-RU')
+            };
+
+            projects.unshift(project);
+            saveProjects();
+            renderProjects();
+            showToast('Проект сохранён! 💾');
+        }
+
+        function renderProjects() {
+            const list = document.getElementById('projectsList');
+            list.innerHTML = '';
+
+            if (projects.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📭</div>
+                        <div>Пока нет сохранённых проектов</div>
+                    </div>
+                `;
+                return;
+            }
+
+            projects.forEach(project => {
+                const card = document.createElement('div');
+                card.className = 'project-card';
+                card.innerHTML = `
+                    <div class="project-info">
+                        <div class="project-name">${project.name}</div>
+                        <div class="project-meta">${project.yarn.name} • ${project.createdAt}</div>
+                    </div>
+                    <div class="project-result">${project.skeins} мот.</div>
+                    <div class="project-actions">
+                        <button class="project-btn btn-load" onclick="loadProject(${project.id})" title="Загрузить">📂</button>
+                        <button class="project-btn btn-delete" onclick="deleteProject(${project.id})" title="Удалить">✕</button>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function loadProject(id) {
+            const project = projects.find(p => p.id === id);
+            if (!project) return;
+
+            selectedYarn = project.yarn;
+            selectedItem = project.item;
+            document.getElementById('manualMeters').value = project.yarn.meters;
+            document.getElementById('manualWeight').value = project.yarn.weight;
+            document.getElementById('yarnSearch').value = '';
+            renderYarnList();
+            renderItems();
+            checkCalcReady();
+            calculate();
+
+            showToast('Проект загружен! 📂');
+        }
+
+        function deleteProject(id) {
+            if (!confirm('Удалить этот проект?')) return;
+            projects = projects.filter(p => p.id !== id);
+            saveProjects();
+            renderProjects();
+            showToast('Проект удалён 🗑️');
+        }
+
+        // === МОДАЛЬНОЕ ОКНО ===
+        function openYarnModal() {
+            document.getElementById('yarnModal').classList.add('show');
+        }
+
+        function closeYarnModal() {
+            document.getElementById('yarnModal').classList.remove('show');
+            document.getElementById('newYarnName').value = '';
+            document.getElementById('newYarnMeters').value = '';
+            document.getElementById('newYarnWeight').value = '';
+            document.getElementById('newYarnPrice').value = '';
+            document.getElementById('newYarnComposition').value = '';
+        }
+
+        function closeYarnModalOutside(event) {
+            if (event.target === event.currentTarget) closeYarnModal();
+        }
+
+        function addCustomYarn() {
+            const name = document.getElementById('newYarnName').value.trim();
+            const meters = parseFloat(document.getElementById('newYarnMeters').value);
+            const weight = parseFloat(document.getElementById('newYarnWeight').value);
+            const price = parseFloat(document.getElementById('newYarnPrice').value) || 0;
+            const composition = document.getElementById('newYarnComposition').value.trim() || '—';
+
+            if (!name || !meters || !weight) {
+                showToast('Заполни название, метраж и вес! 🧶');
+                return;
+            }
+
+            yarns.push({ name, meters, weight, price, composition });
+            saveCustomYarns();
+            renderYarnList();
+            closeYarnModal();
+            showToast('Пряжа добавлена! ✨');
+        }
+
+        // === УТИЛИТЫ ===
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // === ОБРАБОТЧИКИ ===
+        document.getElementById('yarnSearch').addEventListener('input', (e) => {
+            renderYarnList(e.target.value);
+        });
+
+        document.getElementById('manualMeters').addEventListener('input', () => {
+            // Сброс выбора из базы при ручном вводе
+            if (selectedYarn) {
+                const meters = parseFloat(document.getElementById('manualMeters').value);
+                const weight = parseFloat(document.getElementById('manualWeight').value);
+                if (meters !== selectedYarn.meters || weight !== selectedYarn.weight) {
+                    selectedYarn = null;
+                    renderYarnList(document.getElementById('yarnSearch').value);
+                }
+            }
+            checkCalcReady();
+        });
+
+        document.getElementById('manualWeight').addEventListener('input', checkCalcReady);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeYarnModal();
+        });
+
+        // === СТАРТ ===
+        window.addEventListener('DOMContentLoaded', () => {
+            createBgYarn();
+            loadYarns();
+            loadProjects();
+            renderYarnList();
+            renderItems();
+            renderProjects();
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hide');
+            }, 800);
+        });
+    </script>
+</body>
+</html>
