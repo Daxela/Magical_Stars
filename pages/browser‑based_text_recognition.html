@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📷 Распознаватель текста</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body {
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+            position: relative;
+            color: white;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+        }
+
+        /* Фоновые частицы */
+        .bg-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(0, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: floatParticle 20s linear infinite;
+        }
+
+        @keyframes floatParticle {
+            0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-10vh) translateX(100px); opacity: 0; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 2.4em;
+            margin-bottom: 10px;
+            font-weight: 900;
+            text-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.8;
+            margin-bottom: 30px;
+            font-weight: 400;
+        }
+
+        .section {
+            background: rgba(20, 20, 40, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #00ffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* Зона загрузки */
+        .upload-zone {
+            border: 3px dashed rgba(0, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 50px 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(0, 255, 255, 0.03);
+            position: relative;
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: #00ffff;
+            background: rgba(0, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .upload-zone.has-image {
+            padding: 20px;
+            border-style: solid;
+        }
+
+        .upload-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .upload-text {
+            font-size: 1.2em;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .upload-hint {
+            font-size: 0.9em;
+            opacity: 0.7;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* Предпросмотр */
+        .preview-container {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .preview-container.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .preview-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        /* Настройки */
+        .settings {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .setting-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .setting-item label {
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .setting-item select {
+            padding: 8px 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 8px;
+            color: white;
+            font-family: inherit;
+            font-size: 0.95em;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .setting-item select:focus {
+            border-color: #00ffff;
+        }
+
+        /* Кнопка распознавания */
+        .recognize-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #00ffff, #00b3b3);
+            color: #0f2027;
+            border: none;
+            border-radius: 16px;
+            font-weight: 900;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 25px rgba(0, 255, 255, 0.3);
+            margin-top: 20px;
+            font-family: inherit;
+        }
+
+        .recognize-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(0, 255, 255, 0.5);
+        }
+
+        .recognize-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Прогресс */
+        .progress-section {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .progress-section.show {
+            display: block;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+
+        .progress-status {
+            font-weight: 700;
+            color: #00ffff;
+        }
+
+        .progress-percent {
+            font-weight: 700;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ffff, #00b3b3);
+            border-radius: 6px;
+            transition: width 0.3s ease;
+            width: 0%;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        /* Результат */
+        .result-section {
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result-stats {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            background: rgba(0, 255, 255, 0.1);
+            padding: 12px 20px;
+            border-radius: 12px;
+            text-align: center;
+            min-width: 100px;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: 900;
+            color: #00ffff;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            opacity: 0.8;
+        }
+
+        .result-text {
+            width: 100%;
+            min-height: 200px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 12px;
+            color: white;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .result-text:focus {
+            border-color: #00ffff;
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: inherit;
+        }
+
+        .btn-copy {
+            background: linear-gradient(135deg, #00ffff, #00b3b3);
+            color: #0f2027;
+        }
+
+        .btn-copy:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 255, 255, 0.4);
+        }
+
+        .btn-download {
+            background: rgba(0, 255, 255, 0.15);
+            color: #00ffff;
+            border: 2px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .btn-download:hover {
+            background: rgba(0, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .btn-clear {
+            background: rgba(255, 100, 100, 0.15);
+            color: #ff6464;
+            border: 2px solid rgba(255, 100, 100, 0.3);
+        }
+
+        .btn-clear:hover {
+            background: rgba(255, 100, 100, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .confidence-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .confidence-high {
+            background: rgba(0, 255, 100, 0.2);
+            color: #00ff64;
+            border: 1px solid rgba(0, 255, 100, 0.4);
+        }
+
+        .confidence-medium {
+            background: rgba(255, 200, 0, 0.2);
+            color: #ffc800;
+            border: 1px solid rgba(255, 200, 0, 0.4);
+        }
+
+        .confidence-low {
+            background: rgba(255, 100, 100, 0.2);
+            color: #ff6464;
+            border: 1px solid rgba(255, 100, 100, 0.4);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(20, 20, 40, 0.95);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 3000;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 30px;
+            color: rgba(255, 255, 255, 0.5);
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover { color: white; }
+
+        .loading-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #0f2027, #203a43);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 1000; transition: opacity 0.6s;
+        }
+
+        .loading-screen.hide { opacity: 0; pointer-events: none; }
+
+        .loading-icon {
+            font-size: 4em;
+            animation: loadScan 2s ease-in-out infinite;
+        }
+
+        @keyframes loadScan {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(10deg); }
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 20px 10px; }
+            h1 { font-size: 1.8em; }
+            .section { padding: 20px; }
+            .upload-zone { padding: 30px 20px; }
+            .upload-icon { font-size: 3em; }
+        }
+
+        @media (max-width: 600px) {
+            .action-btn { font-size: 0.9em; padding: 10px 18px; }
+            .setting-item { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-icon">📷</div>
+    </div>
+
+    <div class="bg-particles" id="bgParticles"></div>
+
+    <div class="container">
+        <h1>📷 Распознаватель текста</h1>
+        <p class="subtitle">Загрузи фото — получи текст. Быстро, бесплатно, прямо в браузере.</p>
+
+        <!-- Загрузка изображения -->
+        <div class="section">
+            <div class="section-title">
+                <span>🖼️</span>
+                <span>Загрузи изображение</span>
+            </div>
+
+            <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+                <div id="uploadPlaceholder">
+                    <div class="upload-icon">📤</div>
+                    <div class="upload-text">Перетащи фото сюда или нажми для выбора</div>
+                    <div class="upload-hint">Поддерживаются JPG, PNG, WebP • Макс. 10 МБ</div>
+                </div>
+                <div class="preview-container" id="previewContainer">
+                    <img class="preview-image" id="previewImage" alt="Предпросмотр">
+                    <div class="preview-actions">
+                        <button class="action-btn btn-clear" onclick="event.stopPropagation(); clearImage()">
+                            ✕ Удалить
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <input type="file" id="fileInput" accept="image/*">
+
+            <!-- Настройки -->
+            <div class="settings">
+                <div class="setting-item">
+                    <label for="languageSelect">🌐 Язык:</label>
+                    <select id="languageSelect">
+                        <option value="rus">🇷🇺 Русский</option>
+                        <option value="eng">🇬🇧 English</option>
+                        <option value="rus+eng" selected>🌍 Русский + English</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="recognize-btn" id="recognizeBtn" onclick="recognizeText()" disabled>
+                🔍 Распознать текст
+            </button>
+
+            <!-- Прогресс -->
+            <div class="progress-section" id="progressSection">
+                <div class="progress-info">
+                    <span class="progress-status" id="progressStatus">Подготовка...</span>
+                    <span class="progress-percent" id="progressPercent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Результат -->
+        <div class="result-section" id="resultSection">
+            <div class="section">
+                <div class="section-title">
+                    <span>✨</span>
+                    <span>Распознанный текст</span>
+                </div>
+
+                <div id="confidenceBadge" class="confidence-badge confidence-high">
+                    Точность: 0%
+                </div>
+
+                <div class="result-stats">
+                    <div class="stat-item">
+                        <span class="stat-value" id="statChars">0</span>
+                        <span class="stat-label">Символов</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="statWords">0</span>
+                        <span class="stat-label">Слов</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="statLines">0</span>
+                        <span class="stat-label">Строк</span>
+                    </div>
+                </div>
+
+                <textarea class="result-text" id="resultText" placeholder="Здесь появится распознанный текст..."></textarea>
+
+                <div class="result-actions">
+                    <button class="action-btn btn-copy" onclick="copyText()">
+                        📋 Скопировать
+                    </button>
+                    <button class="action-btn btn-download" onclick="downloadText()">
+                        💾 Скачать .txt
+                    </button>
+                    <button class="action-btn btn-clear" onclick="clearResult()">
+                        🗑️ Очистить
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <a href="../index.html" class="back-link">← Вернуться к звёздочкам</a>
+    </div>
+
+    <div class="toast" id="toast">Готово! ✨</div>
+
+    <script>
+        let currentFile = null;
+        let currentImage = null;
+
+        // === ФОНОВЫЕ ЧАСТИЦЫ ===
+        function createParticles() {
+            const container = document.getElementById('bgParticles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDuration = (Math.random() * 20 + 15) + 's';
+                particle.style.animationDelay = Math.random() * 10 + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // === ЗАГРУЗКА ИЗОБРАЖЕНИЯ ===
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const previewImage = document.getElementById('previewImage');
+        const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+        const recognizeBtn = document.getElementById('recognizeBtn');
+
+        // Drag & Drop
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                handleFile(file);
+            } else {
+                showToast('Пожалуйста, загрузи изображение! 🖼️');
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) handleFile(file);
+        });
+
+        function handleFile(file) {
+            // Проверка размера (10 МБ)
+            if (file.size > 10 * 1024 * 1024) {
+                showToast('Файл слишком большой! Макс. 10 МБ 😅');
+                return;
+            }
+
+            currentFile = file;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                currentImage = e.target.result;
+                previewImage.src = currentImage;
+                uploadPlaceholder.style.display = 'none';
+                previewContainer.classList.add('show');
+                uploadZone.classList.add('has-image');
+                recognizeBtn.disabled = false;
+                
+                // Скрываем предыдущий результат
+                document.getElementById('resultSection').classList.remove('show');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearImage() {
+            currentFile = null;
+            currentImage = null;
+            fileInput.value = '';
+            uploadPlaceholder.style.display = 'block';
+            previewContainer.classList.remove('show');
+            uploadZone.classList.remove('has-image');
+            recognizeBtn.disabled = true;
+        }
+
+        // === РАСПОЗНАВАНИЕ ТЕКСТА ===
+        async function recognizeText() {
+            if (!currentImage) {
+                showToast('Сначала загрузи изображение! 📷');
+                return;
+            }
+
+            const language = document.getElementById('languageSelect').value;
+            const progressSection = document.getElementById('progressSection');
+            const progressFill = document.getElementById('progressFill');
+            const progressStatus = document.getElementById('progressStatus');
+            const progressPercent = document.getElementById('progressPercent');
+            
+            progressSection.classList.add('show');
+            recognizeBtn.disabled = true;
+
+            try {
+                const result = await Tesseract.recognize(currentImage, language, {
+                    logger: (m) => {
+                        if (m.status) {
+                            // Обновляем статус
+                            const statusMap = {
+                                'loading tesseract core': '📦 Загрузка ядра...',
+                                'initializing tesseract': '⚙️ Инициализация...',
+                                'loading language traineddata': '📚 Загрузка языковой модели...',
+                                'initializing api': '🔧 Подготовка...',
+                                'recognizing text': '🔍 Распознавание текста...'
+                            };
+                            progressStatus.textContent = statusMap[m.status] || m.status;
+                        }
+                        if (m.progress !== undefined) {
+                            const percent = Math.round(m.progress * 100);
+                            progressFill.style.width = percent + '%';
+                            progressPercent.textContent = percent + '%';
+                        }
+                    }
+                });
+
+                // Показываем результат
+                const text = result.data.text.trim();
+                const confidence = Math.round(result.data.confidence);
+                
+                document.getElementById('resultText').value = text || '(Текст не распознан. Попробуй другое изображение)';
+                
+                // Бейдж точности
+                const badge = document.getElementById('confidenceBadge');
+                badge.textContent = `Точность: ${confidence}%`;
+                badge.className = 'confidence-badge ';
+                if (confidence >= 70) badge.classList.add('confidence-high');
+                else if (confidence >= 40) badge.classList.add('confidence-medium');
+                else badge.classList.add('confidence-low');
+
+                // Статистика
+                const chars = text.length;
+                const words = text ? text.split(/\s+/).filter(w => w.length > 0).length : 0;
+                const lines = text ? text.split('\n').filter(l => l.trim().length > 0).length : 0;
+                
+                document.getElementById('statChars').textContent = chars;
+                document.getElementById('statWords').textContent = words;
+                document.getElementById('statLines').textContent = lines;
+
+                document.getElementById('resultSection').classList.add('show');
+                
+                setTimeout(() => {
+                    document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 100);
+
+                showToast('Текст распознан! ✨');
+
+            } catch (error) {
+                console.error(error);
+                showToast('Ошибка распознавания 😢 Проверь консоль');
+            } finally {
+                progressSection.classList.remove('show');
+                progressFill.style.width = '0%';
+                recognizeBtn.disabled = false;
+            }
+        }
+
+        // === ДЕЙСТВИЯ С РЕЗУЛЬТАТОМ ===
+        function copyText() {
+            const text = document.getElementById('resultText').value;
+            if (!text) {
+                showToast('Нечего копировать! 📝');
+                return;
+            }
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('Текст скопирован! 📋');
+            }).catch(() => {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast('Текст скопирован! 📋');
+            });
+        }
+
+        function downloadText() {
+            const text = document.getElementById('resultText').value;
+            if (!text) {
+                showToast('Нечего скачивать! 📝');
+                return;
+            }
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `распознанный_текст_${Date.now()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Файл скачан! 💾');
+        }
+
+        function clearResult() {
+            document.getElementById('resultText').value = '';
+            document.getElementById('resultSection').classList.remove('show');
+            showToast('Результат очищен 🗑️');
+        }
+
+        // === TOAST ===
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // === СТАРТ ===
+        window.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hide');
+            }, 800);
+        });
+    </script>
+</body>
+</html>
