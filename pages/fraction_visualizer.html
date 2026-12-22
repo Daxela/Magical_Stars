@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🥧 Визуализатор дробей</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body {
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+            position: relative;
+            color: #2c3e50;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        }
+
+        .bg-shapes {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.08;
+        }
+
+        .bg-shape {
+            position: absolute;
+            border-radius: 50%;
+            background: white;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(180deg); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 2.4em;
+            margin-bottom: 10px;
+            font-weight: 900;
+            text-align: center;
+            color: white;
+            text-shadow: 0 2px 20px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            text-align: center;
+            opacity: 0.95;
+            margin-bottom: 30px;
+            color: white;
+            font-weight: 400;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .main-layout { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 25px;
+            border: 1px solid rgba(255,255,255,0.6);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .panel-title {
+            font-size: 1.1em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #6b5b95;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-section {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(107, 91, 149, 0.15);
+        }
+
+        .panel-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        /* Ввод дробей */
+        .fraction-input-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+            padding: 12px;
+            background: rgba(102, 126, 234, 0.08);
+            border-radius: 14px;
+            border: 2px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .fraction-input-group.b-fraction {
+            background: rgba(240, 147, 251, 0.08);
+            border-color: rgba(240, 147, 251, 0.2);
+        }
+
+        .fraction-label {
+            font-weight: 900;
+            font-size: 1.3em;
+            min-width: 30px;
+        }
+
+        .fraction-label.a-label { color: #667eea; }
+        .fraction-label.b-label { color: #f093fb; }
+
+        .fraction-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }
+
+        .fraction-inputs input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 2px solid rgba(107, 91, 149, 0.2);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1.1em;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s;
+            color: #2c3e50;
+        }
+
+        .fraction-inputs input:focus {
+            border-color: #6b5b95;
+            box-shadow: 0 0 0 3px rgba(107, 91, 149, 0.1);
+        }
+
+        .fraction-line {
+            height: 3px;
+            background: #6b5b95;
+            border-radius: 2px;
+        }
+
+        /* Операция */
+        .operation-selector {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .op-btn {
+            padding: 14px;
+            background: rgba(102, 126, 234, 0.15);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            border-radius: 12px;
+            color: #6b5b95;
+            font-weight: 900;
+            font-size: 1.3em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .op-btn:hover {
+            background: rgba(102, 126, 234, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .op-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Режим визуализации */
+        .mode-selector {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .mode-btn {
+            padding: 12px;
+            background: rgba(102, 126, 234, 0.15);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            border-radius: 12px;
+            color: #6b5b95;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mode-btn:hover {
+            background: rgba(102, 126, 234, 0.25);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: white;
+        }
+
+        .mode-btn .icon {
+            font-size: 1.8em;
+        }
+
+        /* Результат */
+        .result-box {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 16px;
+            padding: 20px;
+            color: white;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .result-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .result-fraction {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .result-frac {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 60px;
+        }
+
+        .result-frac .num, .result-frac .den {
+            font-size: 2em;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .result-frac .line {
+            width: 100%;
+            height: 3px;
+            background: white;
+            margin: 4px 0;
+            border-radius: 2px;
+        }
+
+        .result-op {
+            font-size: 2em;
+            font-weight: 900;
+        }
+
+        .result-equals {
+            font-size: 2em;
+            font-weight: 900;
+        }
+
+        .result-decimal {
+            font-size: 1em;
+            opacity: 0.9;
+            font-weight: 600;
+        }
+
+        /* Область визуализации */
+        .viz-container {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 30px;
+            border: 1px solid rgba(255,255,255,0.6);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .viz-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #6b5b95;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .viz-area {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            padding: 20px;
+        }
+
+        .viz-svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Анимация сегментов */
+        .segment {
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+        }
+
+        .segment:hover {
+            filter: brightness(1.1);
+            transform-origin: center;
+        }
+
+        .segment-label {
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 14px;
+            fill: white;
+            pointer-events: none;
+            text-anchor: middle;
+            dominant-baseline: middle;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        /* Объяснение */
+        .explanation-box {
+            background: rgba(102, 126, 234, 0.08);
+            border-left: 4px solid #667eea;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 0.95em;
+            line-height: 1.6;
+            color: #2c3e50;
+        }
+
+        .explanation-box strong {
+            color: #667eea;
+        }
+
+        .info-box {
+            background: rgba(102, 126, 234, 0.08);
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 0.85em;
+            color: #6b5b95;
+            line-height: 1.5;
+            margin-top: 15px;
+        }
+
+        .info-box strong { display: block; margin-bottom: 5px; }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #6b5b95;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 3000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 30px;
+            color: rgba(255,255,255,0.9);
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover { color: white; }
+
+        .loading-screen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.6s;
+        }
+
+        .loading-screen.hide { opacity: 0; pointer-events: none; }
+
+        .loading-icon {
+            font-size: 4em;
+            animation: loadSpin 3s ease-in-out infinite;
+        }
+
+        @keyframes loadSpin {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.2); }
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 20px 10px; }
+            h1 { font-size: 1.8em; }
+            .panel { padding: 20px; }
+            .operation-selector { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-icon">🥧</div>
+    </div>
+
+    <div class="bg-shapes" id="bgShapes"></div>
+
+    <div class="container">
+        <h1>🥧 Визуализатор дробей</h1>
+        <p class="subtitle">Увидь дроби в действии — складывай, вычитай и понимай!</p>
+
+        <div class="main-layout">
+            <div class="panel">
+                <div class="panel-section">
+                    <div class="panel-title">
+                        <span>🔢</span>
+                        <span>Дроби</span>
+                    </div>
+
+                    <div class="fraction-input-group">
+                        <div class="fraction-label a-label">A</div>
+                        <div class="fraction-inputs">
+                            <input type="number" id="numA" value="3" min="0" max="100">
+                            <div class="fraction-line"></div>
+                            <input type="number" id="denA" value="4" min="1" max="100">
+                        </div>
+                    </div>
+
+                    <div class="fraction-input-group b-fraction">
+                        <div class="fraction-label b-label">B</div>
+                        <div class="fraction-inputs">
+                            <input type="number" id="numB" value="1" min="0" max="100">
+                            <div class="fraction-line"></div>
+                            <input type="number" id="denB" value="4" min="1" max="100">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <div class="panel-title">
+                        <span>➕</span>
+                        <span>Операция</span>
+                    </div>
+                    <div class="operation-selector">
+                        <button class="op-btn active" data-op="+" onclick="setOperation('+')">+</button>
+                        <button class="op-btn" data-op="-" onclick="setOperation('-')">−</button>
+                        <button class="op-btn" data-op="*" onclick="setOperation('*')">×</button>
+                        <button class="op-btn" data-op="/" onclick="setOperation('/')">÷</button>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <div class="panel-title">
+                        <span>🎨</span>
+                        <span>Режим визуализации</span>
+                    </div>
+                    <div class="mode-selector">
+                        <button class="mode-btn active" data-mode="circle" onclick="setMode('circle')">
+                            <span class="icon">⭕</span>
+                            <span>Круг</span>
+                        </button>
+                        <button class="mode-btn" data-mode="rect" onclick="setMode('rect')">
+                            <span class="icon">▭</span>
+                            <span>Прямоугольник</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <div class="panel-title">
+                        <span>📊</span>
+                        <span>Результат</span>
+                    </div>
+                    <div class="result-box" id="resultBox">
+                        <div class="result-label">Результат операции</div>
+                        <div class="result-fraction" id="resultFraction"></div>
+                        <div class="result-decimal" id="resultDecimal"></div>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <strong>💡 Как пользоваться?</strong>
+                    Введи числитель и знаменатель для дробей A и B. Выбери операцию и режим визуализации. Наблюдай, как меняется картина!
+                </div>
+            </div>
+
+            <div class="viz-container">
+                <div class="viz-title" id="vizTitle">Визуализация: 3/4 + 1/4</div>
+                <div class="viz-area" id="vizArea"></div>
+                <div class="explanation-box" id="explanationBox"></div>
+            </div>
+        </div>
+
+        <a href="../index.html" class="back-link">← Вернуться к звёздочкам</a>
+    </div>
+
+    <div class="toast" id="toast">Готово! 🎨</div>
+
+    <script>
+        // === СОСТОЯНИЕ ===
+        let numA = 3, denA = 4;
+        let numB = 1, denB = 4;
+        let operation = '+';
+        let mode = 'circle';
+
+        // Цвета для сегментов
+        const colors = {
+            a: ['#667eea', '#764ba2', '#f093fb', '#f5576c', '#4facfe', '#00f2fe', '#43e97b', '#38f9d7', '#fa709a', '#fee140'],
+            b: ['#f093fb', '#f5576c', '#4facfe', '#00f2fe', '#43e97b', '#38f9d7', '#fa709a', '#fee140', '#667eea', '#764ba2'],
+            result: '#27ae60'
+        };
+
+        // === ИНИЦИАЛИЗАЦИЯ ===
+        function createBgShapes() {
+            const container = document.getElementById('bgShapes');
+            for (let i = 0; i < 15; i++) {
+                const shape = document.createElement('div');
+                shape.className = 'bg-shape';
+                const size = Math.random() * 100 + 50;
+                shape.style.width = size + 'px';
+                shape.style.height = size + 'px';
+                shape.style.left = Math.random() * 100 + '%';
+                shape.style.top = Math.random() * 100 + '%';
+                shape.style.animationDuration = (Math.random() * 15 + 15) + 's';
+                shape.style.animationDelay = Math.random() * 10 + 's';
+                container.appendChild(shape);
+            }
+        }
+
+        // === ОБРАБОТЧИКИ ВВОДА ===
+        ['numA', 'denA', 'numB', 'denB'].forEach(id => {
+            document.getElementById(id).addEventListener('input', updateAll);
+        });
+
+        function setOperation(op) {
+            operation = op;
+            document.querySelectorAll('.op-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-op="${op}"]`).classList.add('active');
+            updateAll();
+        }
+
+        function setMode(m) {
+            mode = m;
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-mode="${m}"]`).classList.add('active');
+            updateAll();
+        }
+
+        function updateAll() {
+            numA = Math.max(0, parseInt(document.getElementById('numA').value) || 0);
+            denA = Math.max(1, parseInt(document.getElementById('denA').value) || 1);
+            numB = Math.max(0, parseInt(document.getElementById('numB').value) || 0);
+            denB = Math.max(1, parseInt(document.getElementById('denB').value) || 1);
+            
+            updateResult();
+            updateVisualization();
+            updateTitle();
+        }
+
+        // === МАТЕМАТИКА ДРОБЕЙ ===
+        function gcd(a, b) {
+            a = Math.abs(a);
+            b = Math.abs(b);
+            while (b) {
+                [a, b] = [b, a % b];
+            }
+            return a;
+        }
+
+        function simplify(num, den) {
+            if (den === 0) return { num: 0, den: 1 };
+            const g = gcd(num, den);
+            return { num: num / g, den: den / g };
+        }
+
+        function calculate() {
+            let num, den;
+            
+            switch (operation) {
+                case '+':
+                    num = numA * denB + numB * denA;
+                    den = denA * denB;
+                    break;
+                case '-':
+                    num = numA * denB - numB * denA;
+                    den = denA * denB;
+                    break;
+                case '*':
+                    num = numA * numB;
+                    den = denA * denB;
+                    break;
+                case '/':
+                    num = numA * denB;
+                    den = denA * numB;
+                    break;
+            }
+            
+            return simplify(num, den);
+        }
+
+        function updateResult() {
+            const result = calculate();
+            const decimal = (result.num / result.den).toFixed(4).replace(/\.?0+$/, '');
+            
+            const fracHtml = `
+                <div class="result-frac">
+                    <div class="num">${numA}</div>
+                    <div class="line"></div>
+                    <div class="den">${denA}</div>
+                </div>
+                <div class="result-op">${getOpSymbol()}</div>
+                <div class="result-frac">
+                    <div class="num">${numB}</div>
+                    <div class="line"></div>
+                    <div class="den">${denB}</div>
+                </div>
+                <div class="result-equals">=</div>
+                <div class="result-frac">
+                    <div class="num">${result.num}</div>
+                    <div class="line"></div>
+                    <div class="den">${result.den}</div>
+                </div>
+            `;
+            
+            document.getElementById('resultFraction').innerHTML = fracHtml;
+            document.getElementById('resultDecimal').textContent = `= ${decimal}`;
+        }
+
+        function getOpSymbol() {
+            const symbols = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+            return symbols[operation];
+        }
+
+        function updateTitle() {
+            document.getElementById('vizTitle').textContent = 
+                `Визуализация: ${numA}/${denA} ${getOpSymbol()} ${numB}/${denB}`;
+        }
+
+        // === ВИЗУАЛИЗАЦИЯ ===
+        function updateVisualization() {
+            const area = document.getElementById('vizArea');
+            area.innerHTML = '';
+            
+            if (mode === 'circle') {
+                renderCircleViz(area);
+            } else {
+                renderRectViz(area);
+            }
+            
+            updateExplanation();
+        }
+
+        function renderCircleViz(container) {
+            // Общий знаменатель для визуализации
+            const commonDen = lcm(denA, denB);
+            const size = 400;
+            const center = size / 2;
+            const radius = 180;
+            
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+            svg.setAttribute('width', size);
+            svg.setAttribute('height', size);
+            svg.classList.add('viz-svg');
+            
+            // Фон круга
+            const bgCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            bgCircle.setAttribute('cx', center);
+            bgCircle.setAttribute('cy', center);
+            bgCircle.setAttribute('r', radius);
+            bgCircle.setAttribute('fill', '#f8f9fa');
+            bgCircle.setAttribute('stroke', '#dee2e6');
+            bgCircle.setAttribute('stroke-width', '2');
+            svg.appendChild(bgCircle);
+            
+            // Рисуем сегменты дроби A
+            const aSegments = numA * (commonDen / denA);
+            drawCircleSegments(svg, center, center, radius, commonDen, aSegments, colors.a[0], 0, 'A');
+            
+            // Рисуем сегменты дроби B (со сдвигом)
+            const bStart = aSegments;
+            const bSegments = numB * (commonDen / denB);
+            drawCircleSegments(svg, center, center, radius, commonDen, bSegments, colors.b[0], bStart, 'B');
+            
+            // Рисуем результат (если операция + или -)
+            if (operation === '+' || operation === '-') {
+                const result = calculate();
+                const resultSegments = result.num * (commonDen / result.den);
+                const resultRadius = radius + 15;
+                drawCircleRing(svg, center, center, resultRadius, commonDen, resultSegments, colors.result);
+            }
+            
+            container.appendChild(svg);
+        }
+
+        function drawCircleSegments(svg, cx, cy, radius, total, filled, color, startIdx, label) {
+            const angleStep = (Math.PI * 2) / total;
+            
+            for (let i = 0; i < total; i++) {
+                const startAngle = i * angleStep - Math.PI / 2;
+                const endAngle = (i + 1) * angleStep - Math.PI / 2;
+                
+                const x1 = cx + radius * Math.cos(startAngle);
+                const y1 = cy + radius * Math.sin(startAngle);
+                const x2 = cx + radius * Math.cos(endAngle);
+                const y2 = cy + radius * Math.sin(endAngle);
+                
+                const largeArc = angleStep > Math.PI ? 1 : 0;
+                
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                const d = `M ${cx} ${cy} L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} Z`;
+                path.setAttribute('d', d);
+                path.setAttribute('fill', i < filled ? color : 'white');
+                path.setAttribute('stroke', '#2c3e50');
+                path.setAttribute('stroke-width', '1.5');
+                path.classList.add('segment');
+                svg.appendChild(path);
+                
+                // Метка для заполненных сегментов
+                if (i < filled && total <= 20) {
+                    const midAngle = (startAngle + endAngle) / 2;
+                    const labelRadius = radius * 0.7;
+                    const lx = cx + labelRadius * Math.cos(midAngle);
+                    const ly = cy + labelRadius * Math.sin(midAngle);
+                    
+                    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    text.setAttribute('x', lx);
+                    text.setAttribute('y', ly);
+                    text.setAttribute('class', 'segment-label');
+                    text.textContent = label;
+                    svg.appendChild(text);
+                }
+            }
+        }
+
+        function drawCircleRing(svg, cx, cy, radius, total, filled, color) {
+            const angleStep = (Math.PI * 2) / total;
+            const ringWidth = 20;
+            
+            for (let i = 0; i < total; i++) {
+                const startAngle = i * angleStep - Math.PI / 2;
+                const endAngle = (i + 1) * angleStep - Math.PI / 2;
+                
+                const x1 = cx + radius * Math.cos(startAngle);
+                const y1 = cy + radius * Math.sin(startAngle);
+                const x2 = cx + radius * Math.cos(endAngle);
+                const y2 = cy + radius * Math.sin(endAngle);
+                
+                const x3 = cx + (radius - ringWidth) * Math.cos(endAngle);
+                const y3 = cy + (radius - ringWidth) * Math.sin(endAngle);
+                const x4 = cx + (radius - ringWidth) * Math.cos(startAngle);
+                const y4 = cy + (radius - ringWidth) * Math.sin(startAngle);
+                
+                const largeArc = angleStep > Math.PI ? 1 : 0;
+                
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                const d = `M ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} L ${x3} ${y3} A ${radius-ringWidth} ${radius-ringWidth} 0 ${largeArc} 0 ${x4} ${y4} Z`;
+                path.setAttribute('d', d);
+                path.setAttribute('fill', i < filled ? color : 'transparent');
+                path.setAttribute('stroke', color);
+                path.setAttribute('stroke-width', '1');
+                path.style.opacity = '0.7';
+                svg.appendChild(path);
+            }
+        }
+
+        function renderRectViz(container) {
+            const commonDen = lcm(denA, denB);
+            const width = 500;
+            const height = 300;
+            const barHeight = 60;
+            const gap = 30;
+            
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+            svg.setAttribute('width', width);
+            svg.setAttribute('height', height);
+            svg.classList.add('viz-svg');
+            
+            const startY = 40;
+            
+            // Дробь A
+            drawRectBar(svg, 50, startY, width - 100, barHeight, commonDen, numA * (commonDen / denA), colors.a[0], 'A');
+            
+            // Дробь B
+            drawRectBar(svg, 50, startY + barHeight + gap, width - 100, barHeight, commonDen, numB * (commonDen / denB), colors.b[0], 'B');
+            
+            // Результат
+            if (operation === '+' || operation === '-') {
+                const result = calculate();
+                const resultSegments = result.num * (commonDen / result.den);
+                drawRectBar(svg, 50, startY + (barHeight + gap) * 2, width - 100, barHeight, commonDen, resultSegments, colors.result, '=');
+            }
+            
+            container.appendChild(svg);
+        }
+
+        function drawRectBar(svg, x, y, width, height, total, filled, color, label) {
+            const segmentWidth = width / total;
+            
+            // Фон
+            const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            bg.setAttribute('x', x);
+            bg.setAttribute('y', y);
+            bg.setAttribute('width', width);
+            bg.setAttribute('height', height);
+            bg.setAttribute('fill', '#f8f9fa');
+            bg.setAttribute('stroke', '#dee2e6');
+            bg.setAttribute('stroke-width', '2');
+            bg.setAttribute('rx', '8');
+            svg.appendChild(bg);
+            
+            // Сегменты
+            for (let i = 0; i < total; i++) {
+                const seg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                seg.setAttribute('x', x + i * segmentWidth + 1);
+                seg.setAttribute('y', y + 1);
+                seg.setAttribute('width', segmentWidth - 2);
+                seg.setAttribute('height', height - 2);
+                seg.setAttribute('fill', i < filled ? color : 'white');
+                seg.setAttribute('stroke', '#2c3e50');
+                seg.setAttribute('stroke-width', '1');
+                seg.setAttribute('rx', '4');
+                seg.classList.add('segment');
+                svg.appendChild(seg);
+                
+                // Метка
+                if (i < filled && total <= 20) {
+                    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    text.setAttribute('x', x + i * segmentWidth + segmentWidth / 2);
+                    text.setAttribute('y', y + height / 2);
+                    text.setAttribute('class', 'segment-label');
+                    text.textContent = label;
+                    svg.appendChild(text);
+                }
+            }
+            
+            // Подпись дроби
+            const fracText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            fracText.setAttribute('x', x - 10);
+            fracText.setAttribute('y', y + height / 2);
+            fracText.setAttribute('text-anchor', 'end');
+            fracText.setAttribute('dominant-baseline', 'middle');
+            fracText.setAttribute('font-family', 'Nunito');
+            fracText.setAttribute('font-weight', '900');
+            fracText.setAttribute('font-size', '18');
+            fracText.setAttribute('fill', '#6b5b95');
+            fracText.textContent = label === '=' ? '=' : label;
+            svg.appendChild(fracText);
+        }
+
+        function lcm(a, b) {
+            return (a * b) / gcd(a, b);
+        }
+
+        function updateExplanation() {
+            const result = calculate();
+            const box = document.getElementById('explanationBox');
+            
+            let explanation = '';
+            
+            if (operation === '+') {
+                explanation = `<strong>Сложение дробей:</strong><br>
+                    Чтобы сложить ${numA}/${denA} и ${numB}/${denB}, находим общий знаменатель: <strong>${lcm(denA, denB)}</strong>.<br>
+                    ${numA}/${denA} = ${numA * (lcm(denA, denB) / denA)}/${lcm(denA, denB)}, 
+                    ${numB}/${denB} = ${numB * (lcm(denA, denB) / denB)}/${lcm(denA, denB)}<br>
+                    Складываем числители: ${numA * (lcm(denA, denB) / denA)} + ${numB * (lcm(denA, denB) / denB)} = ${result.num * (lcm(denA, denB) / result.den)}<br>
+                    Результат: <strong>${result.num}/${result.den}</strong>`;
+            } else if (operation === '-') {
+                explanation = `<strong>Вычитание дробей:</strong><br>
+                    Общий знаменатель: <strong>${lcm(denA, denB)}</strong>.<br>
+                    Вычитаем числители: ${numA * (lcm(denA, denB) / denA)} − ${numB * (lcm(denA, denB) / denB)} = ${result.num * (lcm(denA, denB) / result.den)}<br>
+                    Результат: <strong>${result.num}/${result.den}</strong>`;
+            } else if (operation === '*') {
+                explanation = `<strong>Умножение дробей:</strong><br>
+                    Умножаем числители: ${numA} × ${numB} = ${numA * numB}<br>
+                    Умножаем знаменатели: ${denA} × ${denB} = ${denA * denB}<br>
+                    Результат: ${numA * numB}/${denA * denB} = <strong>${result.num}/${result.den}</strong>`;
+            } else if (operation === '/') {
+                explanation = `<strong>Деление дробей:</strong><br>
+                    Переворачиваем вторую дробь: ${numB}/${denB} → ${denB}/${numB}<br>
+                    Умножаем: ${numA}/${denA} × ${denB}/${numB} = ${numA * denB}/${denA * numB}<br>
+                    Результат: <strong>${result.num}/${result.den}</strong>`;
+            }
+            
+            box.innerHTML = explanation;
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // === СТАРТ ===
+        window.addEventListener('DOMContentLoaded', () => {
+            createBgShapes();
+            updateAll();
+            
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hide');
+            }, 600);
+        });
+    </script>
+</body>
+</html>
