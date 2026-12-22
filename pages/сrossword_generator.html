@@ -723,7 +723,6 @@
         let currentCrossword = null;
         let answersVisible = false;
         let savedCrosswords = [];
-        let placedWordsCount = 0;
 
         function loadSaved() {
             const stored = localStorage.getItem('savedCrosswords');
@@ -781,7 +780,7 @@
             return words;
         }
 
-        // === УЛУЧШЕННЫЙ АЛГОРИТМ ГЕНЕРАЦИИ ===
+        // === АЛГОРИТМ ГЕНЕРАЦИИ СВЯЗНОГО КРОССВОРДА ===
         function generateCrossword() {
             const words = getWords();
             if (words.length < 2) {
@@ -790,7 +789,6 @@
             }
 
             const gridSize = parseInt(document.getElementById('gridSize').value);
-            const difficulty = document.getElementById('difficulty').value;
             const name = document.getElementById('crosswordName').value.trim() || 'Мой кроссворд';
 
             // Сортировка: длинные слова сначала
@@ -806,8 +804,8 @@
             placeWord(grid, first.word, startX, startY, 'across');
             placed.push({ ...first, x: startX, y: startY, direction: 'across' });
 
-            // === УЛУЧШЕННЫЙ АЛГОРИТМ: 10 проходов с умным выбором пересечений ===
-            const maxPasses = 10;
+            // === АЛГОРИТМ: 15 проходов для максимального связного размещения ===
+            const maxPasses = 15;
             
             for (let pass = 0; pass < maxPasses; pass++) {
                 let placedInThisPass = false;
@@ -824,7 +822,7 @@
                 for (const wordObj of stillUnplaced) {
                     let wordPlaced = false;
                     
-                    // Сортируем размещённые слова по количеству общих букв (больше = лучше)
+                    // Сортируем размещённые слова по количеству общих букв
                     const placedWithCommonLetters = placed.map(pw => {
                         let commonCount = 0;
                         for (let bi = 0; bi < wordObj.word.length; bi++) {
@@ -835,6 +833,7 @@
                         return { word: pw, commonCount };
                     }).sort((a, b) => b.commonCount - a.commonCount);
                     
+                    // Пробуем все размещённые слова
                     for (const { word: placedWord } of placedWithCommonLetters) {
                         if (wordPlaced) break;
                         
@@ -877,43 +876,6 @@
                 if (!placedInThisPass) break;
             }
 
-            // === РАЗМЕЩЕНИЕ ОСТАВШИХСЯ СЛОВ РЯДОМ С СУЩЕСТВУЮЩИМИ ===
-            const stillUnplaced = sorted.filter((wordObj, idx) => {
-                if (idx === 0) return false;
-                return !placed.some(p => p.word === wordObj.word);
-            });
-            
-            if (stillUnplaced.length > 0 && difficulty !== 'hard') {
-                for (const wordObj of stillUnplaced) {
-                    let wordPlaced = false;
-                    
-                    // Пробуем разместить рядом с существующими словами
-                    for (const placedWord of placed) {
-                        if (wordPlaced) break;
-                        
-                        for (let attempt = 0; attempt < 30 && !wordPlaced; attempt++) {
-                            const direction = Math.random() < 0.5 ? 'across' : 'down';
-                            const offset = Math.floor(Math.random() * 10) - 5;
-                            let nx, ny;
-                            
-                            if (direction === 'across') {
-                                nx = placedWord.x + offset;
-                                ny = placedWord.y + (Math.random() < 0.5 ? -3 : 3);
-                            } else {
-                                nx = placedWord.x + (Math.random() < 0.5 ? -3 : 3);
-                                ny = placedWord.y + offset;
-                            }
-                            
-                            if (canPlaceNearby(grid, wordObj.word, nx, ny, direction, gridSize)) {
-                                placeWord(grid, wordObj.word, nx, ny, direction);
-                                placed.push({ ...wordObj, x: nx, y: ny, direction });
-                                wordPlaced = true;
-                            }
-                        }
-                    }
-                }
-            }
-
             // Нумерация клеток
             let number = 1;
             const sortedPlaced = [...placed].sort((a, b) => {
@@ -931,12 +893,11 @@
             });
 
             currentCrossword = {
-                name, gridSize, difficulty, grid, placed,
+                name, gridSize, grid, placed,
                 numberMap: cellNumberMap,
                 createdAt: new Date().toISOString()
             };
 
-            placedWordsCount = placed.length;
             renderCrossword();
             document.getElementById('crosswordTitle').textContent = `🧩 ${name}`;
             document.getElementById('placedCount').textContent = placed.length;
@@ -950,7 +911,7 @@
 
             if (placed.length < words.length) {
                 const unplaced = words.filter(w => !placed.some(p => p.word === w.word));
-                showToast(`Размещено ${placed.length} из ${words.length}. Не хватило общих букв для: ${unplaced.map(w => w.word).join(', ')}`, 'error');
+                showToast(`Размещено ${placed.length} из ${words.length}. Не удалось связать: ${unplaced.map(w => w.word).join(', ')}`, 'error');
             } else {
                 showToast('Кроссворд создан! 🎉', 'success');
             }
@@ -991,40 +952,6 @@
             }
 
             return hasIntersection;
-        }
-
-        // === РАЗМЕЩЕНИЕ РЯДОМ С СУЩЕСТВУЮЩИМИ СЛОВАМИ ===
-        function canPlaceNearby(grid, word, x, y, direction, size) {
-            if (x < 0 || y < 0) return false;
-            if (direction === 'across' && x + word.length > size) return false;
-            if (direction === 'down' && y + word.length > size) return false;
-
-            for (let i = 0; i < word.length; i++) {
-                const cx = direction === 'across' ? x + i : x;
-                const cy = direction === 'across' ? y : y + i;
-                if (grid[cy][cx] !== null) return false;
-                
-                // Отступ 1 клетка от других слов
-                for (let dy = -1; dy <= 1; dy++) {
-                    for (let dx = -1; dx <= 1; dx++) {
-                        if (dx === 0 && dy === 0) continue;
-                        const nx = cx + dx, ny = cy + dy;
-                        if (nx >= 0 && nx < size && ny >= 0 && ny < size && grid[ny][nx] !== null) {
-                            return false;
-                        }
-                    }
-                }
-            }
-
-            if (direction === 'across') {
-                if (x > 0 && grid[y][x-1] !== null) return false;
-                if (x + word.length < size && grid[y][x + word.length] !== null) return false;
-            } else {
-                if (y > 0 && grid[y-1][x] !== null) return false;
-                if (y + word.length < size && grid[y + word.length][x] !== null) return false;
-            }
-
-            return true;
         }
 
         function placeWord(grid, word, x, y, direction) {
@@ -1356,7 +1283,6 @@
                 name,
                 words: currentCrossword.placed.map(p => ({ word: p.word, definition: p.definition })),
                 gridSize: currentCrossword.gridSize,
-                difficulty: currentCrossword.difficulty,
                 createdAt: new Date().toLocaleDateString('ru-RU')
             };
 
@@ -1408,7 +1334,6 @@
             item.words.forEach(w => addWordRow(w.word, w.definition));
             document.getElementById('crosswordName').value = item.name;
             document.getElementById('gridSize').value = item.gridSize;
-            document.getElementById('difficulty').value = item.difficulty;
 
             generateCrossword();
             showToast('Кроссворд загружен! 📂', 'success');
