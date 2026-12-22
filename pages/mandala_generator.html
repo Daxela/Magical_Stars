@@ -341,7 +341,6 @@
 
         .tool-btn .icon { font-size: 1.3em; }
 
-        /* === НОВЫЙ ФЛАЖОК СЛОЁВ === */
         .layer-toggle {
             display: flex;
             align-items: center;
@@ -621,7 +620,6 @@
                         </div>
                     </div>
 
-                    <!-- === НОВЫЙ ФЛАЖОК: РИСОВАТЬ ПОД ЛИНИЯМИ === -->
                     <label class="layer-toggle" id="layerToggle">
                         <input type="checkbox" id="drawUnderToggle">
                         <div class="layer-toggle-label">
@@ -649,7 +647,7 @@
 
                 <div class="info-box">
                     <strong>💡 Как рисовать?</strong>
-                    Выбери палитру и цвет (клавиши 1-5). Рисуй в любом месте круга — рисунок отразится во все сектора. Флажок "Рисовать под" позволяет добавлять детали на задний план.
+                    Выбери палитру и цвет (клавиши 1-5). Рисуй в любом месте круга — рисунок отразится во все сектора. Флажок "Рисовать под" позволяет добавлять детали на задний план. Ластик стирает на всех слоях.
                 </div>
             </div>
 
@@ -692,7 +690,7 @@
         const centerY = canvas.height / 2;
         const radius = Math.min(centerX, centerY) - 10;
 
-        // === ДВА CANVAS ДЛЯ СЛОЁВ (без белого фона — прозрачные!) ===
+        // === ДВА CANVAS ДЛЯ СЛОЁВ (прозрачные!) ===
         const lowerSectorCanvas = document.createElement('canvas');
         lowerSectorCanvas.width = canvas.width;
         lowerSectorCanvas.height = canvas.height;
@@ -776,7 +774,6 @@
             document.getElementById('currentColorHex').textContent = currentColor;
         }
 
-        // === НАСТРОЙКИ ===
         function setSymmetry(n) {
             symmetry = n;
             document.querySelectorAll('.symmetry-btn').forEach(b => b.classList.remove('active'));
@@ -802,7 +799,6 @@
             updateColorPreview();
         });
 
-        // === ФЛАЖОК "РИСОВАТЬ ПОД" ===
         const drawUnderToggle = document.getElementById('drawUnderToggle');
         const layerToggleLabel = document.getElementById('layerToggle');
         
@@ -815,7 +811,6 @@
             }
         });
 
-        // Горячие клавиши
         document.addEventListener('keydown', (e) => {
             const num = parseInt(e.key);
             if (num >= 1 && num <= 5 && !e.ctrlKey && !e.metaKey) {
@@ -825,7 +820,6 @@
             if (e.key.toLowerCase() === 'b') setTool('brush');
         });
 
-        // === РИСОВАНИЕ ===
         function getMousePos(e) {
             const rect = canvas.getBoundingClientRect();
             const scaleX = canvas.width / rect.width;
@@ -882,37 +876,49 @@
 
         canvas.addEventListener('touchend', () => { isDrawing = false; });
 
+        // === ИСПРАВЛЕННАЯ ФУНКЦИЯ РИСОВАНИЯ ===
         function drawLine(x1, y1, x2, y2) {
-            // Выбираем нужный слой
-            const targetCtx = drawUnder ? lowerSectorCtx : upperSectorCtx;
-            
-            targetCtx.strokeStyle = currentTool === 'eraser' ? '#ffffff' : currentColor;
-            targetCtx.lineWidth = brushSize;
-            targetCtx.lineCap = 'round';
-            targetCtx.lineJoin = 'round';
-            
             if (currentTool === 'eraser') {
-                targetCtx.globalCompositeOperation = 'destination-out';
+                // Ластик стирает на ОБОИХ слоях одновременно
+                lowerSectorCtx.globalCompositeOperation = 'destination-out';
+                lowerSectorCtx.beginPath();
+                lowerSectorCtx.moveTo(x1, y1);
+                lowerSectorCtx.lineTo(x2, y2);
+                lowerSectorCtx.lineWidth = brushSize;
+                lowerSectorCtx.lineCap = 'round';
+                lowerSectorCtx.lineJoin = 'round';
+                lowerSectorCtx.stroke();
+                
+                upperSectorCtx.globalCompositeOperation = 'destination-out';
+                upperSectorCtx.beginPath();
+                upperSectorCtx.moveTo(x1, y1);
+                upperSectorCtx.lineTo(x2, y2);
+                upperSectorCtx.lineWidth = brushSize;
+                upperSectorCtx.lineCap = 'round';
+                upperSectorCtx.lineJoin = 'round';
+                upperSectorCtx.stroke();
+                
+                lowerSectorCtx.globalCompositeOperation = 'source-over';
+                upperSectorCtx.globalCompositeOperation = 'source-over';
             } else {
-                targetCtx.globalCompositeOperation = 'source-over';
+                // Кисть рисует на выбранном слое
+                const targetCtx = drawUnder ? lowerSectorCtx : upperSectorCtx;
+                targetCtx.strokeStyle = currentColor;
+                targetCtx.lineWidth = brushSize;
+                targetCtx.lineCap = 'round';
+                targetCtx.lineJoin = 'round';
+                targetCtx.beginPath();
+                targetCtx.moveTo(x1, y1);
+                targetCtx.lineTo(x2, y2);
+                targetCtx.stroke();
             }
-            
-            targetCtx.beginPath();
-            targetCtx.moveTo(x1, y1);
-            targetCtx.lineTo(x2, y2);
-            targetCtx.stroke();
-            
-            targetCtx.globalCompositeOperation = 'source-over';
             
             redrawMandala();
         }
 
-        // === ОТРИСОВКА МАНДАЛЫ (ИСПРАВЛЕННАЯ) ===
         function redrawMandala() {
-            // Очищаем основной canvas
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             
-            // Белый фон круга (рисуется ОДИН раз)
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
             ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
@@ -920,35 +926,28 @@
             
             const angleStep = (Math.PI * 2) / symmetry;
             
-            // Сначала рисуем НИЖНИЙ слой (если есть)
+            // Сначала рисуем НИЖНИЙ слой
             for (let i = 0; i < symmetry; i++) {
                 ctx.save();
                 ctx.translate(centerX, centerY);
                 ctx.rotate(i * angleStep);
-                
                 ctx.drawImage(lowerSectorCanvas, -centerX, -centerY);
-                
                 ctx.scale(1, -1);
                 ctx.drawImage(lowerSectorCanvas, -centerX, -centerY);
-                
                 ctx.restore();
             }
             
-            // Потом рисуем ВЕРХНИЙ слой (поверх нижнего)
+            // Потом ВЕРХНИЙ слой (поверх нижнего)
             for (let i = 0; i < symmetry; i++) {
                 ctx.save();
                 ctx.translate(centerX, centerY);
                 ctx.rotate(i * angleStep);
-                
                 ctx.drawImage(upperSectorCanvas, -centerX, -centerY);
-                
                 ctx.scale(1, -1);
                 ctx.drawImage(upperSectorCanvas, -centerX, -centerY);
-                
                 ctx.restore();
             }
             
-            // Обводка круга
             ctx.strokeStyle = 'rgba(107, 91, 149, 0.3)';
             ctx.lineWidth = 2;
             ctx.beginPath();
@@ -956,7 +955,6 @@
             ctx.stroke();
         }
 
-        // === ДЕЙСТВИЯ ===
         function clearCanvas() {
             if (!confirm('Очистить весь рисунок?')) return;
             lowerSectorCtx.clearRect(0, 0, lowerSectorCanvas.width, lowerSectorCanvas.height);
@@ -997,15 +995,10 @@
             setTimeout(() => toast.classList.remove('show'), 2500);
         }
 
-        // === СТАРТ ===
         window.addEventListener('DOMContentLoaded', () => {
             renderPalettes();
             renderSwatches();
             updateColorPreview();
-            
-            // ВАЖНО: НЕ рисуем белый круг в sector canvas — он должен быть прозрачным!
-            // Белый фон рисуется только один раз в redrawMandala на основном canvas
-            
             redrawMandala();
             
             setTimeout(() => {
