@@ -781,6 +781,7 @@
             return words;
         }
 
+        // === УЛУЧШЕННЫЙ АЛГОРИТМ ГЕНЕРАЦИИ ===
         function generateCrossword() {
             const words = getWords();
             if (words.length < 2) {
@@ -805,9 +806,8 @@
             placeWord(grid, first.word, startX, startY, 'across');
             placed.push({ ...first, x: startX, y: startY, direction: 'across' });
 
-            // === УЛУЧШЕННЫЙ АЛГОРИТМ: несколько проходов ===
-            const maxPasses = 5;
-            const maxAttemptsPerWord = difficulty === 'easy' ? 200 : difficulty === 'medium' ? 100 : 50;
+            // === УЛУЧШЕННЫЙ АЛГОРИТМ: 10 проходов с умным выбором пересечений ===
+            const maxPasses = 10;
             
             for (let pass = 0; pass < maxPasses; pass++) {
                 let placedInThisPass = false;
@@ -818,18 +818,31 @@
                     return !placed.some(p => p.word === wordObj.word);
                 });
                 
+                if (stillUnplaced.length === 0) break;
+                
                 // Пробуем разместить каждое неразмещённое слово
                 for (const wordObj of stillUnplaced) {
                     let wordPlaced = false;
                     
-                    // Пробуем пересечься с ЛЮБЫМ размещённым словом
-                    for (const placedWord of placed) {
+                    // Сортируем размещённые слова по количеству общих букв (больше = лучше)
+                    const placedWithCommonLetters = placed.map(pw => {
+                        let commonCount = 0;
+                        for (let bi = 0; bi < wordObj.word.length; bi++) {
+                            for (let pi = 0; pi < pw.word.length; pi++) {
+                                if (wordObj.word[bi] === pw.word[pi]) commonCount++;
+                            }
+                        }
+                        return { word: pw, commonCount };
+                    }).sort((a, b) => b.commonCount - a.commonCount);
+                    
+                    for (const { word: placedWord } of placedWithCommonLetters) {
                         if (wordPlaced) break;
                         
-                        for (let bi = 0; bi < wordObj.word.length && !wordPlaced; bi++) {
+                        // Собираем все возможные позиции пересечения
+                        const positions = [];
+                        for (let bi = 0; bi < wordObj.word.length; bi++) {
                             const letter = wordObj.word[bi];
-                            
-                            for (let pi = 0; pi < placedWord.word.length && !wordPlaced; pi++) {
+                            for (let pi = 0; pi < placedWord.word.length; pi++) {
                                 if (placedWord.word[pi] === letter) {
                                     const newDir = placedWord.direction === 'across' ? 'down' : 'across';
                                     let nx, ny;
@@ -842,25 +855,20 @@
                                         ny = placedWord.y + pi;
                                     }
                                     
-                                    if (canPlace(grid, wordObj.word, nx, ny, newDir, gridSize)) {
-                                        placeWord(grid, wordObj.word, nx, ny, newDir);
-                                        placed.push({ ...wordObj, x: nx, y: ny, direction: newDir });
-                                        wordPlaced = true;
-                                        placedInThisPass = true;
-                                    }
+                                    positions.push({ x: nx, y: ny, direction: newDir });
                                 }
                             }
                         }
-                    }
-                    
-                    // Если не удалось пересечься — пробуем разместить в свободном месте
-                    if (!wordPlaced && difficulty !== 'hard') {
-                        const freePos = findFreePosition(grid, wordObj.word, gridSize);
-                        if (freePos) {
-                            placeWord(grid, wordObj.word, freePos.x, freePos.y, freePos.direction);
-                            placed.push({ ...wordObj, x: freePos.x, y: freePos.y, direction: freePos.direction });
-                            wordPlaced = true;
-                            placedInThisPass = true;
+                        
+                        // Пробуем каждую позицию
+                        for (const pos of positions) {
+                            if (canPlace(grid, wordObj.word, pos.x, pos.y, pos.direction, gridSize)) {
+                                placeWord(grid, wordObj.word, pos.x, pos.y, pos.direction);
+                                placed.push({ ...wordObj, x: pos.x, y: pos.y, direction: pos.direction });
+                                wordPlaced = true;
+                                placedInThisPass = true;
+                                break;
+                            }
                         }
                     }
                 }
@@ -869,8 +877,44 @@
                 if (!placedInThisPass) break;
             }
 
+            // === РАЗМЕЩЕНИЕ ОСТАВШИХСЯ СЛОВ РЯДОМ С СУЩЕСТВУЮЩИМИ ===
+            const stillUnplaced = sorted.filter((wordObj, idx) => {
+                if (idx === 0) return false;
+                return !placed.some(p => p.word === wordObj.word);
+            });
+            
+            if (stillUnplaced.length > 0 && difficulty !== 'hard') {
+                for (const wordObj of stillUnplaced) {
+                    let wordPlaced = false;
+                    
+                    // Пробуем разместить рядом с существующими словами
+                    for (const placedWord of placed) {
+                        if (wordPlaced) break;
+                        
+                        for (let attempt = 0; attempt < 30 && !wordPlaced; attempt++) {
+                            const direction = Math.random() < 0.5 ? 'across' : 'down';
+                            const offset = Math.floor(Math.random() * 10) - 5;
+                            let nx, ny;
+                            
+                            if (direction === 'across') {
+                                nx = placedWord.x + offset;
+                                ny = placedWord.y + (Math.random() < 0.5 ? -3 : 3);
+                            } else {
+                                nx = placedWord.x + (Math.random() < 0.5 ? -3 : 3);
+                                ny = placedWord.y + offset;
+                            }
+                            
+                            if (canPlaceNearby(grid, wordObj.word, nx, ny, direction, gridSize)) {
+                                placeWord(grid, wordObj.word, nx, ny, direction);
+                                placed.push({ ...wordObj, x: nx, y: ny, direction });
+                                wordPlaced = true;
+                            }
+                        }
+                    }
+                }
+            }
+
             // Нумерация клеток
-            const numberMap = {};
             let number = 1;
             const sortedPlaced = [...placed].sort((a, b) => {
                 if (a.y !== b.y) return a.y - b.y;
@@ -949,28 +993,8 @@
             return hasIntersection;
         }
 
-        // === НОВАЯ ФУНКЦИЯ: поиск свободного места для слова ===
-        function findFreePosition(grid, word, size) {
-            for (let attempt = 0; attempt < 100; attempt++) {
-                const direction = Math.random() < 0.5 ? 'across' : 'down';
-                let x, y;
-                
-                if (direction === 'across') {
-                    x = Math.floor(Math.random() * (size - word.length));
-                    y = Math.floor(Math.random() * size);
-                } else {
-                    x = Math.floor(Math.random() * size);
-                    y = Math.floor(Math.random() * (size - word.length));
-                }
-                
-                if (canPlaceIsolated(grid, word, x, y, direction, size)) {
-                    return { x, y, direction };
-                }
-            }
-            return null;
-        }
-
-        function canPlaceIsolated(grid, word, x, y, direction, size) {
+        // === РАЗМЕЩЕНИЕ РЯДОМ С СУЩЕСТВУЮЩИМИ СЛОВАМИ ===
+        function canPlaceNearby(grid, word, x, y, direction, size) {
             if (x < 0 || y < 0) return false;
             if (direction === 'across' && x + word.length > size) return false;
             if (direction === 'down' && y + word.length > size) return false;
@@ -980,9 +1004,9 @@
                 const cy = direction === 'across' ? y : y + i;
                 if (grid[cy][cx] !== null) return false;
                 
-                // Отступ 2 клетки от других слов
-                for (let dy = -2; dy <= 2; dy++) {
-                    for (let dx = -2; dx <= 2; dx++) {
+                // Отступ 1 клетка от других слов
+                for (let dy = -1; dy <= 1; dy++) {
+                    for (let dx = -1; dx <= 1; dx++) {
                         if (dx === 0 && dy === 0) continue;
                         const nx = cx + dx, ny = cy + dy;
                         if (nx >= 0 && nx < size && ny >= 0 && ny < size && grid[ny][nx] !== null) {
@@ -1169,7 +1193,7 @@
             showToast(answersVisible ? 'Ответы показаны 👁️' : 'Ответы скрыты 🙈');
         }
 
-        // === ЭКСПОРТ В PDF (с поддержкой кириллицы через html2canvas) ===
+        // === ЭКСПОРТ В PDF ===
         function exportPDF() {
             if (!currentCrossword) {
                 showToast('Сначала создай кроссворд! 🧩', 'error');
@@ -1181,7 +1205,6 @@
             const across = placed.filter(p => p.direction === 'across').sort((a, b) => a.number - b.number);
             const down = placed.filter(p => p.direction === 'down').sort((a, b) => a.number - b.number);
 
-            // Определяем границы
             let minX = gridSize, maxX = 0, minY = gridSize, maxY = 0;
             for (let y = 0; y < gridSize; y++) {
                 for (let x = 0; x < gridSize; x++) {
