@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧩 Генератор кроссвордов</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Patrick+Hand&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body {
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+            position: relative;
+            color: #2c3e50;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .bg-pattern {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.05;
+            background-image: 
+                repeating-linear-gradient(0deg, #2c3e50 0, #2c3e50 1px, transparent 1px, transparent 40px),
+                repeating-linear-gradient(90deg, #2c3e50 0, #2c3e50 1px, transparent 1px, transparent 40px);
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1100px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 2.4em;
+            margin-bottom: 10px;
+            font-weight: 900;
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            text-align: center;
+            opacity: 0.7;
+            margin-bottom: 30px;
+        }
+
+        .section {
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255,255,255,0.6);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #3498db;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Ввод слов */
+        .word-entry {
+            display: grid;
+            grid-template-columns: 1fr 2fr auto;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        .word-input, .def-input {
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.9);
+            border: 2px solid rgba(52, 152, 219, 0.2);
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 1em;
+            outline: none;
+            transition: all 0.3s;
+            color: #2c3e50;
+        }
+
+        .word-input:focus, .def-input:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .word-input {
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .remove-btn {
+            width: 40px;
+            height: 40px;
+            background: rgba(231, 76, 60, 0.15);
+            border: none;
+            border-radius: 10px;
+            color: #e74c3c;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .remove-btn:hover {
+            background: rgba(231, 76, 60, 0.3);
+            transform: scale(1.05);
+        }
+
+        .add-word-btn {
+            width: 100%;
+            padding: 14px;
+            background: rgba(52, 152, 219, 0.15);
+            border: 2px dashed rgba(52, 152, 219, 0.4);
+            border-radius: 12px;
+            color: #3498db;
+            font-weight: 700;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            margin-top: 10px;
+        }
+
+        .add-word-btn:hover {
+            background: rgba(52, 152, 219, 0.25);
+            border-style: solid;
+        }
+
+        /* Настройки */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .setting-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .setting-item label {
+            font-size: 0.9em;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .setting-item select, .setting-item input {
+            padding: 10px 14px;
+            background: rgba(255,255,255,0.9);
+            border: 2px solid rgba(52, 152, 219, 0.2);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 1em;
+            outline: none;
+            color: #2c3e50;
+        }
+
+        .setting-item select:focus, .setting-item input:focus {
+            border-color: #3498db;
+        }
+
+        /* Кнопки действий */
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60, #229954);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(39, 174, 96, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(243, 156, 18, 0.4);
+        }
+
+        .btn-danger {
+            background: rgba(231, 76, 60, 0.15);
+            color: #e74c3c;
+            border: 2px solid rgba(231, 76, 60, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: rgba(231, 76, 60, 0.25);
+        }
+
+        /* Кроссворд */
+        .crossword-section {
+            display: none;
+        }
+
+        .crossword-section.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .crossword-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 900px) {
+            .crossword-wrapper { grid-template-columns: 1fr; }
+        }
+
+        .grid-container {
+            overflow: auto;
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .crossword-grid {
+            display: grid;
+            gap: 2px;
+            margin: 0 auto;
+            background: #2c3e50;
+            padding: 2px;
+            border-radius: 8px;
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            background: white;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #2c3e50;
+            min-width: 30px;
+            min-height: 30px;
+        }
+
+        .cell.empty {
+            background: #2c3e50;
+        }
+
+        .cell .cell-number {
+            position: absolute;
+            top: 2px;
+            left: 3px;
+            font-size: 0.55em;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            color: #7f8c8d;
+        }
+
+        .cell input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: transparent;
+            text-align: center;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #2c3e50;
+            text-transform: uppercase;
+            outline: none;
+        }
+
+        .cell input:focus {
+            background: rgba(52, 152, 219, 0.1);
+        }
+
+        .cell input.correct {
+            background: rgba(39, 174, 96, 0.2);
+            color: #27ae60;
+        }
+
+        .cell input.wrong {
+            background: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+        }
+
+        /* Определения */
+        .clues-container {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .clues-section {
+            margin-bottom: 20px;
+        }
+
+        .clues-title {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #3498db;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid rgba(52, 152, 219, 0.2);
+        }
+
+        .clue-item {
+            padding: 8px 12px;
+            margin-bottom: 6px;
+            background: rgba(52, 152, 219, 0.08);
+            border-radius: 8px;
+            font-size: 0.95em;
+            line-height: 1.4;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .clue-item:hover {
+            background: rgba(52, 152, 219, 0.15);
+            transform: translateX(3px);
+        }
+
+        .clue-number {
+            font-weight: 900;
+            color: #3498db;
+            margin-right: 8px;
+        }
+
+        .clue-word {
+            font-weight: 700;
+            color: #27ae60;
+            font-family: 'Patrick Hand', cursive;
+            letter-spacing: 1px;
+        }
+
+        .clue-word.hidden {
+            color: transparent;
+            background: #2c3e50;
+            padding: 2px 8px;
+            border-radius: 4px;
+            user-select: none;
+        }
+
+        /* Статус */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .status-info {
+            font-size: 0.9em;
+            color: #2c3e50;
+        }
+
+        .status-info strong {
+            color: #3498db;
+        }
+
+        .check-btn {
+            padding: 8px 20px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .check-btn:hover {
+            background: #229954;
+            transform: translateY(-2px);
+        }
+
+        /* Сохранённые кроссворды */
+        .saved-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .saved-item {
+            background: rgba(255,255,255,0.7);
+            border-radius: 12px;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s;
+        }
+
+        .saved-item:hover {
+            background: rgba(255,255,255,0.95);
+            transform: translateX(5px);
+        }
+
+        .saved-info {
+            flex: 1;
+            text-align: left;
+        }
+
+        .saved-name {
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+
+        .saved-meta {
+            font-size: 0.85em;
+            opacity: 0.7;
+        }
+
+        .saved-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .saved-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .saved-btn.load {
+            background: rgba(52, 152, 219, 0.2);
+            color: #3498db;
+        }
+
+        .saved-btn.load:hover {
+            background: rgba(52, 152, 219, 0.4);
+            transform: scale(1.1);
+        }
+
+        .saved-btn.delete {
+            background: rgba(231, 76, 60, 0.15);
+            color: #e74c3c;
+        }
+
+        .saved-btn.delete:hover {
+            background: rgba(231, 76, 60, 0.3);
+            transform: scale(1.1);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            opacity: 0.6;
+        }
+
+        .empty-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #2c3e50;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 3000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.success { background: #27ae60; }
+        .toast.error { background: #e74c3c; }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 30px;
+            color: rgba(44, 62, 80, 0.6);
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover { color: #2c3e50; }
+
+        .loading-screen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.6s;
+        }
+
+        .loading-screen.hide { opacity: 0; pointer-events: none; }
+
+        .loading-icon {
+            font-size: 4em;
+            animation: loadSpin 2s ease-in-out infinite;
+        }
+
+        @keyframes loadSpin {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.2); }
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 20px 10px; }
+            h1 { font-size: 1.8em; }
+            .section { padding: 20px; }
+            .word-entry { grid-template-columns: 1fr; }
+            .btn { min-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-icon">🧩</div>
+    </div>
+
+    <div class="bg-pattern"></div>
+
+    <div class="container">
+        <h1>🧩 Генератор кроссвордов</h1>
+        <p class="subtitle">Создай кроссворд из своих слов и определений</p>
+
+        <!-- Ввод слов -->
+        <div class="section">
+            <div class="section-title">
+                <span>📝</span>
+                <span>Слова и определения</span>
+            </div>
+
+            <div id="wordsContainer"></div>
+
+            <button class="add-word-btn" onclick="addWordRow()">
+                ➕ Добавить слово
+            </button>
+        </div>
+
+        <!-- Настройки -->
+        <div class="section">
+            <div class="section-title">
+                <span>⚙️</span>
+                <span>Настройки кроссворда</span>
+            </div>
+
+            <div class="settings-grid">
+                <div class="setting-item">
+                    <label for="gridSize">Размер сетки</label>
+                    <select id="gridSize">
+                        <option value="15">15 × 15 (маленький)</option>
+                        <option value="20" selected>20 × 20 (средний)</option>
+                        <option value="25">25 × 25 (большой)</option>
+                        <option value="30">30 × 30 (огромный)</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label for="difficulty">Сложность</label>
+                    <select id="difficulty">
+                        <option value="easy">Лёгкая (больше пересечений)</option>
+                        <option value="medium" selected>Средняя</option>
+                        <option value="hard">Сложная (меньше подсказок)</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label for="crosswordName">Название кроссворда</label>
+                    <input type="text" id="crosswordName" placeholder="Например: Животные">
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="generateCrossword()">
+                    🎲 Сгенерировать кроссворд
+                </button>
+                <button class="btn btn-warning" onclick="loadExample()">
+                    📋 Загрузить пример
+                </button>
+                <button class="btn btn-danger" onclick="clearAll()">
+                    🗑️ Очистить всё
+                </button>
+            </div>
+        </div>
+
+        <!-- Кроссворд -->
+        <div class="crossword-section" id="crosswordSection">
+            <div class="section">
+                <div class="section-title">
+                    <span>🧩</span>
+                    <span id="crosswordTitle">Твой кроссворд</span>
+                </div>
+
+                <div class="status-bar">
+                    <div class="status-info">
+                        Размещено слов: <strong id="placedCount">0</strong> из <strong id="totalCount">0</strong>
+                        • Сетка: <strong id="gridInfo">20×20</strong>
+                    </div>
+                    <button class="check-btn" onclick="checkAnswers()">✓ Проверить ответы</button>
+                </div>
+
+                <div class="crossword-wrapper">
+                    <div class="grid-container">
+                        <div class="crossword-grid" id="crosswordGrid"></div>
+                    </div>
+
+                    <div class="clues-container" id="cluesContainer"></div>
+                </div>
+
+                <div class="action-buttons" style="margin-top: 25px;">
+                    <button class="btn btn-success" onclick="exportPDF()">
+                        📄 Экспорт в PDF
+                    </button>
+                    <button class="btn btn-primary" onclick="saveCrossword()">
+                        💾 Сохранить кроссворд
+                    </button>
+                    <button class="btn btn-warning" onclick="toggleAnswers()">
+                        👁️ Показать/скрыть ответы
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Сохранённые кроссворды -->
+        <div class="section">
+            <div class="section-title">
+                <span>📚</span>
+                <span>Сохранённые кроссворды</span>
+            </div>
+            <div class="saved-list" id="savedList"></div>
+        </div>
+
+        <a href="../index.html" class="back-link">← Вернуться к звёздочкам</a>
+    </div>
+
+    <div class="toast" id="toast">Готово! 🧩</div>
+
+    <script>
+        // === СОСТОЯНИЕ ===
+        let wordRows = [];
+        let wordIdCounter = 0;
+        let currentCrossword = null;
+        let answersVisible = false;
+        let savedCrosswords = [];
+
+        // === ИНИЦИАЛИЗАЦИЯ ===
+        function loadSaved() {
+            const stored = localStorage.getItem('savedCrosswords');
+            if (stored) {
+                try { savedCrosswords = JSON.parse(stored); } catch (e) { savedCrosswords = []; }
+            }
+        }
+
+        function saveSaved() {
+            localStorage.setItem('savedCrosswords', JSON.stringify(savedCrosswords));
+        }
+
+        // === УПРАВЛЕНИЕ СТРОКАМИ ВВОДА ===
+        function addWordRow(word = '', definition = '') {
+            const container = document.getElementById('wordsContainer');
+            const id = wordIdCounter++;
+            
+            const row = document.createElement('div');
+            row.className = 'word-entry';
+            row.dataset.id = id;
+            row.innerHTML = `
+                <input type="text" class="word-input" placeholder="СЛОВО" value="${word}" maxlength="20">
+                <input type="text" class="def-input" placeholder="Определение для этого слова..." value="${definition}">
+                <button class="remove-btn" onclick="removeWordRow(${id})">✕</button>
+            `;
+            container.appendChild(row);
+            wordRows.push(id);
+
+            // Автопереход фокуса
+            const wordInput = row.querySelector('.word-input');
+            wordInput.addEventListener('input', (e) => {
+                e.target.value = e.target.value.toUpperCase().replace(/[^А-ЯЁA-Z]/g, '');
+            });
+            wordInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') row.querySelector('.def-input').focus();
+            });
+            row.querySelector('.def-input').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') addWordRow();
+            });
+        }
+
+        function removeWordRow(id) {
+            const row = document.querySelector(`[data-id="${id}"]`);
+            if (row) {
+                row.remove();
+                wordRows = wordRows.filter(r => r !== id);
+            }
+        }
+
+        function getWords() {
+            const words = [];
+            document.querySelectorAll('.word-entry').forEach(row => {
+                const word = row.querySelector('.word-input').value.trim().toUpperCase();
+                const def = row.querySelector('.def-input').value.trim();
+                if (word && def) words.push({ word, definition: def });
+            });
+            return words;
+        }
+
+        // === АЛГОРИТМ ГЕНЕРАЦИИ КРОССВОРДА ===
+        function generateCrossword() {
+            const words = getWords();
+            if (words.length < 2) {
+                showToast('Добавь хотя бы 2 слова с определениями! 📝', 'error');
+                return;
+            }
+
+            const gridSize = parseInt(document.getElementById('gridSize').value);
+            const difficulty = document.getElementById('difficulty').value;
+            const name = document.getElementById('crosswordName').value.trim() || 'Мой кроссворд';
+
+            // Сортировка: длинные слова сначала (лучше размещаются)
+            const sorted = [...words].sort((a, b) => b.word.length - a.word.length);
+
+            // Инициализация сетки
+            const grid = Array(gridSize).fill(null).map(() => Array(gridSize).fill(null));
+            const placed = [];
+            const cellNumbers = {};
+
+            // Размещение первого слова по центру горизонтально
+            const first = sorted[0];
+            const startX = Math.floor((gridSize - first.word.length) / 2);
+            const startY = Math.floor(gridSize / 2);
+            
+            placeWord(grid, first.word, startX, startY, 'across');
+            placed.push({ ...first, x: startX, y: startY, direction: 'across' });
+
+            // Размещение остальных слов
+            const maxAttempts = difficulty === 'easy' ? 50 : difficulty === 'medium' ? 30 : 15;
+            
+            for (let i = 1; i < sorted.length; i++) {
+                const wordObj = sorted[i];
+                let placed_flag = false;
+                
+                // Пробуем найти пересечение с уже размещёнными словами
+                for (let attempt = 0; attempt < maxAttempts && !placed_flag; attempt++) {
+                    for (const placedWord of placed) {
+                        if (placed_flag) break;
+                        
+                        // Ищем общую букву
+                        for (let bi = 0; bi < wordObj.word.length; bi++) {
+                            if (placed_flag) break;
+                            const letter = wordObj.word[bi];
+                            
+                            for (let pi = 0; pi < placedWord.word.length; pi++) {
+                                if (placedWord.word[pi] === letter) {
+                                    // Пробуем разместить перпендикулярно
+                                    const newDir = placedWord.direction === 'across' ? 'down' : 'across';
+                                    let nx, ny;
+                                    
+                                    if (newDir === 'down') {
+                                        nx = placedWord.x + pi;
+                                        ny = placedWord.y - bi;
+                                    } else {
+                                        nx = placedWord.x - bi;
+                                        ny = placedWord.y + pi;
+                                    }
+                                    
+                                    if (canPlace(grid, wordObj.word, nx, ny, newDir, gridSize)) {
+                                        placeWord(grid, wordObj.word, nx, ny, newDir);
+                                        placed.push({ ...wordObj, x: nx, y: ny, direction: newDir });
+                                        placed_flag = true;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Нумерация клеток
+            let number = 1;
+            const sortedPlaced = placed.sort((a, b) => {
+                if (a.y !== b.y) return a.y - b.y;
+                return a.x - b.x;
+            });
+
+            const numberMap = {};
+            sortedPlaced.forEach(p => {
+                const key = `${p.x},${p.y}`;
+                if (!numberMap[key]) {
+                    numberMap[key] = number++;
+                }
+                p.number = numberMap[key];
+            });
+
+            currentCrossword = {
+                name,
+                gridSize,
+                difficulty,
+                grid,
+                placed,
+                numberMap,
+                createdAt: new Date().toISOString()
+            };
+
+            renderCrossword();
+            document.getElementById('crosswordTitle').textContent = `🧩 ${name}`;
+            document.getElementById('placedCount').textContent = placed.length;
+            document.getElementById('totalCount').textContent = words.length;
+            document.getElementById('gridInfo').textContent = `${gridSize}×${gridSize}`;
+            document.getElementById('crosswordSection').classList.add('show');
+
+            setTimeout(() => {
+                document.getElementById('crosswordSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+
+            if (placed.length < words.length) {
+                showToast(`Размещено ${placed.length} из ${words.length} слов. Попробуй изменить размер сетки!`, 'error');
+            } else {
+                showToast('Кроссворд создан! 🎉', 'success');
+            }
+        }
+
+        function canPlace(grid, word, x, y, direction, size) {
+            if (x < 0 || y < 0) return false;
+            if (direction === 'across' && x + word.length > size) return false;
+            if (direction === 'down' && y + word.length > size) return false;
+
+            let hasIntersection = false;
+
+            for (let i = 0; i < word.length; i++) {
+                const cx = direction === 'across' ? x + i : x;
+                const cy = direction === 'across' ? y : y + i;
+                const cell = grid[cy][cx];
+
+                if (cell !== null) {
+                    if (cell !== word[i]) return false;
+                    hasIntersection = true;
+                } else {
+                    // Проверяем соседние клетки (не должно быть букв рядом, кроме пересечения)
+                    if (direction === 'across') {
+                        if (cy > 0 && grid[cy-1][cx] !== null) return false;
+                        if (cy < size-1 && grid[cy+1][cx] !== null) return false;
+                    } else {
+                        if (cx > 0 && grid[cy][cx-1] !== null) return false;
+                        if (cx < size-1 && grid[cy][cx+1] !== null) return false;
+                    }
+                }
+            }
+
+            // Проверяем клетки до и после слова
+            if (direction === 'across') {
+                if (x > 0 && grid[y][x-1] !== null) return false;
+                if (x + word.length < size && grid[y][x + word.length] !== null) return false;
+            } else {
+                if (y > 0 && grid[y-1][x] !== null) return false;
+                if (y + word.length < size && grid[y + word.length][x] !== null) return false;
+            }
+
+            return hasIntersection || placed.length === 0;
+        }
+
+        function placeWord(grid, word, x, y, direction) {
+            for (let i = 0; i < word.length; i++) {
+                const cx = direction === 'across' ? x + i : x;
+                const cy = direction === 'across' ? y : y + i;
+                grid[cy][cx] = word[i];
+            }
+        }
+
+        // === РЕНДЕРИНГ КРОССВОРДА ===
+        function renderCrossword() {
+            if (!currentCrossword) return;
+
+            const { grid, placed, numberMap, gridSize } = currentCrossword;
+            const gridEl = document.getElementById('crosswordGrid');
+            
+            // Определяем границы
+            let minX = gridSize, maxX = 0, minY = gridSize, maxY = 0;
+            for (let y = 0; y < gridSize; y++) {
+                for (let x = 0; x < gridSize; x++) {
+                    if (grid[y][x] !== null) {
+                        minX = Math.min(minX, x);
+                        maxX = Math.max(maxX, x);
+                        minY = Math.min(minY, y);
+                        maxY = Math.max(maxY, y);
+                    }
+                }
+            }
+
+            const width = maxX - minX + 1;
+            const height = maxY - minY + 1;
+
+            gridEl.style.gridTemplateColumns = `repeat(${width}, 1fr)`;
+            gridEl.innerHTML = '';
+
+            for (let y = minY; y <= maxY; y++) {
+                for (let x = minX; x <= maxX; x++) {
+                    const cell = document.createElement('div');
+                    const letter = grid[y][x];
+                    
+                    if (letter === null) {
+                        cell.className = 'cell empty';
+                    } else {
+                        cell.className = 'cell';
+                        const numKey = `${x},${y}`;
+                        if (numberMap[numKey]) {
+                            const numEl = document.createElement('span');
+                            numEl.className = 'cell-number';
+                            numEl.textContent = numberMap[numKey];
+                            cell.appendChild(numEl);
+                        }
+                        
+                        const input = document.createElement('input');
+                        input.type = 'text';
+                        input.maxLength = 1;
+                        input.dataset.letter = letter;
+                        input.dataset.x = x;
+                        input.dataset.y = y;
+                        input.addEventListener('input', (e) => {
+                            e.target.value = e.target.value.toUpperCase().replace(/[^А-ЯЁA-Z]/g, '');
+                            moveToNext(e.target);
+                        });
+                        input.addEventListener('keydown', (e) => {
+                            if (e.key === 'Backspace' && !e.target.value) moveToPrev(e.target);
+                        });
+                        cell.appendChild(input);
+                    }
+                    
+                    gridEl.appendChild(cell);
+                }
+            }
+
+            renderClues();
+        }
+
+        function moveToNext(input) {
+            if (!input.value) return;
+            const cells = Array.from(document.querySelectorAll('.cell input'));
+            const idx = cells.indexOf(input);
+            if (idx < cells.length - 1) cells[idx + 1].focus();
+        }
+
+        function moveToPrev(input) {
+            const cells = Array.from(document.querySelectorAll('.cell input'));
+            const idx = cells.indexOf(input);
+            if (idx > 0) cells[idx - 1].focus();
+        }
+
+        function renderClues() {
+            if (!currentCrossword) return;
+            const container = document.getElementById('cluesContainer');
+            container.innerHTML = '';
+
+            const across = currentCrossword.placed
+                .filter(p => p.direction === 'across')
+                .sort((a, b) => a.number - b.number);
+            const down = currentCrossword.placed
+                .filter(p => p.direction === 'down')
+                .sort((a, b) => a.number - b.number);
+
+            if (across.length > 0) {
+                const section = document.createElement('div');
+                section.className = 'clues-section';
+                section.innerHTML = `<div class="clues-title">➡️ По горизонтали</div>`;
+                across.forEach(p => {
+                    const item = document.createElement('div');
+                    item.className = 'clue-item';
+                    item.innerHTML = `
+                        <span class="clue-number">${p.number}.</span>
+                        <span>${p.definition}</span>
+                        <br><span class="clue-word ${answersVisible ? '' : 'hidden'}">${p.word}</span>
+                    `;
+                    section.appendChild(item);
+                });
+                container.appendChild(section);
+            }
+
+            if (down.length > 0) {
+                const section = document.createElement('div');
+                section.className = 'clues-section';
+                section.innerHTML = `<div class="clues-title">⬇️ По вертикали</div>`;
+                down.forEach(p => {
+                    const item = document.createElement('div');
+                    item.className = 'clue-item';
+                    item.innerHTML = `
+                        <span class="clue-number">${p.number}.</span>
+                        <span>${p.definition}</span>
+                        <br><span class="clue-word ${answersVisible ? '' : 'hidden'}">${p.word}</span>
+                    `;
+                    section.appendChild(item);
+                });
+                container.appendChild(section);
+            }
+        }
+
+        // === ПРОВЕРКА ОТВЕТОВ ===
+        function checkAnswers() {
+            const inputs = document.querySelectorAll('.cell input');
+            let correct = 0;
+            let total = 0;
+
+            inputs.forEach(input => {
+                const userLetter = input.value.toUpperCase();
+                const correctLetter = input.dataset.letter;
+                total++;
+                
+                input.classList.remove('correct', 'wrong');
+                if (userLetter) {
+                    if (userLetter === correctLetter) {
+                        input.classList.add('correct');
+                        correct++;
+                    } else {
+                        input.classList.add('wrong');
+                    }
+                }
+            });
+
+            if (correct === total) {
+                showToast('🎉 Все ответы правильные! Отличная работа!', 'success');
+            } else {
+                showToast(`Правильно: ${correct} из ${total} 🎯`, total === correct ? 'success' : 'error');
+            }
+        }
+
+        function toggleAnswers() {
+            answersVisible = !answersVisible;
+            renderClues();
+            showToast(answersVisible ? 'Ответы показаны 👁️' : 'Ответы скрыты 🙈');
+        }
+
+        // === ЭКСПОРТ В PDF ===
+        function exportPDF() {
+            if (!currentCrossword) {
+                showToast('Сначала создай кроссворд! 🧩', 'error');
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const { grid, placed, numberMap, gridSize, name } = currentCrossword;
+
+            // Определяем границы
+            let minX = gridSize, maxX = 0, minY = gridSize, maxY = 0;
+            for (let y = 0; y < gridSize; y++) {
+                for (let x = 0; x < gridSize; x++) {
+                    if (grid[y][x] !== null) {
+                        minX = Math.min(minX, x);
+                        maxX = Math.max(maxX, x);
+                        minY = Math.min(minY, y);
+                        maxY = Math.max(maxY, y);
+                    }
+                }
+            }
+
+            const width = maxX - minX + 1;
+            const height = maxY - minY + 1;
+
+            // Заголовок
+            doc.setFontSize(20);
+            doc.setFont('helvetica', 'bold');
+            doc.text(name, 105, 20, { align: 'center' });
+
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'normal');
+            doc.text(`Кроссворд: ${width}×${height} клеток`, 105, 28, { align: 'center' });
+
+            // Рисуем сетку
+            const cellSize = Math.min(180 / width, 120 / height);
+            const startX = (210 - width * cellSize) / 2;
+            const startY = 35;
+
+            doc.setDrawColor(0);
+            doc.setLineWidth(0.3);
+
+            for (let y = minY; y <= maxY; y++) {
+                for (let x = minX; x <= maxX; x++) {
+                    const px = startX + (x - minX) * cellSize;
+                    const py = startY + (y - minY) * cellSize;
+                    
+                    if (grid[y][x] === null) {
+                        doc.setFillColor(50);
+                        doc.rect(px, py, cellSize, cellSize, 'F');
+                    } else {
+                        doc.setFillColor(255);
+                        doc.rect(px, py, cellSize, cellSize, 'FD');
+                        
+                        const numKey = `${x},${y}`;
+                        if (numberMap[numKey]) {
+                            doc.setFontSize(6);
+                            doc.text(String(numberMap[numKey]), px + 1, py + 3);
+                        }
+                    }
+                }
+            }
+
+            // Определения
+            let yPos = startY + height * cellSize + 10;
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'bold');
+            doc.text('По горизонтали:', 20, yPos);
+            yPos += 6;
+
+            doc.setFontSize(9);
+            doc.setFont('helvetica', 'normal');
+            const across = placed.filter(p => p.direction === 'across').sort((a, b) => a.number - b.number);
+            across.forEach(p => {
+                const text = `${p.number}. ${p.definition}`;
+                const split = doc.splitTextToSize(text, 170);
+                if (yPos > 280) { doc.addPage(); yPos = 20; }
+                doc.text(split, 20, yPos);
+                yPos += split.length * 4 + 2;
+            });
+
+            yPos += 5;
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'bold');
+            doc.text('По вертикали:', 20, yPos);
+            yPos += 6;
+
+            doc.setFontSize(9);
+            doc.setFont('helvetica', 'normal');
+            const down = placed.filter(p => p.direction === 'down').sort((a, b) => a.number - b.number);
+            down.forEach(p => {
+                const text = `${p.number}. ${p.definition}`;
+                const split = doc.splitTextToSize(text, 170);
+                if (yPos > 280) { doc.addPage(); yPos = 20; }
+                doc.text(split, 20, yPos);
+                yPos += split.length * 4 + 2;
+            });
+
+            // Вторая страница с ответами
+            doc.addPage();
+            doc.setFontSize(16);
+            doc.setFont('helvetica', 'bold');
+            doc.text(`Ответы: ${name}`, 105, 20, { align: 'center' });
+
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'normal');
+            yPos = 35;
+            placed.sort((a, b) => a.number - b.number).forEach(p => {
+                const text = `${p.number}. ${p.direction === 'across' ? '→' : '↓'} ${p.word} — ${p.definition}`;
+                const split = doc.splitTextToSize(text, 170);
+                if (yPos > 280) { doc.addPage(); yPos = 20; }
+                doc.text(split, 20, yPos);
+                yPos += split.length * 5 + 3;
+            });
+
+            doc.save(`crossword_${name.replace(/\s+/g, '_')}.pdf`);
+            showToast('PDF сохранён! 📄', 'success');
+        }
+
+        // === СОХРАНЕНИЕ КРОССВОРДОВ ===
+        function saveCrossword() {
+            if (!currentCrossword) {
+                showToast('Сначала создай кроссворд! 🧩', 'error');
+                return;
+            }
+
+            const name = prompt('Название для сохранения:', currentCrossword.name);
+            if (!name) return;
+
+            const saved = {
+                id: Date.now(),
+                name,
+                words: currentCrossword.placed.map(p => ({ word: p.word, definition: p.definition })),
+                gridSize: currentCrossword.gridSize,
+                difficulty: currentCrossword.difficulty,
+                createdAt: new Date().toLocaleDateString('ru-RU')
+            };
+
+            savedCrosswords.unshift(saved);
+            saveSaved();
+            renderSaved();
+            showToast('Кроссворд сохранён! 💾', 'success');
+        }
+
+        function renderSaved() {
+            const list = document.getElementById('savedList');
+            list.innerHTML = '';
+
+            if (savedCrosswords.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📭</div>
+                        <div>Пока нет сохранённых кроссвордов</div>
+                    </div>
+                `;
+                return;
+            }
+
+            savedCrosswords.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'saved-item';
+                el.innerHTML = `
+                    <div class="saved-info">
+                        <div class="saved-name">${item.name}</div>
+                        <div class="saved-meta">${item.words.length} слов • ${item.gridSize}×${item.gridSize} • ${item.createdAt}</div>
+                    </div>
+                    <div class="saved-actions">
+                        <button class="saved-btn load" onclick="loadSavedCrossword(${item.id})" title="Загрузить">📂</button>
+                        <button class="saved-btn delete" onclick="deleteSavedCrossword(${item.id})" title="Удалить">✕</button>
+                    </div>
+                `;
+                list.appendChild(el);
+            });
+        }
+
+        function loadSavedCrossword(id) {
+            const item = savedCrosswords.find(s => s.id === id);
+            if (!item) return;
+
+            // Очищаем текущие поля
+            document.getElementById('wordsContainer').innerHTML = '';
+            wordRows = [];
+            wordIdCounter = 0;
+
+            // Заполняем слова
+            item.words.forEach(w => addWordRow(w.word, w.definition));
+            document.getElementById('crosswordName').value = item.name;
+            document.getElementById('gridSize').value = item.gridSize;
+            document.getElementById('difficulty').value = item.difficulty;
+
+            // Генерируем
+            generateCrossword();
+            showToast('Кроссворд загружен! 📂', 'success');
+        }
+
+        function deleteSavedCrossword(id) {
+            if (!confirm('Удалить этот кроссворд?')) return;
+            savedCrosswords = savedCrosswords.filter(s => s.id !== id);
+            saveSaved();
+            renderSaved();
+            showToast('Кроссворд удалён 🗑️');
+        }
+
+        // === ПРИМЕР ===
+        function loadExample() {
+            document.getElementById('wordsContainer').innerHTML = '';
+            wordRows = [];
+            wordIdCounter = 0;
+            document.getElementById('crosswordName').value = 'Животные';
+
+            const examples = [
+                { word: 'СОБАКА', def: 'Верный друг человека, лает' },
+                { word: 'КОШКА', def: 'Мяукает и любит молоко' },
+                { word: 'СЛОН', def: 'Самое крупное наземное животное с хоботом' },
+                { word: 'ТИГР', def: 'Полосатый хищник из семейства кошачьих' },
+                { word: 'ЛИСА', def: 'Рыжая плутовка из сказок' },
+                { word: 'МЕДВЕДЬ', def: 'Любит мёд и впадает в спячку зимой' },
+                { word: 'ЗАЯЦ', def: 'Длинноухий трусишка, меняет шубку зимой' },
+                { word: 'ВОЛК', def: 'Серый хищник, воет на луну' }
+            ];
+
+            examples.forEach(e => addWordRow(e.word, e.def));
+            showToast('Пример загружен! Нажми "Сгенерировать" 🎲');
+        }
+
+        function clearAll() {
+            if (!confirm('Очистить все слова?')) return;
+            document.getElementById('wordsContainer').innerHTML = '';
+            wordRows = [];
+            wordIdCounter = 0;
+            document.getElementById('crosswordName').value = '';
+            document.getElementById('crosswordSection').classList.remove('show');
+            currentCrossword = null;
+            addWordRow();
+        }
+
+        // === TOAST ===
+        function showToast(message, type = '') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast show ' + type;
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // === СТАРТ ===
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSaved();
+            renderSaved();
+            addWordRow();
+            addWordRow();
+            addWordRow();
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hide');
+            }, 600);
+        });
+    </script>
+</body>
+</html>
