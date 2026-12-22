@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌙 Калькулятор циклов сна</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body {
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+            position: relative;
+            color: white;
+            background: linear-gradient(180deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+        }
+
+        /* Звёзды на фоне */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Луна */
+        .moon {
+            position: fixed;
+            top: 40px;
+            right: 60px;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle at 35% 35%, #fff9e6 0%, #f5e6a8 60%, #e6d08a 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 40px rgba(245, 230, 168, 0.4), 0 0 80px rgba(245, 230, 168, 0.2);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .moon::before {
+            content: '';
+            position: absolute;
+            top: 15%;
+            left: 20%;
+            width: 15%;
+            height: 15%;
+            background: rgba(200, 180, 120, 0.4);
+            border-radius: 50%;
+        }
+
+        .moon::after {
+            content: '';
+            position: absolute;
+            bottom: 25%;
+            right: 18%;
+            width: 10%;
+            height: 10%;
+            background: rgba(200, 180, 120, 0.3);
+            border-radius: 50%;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            max-width: 700px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 2.4em;
+            margin-bottom: 10px;
+            font-weight: 900;
+            text-shadow: 0 0 20px rgba(138, 180, 255, 0.5);
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.8;
+            margin-bottom: 30px;
+            font-weight: 400;
+        }
+
+        /* Переключатель режимов */
+        .mode-switcher {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            background: rgba(255,255,255,0.08);
+            padding: 6px;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 14px 20px;
+            background: transparent;
+            border: none;
+            border-radius: 12px;
+            color: rgba(255,255,255,0.6);
+            font-weight: 700;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .mode-btn:hover:not(.active) {
+            color: white;
+        }
+
+        /* Секция ввода */
+        .section {
+            background: rgba(20, 20, 40, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(138, 180, 255, 0.2);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #a8c0ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .time-input {
+            padding: 16px 24px;
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(138, 180, 255, 0.3);
+            border-radius: 16px;
+            color: white;
+            font-family: inherit;
+            font-size: 1.8em;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s;
+            width: 200px;
+        }
+
+        .time-input:focus {
+            border-color: #a8c0ff;
+            background: rgba(255,255,255,0.15);
+            box-shadow: 0 0 20px rgba(138, 180, 255, 0.3);
+        }
+
+        .input-label {
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        /* Настройки */
+        .settings {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .setting-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 12px;
+            font-size: 0.9em;
+        }
+
+        .setting-item label {
+            cursor: pointer;
+        }
+
+        .setting-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        /* Кнопка */
+        .calc-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-weight: 900;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            font-family: inherit;
+        }
+
+        .calc-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.6);
+        }
+
+        .calc-btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* Результаты */
+        .results-section {
+            display: none;
+        }
+
+        .results-section.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .best-option {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+            border: 2px solid rgba(168, 192, 255, 0.5);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 40px rgba(102, 126, 234, 0.3);
+        }
+
+        .best-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .best-time {
+            font-size: 3em;
+            font-weight: 900;
+            color: #a8c0ff;
+            text-shadow: 0 0 20px rgba(168, 192, 255, 0.5);
+            margin-bottom: 8px;
+        }
+
+        .best-info {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        .best-info strong {
+            color: #a8c0ff;
+        }
+
+        /* Все варианты */
+        .all-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .option-card {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(138, 180, 255, 0.2);
+            border-radius: 14px;
+            padding: 18px;
+            transition: all 0.3s;
+        }
+
+        .option-card:hover {
+            background: rgba(255,255,255,0.12);
+            transform: translateY(-3px);
+        }
+
+        .option-card.recommended {
+            background: rgba(102, 126, 234, 0.2);
+            border-color: rgba(168, 192, 255, 0.5);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .option-time {
+            font-size: 1.8em;
+            font-weight: 900;
+            color: #a8c0ff;
+            margin-bottom: 5px;
+        }
+
+        .option-cycles {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .option-hours {
+            font-size: 0.85em;
+            opacity: 0.7;
+        }
+
+        .option-tag {
+            display: inline-block;
+            padding: 3px 10px;
+            background: rgba(168, 192, 255, 0.2);
+            border-radius: 10px;
+            font-size: 0.75em;
+            font-weight: 700;
+            margin-top: 8px;
+            color: #a8c0ff;
+        }
+
+        /* Визуализация циклов */
+        .cycles-visual {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+        }
+
+        .cycles-title {
+            font-size: 1em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #a8c0ff;
+        }
+
+        .cycles-bar {
+            display: flex;
+            gap: 4px;
+            height: 40px;
+            margin-bottom: 10px;
+        }
+
+        .cycle-block {
+            flex: 1;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            border-radius: 6px;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .cycle-block:hover {
+            transform: scaleY(1.1);
+        }
+
+        .cycle-block.falling-asleep {
+            background: linear-gradient(180deg, #4a5568, #2d3748);
+            flex: 0.3;
+        }
+
+        .cycle-block.wake {
+            background: linear-gradient(180deg, #ffd700, #ffaa00);
+            flex: 0.3;
+        }
+
+        .cycle-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75em;
+            opacity: 0.7;
+        }
+
+        /* Информация */
+        .info-box {
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+            font-size: 0.9em;
+            line-height: 1.6;
+            color: rgba(255,255,255,0.8);
+            border: 1px solid rgba(255,255,255,0.1);
+            text-align: left;
+        }
+
+        .info-box strong {
+            color: #a8c0ff;
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1.05em;
+        }
+
+        .info-box ul {
+            margin-left: 20px;
+            margin-top: 8px;
+        }
+
+        .info-box li {
+            margin-bottom: 5px;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 30px;
+            color: rgba(255,255,255,0.5);
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover { color: white; }
+
+        .loading-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(180deg, #0f0c29, #302b63);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 1000; transition: opacity 0.6s;
+        }
+
+        .loading-screen.hide { opacity: 0; pointer-events: none; }
+
+        .loading-icon {
+            font-size: 4em;
+            animation: moonFloat 2s ease-in-out infinite;
+        }
+
+        @keyframes moonFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 20px 10px; }
+            .moon { width: 60px; height: 60px; top: 20px; right: 20px; }
+            h1 { font-size: 1.8em; }
+            .section { padding: 20px; }
+            .time-input { font-size: 1.4em; width: 160px; }
+            .best-time { font-size: 2.2em; }
+        }
+
+        @media (max-width: 600px) {
+            .all-options { grid-template-columns: 1fr; }
+            .mode-btn { font-size: 0.85em; padding: 12px 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-icon">🌙</div>
+    </div>
+
+    <div class="stars" id="stars"></div>
+    <div class="moon"></div>
+
+    <div class="container">
+        <h1>🌙 Калькулятор циклов сна</h1>
+        <p class="subtitle">Просыпайся бодрым, рассчитав идеальное время сна</p>
+
+        <!-- Переключатель режимов -->
+        <div class="mode-switcher">
+            <button class="mode-btn active" data-mode="bedtime" onclick="switchMode('bedtime')">
+                🛏️ Когда лечь?
+            </button>
+            <button class="mode-btn" data-mode="wakeup" onclick="switchMode('wakeup')">
+                ⏰ Когда встать?
+            </button>
+        </div>
+
+        <!-- Ввод времени -->
+        <div class="section">
+            <div class="section-title" id="sectionTitle">
+                <span>🛏️</span>
+                <span>Во сколько нужно встать?</span>
+            </div>
+
+            <div class="input-group">
+                <span class="input-label" id="inputLabel">Время подъёма:</span>
+                <input type="time" class="time-input" id="timeInput" value="07:00">
+            </div>
+
+            <div class="settings">
+                <div class="setting-item">
+                    <input type="checkbox" id="includeFallingAsleep" checked>
+                    <label for="includeFallingAsleep">Учесть 15 мин на засыпание</label>
+                </div>
+                <div class="setting-item">
+                    <input type="checkbox" id="showAllCycles" checked>
+                    <label for="showAllCycles">Показать все варианты</label>
+                </div>
+            </div>
+
+            <button class="calc-btn" onclick="calculate()">
+                ✨ Рассчитать оптимальное время
+            </button>
+        </div>
+
+        <!-- Результаты -->
+        <div class="results-section" id="resultsSection">
+            <div class="section">
+                <div class="section-title">
+                    <span>✨</span>
+                    <span id="resultsTitle">Лучшее время для засыпания</span>
+                </div>
+
+                <div class="best-option">
+                    <div class="best-label">🌟 Оптимальный вариант</div>
+                    <div class="best-time" id="bestTime">--:--</div>
+                    <div class="best-info" id="bestInfo">—</div>
+                </div>
+
+                <div class="all-options" id="allOptions"></div>
+
+                <div class="cycles-visual" id="cyclesVisual">
+                    <div class="cycles-title">📊 Визуализация циклов сна</div>
+                    <div class="cycles-bar" id="cyclesBar"></div>
+                    <div class="cycle-labels">
+                        <span id="cycleStart">—</span>
+                        <span id="cycleEnd">—</span>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <strong>💡 Почему это работает?</strong>
+                    Сон состоит из циклов по ~90 минут. Каждый цикл включает фазы лёгкого, глубокого и быстрого сна. 
+                    Если будильник звонит в конце цикла — ты просыпаешься бодрым. Если в середине глубокого сна — разбитым.
+                    <ul>
+                        <li><strong>6 циклов (9ч)</strong> — идеально для полноценного отдыха</li>
+                        <li><strong>5 циклов (7.5ч)</strong> — оптимально для большинства людей</li>
+                        <li><strong>4 цикла (6ч)</strong> — минимум для продуктивного дня</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <a href="../index.html" class="back-link">← Вернуться к звёздочкам</a>
+    </div>
+
+    <script>
+        let currentMode = 'bedtime'; // 'bedtime' или 'wakeup'
+
+        // === ГЕНЕРАЦИЯ ЗВЁЗД ===
+        function createStars() {
+            const container = document.getElementById('stars');
+            for (let i = 0; i < 80; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 3 + 1;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.setProperty('--duration', (Math.random() * 3 + 2) + 's');
+                star.style.animationDelay = Math.random() * 3 + 's';
+                container.appendChild(star);
+            }
+        }
+
+        // === ПЕРЕКЛЮЧЕНИЕ РЕЖИМА ===
+        function switchMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-mode="${mode}"]`).classList.add('active');
+
+            const title = document.getElementById('sectionTitle');
+            const label = document.getElementById('inputLabel');
+            const resultsTitle = document.getElementById('resultsTitle');
+
+            if (mode === 'bedtime') {
+                title.innerHTML = '<span>🛏️</span><span>Во сколько нужно встать?</span>';
+                label.textContent = 'Время подъёма:';
+                resultsTitle.textContent = 'Лучшее время для засыпания';
+            } else {
+                title.innerHTML = '<span>⏰</span><span>Во сколько ложишься?</span>';
+                label.textContent = 'Время засыпания:';
+                resultsTitle.textContent = 'Лучшее время для пробуждения';
+            }
+
+            // Сброс результатов
+            document.getElementById('resultsSection').classList.remove('show');
+        }
+
+        // === ФОРМАТИРОВАНИЕ ВРЕМЕНИ ===
+        function formatTime(date) {
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            return `${hours}:${minutes}`;
+        }
+
+        function formatTime12(date) {
+            let hours = date.getHours();
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const period = hours >= 12 ? 'дня' : 'ночи';
+            if (hours === 0) hours = 24;
+            if (hours > 12) hours -= 12;
+            return `${hours}:${minutes} ${period}`;
+        }
+
+        // === РАСЧЁТ ===
+        function calculate() {
+            const timeInput = document.getElementById('timeInput').value;
+            if (!timeInput) {
+                alert('Введи время!');
+                return;
+            }
+
+            const [hours, minutes] = timeInput.split(':').map(Number);
+            const baseTime = new Date();
+            baseTime.setHours(hours, minutes, 0, 0);
+
+            const includeFallingAsleep = document.getElementById('includeFallingAsleep').checked;
+            const showAllCycles = document.getElementById('showAllCycles').checked;
+            const fallingAsleepMinutes = includeFallingAsleep ? 15 : 0;
+
+            const CYCLE_MINUTES = 90;
+            const options = [];
+
+            if (currentMode === 'bedtime') {
+                // Знаем время подъёма, считаем время засыпания
+                // Отнимаем циклы + время на засыпание
+                for (let cycles = 6; cycles >= 3; cycles--) {
+                    const sleepTime = new Date(baseTime.getTime() - cycles * CYCLE_MINUTES * 60000 - fallingAsleepMinutes * 60000);
+                    options.push({
+                        time: sleepTime,
+                        cycles: cycles,
+                        totalMinutes: cycles * CYCLE_MINUTES,
+                        recommended: cycles === 5 || cycles === 6
+                    });
+                }
+            } else {
+                // Знаем время засыпания, считаем время подъёма
+                // Прибавляем циклы + время на засыпание
+                const actualSleepTime = new Date(baseTime.getTime() + fallingAsleepMinutes * 60000);
+                for (let cycles = 3; cycles <= 6; cycles++) {
+                    const wakeTime = new Date(actualSleepTime.getTime() + cycles * CYCLE_MINUTES * 60000);
+                    options.push({
+                        time: wakeTime,
+                        cycles: cycles,
+                        totalMinutes: cycles * CYCLE_MINUTES,
+                        recommended: cycles === 5 || cycles === 6
+                    });
+                }
+            }
+
+            // Сортируем: лучшие (рекомендуемые) первыми
+            options.sort((a, b) => {
+                if (a.recommended && !b.recommended) return -1;
+                if (!a.recommended && b.recommended) return 1;
+                return b.cycles - a.cycles;
+            });
+
+            const best = options[0];
+
+            // Отображаем лучший вариант
+            document.getElementById('bestTime').textContent = formatTime(best.time);
+            
+            const hoursTotal = Math.floor(best.totalMinutes / 60);
+            const minsTotal = best.totalMinutes % 60;
+            const durationText = minsTotal > 0 ? `${hoursTotal}ч ${minsTotal}мин` : `${hoursTotal}ч`;
+            
+            let bestInfoText = `<strong>${best.cycles} циклов сна</strong> = ${durationText} чистого сна`;
+            if (includeFallingAsleep) {
+                bestInfoText += ` + 15 мин на засыпание`;
+            }
+            if (currentMode === 'bedtime') {
+                bestInfoText += `<br>Ты проснёшься в конце цикла — бодрым и свежим! 🌟`;
+            } else {
+                bestInfoText += `<br>Просыпайся в это время — почувствуешь себя отдохнувшим! 🌟`;
+            }
+            document.getElementById('bestInfo').innerHTML = bestInfoText;
+
+            // Все варианты
+            const allOptionsContainer = document.getElementById('allOptions');
+            allOptionsContainer.innerHTML = '';
+
+            if (showAllCycles) {
+                options.forEach(opt => {
+                    const card = document.createElement('div');
+                    card.className = `option-card ${opt.recommended ? 'recommended' : ''}`;
+                    
+                    const optHours = Math.floor(opt.totalMinutes / 60);
+                    const optMins = opt.totalMinutes % 60;
+                    const optDuration = optMins > 0 ? `${optHours}ч ${optMins}мин` : `${optHours}ч`;
+                    
+                    let tag = '';
+                    if (opt.cycles === 6) tag = 'Идеально';
+                    else if (opt.cycles === 5) tag = 'Оптимально';
+                    else if (opt.cycles === 4) tag = 'Минимум';
+                    else tag = 'Короткий сон';
+                    
+                    card.innerHTML = `
+                        <div class="option-time">${formatTime(opt.time)}</div>
+                        <div class="option-cycles">${opt.cycles} циклов (${optDuration})</div>
+                        <div class="option-hours">${currentMode === 'bedtime' ? 'Засыпание' : 'Подъём'}</div>
+                        ${opt.recommended ? `<span class="option-tag">⭐ ${tag}</span>` : `<span class="option-tag">${tag}</span>`}
+                    `;
+                    allOptionsContainer.appendChild(card);
+                });
+            } else {
+                // Показываем только лучший
+                const card = document.createElement('div');
+                card.className = 'option-card recommended';
+                const optHours = Math.floor(best.totalMinutes / 60);
+                const optMins = best.totalMinutes % 60;
+                const optDuration = optMins > 0 ? `${optHours}ч ${optMins}мин` : `${optHours}ч`;
+                card.innerHTML = `
+                    <div class="option-time">${formatTime(best.time)}</div>
+                    <div class="option-cycles">${best.cycles} циклов (${optDuration})</div>
+                    <div class="option-hours">${currentMode === 'bedtime' ? 'Засыпание' : 'Подъём'}</div>
+                    <span class="option-tag">⭐ Оптимально</span>
+                `;
+                allOptionsContainer.appendChild(card);
+            }
+
+            // Визуализация циклов
+            renderCyclesVisual(best, includeFallingAsleep);
+
+            // Показываем результаты
+            document.getElementById('resultsSection').classList.add('show');
+            setTimeout(() => {
+                document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+
+        // === ВИЗУАЛИЗАЦИЯ ЦИКЛОВ ===
+        function renderCyclesVisual(best, includeFallingAsleep) {
+            const bar = document.getElementById('cyclesBar');
+            bar.innerHTML = '';
+
+            // Блок засыпания
+            if (includeFallingAsleep) {
+                const fallingBlock = document.createElement('div');
+                fallingBlock.className = 'cycle-block falling-asleep';
+                fallingBlock.title = '15 мин на засыпание';
+                bar.appendChild(fallingBlock);
+            }
+
+            // Циклы сна
+            for (let i = 0; i < best.cycles; i++) {
+                const cycleBlock = document.createElement('div');
+                cycleBlock.className = 'cycle-block';
+                cycleBlock.title = `Цикл ${i + 1}: 90 мин`;
+                bar.appendChild(cycleBlock);
+            }
+
+            // Блок пробуждения
+            const wakeBlock = document.createElement('div');
+            wakeBlock.className = 'cycle-block wake';
+            wakeBlock.title = 'Пробуждение';
+            bar.appendChild(wakeBlock);
+
+            // Подписи
+            if (currentMode === 'bedtime') {
+                document.getElementById('cycleStart').textContent = `Лечь: ${formatTime(best.time)}`;
+                document.getElementById('cycleEnd').textContent = `Встать: ${document.getElementById('timeInput').value}`;
+            } else {
+                document.getElementById('cycleStart').textContent = `Лечь: ${document.getElementById('timeInput').value}`;
+                document.getElementById('cycleEnd').textContent = `Встать: ${formatTime(best.time)}`;
+            }
+        }
+
+        // === СТАРТ ===
+        window.addEventListener('DOMContentLoaded', () => {
+            createStars();
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hide');
+            }, 800);
+        });
+    </script>
+</body>
+</html>
