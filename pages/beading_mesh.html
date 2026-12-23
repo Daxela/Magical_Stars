@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📿 Сетка для бисероплетения</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body {
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #fef9f3 0%, #f5e6d3 50%, #e8d5c4 100%);
+            color: #3d2817;
+            padding: 20px;
+            position: relative;
+        }
+
+        .cloud {
+            position: fixed;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 100px;
+            filter: blur(25px);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 100px;
+        }
+
+        .cloud-1 {
+            width: 220px; height: 70px;
+            top: 8%; left: -60px;
+            animation: drift 45s linear infinite;
+        }
+        .cloud-1::before { width: 110px; height: 110px; top: -55px; left: 35px; }
+        .cloud-1::after { width: 130px; height: 90px; top: -35px; left: 90px; }
+
+        .cloud-2 {
+            width: 170px; height: 55px;
+            top: 45%; right: -40px;
+            animation: drift 55s linear infinite reverse;
+        }
+        .cloud-2::before { width: 90px; height: 90px; top: -45px; left: 25px; }
+        .cloud-2::after { width: 110px; height: 75px; top: -30px; left: 70px; }
+
+        @keyframes drift {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(calc(100vw + 400px)); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 2.4em;
+            font-weight: 900;
+            background: linear-gradient(135deg, #d4796a 0%, #c9a87c 50%, #a87c6a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #8b6f5e;
+            font-size: 1em;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr 280px;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (max-width: 1200px) {
+            .main-layout { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(212, 121, 106, 0.12);
+            border: 2px solid rgba(212, 121, 106, 0.1);
+        }
+
+        .panel-title {
+            font-size: 1.1em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #d4796a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .grid-settings {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .setting-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .setting-group label {
+            font-size: 0.8em;
+            color: #8b6f5e;
+            font-weight: 600;
+        }
+
+        .setting-group input {
+            padding: 8px 10px;
+            background: rgba(212, 121, 106, 0.08);
+            border: 2px solid rgba(212, 121, 106, 0.2);
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95em;
+            font-weight: 700;
+            color: #3d2817;
+            outline: none;
+        }
+
+        .setting-group input:focus {
+            border-color: #d4796a;
+        }
+
+        .btn-apply {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(135deg, #d4796a, #e8a87c);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            margin-bottom: 10px;
+        }
+
+        .btn-apply:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 121, 106, 0.3);
+        }
+
+        .zoom-section {
+            background: rgba(212, 121, 106, 0.08);
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 15px;
+        }
+
+        .zoom-section .section-label {
+            font-size: 0.8em;
+            color: #8b6f5e;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .zoom-section .section-label .zoom-value {
+            font-family: 'JetBrains Mono', monospace;
+            color: #d4796a;
+            font-weight: 700;
+        }
+
+        .zoom-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .zoom-btn {
+            flex: 1;
+            padding: 10px;
+            background: white;
+            border: 2px solid rgba(212, 121, 106, 0.3);
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 900;
+            font-size: 1.2em;
+            color: #d4796a;
+            transition: all 0.2s;
+        }
+
+        .zoom-btn:hover {
+            background: #d4796a;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .zoom-btn:active {
+            transform: translateY(0);
+        }
+
+        .zoom-slider {
+            flex: 2;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            background: rgba(212, 121, 106, 0.2);
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .zoom-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #d4796a;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(212, 121, 106, 0.4);
+        }
+
+        .add-section {
+            background: rgba(100, 180, 220, 0.1);
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 2px solid rgba(100, 180, 220, 0.2);
+        }
+
+        .add-section .section-label {
+            font-size: 0.8em;
+            color: #5a8a9e;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .add-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .add-btn {
+            padding: 8px 6px;
+            background: white;
+            border: 2px solid rgba(100, 180, 220, 0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.75em;
+            color: #5a8a9e;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .add-btn:hover {
+            background: #64b4dc;
+            color: white;
+            border-color: #64b4dc;
+            transform: translateY(-1px);
+        }
+
+        .add-btn .arrow {
+            font-size: 1.1em;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .tool-btn {
+            padding: 12px 8px;
+            background: rgba(212, 121, 106, 0.08);
+            border: 2px solid rgba(212, 121, 106, 0.2);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tool-btn:hover {
+            background: rgba(212, 121, 106, 0.15);
+        }
+
+        .tool-btn.active {
+            background: linear-gradient(135deg, #d4796a, #e8a87c);
+            border-color: transparent;
+            color: white;
+        }
+
+        .tool-btn .icon {
+            font-size: 1.5em;
+        }
+
+        .tool-btn .name {
+            font-size: 0.75em;
+            font-weight: 700;
+        }
+
+        /* === НОВЫЙ БЛОК ТЕКУЩЕГО ЦВЕТА (без выделения активного) === */
+        .current-color-block {
+            background: linear-gradient(135deg, rgba(212, 121, 106, 0.08), rgba(201, 168, 124, 0.08));
+            border: 2px solid rgba(212, 121, 106, 0.25);
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .current-color-block:hover {
+            border-color: #d4796a;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 121, 106, 0.2);
+        }
+
+        .current-color-block::before {
+            content: '🎨 Нажми, чтобы выбрать цвет';
+            position: absolute;
+            top: 4px;
+            right: 8px;
+            font-size: 0.65em;
+            color: #8b6f5e;
+            opacity: 0.7;
+        }
+
+        .current-color-big {
+            width: 60px;
+            height: 60px;
+            border-radius: 14px;
+            border: 3px solid white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15), inset 0 0 0 2px rgba(0, 0, 0, 0.1);
+            flex-shrink: 0;
+            transition: all 0.3s;
+        }
+
+        .current-color-block:hover .current-color-big {
+            transform: scale(1.05);
+        }
+
+        .current-color-info-big {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .current-color-info-big .label {
+            font-size: 0.85em;
+            color: #8b6f5e;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .current-color-info-big .hex {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 900;
+            font-size: 1.3em;
+            color: #3d2817;
+            letter-spacing: 0.5px;
+        }
+
+        #hiddenColorPicker {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+            pointer-events: none;
+        }
+
+        .palette-section {
+            margin-bottom: 10px;
+        }
+
+        .add-color-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .add-color-row input[type="color"] {
+            width: 44px;
+            height: 40px;
+            border: 2px solid rgba(212, 121, 106, 0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            background: none;
+            padding: 2px;
+        }
+
+        .add-color-row input[type="text"] {
+            flex: 1;
+            padding: 8px 10px;
+            background: rgba(212, 121, 106, 0.08);
+            border: 2px solid rgba(212, 121, 106, 0.2);
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            outline: none;
+        }
+
+        .add-color-row input[type="text"]:focus {
+            border-color: #d4796a;
+        }
+
+        .btn-add-color {
+            padding: 8px 12px;
+            background: rgba(212, 121, 106, 0.15);
+            border: 2px solid rgba(212, 121, 106, 0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 900;
+            font-size: 1.2em;
+            color: #d4796a;
+            transition: all 0.3s;
+            width: 44px;
+        }
+
+        .btn-add-color:hover {
+            background: #d4796a;
+            color: white;
+        }
+
+        .palette-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            max-height: 280px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .palette-grid::-webkit-scrollbar { width: 5px; }
+        .palette-grid::-webkit-scrollbar-thumb {
+            background: rgba(212, 121, 106, 0.3);
+            border-radius: 3px;
+        }
+
+        /* === УБРАНО ВЫДЕЛЕНИЕ АКТИВНОГО ЦВЕТА === */
+        .color-swatch {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid rgba(0, 0, 0, 0.08);
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .color-swatch:hover {
+            transform: scale(1.1);
+            border-color: #3d2817;
+            z-index: 2;
+        }
+
+        /* === МОДАЛЬНОЕ ОКНО ВЫБОРА ЦВЕТА === */
+        .color-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .color-modal-overlay.show {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .color-modal {
+            background: white;
+            border-radius: 24px;
+            padding: 25px;
+            max-width: 380px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .color-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .color-modal-title {
+            font-size: 1.2em;
+            font-weight: 900;
+            color: #3d2817;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .color-modal-close {
+            width: 32px;
+            height: 32px;
+            background: rgba(231, 76, 60, 0.1);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            color: #e74c3c;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .color-modal-close:hover {
+            background: rgba(231, 76, 60, 0.25);
+            transform: scale(1.1);
+        }
+
+        .color-preview-row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(212, 121, 106, 0.08);
+            border-radius: 14px;
+        }
+
+        .color-preview-old {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            border: 3px solid white;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .color-preview-arrow {
+            font-size: 1.5em;
+            color: #8b6f5e;
+        }
+
+        .color-preview-new {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            border: 3px solid white;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+            transition: background 0.2s;
+        }
+
+        .color-modal input[type="color"] {
+            width: 100%;
+            height: 180px;
+            border: 2px solid rgba(212, 121, 106, 0.2);
+            border-radius: 14px;
+            cursor: pointer;
+            background: none;
+            padding: 5px;
+            margin-bottom: 15px;
+        }
+
+        .color-modal-hex-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .color-modal-hex-row input {
+            flex: 1;
+            padding: 12px 14px;
+            background: rgba(212, 121, 106, 0.08);
+            border: 2px solid rgba(212, 121, 106, 0.2);
+            border-radius: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #3d2817;
+            outline: none;
+            text-transform: uppercase;
+        }
+
+        .color-modal-hex-row input:focus {
+            border-color: #d4796a;
+        }
+
+        .color-modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .color-modal-btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 900;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .color-modal-btn.cancel {
+            background: rgba(212, 121, 106, 0.1);
+            color: #8b6f5e;
+            border: 2px solid rgba(212, 121, 106, 0.2);
+        }
+
+        .color-modal-btn.cancel:hover {
+            background: rgba(212, 121, 106, 0.2);
+        }
+
+        .color-modal-btn.apply {
+            background: linear-gradient(135deg, #d4796a, #e8a87c);
+            color: white;
+            box-shadow: 0 5px 15px rgba(212, 121, 106, 0.3);
+        }
+
+        .color-modal-btn.apply:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(212, 121, 106, 0.4);
+        }
+
+        .canvas-panel {
+            text-align: center;
+        }
+
+        .canvas-container {
+            background: white;
+            border-radius: 16px;
+            padding: 15px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.05);
+            overflow: auto;
+            max-height: 70vh;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        #beadCanvas {
+            cursor: crosshair;
+            display: block;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .canvas-info {
+            display: flex;
+            justify-content: space-around;
+            font-size: 0.85em;
+            color: #8b6f5e;
+            font-family: 'JetBrains Mono', monospace;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .canvas-info span {
+            font-weight: 700;
+            color: #d4796a;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #d4796a, #e8a87c);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(212, 121, 106, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(212, 121, 106, 0.1);
+            color: #d4796a;
+            border: 2px solid rgba(212, 121, 106, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(212, 121, 106, 0.2);
+        }
+
+        .btn-danger {
+            background: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+            border: 2px solid rgba(231, 76, 60, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: rgba(231, 76, 60, 0.2);
+        }
+
+        .saved-projects {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .saved-projects::-webkit-scrollbar { width: 6px; }
+        .saved-projects::-webkit-scrollbar-thumb {
+            background: rgba(212, 121, 106, 0.3);
+            border-radius: 3px;
+        }
+
+        .project-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: rgba(212, 121, 106, 0.08);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            border-left: 4px solid #d4796a;
+        }
+
+        .project-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .project-name {
+            font-weight: 700;
+            font-size: 0.9em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .project-meta {
+            font-size: 0.75em;
+            color: #8b6f5e;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .project-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .project-btn {
+            width: 30px;
+            height: 30px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s;
+        }
+
+        .project-btn.load {
+            background: rgba(0, 200, 100, 0.15);
+            color: #27ae60;
+        }
+
+        .project-btn.load:hover {
+            background: rgba(0, 200, 100, 0.3);
+        }
+
+        .project-btn.delete {
+            background: rgba(231, 76, 60, 0.15);
+            color: #e74c3c;
+        }
+
+        .project-btn.delete:hover {
+            background: rgba(231, 76, 60, 0.3);
+        }
+
+        .empty-projects {
+            text-align: center;
+            padding: 20px;
+            color: #8b6f5e;
+            opacity: 0.7;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: white;
+            color: #3d2817;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 3000;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border: 2px solid rgba(212, 121, 106, 0.3);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #8b6f5e;
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover { color: #d4796a; }
+
+        .loading-screen {
+            position: fixed;
+            inset: 0;
+            background: #fef9f3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.6s;
+        }
+
+        .loading-screen.hide { opacity: 0; pointer-events: none; }
+
+        .loading-icon {
+            font-size: 4em;
+            animation: loadPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes loadPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8em; }
+            .tools-grid { grid-template-columns: repeat(4, 1fr); }
+            .palette-grid { grid-template-columns: repeat(6, 1fr); }
+            .current-color-big { width: 50px; height: 50px; }
+            .color-modal { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-icon">📿</div>
+    </div>
+
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+
+    <!-- === МОДАЛЬНОЕ ОКНО ВЫБОРА ЦВЕТА === -->
+    <div class="color-modal-overlay" id="colorModal">
+        <div class="color-modal">
+            <div class="color-modal-header">
+                <div class="color-modal-title">🎨 Выбор цвета</div>
+                <button class="color-modal-close" onclick="closeColorModal()">✕</button>
+            </div>
+
+            <div class="color-preview-row">
+                <div class="color-preview-old" id="colorPreviewOld"></div>
+                <div class="color-preview-arrow">→</div>
+                <div class="color-preview-new" id="colorPreviewNew"></div>
+            </div>
+
+            <input type="color" id="modalColorPicker" value="#d4796a">
+
+            <div class="color-modal-hex-row">
+                <input type="text" id="modalColorHex" placeholder="#HEX" maxlength="7" value="#d4796a">
+            </div>
+
+            <div class="color-modal-actions">
+                <button class="color-modal-btn cancel" onclick="closeColorModal()">Отмена</button>
+                <button class="color-modal-btn apply" onclick="applyModalColor()">✅ Применить</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>📿 Сетка для бисероплетения</h1>
+            <p>Создавай схемы для бисероплетения и вышивки</p>
+        </div>
+
+        <div class="main-layout">
+            <div class="panel">
+                <div class="panel-title">
+                    <span>⚙️</span>
+                    <span>Настройки сетки</span>
+                </div>
+
+                <div class="grid-settings">
+                    <div class="setting-group">
+                        <label>Ширина</label>
+                        <input type="number" id="gridWidth" value="30" min="5" max="100">
+                    </div>
+                    <div class="setting-group">
+                        <label>Высота</label>
+                        <input type="number" id="gridHeight" value="30" min="5" max="100">
+                    </div>
+                </div>
+
+                <button class="btn-apply" onclick="applyGridSettings()">Применить новый размер</button>
+
+                <div class="zoom-section">
+                    <div class="section-label">
+                        <span>🔍 Масштаб</span>
+                        <span class="zoom-value" id="zoomValue">15px</span>
+                    </div>
+                    <div class="zoom-controls">
+                        <button class="zoom-btn" onclick="changeZoom(-2)">−</button>
+                        <input type="range" class="zoom-slider" id="zoomSlider" min="8" max="30" value="15" oninput="setZoom(this.value)">
+                        <button class="zoom-btn" onclick="changeZoom(2)">+</button>
+                    </div>
+                </div>
+
+                <div class="add-section">
+                    <div class="section-label">➕ Добавить без очистки</div>
+                    <div class="add-grid">
+                        <button class="add-btn" onclick="addRow('top')">
+                            <span class="arrow">⬆️</span>
+                            <span>Строку</span>
+                        </button>
+                        <button class="add-btn" onclick="addRow('bottom')">
+                            <span class="arrow">⬇️</span>
+                            <span>Строку</span>
+                        </button>
+                        <button class="add-btn" onclick="addColumn('left')">
+                            <span class="arrow">⬅️</span>
+                            <span>Столбец</span>
+                        </button>
+                        <button class="add-btn" onclick="addColumn('right')">
+                            <span class="arrow">➡️</span>
+                            <span>Столбец</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="panel-title">
+                    <span>🛠️</span>
+                    <span>Инструменты</span>
+                </div>
+
+                <div class="tools-grid">
+                    <button class="tool-btn active" data-tool="brush" onclick="setTool('brush')">
+                        <span class="icon">🖌️</span>
+                        <span class="name">Кисть</span>
+                    </button>
+                    <button class="tool-btn" data-tool="eraser" onclick="setTool('eraser')">
+                        <span class="icon">🧽</span>
+                        <span class="name">Ластик</span>
+                    </button>
+                    <button class="tool-btn" data-tool="fill" onclick="setTool('fill')">
+                        <span class="icon">🪣</span>
+                        <span class="name">Заливка</span>
+                    </button>
+                    <button class="tool-btn" data-tool="picker" onclick="setTool('picker')">
+                        <span class="icon">💉</span>
+                        <span class="name">Пипетка</span>
+                    </button>
+                </div>
+
+                <div class="panel-title">
+                    <span>🎨</span>
+                    <span>Палитра</span>
+                </div>
+
+                <div class="current-color-block" onclick="openColorModal()">
+                    <div class="current-color-big" id="currentColorBig" style="background: #d4796a;"></div>
+                    <div class="current-color-info-big">
+                        <div class="label">Текущий цвет</div>
+                        <div class="hex" id="currentColorBigHex">#D4796A</div>
+                    </div>
+                </div>
+
+                <div class="palette-section">
+                    <div class="add-color-row">
+                        <input type="color" id="newColorPicker" value="#d4796a">
+                        <input type="text" id="newColorHex" placeholder="#hex" maxlength="7">
+                        <button class="btn-add-color" onclick="addCustomColor()">+</button>
+                    </div>
+
+                    <div class="palette-grid" id="paletteGrid"></div>
+                </div>
+            </div>
+
+            <div class="panel canvas-panel">
+                <div class="panel-title" style="justify-content: center;">
+                    <span>🎨</span>
+                    <span>Схема бисероплетения</span>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="beadCanvas"></canvas>
+                </div>
+
+                <div class="canvas-info">
+                    <div>Размер: <span id="canvasSize">30×30</span></div>
+                    <div>Клеток: <span id="cellCount">900</span></div>
+                    <div>Масштаб: <span id="zoomLevel">15px</span></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">
+                    <span>💾</span>
+                    <span>Действия</span>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="action-btn btn-primary" onclick="exportPNG()">
+                        📥 Экспорт PNG
+                    </button>
+                    <button class="action-btn btn-secondary" onclick="saveProject()">
+                        💾 Сохранить проект
+                    </button>
+                    <button class="action-btn btn-danger" onclick="clearCanvas()">
+                        🗑️ Очистить всё
+                    </button>
+                </div>
+
+                <div class="panel-title" style="margin-top: 25px;">
+                    <span>📚</span>
+                    <span>Сохранённые проекты</span>
+                </div>
+
+                <div class="saved-projects" id="savedProjects">
+                    <div class="empty-projects">
+                        <div style="font-size: 2em; margin-bottom: 8px;">📭</div>
+                        <div>Нет сохранённых проектов</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <a href="../index.html" class="back-link">← Вернуться</a>
+    </div>
+
+    <div class="toast" id="toast">Готово! 🎨</div>
+
+    <script>
+        let gridWidth = 30;
+        let gridHeight = 30;
+        let cellSize = 15;
+        let currentTool = 'brush';
+        let currentColor = '#d4796a';
+        let grid = [];
+        let isDrawing = false;
+        let customPalette = [];
+        let savedProjects = [];
+        let pendingModalColor = '#d4796a';
+
+        const canvas = document.getElementById('beadCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const defaultPalette = [
+            '#d4796a', '#e8a87c', '#c9a87c', '#8b6f5e', '#3d2817',
+            '#ffffff', '#000000', '#e74c3c', '#f39c12', '#f1c40f',
+            '#2ecc71', '#1abc9c', '#3498db', '#9b59b6', '#e91e63',
+            '#795548', '#607d8b', '#ff6b6b', '#ffd93d', '#6bcb77'
+        ];
+
+        function init() {
+            loadCustomPalette();
+            loadSavedProjects();
+            initGrid();
+            renderPalette();
+            renderSavedProjects();
+            drawGrid();
+            
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hide');
+            }, 600);
+        }
+
+        function initGrid() {
+            grid = Array(gridHeight).fill(null).map(() => Array(gridWidth).fill(null));
+            updateCanvasSize();
+        }
+
+        function updateCanvasSize() {
+            canvas.width = gridWidth * cellSize;
+            canvas.height = gridHeight * cellSize;
+            document.getElementById('canvasSize').textContent = `${gridWidth}×${gridHeight}`;
+            document.getElementById('cellCount').textContent = gridWidth * gridHeight;
+            document.getElementById('zoomLevel').textContent = `${cellSize}px`;
+            document.getElementById('zoomValue').textContent = `${cellSize}px`;
+            document.getElementById('zoomSlider').value = cellSize;
+        }
+
+        // === МОДАЛЬНОЕ ОКНО ЦВЕТА ===
+        function openColorModal() {
+            pendingModalColor = currentColor;
+            document.getElementById('modalColorPicker').value = currentColor;
+            document.getElementById('modalColorHex').value = currentColor.toUpperCase();
+            document.getElementById('colorPreviewOld').style.background = currentColor;
+            document.getElementById('colorPreviewNew').style.background = currentColor;
+            document.getElementById('colorModal').classList.add('show');
+        }
+
+        function closeColorModal() {
+            document.getElementById('colorModal').classList.remove('show');
+        }
+
+        function applyModalColor() {
+            setColor(pendingModalColor);
+            closeColorModal();
+            showToast('🎨 Цвет применён');
+        }
+
+        // Синхронизация picker и hex-поля в модалке
+        document.getElementById('modalColorPicker').addEventListener('input', (e) => {
+            pendingModalColor = e.target.value;
+            document.getElementById('modalColorHex').value = pendingModalColor.toUpperCase();
+            document.getElementById('colorPreviewNew').style.background = pendingModalColor;
+        });
+
+        document.getElementById('modalColorHex').addEventListener('input', (e) => {
+            let val = e.target.value.trim();
+            if (!val.startsWith('#')) val = '#' + val;
+            if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+                pendingModalColor = val;
+                document.getElementById('modalColorPicker').value = val;
+                document.getElementById('colorPreviewNew').style.background = val;
+            }
+        });
+
+        document.getElementById('modalColorHex').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                applyModalColor();
+            }
+        });
+
+        // Закрытие модалки по клику на оверлей
+        document.getElementById('colorModal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeColorModal();
+        });
+
+        // Закрытие по Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeColorModal();
+        });
+
+        function changeZoom(delta) {
+            const newSize = Math.max(8, Math.min(30, cellSize + delta));
+            setZoom(newSize);
+        }
+
+        function setZoom(size) {
+            cellSize = parseInt(size);
+            updateCanvasSize();
+            drawGrid();
+        }
+
+        function addRow(position) {
+            if (gridHeight >= 100) {
+                showToast('⚠️ Максимум 100 строк');
+                return;
+            }
+
+            if (position === 'top') {
+                grid.unshift(new Array(gridWidth).fill(null));
+            } else {
+                grid.push(new Array(gridWidth).fill(null));
+            }
+
+            gridHeight++;
+            updateCanvasSize();
+            drawGrid();
+            showToast(`✅ Добавлена строка ${position === 'top' ? 'сверху' : 'снизу'}`);
+        }
+
+        function addColumn(position) {
+            if (gridWidth >= 100) {
+                showToast('⚠️ Максимум 100 столбцов');
+                return;
+            }
+
+            for (let y = 0; y < gridHeight; y++) {
+                if (position === 'left') {
+                    grid[y].unshift(null);
+                } else {
+                    grid[y].push(null);
+                }
+            }
+
+            gridWidth++;
+            updateCanvasSize();
+            drawGrid();
+            showToast(`✅ Добавлен столбец ${position === 'left' ? 'слева' : 'справа'}`);
+        }
+
+        function applyGridSettings() {
+            const newWidth = parseInt(document.getElementById('gridWidth').value) || 30;
+            const newHeight = parseInt(document.getElementById('gridHeight').value) || 30;
+
+            if (newWidth < 5 || newWidth > 100 || newHeight < 5 || newHeight > 100) {
+                showToast('⚠️ Размер должен быть от 5 до 100');
+                return;
+            }
+
+            if (gridWidth !== newWidth || gridHeight !== newHeight) {
+                if (!confirm('Изменение размера очистит текущий рисунок. Продолжить?')) return;
+            }
+
+            gridWidth = newWidth;
+            gridHeight = newHeight;
+            initGrid();
+            drawGrid();
+            showToast(`✅ Сетка ${gridWidth}×${gridHeight} создана`);
+        }
+
+        function drawGrid() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let y = 0; y < gridHeight; y++) {
+                for (let x = 0; x < gridWidth; x++) {
+                    const color = grid[y][x];
+                    if (color) {
+                        ctx.fillStyle = color;
+                        ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                    }
+                }
+            }
+
+            ctx.strokeStyle = 'rgba(61, 40, 23, 0.15)';
+            ctx.lineWidth = 1;
+
+            for (let x = 0; x <= gridWidth; x++) {
+                ctx.beginPath();
+                ctx.moveTo(x * cellSize, 0);
+                ctx.lineTo(x * cellSize, gridHeight * cellSize);
+                ctx.stroke();
+            }
+
+            for (let y = 0; y <= gridHeight; y++) {
+                ctx.beginPath();
+                ctx.moveTo(0, y * cellSize);
+                ctx.lineTo(gridWidth * cellSize, y * cellSize);
+                ctx.stroke();
+            }
+        }
+
+        function setTool(tool) {
+            currentTool = tool;
+            document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-tool="${tool}"]`).classList.add('active');
+        }
+
+        // === УБРАНО ВЫДЕЛЕНИЕ АКТИВНОГО ЦВЕТА В ПАЛИТРЕ ===
+        function setColor(color) {
+            currentColor = color;
+            document.getElementById('currentColorBig').style.background = color;
+            document.getElementById('currentColorBigHex').textContent = color.toUpperCase();
+            document.getElementById('newColorPicker').value = color;
+            document.getElementById('newColorHex').value = color;
+            // Больше не подсвечиваем активный swatch
+        }
+
+        function getCellFromEvent(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            
+            let clientX, clientY;
+            if (e.touches) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+
+            const x = Math.floor((clientX - rect.left) * scaleX / cellSize);
+            const y = Math.floor((clientY - rect.top) * scaleY / cellSize);
+
+            return { x, y };
+        }
+
+        function paintCell(x, y) {
+            if (x < 0 || x >= gridWidth || y < 0 || y >= gridHeight) return;
+
+            if (currentTool === 'brush') {
+                grid[y][x] = currentColor;
+            } else if (currentTool === 'eraser') {
+                grid[y][x] = null;
+            } else if (currentTool === 'picker') {
+                const color = grid[y][x];
+                if (color) setColor(color);
+                return;
+            }
+
+            drawGrid();
+        }
+
+        function floodFill(startX, startY, targetColor, fillColor) {
+            if (targetColor === fillColor) return;
+            if (startX < 0 || startX >= gridWidth || startY < 0 || startY >= gridHeight) return;
+            if (grid[startY][startX] !== targetColor) return;
+
+            const stack = [[startX, startY]];
+            const visited = new Set();
+
+            while (stack.length > 0) {
+                const [x, y] = stack.pop();
+                const key = `${x},${y}`;
+
+                if (visited.has(key)) continue;
+                visited.add(key);
+
+                if (x < 0 || x >= gridWidth || y < 0 || y >= gridHeight) continue;
+                if (grid[y][x] !== targetColor) continue;
+
+                grid[y][x] = fillColor;
+
+                stack.push([x + 1, y]);
+                stack.push([x - 1, y]);
+                stack.push([x, y + 1]);
+                stack.push([x, y - 1]);
+            }
+
+            drawGrid();
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            isDrawing = true;
+            const { x, y } = getCellFromEvent(e);
+
+            if (currentTool === 'fill') {
+                const targetColor = grid[y][x];
+                floodFill(x, y, targetColor, currentColor);
+            } else if (currentTool === 'picker') {
+                paintCell(x, y);
+            } else {
+                paintCell(x, y);
+            }
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (!isDrawing) return;
+            if (currentTool === 'fill' || currentTool === 'picker') return;
+            
+            const { x, y } = getCellFromEvent(e);
+            paintCell(x, y);
+        });
+
+        canvas.addEventListener('mouseup', () => isDrawing = false);
+        canvas.addEventListener('mouseleave', () => isDrawing = false);
+
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            isDrawing = true;
+            const { x, y } = getCellFromEvent(e);
+
+            if (currentTool === 'fill') {
+                const targetColor = grid[y][x];
+                floodFill(x, y, targetColor, currentColor);
+            } else if (currentTool === 'picker') {
+                paintCell(x, y);
+            } else {
+                paintCell(x, y);
+            }
+        });
+
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (!isDrawing) return;
+            if (currentTool === 'fill' || currentTool === 'picker') return;
+            
+            const { x, y } = getCellFromEvent(e);
+            paintCell(x, y);
+        });
+
+        canvas.addEventListener('touchend', () => isDrawing = false);
+
+        function renderPalette() {
+            const gridEl = document.getElementById('paletteGrid');
+            gridEl.innerHTML = '';
+
+            const allColors = [...new Set([...defaultPalette, ...customPalette])];
+
+            allColors.forEach(color => {
+                const swatch = document.createElement('div');
+                swatch.className = 'color-swatch';
+                swatch.style.background = color;
+                swatch.dataset.color = color.toLowerCase();
+                swatch.onclick = () => setColor(color);
+                swatch.title = color.toUpperCase();
+                gridEl.appendChild(swatch);
+            });
+        }
+
+        function addCustomColor() {
+            const picker = document.getElementById('newColorPicker');
+            const hexInput = document.getElementById('newColorHex');
+            
+            let color = hexInput.value.trim();
+            if (!color) color = picker.value;
+
+            if (!/^#[0-9A-Fa-f]{6}$/.test(color)) {
+                showToast('⚠️ Введи корректный HEX (например: #ff0000)');
+                return;
+            }
+
+            if (!customPalette.includes(color)) {
+                customPalette.push(color);
+                saveCustomPalette();
+                renderPalette();
+            }
+
+            setColor(color);
+            showToast(`✅ Цвет ${color} добавлен`);
+        }
+
+        function loadCustomPalette() {
+            const stored = localStorage.getItem('beadCustomPalette');
+            if (stored) {
+                try { customPalette = JSON.parse(stored); } catch(e) {}
+            }
+        }
+
+        function saveCustomPalette() {
+            localStorage.setItem('beadCustomPalette', JSON.stringify(customPalette));
+        }
+
+        function clearCanvas() {
+            if (!confirm('Очистить весь рисунок?')) return;
+            initGrid();
+            drawGrid();
+            showToast('🗑️ Холст очищен');
+        }
+
+        function exportPNG() {
+            const link = document.createElement('a');
+            link.download = `bead_pattern_${gridWidth}x${gridHeight}_${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('📥 PNG сохранён!');
+        }
+
+        function saveProject() {
+            const name = prompt('Название проекта:', `Схема ${gridWidth}×${gridHeight}`);
+            if (!name) return;
+
+            const project = {
+                id: Date.now(),
+                name,
+                width: gridWidth,
+                height: gridHeight,
+                cellSize: cellSize,
+                grid: grid.map(row => [...row]),
+                palette: [...customPalette],
+                createdAt: new Date().toLocaleDateString('ru-RU')
+            };
+
+            savedProjects.unshift(project);
+            if (savedProjects.length > 20) savedProjects.pop();
+            
+            saveSavedProjects();
+            renderSavedProjects();
+            showToast(`💾 Проект "${name}" сохранён`);
+        }
+
+        function loadProject(id) {
+            const project = savedProjects.find(p => p.id === id);
+            if (!project) return;
+
+            if (grid.some(row => row.some(cell => cell !== null))) {
+                if (!confirm('Загрузка проекта очистит текущий рисунок. Продолжить?')) return;
+            }
+
+            gridWidth = project.width;
+            gridHeight = project.height;
+            cellSize = project.cellSize || 15;
+            grid = project.grid.map(row => [...row]);
+            customPalette = [...project.palette];
+            
+            document.getElementById('gridWidth').value = gridWidth;
+            document.getElementById('gridHeight').value = gridHeight;
+            
+            updateCanvasSize();
+            drawGrid();
+            saveCustomPalette();
+            renderPalette();
+            renderSavedProjects();
+            
+            showToast(`✅ Проект "${project.name}" загружен`);
+        }
+
+        function deleteProject(id) {
+            if (!confirm('Удалить этот проект?')) return;
+            savedProjects = savedProjects.filter(p => p.id !== id);
+            saveSavedProjects();
+            renderSavedProjects();
+            showToast('🗑️ Проект удалён');
+        }
+
+        function loadSavedProjects() {
+            const stored = localStorage.getItem('beadProjects');
+            if (stored) {
+                try { savedProjects = JSON.parse(stored); } catch(e) {}
+            }
+        }
+
+        function saveSavedProjects() {
+            localStorage.setItem('beadProjects', JSON.stringify(savedProjects));
+        }
+
+        function renderSavedProjects() {
+            const container = document.getElementById('savedProjects');
+            
+            if (savedProjects.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-projects">
+                        <div style="font-size: 2em; margin-bottom: 8px;">📭</div>
+                        <div>Нет сохранённых проектов</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = savedProjects.map(p => `
+                <div class="project-item">
+                    <div class="project-info">
+                        <div class="project-name">${p.name}</div>
+                        <div class="project-meta">${p.width}×${p.height} • ${p.createdAt}</div>
+                    </div>
+                    <div class="project-actions">
+                        <button class="project-btn load" onclick="loadProject(${p.id})" title="Загрузить">▶️</button>
+                        <button class="project-btn delete" onclick="deleteProject(${p.id})" title="Удалить">✕</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.textContent = text;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
