@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧶 Трекер рукодельных проектов</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; overflow-y: auto; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(180deg, #fef9f3 0%, #f5e6d3 50%, #e8d5c4 100%);
+  color: #3d2817;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+}
+.cloud {
+  position: fixed; background: rgba(255, 255, 255, 0.5);
+  border-radius: 100px; filter: blur(25px);
+  pointer-events: none; z-index: 1;
+}
+.cloud::before, .cloud::after {
+  content: ''; position: absolute;
+  background: rgba(255, 255, 255, 0.5); border-radius: 100px;
+}
+.cloud-1 { width: 220px; height: 70px; top: 8%; left: -60px; animation: drift 45s linear infinite; }
+.cloud-1::before { width: 110px; height: 110px; top: -55px; left: 35px; }
+.cloud-1::after { width: 130px; height: 90px; top: -35px; left: 90px; }
+.cloud-2 { width: 170px; height: 55px; top: 45%; right: -40px; animation: drift 55s linear infinite reverse; }
+.cloud-2::before { width: 90px; height: 90px; top: -45px; left: 25px; }
+.cloud-2::after { width: 110px; height: 75px; top: -30px; left: 70px; }
+@keyframes drift {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(calc(100vw + 400px)); }
+}
+.container { position: relative; z-index: 10; max-width: 1300px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 25px; }
+.header h1 {
+  font-size: 2.4em; font-weight: 900;
+  background: linear-gradient(135deg, #d4796a 0%, #c9a87c 50%, #a87c6a 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 5px;
+}
+.header p { color: #8b6f5e; font-family: 'Caveat', cursive; font-size: 1.4em; }
+
+.stats-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px; margin-bottom: 20px;
+}
+.stat-card {
+  background: white; border-radius: 18px; padding: 18px;
+  box-shadow: 0 8px 25px rgba(212, 121, 106, 0.1);
+  border: 2px solid rgba(212, 121, 106, 0.1);
+  text-align: center;
+}
+.stat-card .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 2em; font-weight: 900; color: #d4796a; line-height: 1;
+}
+.stat-card .label { font-size: 0.8em; color: #8b6f5e; margin-top: 5px; font-weight: 600; }
+.stat-card.warning {
+  background: linear-gradient(135deg, rgba(255, 193, 7, 0.15), rgba(255, 152, 0, 0.15));
+  border-color: #ffc107;
+}
+.stat-card.warning .value { color: #ff9800; }
+
+.warning-banner {
+  background: linear-gradient(135deg, #fff3cd, #ffe69c);
+  border: 2px solid #ffc107; border-radius: 16px; padding: 16px 20px;
+  margin-bottom: 20px; display: none; align-items: center; gap: 12px;
+  animation: slideIn 0.4s ease;
+}
+.warning-banner.show { display: flex; }
+.warning-banner .icon { font-size: 2em; }
+.warning-banner .text { flex: 1; }
+.warning-banner .text strong { color: #8b6914; }
+.warning-banner .text p { font-size: 0.9em; color: #6b5010; margin-top: 3px; }
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.controls {
+  display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: center;
+}
+.filter-btn {
+  padding: 10px 18px; background: white;
+  border: 2px solid rgba(212, 121, 106, 0.2); border-radius: 12px;
+  cursor: pointer; font-family: inherit; font-weight: 700; font-size: 0.9em;
+  color: #8b6f5e; transition: all 0.3s;
+}
+.filter-btn:hover { background: rgba(212, 121, 106, 0.1); }
+.filter-btn.active {
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  color: white; border-color: transparent;
+  box-shadow: 0 5px 15px rgba(212, 121, 106, 0.3);
+}
+.add-btn {
+  margin-left: auto; padding: 12px 24px;
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  color: white; border: none; border-radius: 12px;
+  font-weight: 900; font-size: 1em; cursor: pointer;
+  transition: all 0.3s; font-family: inherit;
+  display: flex; align-items: center; gap: 8px;
+  box-shadow: 0 8px 20px rgba(212, 121, 106, 0.4);
+}
+.add-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(212, 121, 106, 0.5); }
+
+.projects-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 18px;
+}
+.project-card {
+  background: white; border-radius: 20px; overflow: hidden;
+  box-shadow: 0 10px 30px rgba(212, 121, 106, 0.12);
+  border: 2px solid rgba(212, 121, 106, 0.1);
+  transition: all 0.3s; cursor: pointer; position: relative;
+}
+.project-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 15px 40px rgba(212, 121, 106, 0.2);
+}
+.project-card.completed { border-color: rgba(39, 174, 96, 0.3); }
+.project-card.overdue { border-color: rgba(231, 76, 60, 0.4); }
+
+.card-image {
+  height: 160px; background: linear-gradient(135deg, #f5e6d3, #e8d5c4);
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.card-image img { width: 100%; height: 100%; object-fit: cover; }
+.card-image .placeholder { font-size: 4em; opacity: 0.5; }
+.card-type-badge {
+  position: absolute; top: 12px; left: 12px;
+  background: rgba(255, 255, 255, 0.95); padding: 5px 12px;
+  border-radius: 20px; font-size: 0.8em; font-weight: 700; color: #d4796a;
+}
+.card-deadline {
+  position: absolute; top: 12px; right: 12px;
+  padding: 5px 12px; border-radius: 20px;
+  font-size: 0.75em; font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+}
+.card-deadline.soon { background: #ffc107; color: #5a4000; }
+.card-deadline.urgent { background: #e74c3c; color: white; animation: pulse 1.5s ease infinite; }
+.card-deadline.ok { background: rgba(255, 255, 255, 0.9); color: #27ae60; }
+.card-deadline.done { background: #27ae60; color: white; }
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(231, 76, 60, 0); }
+}
+
+.card-body { padding: 16px; }
+.card-title {
+  font-size: 1.15em; font-weight: 900; color: #3d2817;
+  margin-bottom: 6px;
+  display: -webkit-box; -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical; overflow: hidden;
+}
+.card-materials {
+  font-size: 0.8em; color: #8b6f5e; margin-bottom: 12px;
+  display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden; min-height: 2.4em;
+}
+
+.progress-container { margin-bottom: 10px; }
+.progress-header {
+  display: flex; justify-content: space-between;
+  font-size: 0.8em; margin-bottom: 5px;
+}
+.progress-label { color: #8b6f5e; font-weight: 600; }
+.progress-value { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #d4796a; }
+.progress-bar { height: 10px; background: rgba(212, 121, 106, 0.1); border-radius: 5px; overflow: hidden; }
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #d4796a, #e8a87c, #c9a87c);
+  border-radius: 5px; transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative; overflow: hidden;
+}
+.progress-fill::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  animation: shimmer 2s infinite;
+}
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+.progress-fill.complete { background: linear-gradient(90deg, #27ae60, #2ecc71); }
+
+.card-footer { display: flex; gap: 8px; margin-top: 12px; }
+.card-btn {
+  flex: 1; padding: 8px; background: rgba(212, 121, 106, 0.1);
+  border: none; border-radius: 8px; cursor: pointer;
+  font-family: inherit; font-weight: 700; font-size: 0.8em;
+  color: #d4796a; transition: all 0.2s;
+}
+.card-btn:hover { background: rgba(212, 121, 106, 0.2); }
+.card-btn.primary { background: linear-gradient(135deg, #d4796a, #e8a87c); color: white; }
+.card-btn.primary:hover { transform: translateY(-2px); }
+.card-btn.danger { background: rgba(231, 76, 60, 0.1); color: #e74c3c; }
+
+.empty-state {
+  text-align: center; padding: 60px 20px;
+  color: #8b6f5e; grid-column: 1 / -1;
+}
+.empty-state .emoji { font-size: 4em; margin-bottom: 15px; }
+.empty-state .text { font-size: 1.1em; font-weight: 600; margin-bottom: 5px; }
+.empty-state .sub { font-size: 0.9em; opacity: 0.7; }
+
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(8px);
+  display: none; align-items: center; justify-content: center;
+  z-index: 100; padding: 20px;
+}
+.modal-overlay.show { display: flex; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal {
+  background: white; border-radius: 24px; padding: 30px;
+  max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); animation: slideUp 0.4s ease;
+}
+@keyframes slideUp {
+  from { transform: translateY(30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.modal h2 {
+  color: #d4796a; margin-bottom: 20px;
+  font-size: 1.5em; display: flex; align-items: center; gap: 10px;
+}
+.modal::-webkit-scrollbar { width: 6px; }
+.modal::-webkit-scrollbar-thumb { background: rgba(212, 121, 106, 0.3); border-radius: 3px; }
+
+.form-group { margin-bottom: 16px; }
+.form-group label {
+  display: block; font-size: 0.85em; font-weight: 700;
+  color: #8b6f5e; margin-bottom: 6px;
+}
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; padding: 11px 14px;
+  background: rgba(212, 121, 106, 0.06);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 10px; font-family: inherit;
+  font-size: 0.95em; color: #3d2817; outline: none; transition: all 0.3s;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  border-color: #d4796a; background: white;
+}
+.form-group textarea { resize: vertical; min-height: 70px; font-family: 'Caveat', cursive; font-size: 1.1em; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.type-selector {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 8px;
+}
+.type-btn {
+  padding: 12px 8px; background: rgba(212, 121, 106, 0.06);
+  border: 2px solid rgba(212, 121, 106, 0.2); border-radius: 10px;
+  cursor: pointer; font-family: inherit; font-weight: 700; font-size: 0.85em;
+  color: #8b6f5e; transition: all 0.3s;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.type-btn:hover { background: rgba(212, 121, 106, 0.12); }
+.type-btn.active {
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  color: white; border-color: transparent;
+}
+.type-btn .emoji { font-size: 1.5em; }
+
+.photo-upload {
+  border: 2px dashed rgba(212, 121, 106, 0.3); border-radius: 12px;
+  padding: 20px; text-align: center; cursor: pointer;
+  transition: all 0.3s; background: rgba(212, 121, 106, 0.03);
+}
+.photo-upload:hover { border-color: #d4796a; background: rgba(212, 121, 106, 0.08); }
+.photo-upload input { display: none; }
+.photo-upload .icon { font-size: 2em; margin-bottom: 5px; }
+.photo-upload .text { font-size: 0.85em; color: #8b6f5e; font-weight: 600; }
+.photo-preview { width: 100%; max-height: 200px; object-fit: cover; border-radius: 10px; margin-top: 10px; }
+
+.stages-list { margin-top: 10px; }
+.stage-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; background: rgba(212, 121, 106, 0.06);
+  border-radius: 10px; margin-bottom: 6px;
+  border-left: 3px solid rgba(212, 121, 106, 0.3);
+}
+.stage-item.done { background: rgba(39, 174, 96, 0.08); border-left-color: #27ae60; }
+.stage-item.done .stage-text { text-decoration: line-through; opacity: 0.6; }
+.stage-check { width: 22px; height: 22px; cursor: pointer; accent-color: #27ae60; }
+.stage-text { flex: 1; font-size: 0.9em; font-weight: 600; }
+.stage-delete {
+  width: 24px; height: 24px; background: rgba(231, 76, 60, 0.1);
+  border: none; border-radius: 6px; cursor: pointer; color: #e74c3c; font-size: 0.9em;
+}
+.add-stage-row { display: flex; gap: 8px; margin-top: 10px; }
+.add-stage-row input {
+  flex: 1; padding: 10px; background: rgba(212, 121, 106, 0.06);
+  border: 2px solid rgba(212, 121, 106, 0.2); border-radius: 8px;
+  font-family: inherit; font-size: 0.9em; outline: none;
+}
+.add-stage-row input:focus { border-color: #d4796a; }
+.add-stage-row button {
+  padding: 10px 16px; background: #d4796a; color: white;
+  border: none; border-radius: 8px; cursor: pointer;
+  font-family: inherit; font-weight: 700;
+}
+
+.material-item { display: flex; gap: 8px; margin-bottom: 6px; align-items: center; }
+.material-item input {
+  flex: 1; padding: 8px; background: rgba(212, 121, 106, 0.06);
+  border: 2px solid rgba(212, 121, 106, 0.2); border-radius: 8px;
+  font-family: inherit; font-size: 0.85em; outline: none;
+}
+.material-item input:focus { border-color: #d4796a; }
+.material-item .amount { width: 80px; }
+.material-item button {
+  width: 32px; height: 36px; background: rgba(231, 76, 60, 0.1);
+  border: none; border-radius: 8px; cursor: pointer; color: #e74c3c;
+}
+
+.modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+.modal-actions button {
+  flex: 1; padding: 14px; border: none; border-radius: 12px;
+  font-weight: 700; font-size: 1em; cursor: pointer; font-family: inherit; transition: all 0.3s;
+}
+.modal-actions .save { background: linear-gradient(135deg, #d4796a, #e8a87c); color: white; }
+.modal-actions .save:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(212, 121, 106, 0.4); }
+.modal-actions .cancel { background: rgba(149, 165, 166, 0.15); color: #7f8c8d; }
+.modal-actions .cancel:hover { background: rgba(149, 165, 166, 0.25); }
+.modal-actions .complete { background: linear-gradient(135deg, #27ae60, #2ecc71); color: white; }
+
+.detail-section {
+  margin-bottom: 20px; padding-bottom: 20px;
+  border-bottom: 1px solid rgba(212, 121, 106, 0.15);
+}
+.detail-section:last-child { border-bottom: none; }
+.detail-title {
+  font-size: 0.85em; font-weight: 700; color: #d4796a;
+  text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;
+}
+.detail-text { font-size: 0.95em; line-height: 1.6; color: #3d2817; }
+.detail-images { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.detail-images img { width: 100%; border-radius: 10px; max-height: 200px; object-fit: cover; }
+
+.toast {
+  position: fixed; bottom: 30px; left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: white; color: #3d2817; padding: 15px 30px;
+  border-radius: 50px; font-weight: 700; opacity: 0;
+  transition: all 0.4s ease; z-index: 3000;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  border: 2px solid rgba(212, 121, 106, 0.3);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.back-link {
+  display: block; text-align: center; margin-top: 25px;
+  color: #8b6f5e; text-decoration: none; font-size: 0.9em; transition: color 0.3s;
+}
+.back-link:hover { color: #d4796a; }
+
+.loading-screen {
+  position: fixed; inset: 0; background: #fef9f3;
+  display: flex; justify-content: center; align-items: center;
+  z-index: 1000; transition: opacity 0.6s;
+}
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-icon { font-size: 4em; animation: loadPulse 2s ease-in-out infinite; }
+@keyframes loadPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.8em; }
+  .form-row { grid-template-columns: 1fr; }
+  .projects-grid { grid-template-columns: 1fr; }
+  .detail-images { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen"><div class="loading-icon">🧶</div></div>
+<div class="cloud cloud-1"></div>
+<div class="cloud cloud-2"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>🧶 Трекер рукодельных проектов</h1>
+    <p>Доведи каждый проект до конца ✨</p>
+  </div>
+
+  <div class="stats-row" id="statsRow">
+    <div class="stat-card">
+      <div class="value" id="statActive">0</div>
+      <div class="label">В работе</div>
+    </div>
+    <div class="stat-card">
+      <div class="value" id="statCompleted">0</div>
+      <div class="label">Завершено</div>
+    </div>
+    <div class="stat-card">
+      <div class="value" id="statProgress">0%</div>
+      <div class="label">Средний прогресс</div>
+    </div>
+    <div class="stat-card" id="warningCard" style="display: none;">
+      <div class="value">⚠️</div>
+      <div class="label">Много проектов!</div>
+    </div>
+  </div>
+
+  <div class="warning-banner" id="warningBanner">
+    <div class="icon">🌸</div>
+    <div class="text">
+      <strong>У тебя <span id="warningCount">3</span> проекта в работе</strong>
+      <p>Может, стоит закончить один перед началом нового?</p>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">📋 Все</button>
+    <button class="filter-btn" data-filter="active" onclick="setFilter('active')">🔥 В работе</button>
+    <button class="filter-btn" data-filter="completed" onclick="setFilter('completed')">✅ Завершены</button>
+    <button class="add-btn" onclick="openAddModal()">➕ Новый проект</button>
+  </div>
+
+  <div class="projects-grid" id="projectsGrid"></div>
+
+  <a href="../index.html" class="back-link">← Вернуться</a>
+</div>
+
+<div class="modal-overlay" id="projectModal">
+  <div class="modal">
+    <h2 id="modalTitle">🧶 Новый проект</h2>
+    <input type="hidden" id="projectId">
+    <div class="form-group">
+      <label>Название проекта</label>
+      <input type="text" id="projectName" placeholder="Например: Свитер для Насти" maxlength="60">
+    </div>
+    <div class="form-group">
+      <label>Тип рукоделия</label>
+      <div class="type-selector" id="typeSelector">
+        <button class="type-btn" data-type="knitting" onclick="selectType('knitting')">
+          <span class="emoji">🧶</span><span>Вязание</span>
+        </button>
+        <button class="type-btn" data-type="sewing" onclick="selectType('sewing')">
+          <span class="emoji">✂️</span><span>Шитьё</span>
+        </button>
+        <button class="type-btn" data-type="embroidery" onclick="selectType('embroidery')">
+          <span class="emoji">🪡</span><span>Вышивка</span>
+        </button>
+        <button class="type-btn" data-type="beads" onclick="selectType('beads')">
+          <span class="emoji">📿</span><span>Бисер</span>
+        </button>
+        <button class="type-btn" data-type="other" onclick="selectType('other')">
+          <span class="emoji">✨</span><span>Другое</span>
+        </button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Материалы</label>
+      <div id="materialsList"></div>
+      <button class="add-btn" style="margin-top: 8px; padding: 8px 16px; font-size: 0.85em;" onclick="addMaterial()">➕ Добавить материал</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Дедлайн (необязательно)</label>
+        <input type="date" id="projectDeadline">
+      </div>
+      <div class="form-group">
+        <label>Заметки</label>
+        <input type="text" id="projectNotes" placeholder="Идеи, ссылки..." maxlength="100">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Фото референса</label>
+      <label class="photo-upload">
+        <input type="file" id="referencePhoto" accept="image/*" onchange="handleReferencePhoto(event)">
+        <div class="icon">📸</div>
+        <div class="text">Нажми, чтобы добавить фото</div>
+        <img id="referencePreview" class="photo-preview" style="display: none;">
+      </label>
+    </div>
+    <div class="form-group">
+      <label>Этапы проекта</label>
+      <div class="stages-list" id="stagesList"></div>
+      <div class="add-stage-row">
+        <input type="text" id="newStageInput" placeholder="Новый этап..." maxlength="50">
+        <button onclick="addStage()">➕</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="cancel" onclick="closeModal()">Отмена</button>
+      <button class="save" onclick="saveProject()">💾 Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <h2 id="detailTitle">📋 Проект</h2>
+    <div id="detailContent"></div>
+    <div class="modal-actions">
+      <button class="cancel" onclick="closeDetailModal()">Закрыть</button>
+      <button class="save" onclick="editCurrentProject()">✏️ Редактировать</button>
+      <button class="complete" id="completeBtn" onclick="completeCurrentProject()">✅ Завершить</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Готово! 🧶</div>
+
+<script>
+const TYPE_INFO = {
+  knitting: { emoji: '🧶', name: 'Вязание', defaultStages: ['Набор петель', 'Основное полотно', 'Убавки/прибавки', 'Сборка деталей', 'ВТО и отделка'] },
+  sewing: { emoji: '✂️', name: 'Шитьё', defaultStages: ['Выкройка', 'Раскрой ткани', 'Сметывание', 'Стачивание', 'Обработка швов', 'ВТО'] },
+  embroidery: { emoji: '🪡', name: 'Вышивка', defaultStages: ['Перенос рисунка', 'Заполнение фона', 'Основные детали', 'Мелкие детали', 'Оформление'] },
+  beads: { emoji: '📿', name: 'Бисер', defaultStages: ['Подготовка схемы', 'Набор бисера', 'Основная часть', 'Детали', 'Фурнитура и сборка'] },
+  other: { emoji: '✨', name: 'Другое', defaultStages: ['Подготовка', 'Основная работа', 'Детализация', 'Финальная отделка'] }
+};
+
+let projects = [];
+let currentFilter = 'all';
+let currentType = 'knitting';
+let currentMaterials = [];
+let currentStages = [];
+let currentReferencePhoto = null;
+let currentDetailId = null;
+
+function init() {
+  loadProjects();
+  renderProjects();
+  updateStats();
+  setTimeout(() => document.getElementById('loadingScreen').classList.add('hide'), 600);
+}
+
+function loadProjects() {
+  try {
+    const stored = localStorage.getItem('craftProjects');
+    if (stored) projects = JSON.parse(stored);
+  } catch(e) { projects = []; }
+}
+
+function saveProjects() {
+  try {
+    localStorage.setItem('craftProjects', JSON.stringify(projects));
+  } catch(e) {
+    showToast('⚠️ Не удалось сохранить (слишком большие фото)');
+  }
+}
+
+function setFilter(filter) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-filter="${filter}"]`).classList.add('active');
+  renderProjects();
+}
+
+function updateStats() {
+  const active = projects.filter(p => p.status === 'active');
+  const completed = projects.filter(p => p.status === 'completed');
+  const avgProgress = active.length > 0 
+    ? Math.round(active.reduce((sum, p) => sum + p.progress, 0) / active.length)
+    : 0;
+
+  document.getElementById('statActive').textContent = active.length;
+  document.getElementById('statCompleted').textContent = completed.length;
+  document.getElementById('statProgress').textContent = avgProgress + '%';
+
+  const warningBanner = document.getElementById('warningBanner');
+  const warningCard = document.getElementById('warningCard');
+  if (active.length >= 3) {
+    warningBanner.classList.add('show');
+    warningCard.style.display = 'block';
+    document.getElementById('warningCount').textContent = active.length;
+  } else {
+    warningBanner.classList.remove('show');
+    warningCard.style.display = 'none';
+  }
+}
+
+function renderProjects() {
+  const grid = document.getElementById('projectsGrid');
+  let filtered = projects;
+  if (currentFilter === 'active') filtered = projects.filter(p => p.status === 'active');
+  else if (currentFilter === 'completed') filtered = projects.filter(p => p.status === 'completed');
+
+  if (filtered.length === 0) {
+    const emptyText = currentFilter === 'completed' 
+      ? 'Пока нет завершённых проектов' 
+      : currentFilter === 'active' 
+        ? 'Нет активных проектов' 
+        : 'Пока нет проектов';
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="emoji">${currentFilter === 'completed' ? '🏆' : '🧶'}</div>
+        <div class="text">${emptyText}</div>
+        <div class="sub">${currentFilter === 'all' ? 'Нажми "Новый проект", чтобы начать' : 'Попробуй другой фильтр'}</div>
+      </div>
+    `;
+    return;
+  }
+
+  filtered.sort((a, b) => {
+    if (a.status !== b.status) return a.status === 'active' ? -1 : 1;
+    if (a.deadline && b.deadline) return new Date(a.deadline) - new Date(b.deadline);
+    return new Date(b.createdAt) - new Date(a.createdAt);
+  });
+
+  grid.innerHTML = filtered.map(p => renderProjectCard(p)).join('');
+}
+
+function renderProjectCard(p) {
+  const typeInfo = TYPE_INFO[p.type] || TYPE_INFO.other;
+  const deadlineInfo = getDeadlineInfo(p.deadline, p.status);
+  const progressClass = p.progress >= 100 ? 'complete' : '';
+  const cardClass = p.status === 'completed' ? 'completed' : (deadlineInfo.class === 'urgent' ? 'overdue' : '');
+
+  const materialsText = p.materials.map(m => `${m.name}${m.amount ? ' — ' + m.amount : ''}`).join(', ') || 'Материалы не указаны';
+
+  return `
+    <div class="project-card ${cardClass}" onclick="openDetail(${p.id})">
+      <div class="card-image">
+        ${p.referencePhoto 
+          ? `<img src="${p.referencePhoto}" alt="Референс">` 
+          : `<div class="placeholder">${typeInfo.emoji}</div>`}
+        <div class="card-type-badge">${typeInfo.emoji} ${typeInfo.name}</div>
+        ${deadlineInfo.text ? `<div class="card-deadline ${deadlineInfo.class}">${deadlineInfo.text}</div>` : ''}
+      </div>
+      <div class="card-body">
+        <div class="card-title">${escapeHtml(p.name)}</div>
+        <div class="card-materials">${escapeHtml(materialsText)}</div>
+        <div class="progress-container">
+          <div class="progress-header">
+            <span class="progress-label">Прогресс</span>
+            <span class="progress-value">${Math.round(p.progress)}%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill ${progressClass}" style="width: ${p.progress}%"></div>
+          </div>
+        </div>
+        <div class="card-footer" onclick="event.stopPropagation()">
+          <button class="card-btn primary" onclick="openDetail(${p.id})">📋 Открыть</button>
+          ${p.status === 'active' 
+            ? `<button class="card-btn" onclick="quickComplete(${p.id})">✅ Завершить</button>` 
+            : `<button class="card-btn" onclick="reopenProject(${p.id})">🔄 Вернуть</button>`}
+          <button class="card-btn danger" onclick="deleteProject(${p.id})">🗑️</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function getDeadlineInfo(deadline, status) {
+  if (!deadline) return { text: null, class: 'ok' };
+  if (status === 'completed') return { text: '✅ Готово', class: 'done' };
+  
+  const now = new Date();
+  const end = new Date(deadline);
+  const diff = end - now;
+  const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+  
+  if (days < 0) return { text: `Просрочено на ${Math.abs(days)}д`, class: 'urgent' };
+  if (days === 0) return { text: 'Сегодня!', class: 'urgent' };
+  if (days <= 3) return { text: `Осталось ${days}д`, class: 'soon' };
+  if (days <= 7) return { text: `${days} дней`, class: 'soon' };
+  return { text: `${days} дней`, class: 'ok' };
+}
+
+function openAddModal() {
+  document.getElementById('modalTitle').textContent = '🧶 Новый проект';
+  document.getElementById('projectId').value = '';
+  document.getElementById('projectName').value = '';
+  document.getElementById('projectDeadline').value = '';
+  document.getElementById('projectNotes').value = '';
+  currentType = 'knitting';
+  currentMaterials = [];
+  currentStages = [...TYPE_INFO.knitting.defaultStages];
+  currentReferencePhoto = null;
+  
+  renderTypeSelector();
+  renderMaterials();
+  renderStages();
+  renderReferencePreview();
+  
+  document.getElementById('projectModal').classList.add('show');
+  setTimeout(() => document.getElementById('projectName').focus(), 100);
+}
+
+function openEditModal(id) {
+  const p = projects.find(x => x.id === id);
+  if (!p) return;
+  
+  document.getElementById('modalTitle').textContent = '✏️ Редактировать проект';
+  document.getElementById('projectId').value = p.id;
+  document.getElementById('projectName').value = p.name;
+  document.getElementById('projectDeadline').value = p.deadline || '';
+  document.getElementById('projectNotes').value = p.notes || '';
+  currentType = p.type;
+  currentMaterials = [...p.materials];
+  currentStages = p.stages.map(s => ({...s}));
+  currentReferencePhoto = p.referencePhoto || null;
+  
+  renderTypeSelector();
+  renderMaterials();
+  renderStages();
+  renderReferencePreview();
+  
+  document.getElementById('projectModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('projectModal').classList.remove('show');
+}
+
+function selectType(type) {
+  currentType = type;
+  renderTypeSelector();
+  const hasCustomStages = currentStages.length > 0 && 
+    !currentStages.every(s => TYPE_INFO[currentType].defaultStages.includes(s.text || s));
+  if (!hasCustomStages) {
+    currentStages = TYPE_INFO[type].defaultStages.map(text => ({ text, done: false }));
+    renderStages();
+  }
+}
+
+function renderTypeSelector() {
+  document.querySelectorAll('.type-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.type === currentType);
+  });
+}
+
+function addMaterial() {
+  currentMaterials.push({ name: '', amount: '' });
+  renderMaterials();
+  const inputs = document.querySelectorAll('#materialsList input');
+  if (inputs.length > 0) inputs[inputs.length - 2].focus();
+}
+
+function removeMaterial(idx) {
+  currentMaterials.splice(idx, 1);
+  renderMaterials();
+}
+
+function renderMaterials() {
+  const list = document.getElementById('materialsList');
+  if (currentMaterials.length === 0) {
+    list.innerHTML = '<div style="font-size: 0.85em; color: #8b6f5e; opacity: 0.7; padding: 8px;">Добавь материалы (пряжа, ткань, фурнитура...)</div>';
+    return;
+  }
+  list.innerHTML = currentMaterials.map((m, i) => `
+    <div class="material-item">
+      <input type="text" placeholder="Название" value="${escapeHtml(m.name)}" onchange="updateMaterial(${i}, 'name', this.value)" maxlength="40">
+      <input type="text" class="amount" placeholder="Кол-во" value="${escapeHtml(m.amount)}" onchange="updateMaterial(${i}, 'amount', this.value)" maxlength="20">
+      <button onclick="removeMaterial(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function updateMaterial(idx, field, value) {
+  currentMaterials[idx][field] = value;
+}
+
+function addStage() {
+  const input = document.getElementById('newStageInput');
+  const text = input.value.trim();
+  if (!text) return;
+  currentStages.push({ text, done: false });
+  input.value = '';
+  renderStages();
+}
+
+function toggleStage(idx) {
+  currentStages[idx].done = !currentStages[idx].done;
+  renderStages();
+}
+
+function removeStage(idx) {
+  currentStages.splice(idx, 1);
+  renderStages();
+}
+
+function renderStages() {
+  const list = document.getElementById('stagesList');
+  if (currentStages.length === 0) {
+    list.innerHTML = '<div style="font-size: 0.85em; color: #8b6f5e; opacity: 0.7; padding: 8px;">Добавь этапы проекта</div>';
+    return;
+  }
+  list.innerHTML = currentStages.map((s, i) => `
+    <div class="stage-item ${s.done ? 'done' : ''}">
+      <input type="checkbox" class="stage-check" ${s.done ? 'checked' : ''} onchange="toggleStage(${i})">
+      <span class="stage-text">${escapeHtml(s.text)}</span>
+      <button class="stage-delete" onclick="removeStage(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function handleReferencePhoto(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) {
+    showToast('⚠️ Фото слишком большое (макс. 2MB)');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    currentReferencePhoto = e.target.result;
+    renderReferencePreview();
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderReferencePreview() {
+  const preview = document.getElementById('referencePreview');
+  const upload = preview.parentElement;
+  if (currentReferencePhoto) {
+    preview.src = currentReferencePhoto;
+    preview.style.display = 'block';
+    upload.querySelector('.icon').textContent = '🖼️';
+    upload.querySelector('.text').textContent = 'Нажми, чтобы заменить фото';
+  } else {
+    preview.style.display = 'none';
+    upload.querySelector('.icon').textContent = '📸';
+    upload.querySelector('.text').textContent = 'Нажми, чтобы добавить фото';
+  }
+}
+
+function saveProject() {
+  const id = document.getElementById('projectId').value;
+  const name = document.getElementById('projectName').value.trim();
+  const deadline = document.getElementById('projectDeadline').value;
+  const notes = document.getElementById('projectNotes').value.trim();
+
+  if (!name) { showToast('⚠️ Введи название проекта'); return; }
+  if (currentStages.length === 0) { showToast('⚠️ Добавь хотя бы один этап'); return; }
+
+  const progress = calculateProgress();
+
+  if (id) {
+    const p = projects.find(x => x.id === parseInt(id));
+    if (p) {
+      p.name = name;
+      p.type = currentType;
+      p.materials = currentMaterials.filter(m => m.name.trim());
+      p.deadline = deadline;
+      p.notes = notes;
+      p.stages = currentStages;
+      p.progress = progress;
+      p.referencePhoto = currentReferencePhoto;
+      p.updatedAt = new Date().toISOString();
+    }
+    showToast('✅ Проект обновлён!');
+  } else {
+    const newProject = {
+      id: Date.now(),
+      name,
+      type: currentType,
+      materials: currentMaterials.filter(m => m.name.trim()),
+      deadline,
+      notes,
+      stages: currentStages,
+      progress,
+      referencePhoto: currentReferencePhoto,
+      resultPhoto: null,
+      status: 'active',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      completedAt: null
+    };
+    projects.unshift(newProject);
+    showToast('🎉 Проект создан!');
+  }
+
+  saveProjects();
+  renderProjects();
+  updateStats();
+  closeModal();
+}
+
+function calculateProgress() {
+  if (currentStages.length === 0) return 0;
+  const done = currentStages.filter(s => s.done).length;
+  return (done / currentStages.length) * 100;
+}
+
+function openDetail(id) {
+  const p = projects.find(x => x.id === id);
+  if (!p) return;
+  currentDetailId = id;
+
+  const typeInfo = TYPE_INFO[p.type] || TYPE_INFO.other;
+  const deadlineInfo = getDeadlineInfo(p.deadline, p.status);
+  const doneStages = p.stages.filter(s => s.done).length;
+  const totalStages = p.stages.length;
+
+  document.getElementById('detailTitle').innerHTML = `${typeInfo.emoji} ${escapeHtml(p.name)}`;
+  
+  const materialsHtml = p.materials.length > 0
+    ? p.materials.map(m => `<li>${escapeHtml(m.name)}${m.amount ? ' — <strong>' + escapeHtml(m.amount) + '</strong>' : ''}</li>`).join('')
+    : '<li style="opacity: 0.6;">Не указаны</li>';
+
+  const stagesHtml = p.stages.map((s, i) => `
+    <div class="stage-item ${s.done ? 'done' : ''}" style="cursor: ${p.status === 'active' ? 'pointer' : 'default'};" 
+         ${p.status === 'active' ? `onclick="toggleStageInProject(${p.id}, ${i})"` : ''}>
+      <input type="checkbox" class="stage-check" ${s.done ? 'checked' : ''} 
+             ${p.status === 'active' ? `onchange="toggleStageInProject(${p.id}, ${i})"` : 'disabled'}>
+      <span class="stage-text">${escapeHtml(s.text)}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('detailContent').innerHTML = `
+    <div class="detail-section">
+      <div class="detail-title">📊 Прогресс</div>
+      <div class="progress-container" style="margin-bottom: 8px;">
+        <div class="progress-header">
+          <span class="progress-label">${doneStages} из ${totalStages} этапов</span>
+          <span class="progress-value">${Math.round(p.progress)}%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill ${p.progress >= 100 ? 'complete' : ''}" style="width: ${p.progress}%"></div>
+        </div>
+      </div>
+      ${p.status === 'active' ? `
+        <div style="margin-top: 10px;">
+          <label style="font-size: 0.85em; color: #8b6f5e; font-weight: 600;">Ручная корректировка:</label>
+          <input type="range" min="0" max="100" value="${Math.round(p.progress)}" 
+                 oninput="updateProgressManual(${p.id}, this.value)"
+                 style="width: 100%; margin-top: 5px; accent-color: #d4796a;">
+        </div>
+      ` : ''}
+    </div>
+
+    ${deadlineInfo.text ? `
+      <div class="detail-section">
+        <div class="detail-title">📅 Дедлайн</div>
+        <div class="detail-text" style="color: ${deadlineInfo.class === 'urgent' ? '#e74c3c' : deadlineInfo.class === 'soon' ? '#ff9800' : '#27ae60'}; font-weight: 700;">
+          ${deadlineInfo.text} (${new Date(p.deadline).toLocaleDateString('ru-RU')})
+        </div>
+      </div>
+    ` : ''}
+
+    <div class="detail-section">
+      <div class="detail-title">🧵 Материалы</div>
+      <ul style="list-style: none; padding: 0;">${materialsHtml}</ul>
+    </div>
+
+    ${p.notes ? `
+      <div class="detail-section">
+        <div class="detail-title">📝 Заметки</div>
+        <div class="detail-text" style="font-family: 'Caveat', cursive; font-size: 1.1em;">${escapeHtml(p.notes)}</div>
+      </div>
+    ` : ''}
+
+    <div class="detail-section">
+      <div class="detail-title">✅ Этапы</div>
+      <div class="stages-list">${stagesHtml}</div>
+    </div>
+
+    ${p.referencePhoto || p.resultPhoto ? `
+      <div class="detail-section">
+        <div class="detail-title">📸 Фото</div>
+        <div class="detail-images">
+          ${p.referencePhoto ? `<div><div style="font-size: 0.8em; color: #8b6f5e; margin-bottom: 5px;">Референс:</div><img src="${p.referencePhoto}"></div>` : ''}
+          ${p.resultPhoto ? `<div><div style="font-size: 0.8em; color: #8b6f5e; margin-bottom: 5px;">Результат:</div><img src="${p.resultPhoto}"></div>` : ''}
+        </div>
+      </div>
+    ` : ''}
+
+    ${p.status === 'active' && !p.resultPhoto ? `
+      <div class="detail-section">
+        <div class="detail-title">📷 Фото результата</div>
+        <label class="photo-upload" style="padding: 15px;">
+          <input type="file" accept="image/*" onchange="uploadResultPhoto(${p.id}, event)" style="display: none;">
+          <div class="icon">📸</div>
+          <div class="text">Загрузить фото готового проекта</div>
+        </label>
+      </div>
+    ` : ''}
+  `;
+
+  document.getElementById('completeBtn').style.display = p.status === 'active' ? 'block' : 'none';
+  document.getElementById('detailModal').classList.add('show');
+}
+
+function toggleStageInProject(projectId, stageIdx) {
+  const p = projects.find(x => x.id === projectId);
+  if (!p || p.status !== 'active') return;
+  p.stages[stageIdx].done = !p.stages[stageIdx].done;
+  p.progress = calculateProjectProgress(p);
+  p.updatedAt = new Date().toISOString();
+  saveProjects();
+  openDetail(projectId);
+  renderProjects();
+  updateStats();
+}
+
+function updateProgressManual(projectId, value) {
+  const p = projects.find(x => x.id === projectId);
+  if (!p) return;
+  p.progress = parseFloat(value);
+  p.updatedAt = new Date().toISOString();
+  saveProjects();
+  renderProjects();
+  const progressValue = document.querySelector('#detailContent .progress-value');
+  const progressFill = document.querySelector('#detailContent .progress-fill');
+  if (progressValue) progressValue.textContent = Math.round(p.progress) + '%';
+  if (progressFill) progressFill.style.width = p.progress + '%';
+}
+
+function calculateProjectProgress(p) {
+  if (p.stages.length === 0) return 0;
+  const done = p.stages.filter(s => s.done).length;
+  return (done / p.stages.length) * 100;
+}
+
+function uploadResultPhoto(projectId, event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) {
+    showToast('⚠️ Фото слишком большое (макс. 2MB)');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const p = projects.find(x => x.id === projectId);
+    if (p) {
+      p.resultPhoto = e.target.result;
+      saveProjects();
+      openDetail(projectId);
+      renderProjects();
+      showToast('📸 Фото результата добавлено!');
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function closeDetailModal() {
+  document.getElementById('detailModal').classList.remove('show');
+  currentDetailId = null;
+}
+
+function editCurrentProject() {
+  if (currentDetailId) {
+    closeDetailModal();
+    setTimeout(() => openEditModal(currentDetailId), 100);
+  }
+}
+
+function completeCurrentProject() {
+  if (!currentDetailId) return;
+  const p = projects.find(x => x.id === currentDetailId);
+  if (!p) return;
+  
+  if (!p.resultPhoto) {
+    if (!confirm('Добавить фото результата перед завершением? Отмена — завершить без фото.')) {
+      return;
+    }
+  }
+  
+  p.status = 'completed';
+  p.progress = 100;
+  p.stages.forEach(s => s.done = true);
+  p.completedAt = new Date().toISOString();
+  p.updatedAt = new Date().toISOString();
+  
+  saveProjects();
+  closeDetailModal();
+  renderProjects();
+  updateStats();
+  showToast('🎉 Проект завершён! Поздравляем!');
+}
+
+function quickComplete(id) {
+  const p = projects.find(x => x.id === id);
+  if (!p) return;
+  if (!confirm(`Завершить проект "${p.name}"?`)) return;
+  p.status = 'completed';
+  p.progress = 100;
+  p.stages.forEach(s => s.done = true);
+  p.completedAt = new Date().toISOString();
+  saveProjects();
+  renderProjects();
+  updateStats();
+  showToast('🎉 Проект завершён!');
+}
+
+function reopenProject(id) {
+  const p = projects.find(x => x.id === id);
+  if (!p) return;
+  p.status = 'active';
+  p.completedAt = null;
+  p.updatedAt = new Date().toISOString();
+  saveProjects();
+  renderProjects();
+  updateStats();
+  showToast('🔄 Проект возвращён в работу');
+}
+
+function deleteProject(id) {
+  const p = projects.find(x => x.id === id);
+  if (!p) return;
+  if (!confirm(`Удалить проект "${p.name}"?`)) return;
+  projects = projects.filter(x => x.id !== id);
+  saveProjects();
+  renderProjects();
+  updateStats();
+  showToast('🗑️ Проект удалён');
+}
+
+function escapeHtml(text) {
+  if (!text) return '';
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function showToast(text) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+document.getElementById('projectModal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeModal();
+});
+document.getElementById('detailModal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeDetailModal();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeModal();
+    closeDetailModal();
+  }
+});
+
+document.getElementById('newStageInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); addStage(); }
+});
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
