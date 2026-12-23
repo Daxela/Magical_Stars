@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>🤲 Гимнастика для кистей</title>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         
@@ -16,332 +16,326 @@
         body {
             font-family: 'Nunito', sans-serif;
             min-height: 100vh;
-            padding: 30px 20px;
-            color: #e0e0ff;
-            background: radial-gradient(ellipse at top, #1a1a3e 0%, #0f0f23 50%, #000010 100%);
+            background: linear-gradient(180deg, #fef9f3 0%, #f5e6d3 50%, #e8d5c4 100%);
+            color: #3d2817;
+            padding: 20px;
             position: relative;
         }
 
-        .stars {
+        /* Мягкие облака на фоне */
+        .cloud {
             position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 100px;
+            filter: blur(20px);
             pointer-events: none;
             z-index: 1;
         }
 
-        .star {
+        .cloud::before, .cloud::after {
+            content: '';
             position: absolute;
-            background: white;
-            border-radius: 50%;
-            animation: twinkle var(--dur) ease-in-out infinite;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 100px;
         }
 
-        @keyframes twinkle {
-            0%, 100% { opacity: 0.2; }
-            50% { opacity: 1; }
+        .cloud-1 {
+            width: 200px; height: 60px;
+            top: 10%; left: -50px;
+            animation: drift 40s linear infinite;
+        }
+        .cloud-1::before { width: 100px; height: 100px; top: -50px; left: 30px; }
+        .cloud-1::after { width: 120px; height: 80px; top: -30px; left: 80px; }
+
+        .cloud-2 {
+            width: 150px; height: 50px;
+            top: 40%; right: -30px;
+            animation: drift 50s linear infinite reverse;
+        }
+        .cloud-2::before { width: 80px; height: 80px; top: -40px; left: 20px; }
+        .cloud-2::after { width: 100px; height: 70px; top: -25px; left: 60px; }
+
+        @keyframes drift {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(calc(100vw + 300px)); }
         }
 
         .container {
             position: relative;
             z-index: 10;
-            max-width: 1400px;
+            max-width: 600px;
             margin: 0 auto;
         }
 
-        h1 {
-            font-size: 2.6em;
-            margin-bottom: 8px;
+        /* Заголовок */
+        .header {
             text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 2em;
             font-weight: 900;
-            background: linear-gradient(135deg, #00ffff 0%, #ff00ff 50%, #00ff88 100%);
+            background: linear-gradient(135deg, #d4796a 0%, #c9a87c 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
-            letter-spacing: -1px;
+            margin-bottom: 5px;
         }
 
-        .subtitle {
-            text-align: center;
-            color: rgba(224, 224, 255, 0.6);
-            margin-bottom: 35px;
-            font-size: 1.1em;
+        .header p {
+            color: #8b6f5e;
+            font-size: 0.95em;
         }
 
-        .main-grid {
-            display: grid;
-            grid-template-columns: 1fr 1.5fr 1fr;
-            gap: 25px;
-            align-items: start;
-        }
-
-        @media (max-width: 1100px) {
-            .main-grid { grid-template-columns: 1fr; }
-        }
-
-        .panel {
-            background: rgba(20, 20, 40, 0.7);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-radius: 24px;
-            padding: 25px;
-            border: 1px solid rgba(0, 255, 255, 0.15);
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
-        }
-
-        .panel-title {
-            font-size: 1.15em;
-            font-weight: 700;
+        /* Прогресс сверху */
+        .progress-bar-container {
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 20px;
+            padding: 4px;
             margin-bottom: 20px;
-            color: #00ffff;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: linear-gradient(90deg, #d4796a, #e8a87c, #c9a87c);
+            border-radius: 20px;
+            transition: width 1s linear;
+            width: 0%;
+        }
+
+        .progress-info {
             display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        /* === ПРОГРАММА === */
-        .program-selector {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
-        .program-btn {
-            padding: 14px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 2px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            color: #e0e0ff;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-family: inherit;
-            text-align: center;
-        }
-
-        .program-btn:hover {
-            background: rgba(0, 255, 255, 0.1);
-            border-color: rgba(0, 255, 255, 0.3);
-        }
-
-        .program-btn.active {
-            background: linear-gradient(135deg, rgba(0, 255, 255, 0.2), rgba(255, 0, 255, 0.2));
-            border-color: #00ffff;
-            color: #00ffff;
-        }
-
-        .program-btn .time {
-            font-family: 'JetBrains Mono', monospace;
+            justify-content: space-between;
+            margin-top: 8px;
             font-size: 0.85em;
-            opacity: 0.7;
-            margin-top: 4px;
+            color: #8b6f5e;
+            font-weight: 600;
         }
 
-        .exercise-list {
+        /* Главная карточка упражнения */
+        .exercise-card {
+            background: white;
+            border-radius: 30px;
+            padding: 30px 25px;
+            box-shadow: 0 15px 50px rgba(212, 121, 106, 0.15);
+            margin-bottom: 20px;
+            text-align: center;
+            min-height: 480px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
-            max-height: 500px;
-            overflow-y: auto;
-            padding-right: 5px;
+            position: relative;
+            overflow: hidden;
         }
 
-        .exercise-list::-webkit-scrollbar { width: 6px; }
-        .exercise-list::-webkit-scrollbar-thumb {
-            background: rgba(0, 255, 255, 0.3);
-            border-radius: 3px;
+        .exercise-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #d4796a, #e8a87c, #c9a87c);
         }
 
-        .exercise-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 12px;
-            border: 2px solid transparent;
-            transition: all 0.3s;
+        .exercise-number {
+            display: inline-block;
+            background: linear-gradient(135deg, #d4796a, #e8a87c);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            align-self: center;
         }
 
-        .exercise-item.active {
-            border-color: #00ffff;
-            background: rgba(0, 255, 255, 0.1);
-            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
-        }
-
-        .exercise-item.done {
-            opacity: 0.5;
-        }
-
-        .exercise-item.done .ex-name {
-            text-decoration: line-through;
-        }
-
-        .ex-number {
-            width: 32px;
-            height: 32px;
-            background: rgba(0, 255, 255, 0.2);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        .exercise-title {
+            font-size: 1.8em;
             font-weight: 900;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.9em;
-            flex-shrink: 0;
-        }
-
-        .exercise-item.active .ex-number {
-            background: #00ffff;
-            color: #0f0f23;
-        }
-
-        .ex-info { flex: 1; min-width: 0; }
-        .ex-name { font-weight: 700; font-size: 0.95em; }
-        .ex-duration { font-size: 0.8em; opacity: 0.7; font-family: 'JetBrains Mono', monospace; }
-
-        /* === ЦЕНТРАЛЬНАЯ ПАНЕЛЬ === */
-        .center-panel {
-            text-align: center;
-            padding: 30px;
-        }
-
-        .current-exercise-name {
-            font-size: 1.6em;
-            font-weight: 900;
-            margin-bottom: 8px;
-            min-height: 45px;
-            transition: color 0.5s;
+            color: #3d2817;
+            margin-bottom: 10px;
+            line-height: 1.2;
         }
 
         .exercise-description {
-            font-size: 0.95em;
-            opacity: 0.7;
+            font-size: 1em;
+            color: #8b6f5e;
+            line-height: 1.5;
             margin-bottom: 25px;
-            min-height: 40px;
+            padding: 0 10px;
         }
 
-        /* Анимация рук */
-        .hand-animation {
-            width: 280px;
-            height: 280px;
-            margin: 0 auto 30px;
+        /* Анимационная сцена */
+        .animation-stage {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             position: relative;
+            min-height: 220px;
         }
 
-        @media (max-width: 500px) {
-            .hand-animation { width: 220px; height: 220px; }
+        /* Большая рука из CSS */
+        .hand-visual {
+            position: relative;
+            width: 180px;
+            height: 180px;
         }
 
-        .hand-svg {
-            width: 100%;
-            height: 100%;
+        .palm {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90px;
+            height: 100px;
+            background: linear-gradient(135deg, #ffd4b8 0%, #f4b896 100%);
+            border-radius: 45px 45px 40px 40px;
+            box-shadow: 0 10px 30px rgba(212, 121, 106, 0.3);
+        }
+
+        .finger {
+            position: absolute;
+            background: linear-gradient(135deg, #ffd4b8 0%, #f4b896 100%);
+            border-radius: 12px 12px 8px 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transform-origin: bottom center;
+        }
+
+        .finger-1 { /* большой */
+            width: 22px; height: 45px;
+            bottom: 80px; left: 25px;
+            transform: rotate(-30deg);
+        }
+        .finger-2 { /* указательный */
+            width: 18px; height: 55px;
+            bottom: 110px; left: 50px;
+        }
+        .finger-3 { /* средний */
+            width: 18px; height: 62px;
+            bottom: 110px; left: 75px;
+        }
+        .finger-4 { /* безымянный */
+            width: 18px; height: 55px;
+            bottom: 110px; left: 100px;
+        }
+        .finger-5 { /* мизинец */
+            width: 16px; height: 45px;
+            bottom: 110px; left: 122px;
+        }
+
+        .wrist {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70px;
+            height: 40px;
+            background: linear-gradient(135deg, #ffd4b8 0%, #f4b896 100%);
+            border-radius: 10px 10px 20px 20px;
         }
 
         /* Анимации для разных упражнений */
-        @keyframes rotateWrist {
-            0%, 100% { transform: rotate(0deg); }
-            25% { transform: rotate(90deg); }
-            50% { transform: rotate(180deg); }
-            75% { transform: rotate(270deg); }
+        @keyframes rotate {
+            0%, 100% { transform: translateX(-50%) rotate(0deg); }
+            25% { transform: translateX(-50%) rotate(45deg); }
+            50% { transform: translateX(-50%) rotate(90deg); }
+            75% { transform: translateX(-50%) rotate(45deg); }
         }
 
         @keyframes squeeze {
             0%, 100% { transform: scale(1); }
-            50% { transform: scale(0.7); }
+            50% { transform: scale(0.75); }
         }
 
-        @keyframes fanFingers {
-            0%, 100% { transform: scaleX(1); }
-            50% { transform: scaleX(1.3); }
-        }
-
-        @keyframes prayer {
-            0%, 100% { transform: translateX(0); }
-            50% { transform: translateX(-10px); }
+        @keyframes fan {
+            0%, 100% {
+                transform: translateX(-50%) scaleX(1);
+            }
+            50% {
+                transform: translateX(-50%) scaleX(1.3);
+            }
         }
 
         @keyframes wave {
-            0%, 100% { transform: translateY(0); }
-            25% { transform: translateY(-10px); }
-            75% { transform: translateY(10px); }
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-20px); }
         }
 
         @keyframes stretch {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.15); }
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.15); }
         }
 
         @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-8px); }
-            75% { transform: translateX(8px); }
+            0%, 100% { transform: translateX(-50%) translateX(0); }
+            25% { transform: translateX(-50%) translateX(-15px); }
+            75% { transform: translateX(-50%) translateX(15px); }
         }
 
-        .hand-group {
+        @keyframes prayer {
+            0%, 100% { transform: translateX(-50%) rotate(0deg); }
+            50% { transform: translateX(-50%) rotate(180deg); }
+        }
+
+        .anim-rotate .palm, .anim-rotate .finger, .anim-rotate .wrist {
+            animation: rotate 3s ease-in-out infinite;
+            transform-origin: center bottom;
+        }
+
+        .anim-squeeze .palm, .anim-squeeze .finger, .anim-squeeze .wrist {
+            animation: squeeze 1.5s ease-in-out infinite;
+        }
+
+        .anim-fan .finger-1 { animation: fan 2s ease-in-out infinite; transform-origin: bottom center; }
+        .anim-fan .finger-5 { animation: fan 2s ease-in-out infinite 0.1s; transform-origin: bottom center; }
+
+        .anim-wave .palm, .anim-wave .finger, .anim-wave .wrist {
+            animation: wave 2s ease-in-out infinite;
+        }
+
+        .anim-stretch .palm, .anim-stretch .finger, .anim-stretch .wrist {
+            animation: stretch 2.5s ease-in-out infinite;
+        }
+
+        .anim-shake .palm, .anim-shake .finger, .anim-shake .wrist {
+            animation: shake 0.5s ease-in-out infinite;
+        }
+
+        .anim-prayer .palm, .anim-prayer .finger, .anim-prayer .wrist {
+            animation: prayer 3s ease-in-out infinite;
             transform-origin: center;
-            transition: all 0.3s;
         }
-
-        .hand-group.anim-rotate { animation: rotateWrist 3s ease-in-out infinite; }
-        .hand-group.anim-squeeze { animation: squeeze 2s ease-in-out infinite; }
-        .hand-group.anim-fan { animation: fanFingers 2s ease-in-out infinite; }
-        .hand-group.anim-prayer { animation: prayer 2s ease-in-out infinite; }
-        .hand-group.anim-wave { animation: wave 2s ease-in-out infinite; }
-        .hand-group.anim-stretch { animation: stretch 2s ease-in-out infinite; }
-        .hand-group.anim-shake { animation: shake 1s ease-in-out infinite; }
 
         /* Таймер */
-        .timer-circle {
-            position: relative;
-            width: 200px;
-            height: 200px;
-            margin: 0 auto 25px;
-        }
-
-        .timer-svg {
-            width: 100%;
-            height: 100%;
-            transform: rotate(-90deg);
-        }
-
-        .timer-bg {
-            fill: none;
-            stroke: rgba(255, 255, 255, 0.08);
-            stroke-width: 10;
-        }
-
-        .timer-progress {
-            fill: none;
-            stroke-width: 10;
-            stroke-linecap: round;
-            transition: stroke-dashoffset 1s linear, stroke 0.5s;
-            filter: drop-shadow(0 0 15px currentColor);
-        }
-
         .timer-display {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            text-align: center;
+            margin: 20px 0;
         }
 
         .timer-time {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 3em;
+            font-size: 4em;
             font-weight: 700;
+            color: #d4796a;
             line-height: 1;
-            transition: color 0.5s;
+            transition: color 0.3s;
+        }
+
+        .timer-time.urgent {
+            color: #e74c3c;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
         }
 
         .timer-label {
-            font-size: 0.8em;
-            opacity: 0.6;
+            font-size: 0.9em;
+            color: #8b6f5e;
             margin-top: 5px;
-            text-transform: uppercase;
-            letter-spacing: 2px;
+            font-weight: 600;
         }
 
         /* Кнопки управления */
@@ -349,14 +343,13 @@
             display: flex;
             gap: 12px;
             justify-content: center;
-            flex-wrap: wrap;
-            margin-bottom: 20px;
+            margin-top: 20px;
         }
 
         .ctrl-btn {
-            padding: 14px 24px;
+            padding: 14px 28px;
             border: none;
-            border-radius: 14px;
+            border-radius: 50px;
             font-weight: 700;
             font-size: 1em;
             cursor: pointer;
@@ -367,196 +360,240 @@
             gap: 8px;
         }
 
-        .btn-start {
-            background: linear-gradient(135deg, #00ff88, #00b366);
-            color: #0f0f23;
+        .btn-primary {
+            background: linear-gradient(135deg, #d4796a, #e8a87c);
+            color: white;
+            box-shadow: 0 8px 20px rgba(212, 121, 106, 0.4);
         }
 
-        .btn-start:hover {
+        .btn-primary:hover {
             transform: translateY(-3px);
-            box-shadow: 0 10px 25px rgba(0, 255, 136, 0.4);
+            box-shadow: 0 12px 30px rgba(212, 121, 106, 0.5);
         }
 
-        .btn-pause {
-            background: linear-gradient(135deg, #ffaa00, #ff8800);
-            color: #0f0f23;
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.8);
+            color: #8b6f5e;
+            border: 2px solid rgba(139, 111, 94, 0.2);
         }
 
-        .btn-pause:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 25px rgba(255, 170, 0, 0.4);
-        }
-
-        .btn-reset {
-            background: rgba(255, 255, 255, 0.1);
-            color: #e0e0ff;
-            border: 2px solid rgba(255, 255, 255, 0.2);
-        }
-
-        .btn-reset:hover {
-            background: rgba(255, 255, 255, 0.2);
+        .btn-secondary:hover {
+            background: white;
             transform: translateY(-3px);
         }
 
-        .btn-skip {
-            background: rgba(255, 0, 255, 0.2);
-            color: #ff00ff;
-            border: 2px solid rgba(255, 0, 255, 0.3);
+        /* Выбор программы */
+        .program-selector {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
         }
 
-        .btn-skip:hover {
-            background: rgba(255, 0, 255, 0.3);
+        @media (max-width: 500px) {
+            .program-selector { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .program-btn {
+            padding: 15px 10px;
+            background: white;
+            border: 2px solid rgba(212, 121, 106, 0.2);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            text-align: center;
+        }
+
+        .program-btn:hover {
             transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(212, 121, 106, 0.2);
         }
 
-        .progress-info {
-            font-size: 0.9em;
+        .program-btn.active {
+            background: linear-gradient(135deg, #d4796a, #e8a87c);
+            border-color: transparent;
+            color: white;
+        }
+
+        .program-btn .emoji {
+            font-size: 1.8em;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .program-btn .name {
+            font-size: 0.85em;
+            font-weight: 700;
+            display: block;
+        }
+
+        .program-btn .time {
+            font-size: 0.75em;
             opacity: 0.7;
             font-family: 'JetBrains Mono', monospace;
         }
 
-        .total-progress-bar {
-            width: 100%;
-            height: 6px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 3px;
-            overflow: hidden;
-            margin-top: 10px;
+        /* Список упражнений */
+        .exercise-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 15px 0;
         }
 
-        .total-progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #00ffff, #ff00ff, #00ff88);
-            border-radius: 3px;
-            transition: width 1s linear;
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(212, 121, 106, 0.2);
+            transition: all 0.3s;
         }
 
-        /* === ПРАВАЯ ПАНЕЛЬ === */
-        .settings-group {
+        .dot.active {
+            background: #d4796a;
+            transform: scale(1.3);
+        }
+
+        .dot.done {
+            background: #c9a87c;
+        }
+
+        /* Настройки */
+        .settings-panel {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
             margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
         }
 
-        .settings-group label {
-            display: block;
-            margin-bottom: 8px;
-            font-size: 0.9em;
-            font-weight: 600;
-            color: rgba(224, 224, 255, 0.8);
-        }
-
-        .toggle-row {
+        .setting-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 12px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 12px;
-            margin-bottom: 10px;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
         }
 
-        .toggle-row label {
-            margin: 0;
+        .setting-row:last-child { border-bottom: none; }
+
+        .setting-label {
+            font-weight: 600;
+            color: #3d2817;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toggle {
+            position: relative;
+            width: 50px;
+            height: 28px;
+            background: rgba(139, 111, 94, 0.2);
+            border-radius: 14px;
             cursor: pointer;
+            transition: all 0.3s;
         }
 
-        .toggle-row input[type="checkbox"] {
-            width: 20px;
-            height: 20px;
-            accent-color: #00ffff;
-            cursor: pointer;
+        .toggle.active {
+            background: linear-gradient(135deg, #d4796a, #e8a87c);
         }
 
-        .notification-status {
-            padding: 12px;
-            background: rgba(0, 255, 136, 0.1);
-            border: 1px solid rgba(0, 255, 136, 0.3);
-            border-radius: 12px;
-            font-size: 0.85em;
-            margin-top: 10px;
+        .toggle::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
         }
 
-        .notification-status.disabled {
-            background: rgba(255, 100, 100, 0.1);
-            border-color: rgba(255, 100, 100, 0.3);
+        .toggle.active::after {
+            left: 25px;
+        }
+
+        /* Статистика */
+        .stats-panel {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
         }
 
         .stats-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: 20px;
+            gap: 15px;
         }
 
-        .stat-card {
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 12px;
-            padding: 15px;
+        .stat-item {
             text-align: center;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(212, 121, 106, 0.1), rgba(201, 168, 124, 0.1));
+            border-radius: 16px;
         }
 
         .stat-value {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 1.6em;
+            font-size: 2em;
             font-weight: 700;
-            color: #00ffff;
+            color: #d4796a;
             line-height: 1;
-            margin-bottom: 5px;
         }
 
         .stat-label {
-            font-size: 0.75em;
-            opacity: 0.7;
-        }
-
-        .stat-card.sessions .stat-value { color: #ff00ff; }
-        .stat-card.minutes .stat-value { color: #00ff88; }
-
-        /* === УВЕДОМЛЕНИЕ === */
-        .notification-popup {
-            position: fixed;
-            top: 30px;
-            left: 50%;
-            transform: translateX(-50%) translateY(-150%);
-            background: linear-gradient(135deg, #00ffff, #ff00ff);
-            color: #0f0f23;
-            padding: 20px 40px;
-            border-radius: 20px;
-            font-weight: 900;
-            font-size: 1.3em;
-            z-index: 2000;
-            box-shadow: 0 10px 40px rgba(0, 255, 255, 0.5);
-            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-            text-align: center;
-        }
-
-        .notification-popup.show {
-            transform: translateX(-50%) translateY(0);
-        }
-
-        .notification-popup .sub {
-            font-size: 0.7em;
-            font-weight: 600;
-            opacity: 0.8;
+            font-size: 0.8em;
+            color: #8b6f5e;
             margin-top: 5px;
+            font-weight: 600;
+        }
+
+        /* Уведомление */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: white;
+            color: #3d2817;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 3000;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border: 2px solid rgba(212, 121, 106, 0.3);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
         }
 
         .back-link {
             display: block;
             text-align: center;
-            margin-top: 30px;
-            color: rgba(224, 224, 255, 0.5);
+            margin-top: 20px;
+            color: #8b6f5e;
             text-decoration: none;
+            font-size: 0.9em;
             transition: color 0.3s;
         }
 
-        .back-link:hover { color: #00ffff; }
+        .back-link:hover { color: #d4796a; }
 
         .loading-screen {
             position: fixed;
             top: 0; left: 0;
             width: 100%; height: 100%;
-            background: #000010;
+            background: #fef9f3;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -572,17 +609,15 @@
         }
 
         @keyframes loadPulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.2); }
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.2) rotate(10deg); }
         }
 
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-
-        .timer-time.pulsing {
-            animation: pulse 1s ease-in-out infinite;
+        @media (max-width: 500px) {
+            .header h1 { font-size: 1.6em; }
+            .exercise-title { font-size: 1.4em; }
+            .timer-time { font-size: 3em; }
+            .hand-visual { width: 140px; height: 140px; transform: scale(0.8); }
         }
     </style>
 </head>
@@ -591,212 +626,188 @@
         <div class="loading-icon">🤲</div>
     </div>
 
-    <div class="stars" id="stars"></div>
-
-    <div class="notification-popup" id="notification">
-        <div id="notifText">Упражнение завершено!</div>
-        <div class="sub" id="notifSub"></div>
-    </div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
 
     <div class="container">
-        <h1>🤲 Гимнастика для кистей</h1>
-        <p class="subtitle">5-10 минут заботы о твоих руках</p>
+        <div class="header">
+            <h1>🤲 Гимнастика для кистей</h1>
+            <p>5-10 минут заботы о твоих руках</p>
+        </div>
 
-        <div class="main-grid">
-            <!-- Левая панель: программа -->
-            <div class="panel">
-                <div class="panel-title">
-                    <span>📋</span>
-                    <span>Программа</span>
-                </div>
-
-                <div class="program-selector">
-                    <button class="program-btn active" data-program="quick" onclick="selectProgram('quick')">
-                        ⚡ Быстрая
-                        <div class="time">5 мин</div>
-                    </button>
-                    <button class="program-btn" data-program="standard" onclick="selectProgram('standard')">
-                        🌟 Стандарт
-                        <div class="time">7 мин</div>
-                    </button>
-                    <button class="program-btn" data-program="full" onclick="selectProgram('full')">
-                        💪 Полная
-                        <div class="time">10 мин</div>
-                    </button>
-                    <button class="program-btn" data-program="custom" onclick="selectProgram('custom')">
-                        ⚙️ Своя
-                        <div class="time">Настраиваемая</div>
-                    </button>
-                </div>
-
-                <div class="exercise-list" id="exerciseList"></div>
+        <!-- Прогресс -->
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progressBar"></div>
+            <div class="progress-info">
+                <span id="progressText">Упражнение 0 из 0</span>
+                <span id="totalTime">0 мин</span>
             </div>
+        </div>
 
-            <!-- Центральная панель: анимация и таймер -->
-            <div class="panel center-panel">
-                <div class="current-exercise-name" id="currentExName">Готов к гимнастике</div>
-                <div class="exercise-description" id="exDescription">Выбери программу и нажми Старт</div>
+        <!-- Выбор программы -->
+        <div class="program-selector" id="programSelector">
+            <button class="program-btn active" data-program="quick" onclick="selectProgram('quick')">
+                <span class="emoji">⚡</span>
+                <span class="name">Быстрая</span>
+                <span class="time">5 мин</span>
+            </button>
+            <button class="program-btn" data-program="standard" onclick="selectProgram('standard')">
+                <span class="emoji">🌟</span>
+                <span class="name">Стандарт</span>
+                <span class="time">7 мин</span>
+            </button>
+            <button class="program-btn" data-program="full" onclick="selectProgram('full')">
+                <span class="emoji">💪</span>
+                <span class="name">Полная</span>
+                <span class="time">10 мин</span>
+            </button>
+            <button class="program-btn" data-program="break" onclick="selectProgram('break')">
+                <span class="emoji">☕</span>
+                <span class="name">Перерыв</span>
+                <span class="time">3 мин</span>
+            </button>
+        </div>
 
-                <div class="hand-animation" id="handAnimation">
-                    <svg class="hand-svg" viewBox="0 0 200 200">
-                        <g class="hand-group" id="handGroup">
-                            <!-- Ладонь -->
-                            <ellipse cx="100" cy="130" rx="35" ry="40" fill="rgba(0, 255, 255, 0.3)" stroke="#00ffff" stroke-width="2"/>
-                            
-                            <!-- Большой палец -->
-                            <ellipse cx="70" cy="110" rx="12" ry="20" fill="rgba(0, 255, 255, 0.3)" stroke="#00ffff" stroke-width="2" transform="rotate(-30 70 110)"/>
-                            
-                            <!-- Указательный палец -->
-                            <ellipse cx="85" cy="80" rx="8" ry="25" fill="rgba(0, 255, 255, 0.3)" stroke="#00ffff" stroke-width="2"/>
-                            
-                            <!-- Средний палец -->
-                            <ellipse cx="100" cy="75" rx="8" ry="28" fill="rgba(0, 255, 255, 0.3)" stroke="#00ffff" stroke-width="2"/>
-                            
-                            <!-- Безымянный палец -->
-                            <ellipse cx="115" cy="78" rx="8" ry="26" fill="rgba(0, 255, 255, 0.3)" stroke="#00ffff" stroke-width="2"/>
-                            
-                            <!-- Мизинец -->
-                            <ellipse cx="130" cy="85" rx="7" ry="22" fill="rgba(0, 255, 255, 0.3)" stroke="#00ffff" stroke-width="2"/>
-                            
-                            <!-- Запястье -->
-                            <rect x="85" y="165" width="30" height="20" rx="5" fill="rgba(0, 255, 255, 0.3)" stroke="#00ffff" stroke-width="2"/>
-                        </g>
-                    </svg>
-                </div>
+        <!-- Главная карточка упражнения -->
+        <div class="exercise-card">
+            <div class="exercise-number" id="exerciseNumber">Упражнение 1</div>
+            <div class="exercise-title" id="exerciseTitle">Готов начать?</div>
+            <div class="exercise-description" id="exerciseDesc">Выбери программу и нажми Старт</div>
 
-                <div class="timer-circle">
-                    <svg class="timer-svg" viewBox="0 0 200 200">
-                        <circle class="timer-bg" cx="100" cy="100" r="90"></circle>
-                        <circle class="timer-progress" id="timerProgress" cx="100" cy="100" r="90"
-                                stroke-dasharray="565.48" stroke-dashoffset="0"></circle>
-                    </svg>
-                    <div class="timer-display">
-                        <div class="timer-time" id="timerTime">0:00</div>
-                        <div class="timer-label">осталось</div>
-                    </div>
-                </div>
-
-                <div class="controls">
-                    <button class="ctrl-btn btn-start" id="btnStart" onclick="toggleTimer()">▶️ Старт</button>
-                    <button class="ctrl-btn btn-reset" onclick="resetTimer()">🔄 Сброс</button>
-                    <button class="ctrl-btn btn-skip" onclick="skipExercise()">⏭️ Пропустить</button>
-                </div>
-
-                <div class="progress-info">
-                    <div>Прогресс: <span id="progressText">0 из 0</span></div>
-                    <div class="total-progress-bar">
-                        <div class="total-progress-fill" id="totalProgressFill" style="width: 0%"></div>
-                    </div>
+            <div class="animation-stage">
+                <div class="hand-visual" id="handVisual">
+                    <div class="finger finger-1"></div>
+                    <div class="finger finger-2"></div>
+                    <div class="finger finger-3"></div>
+                    <div class="finger finger-4"></div>
+                    <div class="finger finger-5"></div>
+                    <div class="palm"></div>
+                    <div class="wrist"></div>
                 </div>
             </div>
 
-            <!-- Правая панель: настройки и статистика -->
-            <div class="panel">
-                <div class="panel-title">
-                    <span>⚙️</span>
-                    <span>Настройки</span>
-                </div>
+            <div class="timer-display">
+                <div class="timer-time" id="timerTime">0:00</div>
+                <div class="timer-label">осталось</div>
+            </div>
 
-                <div class="settings-group">
-                    <div class="toggle-row">
-                        <label for="soundEnabled">🔔 Звуковые сигналы</label>
-                        <input type="checkbox" id="soundEnabled" checked>
-                    </div>
+            <div class="exercise-dots" id="exerciseDots"></div>
 
-                    <div class="toggle-row">
-                        <label for="notificationsEnabled">📱 Напоминания</label>
-                        <input type="checkbox" id="notificationsEnabled" onchange="toggleNotifications()">
-                    </div>
-
-                    <div class="notification-status disabled" id="notifStatus">
-                        Напоминания отключены. Нажми, чтобы включить.
-                    </div>
-                </div>
-
-                <div class="panel-title" style="margin-top: 25px;">
-                    <span>📊</span>
-                    <span>Статистика</span>
-                </div>
-
-                <div class="stats-grid">
-                    <div class="stat-card sessions">
-                        <div class="stat-value" id="statSessions">0</div>
-                        <div class="stat-label">Сессий</div>
-                    </div>
-                    <div class="stat-card minutes">
-                        <div class="stat-value" id="statMinutes">0</div>
-                        <div class="stat-label">Минут</div>
-                    </div>
-                </div>
-
-                <button class="ctrl-btn btn-reset" style="width: 100%; margin-top: 15px;" onclick="clearStats()">
-                    🗑️ Очистить статистику
+            <div class="controls">
+                <button class="ctrl-btn btn-primary" id="btnStart" onclick="toggleTimer()">
+                    ▶️ Старт
+                </button>
+                <button class="ctrl-btn btn-secondary" onclick="skipExercise()">
+                    ⏭️ Далее
+                </button>
+                <button class="ctrl-btn btn-secondary" onclick="resetTimer()">
+                    🔄
                 </button>
             </div>
         </div>
 
-        <a href="../index.html" class="back-link">← Вернуться к звёздочкам</a>
+        <!-- Настройки -->
+        <div class="settings-panel">
+            <div class="setting-row">
+                <div class="setting-label">🔔 Звуковые сигналы</div>
+                <div class="toggle active" id="soundToggle" onclick="toggleSound()"></div>
+            </div>
+            <div class="setting-row">
+                <div class="setting-label">📱 Напоминания каждые 30 мин</div>
+                <div class="toggle" id="notifToggle" onclick="toggleNotifications()"></div>
+            </div>
+            <div class="setting-row">
+                <div class="setting-label">🎯 Автопереход между упражнениями</div>
+                <div class="toggle active" id="autoToggle" onclick="toggleAuto()"></div>
+            </div>
+        </div>
+
+        <!-- Статистика -->
+        <div class="stats-panel">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value" id="statSessions">0</div>
+                    <div class="stat-label">Сессий</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="statMinutes">0</div>
+                    <div class="stat-label">Минут</div>
+                </div>
+            </div>
+        </div>
+
+        <a href="../index.html" class="back-link">← Вернуться</a>
     </div>
+
+    <div class="toast" id="toast">Готово! 🎉</div>
 
     <script>
         // === УПРАЖНЕНИЯ ===
-        const exercises = {
-            rotate: {
+        const exercises = [
+            {
+                id: 'rotate',
                 name: 'Вращение кистей',
-                description: 'Медленно вращай кистями по и против часовой стрелки',
+                description: 'Медленно вращай кистями по и против часовой стрелки. 10 раз в каждую сторону.',
                 duration: 60,
                 animation: 'anim-rotate'
             },
-            squeeze: {
-                name: 'Сжатие-разжатие',
-                description: 'Сожми кулаки, затем широко разожми пальцы',
+            {
+                id: 'squeeze',
+                name: 'Сжатие кулаков',
+                description: 'Сожми кулаки крепко, задержи на 3 секунды, затем широко разожми пальцы.',
                 duration: 45,
                 animation: 'anim-squeeze'
             },
-            fan: {
+            {
+                id: 'fan',
                 name: 'Веер пальцев',
-                description: 'Разведи пальцы веером, затем собери вместе',
+                description: 'Разведи пальцы максимально широко, как веер. Задержи, затем собери вместе.',
                 duration: 45,
                 animation: 'anim-fan'
             },
-            prayer: {
-                name: 'Молитва',
-                description: 'Соедини ладони перед грудью, надавливай друг на друга',
+            {
+                id: 'wave',
+                name: 'Волна',
+                description: 'Подними руки и сделай волнообразное движение кистями, как будто отряхиваешь воду.',
                 duration: 40,
-                animation: 'anim-prayer'
-            },
-            wave: {
-                name: 'Волна пальцами',
-                description: 'Поочерёдно поднимай каждый палец, создавая волну',
-                duration: 50,
                 animation: 'anim-wave'
             },
-            stretch: {
-                name: 'Растяжка запястий',
-                description: 'Вытяни руку, другой рукой мягко потяни кисть на себя',
-                duration: 40,
+            {
+                id: 'stretch',
+                name: 'Растяжка',
+                description: 'Вытяни руку вперёд. Другой рукой мягко потяни кисть на себя. Держи 15 секунд.',
+                duration: 50,
                 animation: 'anim-stretch'
             },
-            shake: {
+            {
+                id: 'shake',
                 name: 'Встряхивание',
-                description: 'Расслабь кисти и встряхни их, как будто стряхиваешь воду',
+                description: 'Расслабь кисти и встряхни их, как будто стряхиваешь воду с пальцев.',
                 duration: 30,
                 animation: 'anim-shake'
             },
-            fingers: {
-                name: 'Перебор пальцев',
-                description: 'Поочерёдно соединяй большой палец с каждым другим',
+            {
+                id: 'prayer',
+                name: 'Молитва',
+                description: 'Соедини ладони перед грудью в позе молитвы. Мягко надавливай друг на друга.',
+                duration: 40,
+                animation: 'anim-prayer'
+            },
+            {
+                id: 'fingers',
+                name: 'Перебор',
+                description: 'Поочерёдно соединяй кончик большого пальца с кончиком каждого другого.',
                 duration: 45,
                 animation: 'anim-squeeze'
             }
-        };
+        ];
 
         // === ПРОГРАММЫ ===
         const programs = {
             quick: ['rotate', 'squeeze', 'fan', 'shake'],
-            standard: ['rotate', 'squeeze', 'fan', 'prayer', 'wave', 'stretch'],
+            standard: ['rotate', 'squeeze', 'fan', 'wave', 'stretch', 'shake'],
             full: ['rotate', 'squeeze', 'fan', 'prayer', 'wave', 'stretch', 'fingers', 'shake'],
-            custom: ['rotate', 'squeeze', 'fan', 'shake']
+            break: ['shake', 'stretch', 'fan']
         };
 
         // === СОСТОЯНИЕ ===
@@ -808,25 +819,14 @@
         let isRunning = false;
         let timerInterval = null;
         let soundEnabled = true;
+        let autoNext = true;
         let notificationsEnabled = false;
         let audioCtx = null;
         let reminderInterval = null;
 
-        // === ЗВЁЗДЫ ===
-        function createStars() {
-            const container = document.getElementById('stars');
-            for (let i = 0; i < 80; i++) {
-                const star = document.createElement('div');
-                star.className = 'star';
-                const size = Math.random() * 3 + 1;
-                star.style.width = size + 'px';
-                star.style.height = size + 'px';
-                star.style.left = Math.random() * 100 + '%';
-                star.style.top = Math.random() * 100 + '%';
-                star.style.setProperty('--dur', (Math.random() * 3 + 2) + 's');
-                star.style.animationDelay = Math.random() * 3 + 's';
-                container.appendChild(star);
-            }
+        // === ЗВЁЗДЫ/ОБЛАКА ===
+        function createClouds() {
+            // Облака уже в HTML через CSS
         }
 
         // === ПРОГРАММЫ ===
@@ -835,31 +835,21 @@
             document.querySelectorAll('.program-btn').forEach(b => b.classList.remove('active'));
             document.querySelector(`[data-program="${prog}"]`).classList.add('active');
             
-            currentExercises = programs[prog].map(id => ({ id, ...exercises[id] }));
+            currentExercises = programs[prog].map(id => exercises.find(e => e.id === id));
             currentExIdx = 0;
-            renderExercises();
+            renderDots();
             resetTimer();
         }
 
-        function renderExercises() {
-            const list = document.getElementById('exerciseList');
-            list.innerHTML = '';
-            
-            currentExercises.forEach((ex, idx) => {
-                const item = document.createElement('div');
-                item.className = 'exercise-item';
-                if (idx === currentExIdx && isRunning) item.classList.add('active');
-                if (idx < currentExIdx) item.classList.add('done');
-                
-                item.innerHTML = `
-                    <div class="ex-number">${idx + 1}</div>
-                    <div class="ex-info">
-                        <div class="ex-name">${ex.name}</div>
-                        <div class="ex-duration">${Math.floor(ex.duration / 60)}:${String(ex.duration % 60).padStart(2, '0')}</div>
-                    </div>
-                `;
-                
-                list.appendChild(item);
+        function renderDots() {
+            const dots = document.getElementById('exerciseDots');
+            dots.innerHTML = '';
+            currentExercises.forEach((_, idx) => {
+                const dot = document.createElement('div');
+                dot.className = 'dot';
+                if (idx < currentExIdx) dot.classList.add('done');
+                if (idx === currentExIdx) dot.classList.add('active');
+                dots.appendChild(dot);
             });
         }
 
@@ -870,19 +860,32 @@
             if (currentExercises.length > 0) {
                 totalTimeForEx = currentExercises[0].duration;
                 timeLeft = totalTimeForEx;
+                showExercise(0);
             } else {
                 totalTimeForEx = 0;
                 timeLeft = 0;
             }
             updateTimerDisplay();
-            updateExerciseInfo();
+            renderDots();
             document.getElementById('btnStart').innerHTML = '▶️ Старт';
-            renderExercises();
+        }
+
+        function showExercise(idx) {
+            const ex = currentExercises[idx];
+            if (!ex) return;
+            
+            document.getElementById('exerciseNumber').textContent = `Упражнение ${idx + 1} из ${currentExercises.length}`;
+            document.getElementById('exerciseTitle').textContent = ex.name;
+            document.getElementById('exerciseDesc').textContent = ex.description;
+            
+            // Анимация
+            const hand = document.getElementById('handVisual');
+            hand.className = 'hand-visual ' + ex.animation;
         }
 
         function toggleTimer() {
             if (currentExercises.length === 0) {
-                showNotification('⚠️ Нет упражнений', 'Выбери программу');
+                showToast('⚠️ Выбери программу');
                 return;
             }
             
@@ -896,8 +899,6 @@
         function startTimer() {
             isRunning = true;
             document.getElementById('btnStart').innerHTML = '⏸️ Пауза';
-            document.getElementById('btnStart').classList.remove('btn-start');
-            document.getElementById('btnStart').classList.add('btn-pause');
             
             if (!audioCtx) {
                 try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
@@ -911,24 +912,20 @@
                 updateTimerDisplay();
             }, 1000);
             
-            renderExercises();
+            renderDots();
         }
 
         function pauseTimer() {
             isRunning = false;
             clearInterval(timerInterval);
             document.getElementById('btnStart').innerHTML = '▶️ Продолжить';
-            document.getElementById('btnStart').classList.remove('btn-pause');
-            document.getElementById('btnStart').classList.add('btn-start');
-            renderExercises();
+            renderDots();
         }
 
         function stopTimer() {
             isRunning = false;
             clearInterval(timerInterval);
             document.getElementById('btnStart').innerHTML = '▶️ Старт';
-            document.getElementById('btnStart').classList.remove('btn-pause');
-            document.getElementById('btnStart').classList.add('btn-start');
         }
 
         function skipExercise() {
@@ -939,35 +936,33 @@
         function completeExercise(skipped = false) {
             clearInterval(timerInterval);
             
-            const currentEx = currentExercises[currentExIdx];
-            
             if (soundEnabled) playCompleteSound();
             
             currentExIdx++;
             
             if (currentExIdx >= currentExercises.length) {
-                // Программа завершена!
                 saveSessionStats();
-                showNotification('🎉 Гимнастика завершена!', 'Отличная работа! Твои руки скажут спасибо');
+                showToast('🎉 Гимнастика завершена!');
                 stopTimer();
                 currentExIdx = 0;
                 if (currentExercises.length > 0) {
                     totalTimeForEx = currentExercises[0].duration;
                     timeLeft = totalTimeForEx;
+                    showExercise(0);
                 }
             } else {
                 const nextEx = currentExercises[currentExIdx];
                 totalTimeForEx = nextEx.duration;
                 timeLeft = totalTimeForEx;
+                showExercise(currentExIdx);
                 
-                const msg = skipped ? `⏭️ Пропущено: ${currentEx.name}` : `✅ Завершено: ${currentEx.name}`;
-                const sub = `Следующее: ${nextEx.name}`;
-                showNotification(msg, sub);
+                if (!skipped) {
+                    showToast(`✅ ${currentExercises[currentExIdx - 1].name} готово!`);
+                }
             }
             
             updateTimerDisplay();
-            updateExerciseInfo();
-            renderExercises();
+            renderDots();
         }
 
         function updateTimerDisplay() {
@@ -978,58 +973,28 @@
             const timerEl = document.getElementById('timerTime');
             timerEl.textContent = timeStr;
             
-            const progress = totalTimeForEx > 0 ? (totalTimeForEx - timeLeft) / totalTimeForEx : 0;
-            const circumference = 2 * Math.PI * 90;
-            const offset = circumference * (1 - progress);
-            document.getElementById('timerProgress').style.strokeDashoffset = offset;
-            
-            let color = '#00ffff';
             if (timeLeft <= 10 && timeLeft > 0 && isRunning) {
-                color = '#ff6464';
-                timerEl.classList.add('pulsing');
+                timerEl.classList.add('urgent');
             } else {
-                timerEl.classList.remove('pulsing');
+                timerEl.classList.remove('urgent');
             }
             
-            timerEl.style.color = color;
-            document.getElementById('timerProgress').style.stroke = color;
-            document.getElementById('timerProgress').style.color = color;
-            
+            // Прогресс
             const totalDuration = currentExercises.reduce((sum, ex) => sum + ex.duration, 0);
             let elapsedTotal = 0;
             for (let i = 0; i < currentExIdx; i++) {
                 elapsedTotal += currentExercises[i].duration;
             }
             elapsedTotal += (totalTimeForEx - timeLeft);
-            const totalPercent = totalDuration > 0 ? Math.round((elapsedTotal / totalDuration) * 100) : 0;
+            const totalPercent = totalDuration > 0 ? (elapsedTotal / totalDuration) * 100 : 0;
             
-            document.getElementById('progressText').textContent = `${currentExIdx} из ${currentExercises.length}`;
-            document.getElementById('totalProgressFill').style.width = `${totalPercent}%`;
-        }
-
-        function updateExerciseInfo() {
-            const ex = currentExercises[currentExIdx];
-            const nameEl = document.getElementById('currentExName');
-            const descEl = document.getElementById('exDescription');
-            const handGroup = document.getElementById('handGroup');
-            
-            if (ex) {
-                nameEl.textContent = ex.name;
-                nameEl.style.color = '#00ffff';
-                descEl.textContent = ex.description;
-                
-                // Применяем анимацию
-                handGroup.className = 'hand-group ' + ex.animation;
-            } else {
-                nameEl.textContent = 'Гимнастика завершена';
-                nameEl.style.color = '#00ff88';
-                descEl.textContent = 'Нажми Сброс, чтобы начать заново';
-                handGroup.className = 'hand-group';
-            }
+            document.getElementById('progressBar').style.width = `${totalPercent}%`;
+            document.getElementById('progressText').textContent = `Упражнение ${currentExIdx + 1} из ${currentExercises.length}`;
+            document.getElementById('totalTime').textContent = `${Math.round(totalDuration / 60)} мин`;
         }
 
         // === ЗВУКИ ===
-        function playTone(freq, duration, type = 'sine', volume = 0.3) {
+        function playTone(freq, duration, type = 'sine', volume = 0.2) {
             if (!audioCtx) return;
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
@@ -1044,46 +1009,45 @@
         }
 
         function playCompleteSound() {
-            playTone(523.25, 0.2, 'sine', 0.3);
-            setTimeout(() => playTone(659.25, 0.2, 'sine', 0.3), 150);
-            setTimeout(() => playTone(783.99, 0.3, 'sine', 0.3), 300);
+            playTone(523.25, 0.2, 'sine', 0.2);
+            setTimeout(() => playTone(659.25, 0.2, 'sine', 0.2), 150);
+            setTimeout(() => playTone(783.99, 0.3, 'sine', 0.2), 300);
         }
 
         // === УВЕДОМЛЕНИЯ ===
-        function showNotification(text, sub) {
-            const notif = document.getElementById('notification');
-            document.getElementById('notifText').textContent = text;
-            document.getElementById('notifSub').textContent = sub || '';
-            notif.classList.add('show');
-            setTimeout(() => notif.classList.remove('show'), 3500);
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.textContent = text;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundToggle').classList.toggle('active', soundEnabled);
+        }
+
+        function toggleAuto() {
+            autoNext = !autoNext;
+            document.getElementById('autoToggle').classList.toggle('active', autoNext);
         }
 
         async function toggleNotifications() {
-            const checkbox = document.getElementById('notificationsEnabled');
-            const status = document.getElementById('notifStatus');
+            const toggle = document.getElementById('notifToggle');
             
-            if (checkbox.checked) {
+            if (!notificationsEnabled) {
                 if ('Notification' in window) {
                     const permission = await Notification.requestPermission();
                     if (permission === 'granted') {
                         notificationsEnabled = true;
-                        status.textContent = '✅ Напоминания включены. Будем напоминать каждые 30 минут.';
-                        status.classList.remove('disabled');
+                        toggle.classList.add('active');
                         startReminders();
-                    } else {
-                        checkbox.checked = false;
-                        status.textContent = '❌ Разрешение не получено';
-                        status.classList.add('disabled');
+                        showToast('🔔 Напоминания включены');
                     }
-                } else {
-                    checkbox.checked = false;
-                    status.textContent = '❌ Браузер не поддерживает уведомления';
-                    status.classList.add('disabled');
                 }
             } else {
                 notificationsEnabled = false;
-                status.textContent = 'Напоминания отключены';
-                status.classList.add('disabled');
+                toggle.classList.remove('active');
                 stopReminders();
             }
         }
@@ -1092,12 +1056,12 @@
             stopReminders();
             reminderInterval = setInterval(() => {
                 if ('Notification' in window && Notification.permission === 'granted') {
-                    new Notification('🤲 Время для гимнастики!', {
-                        body: 'Сделай перерыв и разомни кисти рук',
+                    new Notification('🤲 Время размять кисти!', {
+                        body: 'Сделай 5-минутный перерыв для рук',
                         icon: '🤲'
                     });
                 }
-            }, 30 * 60 * 1000); // Каждые 30 минут
+            }, 30 * 60 * 1000);
         }
 
         function stopReminders() {
@@ -1135,29 +1099,15 @@
             document.getElementById('statMinutes').textContent = stats.totalMinutes;
         }
 
-        function clearStats() {
-            if (!confirm('Очистить статистику?')) return;
-            localStorage.removeItem('handGymStats');
-            renderStats();
-            showNotification('🗑️ Статистика очищена', '');
-        }
-
-        // === ОБРАБОТЧИКИ ===
-        document.getElementById('soundEnabled').addEventListener('change', (e) => {
-            soundEnabled = e.target.checked;
-        });
-
-        // Горячие клавиши
+        // === ГОРЯЧИЕ КЛАВИШИ ===
         document.addEventListener('keydown', (e) => {
             if (e.target.tagName === 'INPUT') return;
             if (e.code === 'Space') { e.preventDefault(); toggleTimer(); }
-            if (e.code === 'KeyR') resetTimer();
             if (e.code === 'KeyS') skipExercise();
         });
 
         // === СТАРТ ===
         window.addEventListener('DOMContentLoaded', () => {
-            createStars();
             selectProgram('quick');
             renderStats();
             
