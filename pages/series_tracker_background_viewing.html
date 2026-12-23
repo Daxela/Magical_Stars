@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📺 Трекер сериалов</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body {
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #fef9f3 0%, #f5e6d3 50%, #e8d5c4 100%);
+            color: #3d2817;
+            padding: 20px;
+            position: relative;
+        }
+
+        .cloud {
+            position: fixed;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 100px;
+            filter: blur(25px);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 100px;
+        }
+
+        .cloud-1 {
+            width: 220px; height: 70px;
+            top: 8%; left: -60px;
+            animation: drift 45s linear infinite;
+        }
+        .cloud-1::before { width: 110px; height: 110px; top: -55px; left: 35px; }
+        .cloud-1::after { width: 130px; height: 90px; top: -35px; left: 90px; }
+
+        .cloud-2 {
+            width: 170px; height: 55px;
+            top: 45%; right: -40px;
+            animation: drift 55s linear infinite reverse;
+        }
+        .cloud-2::before { width: 90px; height: 90px; top: -45px; left: 25px; }
+        .cloud-2::after { width: 110px; height: 75px; top: -30px; left: 70px; }
+
+        @keyframes drift {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(calc(100vw + 400px)); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 2.4em;
+            font-weight: 900;
+            background: linear-gradient(135deg, #d4796a 0%, #c9a87c 50%, #a87c6a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #8b6f5e;
+            font-size: 1em;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (max-width: 1000px) {
+            .main-layout { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background: white;
+            border-radius: 24px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(212, 121, 106, 0.12);
+            border: 2px solid rgba(212, 121, 106, 0.1);
+        }
+
+        .panel-title {
+            font-size: 1.15em;
+            font-weight: 700;
+            margin-bottom: 18px;
+            color: #d4796a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .add-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-size: 0.8em;
+            color: #8b6f5e;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select {
+            padding: 10px 12px;
+            background: rgba(212, 121, 106, 0.08);
+            border: 2px solid rgba(212, 121, 106, 0.2);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.95em;
+            font-weight: 600;
+            color: #3d2817;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: #d4796a;
+            background: white;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-add {
+            padding: 12px;
+            background: linear-gradient(135deg, #d4796a, #e8a87c);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            margin-top: 5px;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(212, 121, 106, 0.4);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(212, 121, 106, 0.1), rgba(201, 168, 124, 0.1));
+            border-radius: 14px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #d4796a;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.75em;
+            color: #8b6f5e;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        .stat-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .favorite-info {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), rgba(255, 183, 77, 0.15));
+            border-radius: 14px;
+            padding: 14px;
+            text-align: center;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .favorite-info .emoji {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .favorite-info .name {
+            font-weight: 900;
+            color: #3d2817;
+            font-size: 1.05em;
+        }
+
+        .favorite-info .count {
+            font-size: 0.8em;
+            color: #8b6f5e;
+            margin-top: 3px;
+        }
+
+        .shows-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 20px;
+        }
+
+        @media (max-width: 500px) {
+            .shows-list { grid-template-columns: 1fr; }
+        }
+
+        .show-card {
+            background: white;
+            border-radius: 24px;
+            padding: 22px;
+            box-shadow: 0 10px 40px rgba(212, 121, 106, 0.12);
+            border: 2px solid rgba(212, 121, 106, 0.1);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .show-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 50px rgba(212, 121, 106, 0.2);
+        }
+
+        .show-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #d4796a, #e8a87c, #c9a87c);
+        }
+
+        .show-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+
+        .show-poster {
+            width: 60px;
+            height: 60px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #d4796a, #e8a87c);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(212, 121, 106, 0.3);
+        }
+
+        .show-title-block {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .show-title {
+            font-size: 1.2em;
+            font-weight: 900;
+            color: #3d2817;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .show-meta {
+            font-size: 0.8em;
+            color: #8b6f5e;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .show-delete {
+            width: 32px;
+            height: 32px;
+            background: rgba(231, 76, 60, 0.1);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            color: #e74c3c;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .show-delete:hover {
+            background: rgba(231, 76, 60, 0.25);
+            transform: scale(1.1);
+        }
+
+        /* === ЗВЁЗДНЫЙ РЕЙТИНГ === */
+        .rating-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 8px 12px;
+            background: rgba(255, 215, 0, 0.08);
+            border-radius: 12px;
+        }
+
+        .rating-label {
+            font-size: 0.85em;
+            color: #8b6f5e;
+            font-weight: 600;
+        }
+
+        .stars {
+            display: flex;
+            gap: 3px;
+            flex: 1;
+        }
+
+        .star {
+            font-size: 1.4em;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+            filter: grayscale(100%) opacity(0.3);
+        }
+
+        .star.filled {
+            filter: none;
+        }
+
+        .star:hover {
+            transform: scale(1.2);
+        }
+
+        .rating-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: #d4796a;
+            font-size: 0.9em;
+            min-width: 35px;
+            text-align: right;
+        }
+
+        .season-progress {
+            margin-bottom: 15px;
+        }
+
+        .season-progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85em;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #8b6f5e;
+        }
+
+        .season-progress-header .value {
+            color: #d4796a;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: rgba(212, 121, 106, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #d4796a, #e8a87c);
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+
+        .current-episode {
+            background: rgba(212, 121, 106, 0.08);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 15px;
+        }
+
+        .episode-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .episode-title {
+            font-weight: 900;
+            color: #3d2817;
+            font-size: 1em;
+        }
+
+        .episode-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: #d4796a;
+            font-size: 0.85em;
+            background: rgba(212, 121, 106, 0.15);
+            padding: 3px 10px;
+            border-radius: 10px;
+        }
+
+        .episode-progress {
+            margin-bottom: 8px;
+        }
+
+        .episode-progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8em;
+            color: #8b6f5e;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .episode-progress-header .time {
+            font-family: 'JetBrains Mono', monospace;
+            color: #d4796a;
+        }
+
+        .episode-progress-bar {
+            height: 8px;
+            background: rgba(212, 121, 106, 0.15);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .episode-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #27ae60, #2ecc71);
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        .minute-input-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .minute-input-row input {
+            flex: 1;
+            padding: 8px 10px;
+            background: white;
+            border: 2px solid rgba(212, 121, 106, 0.2);
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9em;
+            font-weight: 700;
+            color: #3d2817;
+            outline: none;
+        }
+
+        .minute-input-row input:focus {
+            border-color: #d4796a;
+        }
+
+        .minute-input-row button {
+            padding: 8px 12px;
+            background: rgba(212, 121, 106, 0.15);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.85em;
+            color: #d4796a;
+            transition: all 0.2s;
+        }
+
+        .minute-input-row button:hover {
+            background: rgba(212, 121, 106, 0.25);
+        }
+
+        .episode-controls {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .ep-btn {
+            padding: 10px 6px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.8em;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .ep-btn .icon {
+            font-size: 1.3em;
+        }
+
+        .ep-btn.prev {
+            background: rgba(149, 165, 166, 0.2);
+            color: #7f8c8d;
+        }
+
+        .ep-btn.prev:hover { background: rgba(149, 165, 166, 0.3); }
+
+        .ep-btn.watched {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+        }
+
+        .ep-btn.watched:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.4);
+        }
+
+        .ep-btn.next {
+            background: linear-gradient(135deg, #d4796a, #e8a87c);
+            color: white;
+        }
+
+        .ep-btn.next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 121, 106, 0.4);
+        }
+
+        .ep-btn.season {
+            background: rgba(52, 152, 219, 0.15);
+            color: #3498db;
+        }
+
+        .ep-btn.season:hover { background: rgba(52, 152, 219, 0.25); }
+
+        .ep-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .expand-controls {
+            margin-top: 12px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .expand-btn {
+            padding: 10px;
+            background: rgba(155, 89, 182, 0.12);
+            border: 2px solid rgba(155, 89, 182, 0.25);
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.8em;
+            color: #9b59b6;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .expand-btn:hover {
+            background: rgba(155, 89, 182, 0.22);
+            transform: translateY(-2px);
+        }
+
+        /* === БЛОК ВПЕЧАТЛЕНИЙ === */
+        .impressions-section {
+            margin-top: 15px;
+            border-top: 2px dashed rgba(212, 121, 106, 0.2);
+            padding-top: 15px;
+        }
+
+        .impressions-toggle {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(212, 121, 106, 0.08);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.9em;
+            color: #d4796a;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s;
+        }
+
+        .impressions-toggle:hover {
+            background: rgba(212, 121, 106, 0.15);
+        }
+
+        .impressions-toggle .arrow {
+            transition: transform 0.3s;
+            font-size: 1.2em;
+        }
+
+        .impressions-toggle.open .arrow {
+            transform: rotate(180deg);
+        }
+
+        .impressions-content {
+            display: none;
+            margin-top: 12px;
+            animation: slideDown 0.3s ease;
+        }
+
+        .impressions-content.open {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .review-box {
+            background: rgba(255, 215, 0, 0.08);
+            border: 2px solid rgba(255, 215, 0, 0.2);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .review-box-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .review-box-header .label {
+            font-size: 0.85em;
+            font-weight: 700;
+            color: #8b6f5e;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .review-textarea {
+            width: 100%;
+            min-height: 80px;
+            padding: 10px;
+            background: white;
+            border: 2px solid rgba(212, 121, 106, 0.2);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.9em;
+            color: #3d2817;
+            outline: none;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        .review-textarea:focus {
+            border-color: #d4796a;
+        }
+
+        .review-textarea::placeholder {
+            color: #b0a090;
+        }
+
+        .review-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .review-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.85em;
+            transition: all 0.2s;
+        }
+
+        .review-btn.save {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+        }
+
+        .review-btn.save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+        }
+
+        .review-btn.cancel {
+            background: rgba(149, 165, 166, 0.2);
+            color: #7f8c8d;
+        }
+
+        .review-btn.cancel:hover {
+            background: rgba(149, 165, 166, 0.3);
+        }
+
+        /* Заметки к сериям */
+        .notes-section {
+            margin-top: 12px;
+        }
+
+        .notes-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .notes-header .label {
+            font-size: 0.85em;
+            font-weight: 700;
+            color: #8b6f5e;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .add-note-btn {
+            padding: 6px 12px;
+            background: rgba(52, 152, 219, 0.15);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.8em;
+            color: #3498db;
+            transition: all 0.2s;
+        }
+
+        .add-note-btn:hover {
+            background: rgba(52, 152, 219, 0.25);
+        }
+
+        .note-form {
+            display: none;
+            background: rgba(52, 152, 219, 0.08);
+            border: 2px solid rgba(52, 152, 219, 0.2);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .note-form.open {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        .note-form-header {
+            font-size: 0.8em;
+            color: #3498db;
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .note-form textarea {
+            width: 100%;
+            min-height: 60px;
+            padding: 8px;
+            background: white;
+            border: 2px solid rgba(52, 152, 219, 0.2);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.85em;
+            color: #3d2817;
+            outline: none;
+            resize: vertical;
+        }
+
+        .note-form textarea:focus {
+            border-color: #3498db;
+        }
+
+        .note-form-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .note-form-actions button {
+            flex: 1;
+            padding: 6px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.8em;
+        }
+
+        .note-form-actions .save-note {
+            background: #3498db;
+            color: white;
+        }
+
+        .note-form-actions .cancel-note {
+            background: rgba(149, 165, 166, 0.2);
+            color: #7f8c8d;
+        }
+
+        .notes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .notes-list::-webkit-scrollbar { width: 5px; }
+        .notes-list::-webkit-scrollbar-thumb {
+            background: rgba(52, 152, 219, 0.3);
+            border-radius: 3px;
+        }
+
+        .note-item {
+            background: rgba(52, 152, 219, 0.08);
+            border-left: 3px solid #3498db;
+            border-radius: 8px;
+            padding: 10px 12px;
+            position: relative;
+        }
+
+        .note-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .note-item-episode {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75em;
+            font-weight: 700;
+            color: #3498db;
+            background: rgba(52, 152, 219, 0.15);
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .note-item-date {
+            font-size: 0.7em;
+            color: #8b6f5e;
+        }
+
+        .note-item-text {
+            font-size: 0.85em;
+            color: #3d2817;
+            line-height: 1.4;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .note-item-delete {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 20px;
+            height: 20px;
+            background: rgba(231, 76, 60, 0.1);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 0.7em;
+            color: #e74c3c;
+            opacity: 0;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .note-item:hover .note-item-delete {
+            opacity: 1;
+        }
+
+        .note-item-delete:hover {
+            background: rgba(231, 76, 60, 0.3);
+        }
+
+        .empty-notes {
+            text-align: center;
+            padding: 15px;
+            color: #8b6f5e;
+            font-size: 0.85em;
+            opacity: 0.7;
+        }
+
+        .time-remaining {
+            margin-top: 12px;
+            padding: 10px;
+            background: rgba(212, 121, 106, 0.05);
+            border-radius: 10px;
+            font-size: 0.85em;
+            color: #8b6f5e;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .time-remaining .label {
+            font-weight: 600;
+        }
+
+        .time-remaining .value {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: #d4796a;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #8b6f5e;
+        }
+
+        .empty-state .emoji {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+
+        .empty-state .text {
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .empty-state .sub {
+            font-size: 0.9em;
+            opacity: 0.7;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: white;
+            color: #3d2817;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 3000;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border: 2px solid rgba(212, 121, 106, 0.3);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #8b6f5e;
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover { color: #d4796a; }
+
+        .loading-screen {
+            position: fixed;
+            inset: 0;
+            background: #fef9f3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.6s;
+        }
+
+        .loading-screen.hide { opacity: 0; pointer-events: none; }
+
+        .loading-icon {
+            font-size: 4em;
+            animation: loadPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes loadPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8em; }
+            .episode-controls { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-icon">📺</div>
+    </div>
+
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1>📺 Трекер сериалов</h1>
+            <p>Смотри фоном, вяжи с удовольствием — мы учтём всё!</p>
+        </div>
+
+        <div class="main-layout">
+            <div class="panel">
+                <div class="panel-title">
+                    <span>➕</span>
+                    <span>Новый сериал</span>
+                </div>
+
+                <div class="add-form">
+                    <div class="form-group">
+                        <label>Название</label>
+                        <input type="text" id="showTitle" placeholder="Например: Бриджертоны" maxlength="50">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Сезонов</label>
+                            <input type="number" id="showSeasons" value="1" min="1" max="50">
+                        </div>
+                        <div class="form-group">
+                            <label>Эпизодов/сезон</label>
+                            <input type="number" id="showEpisodes" value="10" min="1" max="100">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Длит. серии (мин)</label>
+                            <input type="number" id="showDuration" value="45" min="5" max="180">
+                        </div>
+                        <div class="form-group">
+                            <label>Эмодзи</label>
+                            <input type="text" id="showEmoji" value="🎬" maxlength="2">
+                        </div>
+                    </div>
+
+                    <button class="btn-add" onclick="addShow()">📺 Добавить сериал</button>
+                </div>
+
+                <div class="panel-title">
+                    <span>📊</span>
+                    <span>Статистика</span>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="statShows">0</div>
+                        <div class="stat-label">Сериалов</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statEpisodes">0</div>
+                        <div class="stat-label">Серий</div>
+                    </div>
+                    <div class="stat-card full-width">
+                        <div class="stat-value" id="statTime">0ч</div>
+                        <div class="stat-label">Всего просмотрено</div>
+                    </div>
+                </div>
+
+                <div class="favorite-info" id="favoriteInfo">
+                    <div class="emoji">🏆</div>
+                    <div class="name" id="favoriteName">—</div>
+                    <div class="count" id="favoriteCount">Любимый сериал</div>
+                </div>
+            </div>
+
+            <div>
+                <div class="shows-list" id="showsList">
+                    <div class="empty-state">
+                        <div class="emoji">🎬</div>
+                        <div class="text">Пока нет сериалов</div>
+                        <div class="sub">Добавь первый сериал слева</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <a href="../index.html" class="back-link">← Вернуться</a>
+    </div>
+
+    <div class="toast" id="toast">Готово! 📺</div>
+
+    <script>
+        let shows = [];
+
+        function init() {
+            loadShows();
+            renderShows();
+            updateStats();
+            
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hide');
+            }, 600);
+        }
+
+        function loadShows() {
+            const stored = localStorage.getItem('showTracker');
+            if (stored) {
+                try { 
+                    shows = JSON.parse(stored);
+                    // Миграция старых данных — добавляем новые поля
+                    shows.forEach(s => {
+                        if (s.rating === undefined) s.rating = 0;
+                        if (s.review === undefined) s.review = '';
+                        if (s.episodeNotes === undefined) s.episodeNotes = [];
+                    });
+                } catch(e) { shows = []; }
+            }
+        }
+
+        function saveShows() {
+            localStorage.setItem('showTracker', JSON.stringify(shows));
+        }
+
+        function addShow() {
+            const title = document.getElementById('showTitle').value.trim();
+            const seasons = parseInt(document.getElementById('showSeasons').value) || 1;
+            const episodes = parseInt(document.getElementById('showEpisodes').value) || 10;
+            const duration = parseInt(document.getElementById('showDuration').value) || 45;
+            const emoji = document.getElementById('showEmoji').value.trim() || '🎬';
+
+            if (!title) {
+                showToast('⚠️ Введи название сериала');
+                return;
+            }
+
+            const show = {
+                id: Date.now(),
+                title,
+                emoji,
+                totalSeasons: seasons,
+                episodesPerSeason: episodes,
+                episodeDuration: duration,
+                currentSeason: 1,
+                currentEpisode: 1,
+                currentMinute: 0,
+                watchedEpisodes: 0,
+                addedDate: new Date().toISOString(),
+                lastWatched: null,
+                rating: 0,
+                review: '',
+                episodeNotes: []
+            };
+
+            shows.unshift(show);
+            saveShows();
+            renderShows();
+            updateStats();
+
+            document.getElementById('showTitle').value = '';
+            document.getElementById('showSeasons').value = '1';
+            document.getElementById('showEpisodes').value = '10';
+            document.getElementById('showDuration').value = '45';
+            document.getElementById('showEmoji').value = '🎬';
+
+            showToast(`📺 "${title}" добавлен!`);
+        }
+
+        function deleteShow(id) {
+            const show = shows.find(s => s.id === id);
+            if (!show) return;
+            if (!confirm(`Удалить "${show.title}"?`)) return;
+            
+            shows = shows.filter(s => s.id !== id);
+            saveShows();
+            renderShows();
+            updateStats();
+            showToast('🗑️ Сериал удалён');
+        }
+
+        // === РЕЙТИНГ ===
+        function setRating(id, rating) {
+            const show = shows.find(s => s.id === id);
+            if (!show) return;
+            
+            // Если кликнули на текущий рейтинг — снимаем его
+            if (show.rating === rating) {
+                show.rating = 0;
+            } else {
+                show.rating = rating;
+            }
+            
+            saveShows();
+            renderShows();
+            updateStats();
+        }
+
+        function renderStars(rating, showId) {
+            let html = '';
+            for (let i = 1; i <= 5; i++) {
+                const filled = i <= rating ? 'filled' : '';
+                html += `<span class="star ${filled}" onclick="setRating(${showId}, ${i})">⭐</span>`;
+            }
+            return html;
+        }
+
+        // === ОТЗЫВ ===
+        function toggleReviewForm(id) {
+            const form = document.getElementById(`review-form-${id}`);
+            if (form) {
+                form.classList.toggle('open');
+            }
+        }
+
+        function saveReview(id) {
+            const show = shows.find(s => s.id === id);
+            if (!show) return;
+            
+            const textarea = document.getElementById(`review-text-${id}`);
+            show.review = textarea.value.trim();
+            
+            saveShows();
+            renderShows();
+            showToast('📝 Отзыв сохранён');
+        }
+
+        function cancelReview(id) {
+            renderShows();
+        }
+
+        // === ЗАМЕТКИ К СЕРИЯМ ===
+        function toggleNoteForm(id) {
+            const form = document.getElementById(`note-form-${id}`);
+            if (form) {
+                form.classList.toggle('open');
+                if (form.classList.contains('open')) {
+                    const textarea = document.getElementById(`note-text-${id}`);
+                    if (textarea) setTimeout(() => textarea.focus(), 100);
+                }
+            }
+        }
+
+        function saveNote(id) {
+            const show = shows.find(s => s.id === id);
+            if (!show) return;
+            
+            const textarea = document.getElementById(`note-text-${id}`);
+            const text = textarea.value.trim();
+            if (!text) {
+                showToast('⚠️ Напиши заметку');
+                return;
+            }
+            
+            const note = {
+                id: Date.now(),
+                episode: `S${show.currentSeason}E${show.currentEpisode}`,
+                text,
+                date: new Date().toLocaleString('ru-RU', { 
+                    day: '2-digit', month: '2-digit', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                })
+            };
+            
+            show.episodeNotes.unshift(note);
+            saveShows();
+            renderShows();
+            showToast('💬 Заметка добавлена');
+        }
+
+        function cancelNote(id) {
+            renderShows();
+        }
+
+        function deleteNote(showId, noteId) {
+            const show = shows.find(s => s.id === showId);
+            if (!show) return;
+            if (!confirm('Удалить заметку?')) return;
+            
+            show.episodeNotes = show.episodeNotes.filter(n => n.id !== noteId);
+            saveShows();
+            renderShows();
+            showToast('🗑️ Заметка удалена');
+        }
+
+        function toggleImpressions(id) {
+            const content = document.getElementById(`impressions-${id}`);
+            const toggle = document.getElementById(`impressions-toggle-${id}`);
+            if (content && toggle) {
+                content.classList.toggle('open');
+                toggle.classList.toggle('open');
+            }
+        }
+
+        function renderShows() {
+            const container = document.getElementById('showsList');
+            
+            if (shows.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <div class="emoji">🎬</div>
+                        <div class="text">Пока нет сериалов</div>
+                        <div class="sub">Добавь первый сериал слева</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = shows.map(show => renderShowCard(show)).join('');
+        }
+
+        function renderShowCard(show) {
+            const totalEpisodes = show.totalSeasons * show.episodesPerSeason;
+            const seasonProgress = ((show.currentEpisode - 1) / show.episodesPerSeason) * 100;
+            const episodeProgress = (show.currentMinute / show.episodeDuration) * 100;
+            
+            const remainingInSeason = show.episodesPerSeason - show.currentEpisode + 1;
+            const remainingTime = remainingInSeason * show.episodeDuration - show.currentMinute;
+            const remainingInSeries = Math.max(0, totalEpisodes - show.watchedEpisodes);
+            
+            const isFinished = show.watchedEpisodes >= totalEpisodes;
+            const isSeasonFinished = show.currentEpisode > show.episodesPerSeason;
+
+            const ratingText = show.rating > 0 ? `${show.rating}/5` : 'не оценён';
+            const hasReview = show.review && show.review.length > 0;
+            const notesCount = show.episodeNotes ? show.episodeNotes.length : 0;
+
+            return `
+                <div class="show-card">
+                    <div class="show-header">
+                        <div class="show-poster">${show.emoji}</div>
+                        <div class="show-title-block">
+                            <div class="show-title">${escapeHtml(show.title)}</div>
+                            <div class="show-meta">Сезон ${show.currentSeason} из ${show.totalSeasons} • ${show.episodeDuration} мин/серия</div>
+                        </div>
+                        <button class="show-delete" onclick="deleteShow(${show.id})" title="Удалить">✕</button>
+                    </div>
+
+                    <div class="rating-row">
+                        <span class="rating-label">Оценка:</span>
+                        <div class="stars">${renderStars(show.rating, show.id)}</div>
+                        <span class="rating-value">${ratingText}</span>
+                    </div>
+
+                    <div class="season-progress">
+                        <div class="season-progress-header">
+                            <span>Прогресс сезона</span>
+                            <span class="value">${Math.min(show.currentEpisode - 1, show.episodesPerSeason)} / ${show.episodesPerSeason}</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${Math.min(100, seasonProgress)}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="current-episode">
+                        <div class="episode-header">
+                            <div class="episode-title">
+                                ${isFinished ? '🎉 Завершён!' : isSeasonFinished ? '🔄 Сезон завершён' : `Серия ${show.currentEpisode}`}
+                            </div>
+                            <div class="episode-number">S${show.currentSeason}E${Math.min(show.currentEpisode, show.episodesPerSeason)}</div>
+                        </div>
+
+                        ${!isFinished && !isSeasonFinished ? `
+                            <div class="episode-progress">
+                                <div class="episode-progress-header">
+                                    <span>Просмотрено</span>
+                                    <span class="time">${show.currentMinute} / ${show.episodeDuration} мин</span>
+                                </div>
+                                <div class="episode-progress-bar">
+                                    <div class="episode-progress-fill" style="width: ${Math.min(100, episodeProgress)}%"></div>
+                                </div>
+                            </div>
+
+                            <div class="minute-input-row">
+                                <input type="number" id="minute-${show.id}" value="${show.currentMinute}" min="0" max="${show.episodeDuration}" placeholder="Минута">
+                                <button onclick="updateMinute(${show.id})">💾</button>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <div class="episode-controls">
+                        <button class="ep-btn prev" onclick="prevEpisode(${show.id})" ${show.currentEpisode <= 1 && show.currentSeason <= 1 ? 'disabled' : ''}>
+                            <span class="icon">⏮</span>
+                            <span>Назад</span>
+                        </button>
+                        <button class="ep-btn watched" onclick="markWatched(${show.id})" ${isFinished ? 'disabled' : ''}>
+                            <span class="icon">✅</span>
+                            <span>Просмотрено</span>
+                        </button>
+                        <button class="ep-btn next" onclick="nextEpisode(${show.id})" ${isFinished ? 'disabled' : ''}>
+                            <span class="icon">⏭</span>
+                            <span>Далее</span>
+                        </button>
+                        <button class="ep-btn season" onclick="nextSeason(${show.id})">
+                            <span class="icon">📅</span>
+                            <span>Сезон+</span>
+                        </button>
+                    </div>
+
+                    <div class="expand-controls">
+                        <button class="expand-btn" onclick="addEpisodes(${show.id})">
+                            <span>➕</span>
+                            <span>Добавить 5 серий</span>
+                        </button>
+                        <button class="expand-btn" onclick="addSeasons(${show.id})">
+                            <span>🆕</span>
+                            <span>Добавить сезон</span>
+                        </button>
+                    </div>
+
+                    <!-- === БЛОК ВПЕЧАТЛЕНИЙ === -->
+                    <div class="impressions-section">
+                        <button class="impressions-toggle" id="impressions-toggle-${show.id}" onclick="toggleImpressions(${show.id})">
+                            <span>💭 Впечатления ${hasReview ? '• ✍️' : ''} ${notesCount > 0 ? `• ${notesCount} заметок` : ''}</span>
+                            <span class="arrow">▼</span>
+                        </button>
+
+                        <div class="impressions-content" id="impressions-${show.id}">
+                            <!-- Общий отзыв -->
+                            <div class="review-box">
+                                <div class="review-box-header">
+                                    <span class="label">✍️ Общий отзыв о сериале</span>
+                                    <button class="review-btn cancel" onclick="toggleReviewForm(${show.id})" style="flex: 0; padding: 4px 10px; font-size: 0.8em;">
+                                        ${hasReview ? '✏️ Изменить' : '✍️ Написать'}
+                                    </button>
+                                </div>
+
+                                <div id="review-form-${show.id}" class="${hasReview ? '' : 'open'}" style="display: ${hasReview ? 'none' : 'block'};">
+                                    <textarea class="review-textarea" id="review-text-${show.id}" placeholder="Что думаешь об этом сериале? Понравился ли он? Что запомнилось?">${escapeHtml(show.review || '')}</textarea>
+                                    <div class="review-actions">
+                                        <button class="review-btn cancel" onclick="cancelReview(${show.id})">Отмена</button>
+                                        <button class="review-btn save" onclick="saveReview(${show.id})">💾 Сохранить</button>
+                                    </div>
+                                </div>
+
+                                ${hasReview ? `<div style="font-size: 0.9em; color: #3d2817; line-height: 1.5; white-space: pre-wrap;">${escapeHtml(show.review)}</div>` : ''}
+                            </div>
+
+                            <!-- Заметки к сериям -->
+                            <div class="notes-section">
+                                <div class="notes-header">
+                                    <span class="label">💬 Заметки к сериям (${notesCount})</span>
+                                    <button class="add-note-btn" onclick="toggleNoteForm(${show.id})">➕ Добавить</button>
+                                </div>
+
+                                <div class="note-form" id="note-form-${show.id}">
+                                    <div class="note-form-header">📝 Заметка к S${show.currentSeason}E${show.currentEpisode}</div>
+                                    <textarea id="note-text-${show.id}" placeholder="Что запомнилось в этой серии? Смешной момент, неожиданный поворот, любимая цитата..."></textarea>
+                                    <div class="note-form-actions">
+                                        <button class="cancel-note" onclick="cancelNote(${show.id})">Отмена</button>
+                                        <button class="save-note" onclick="saveNote(${show.id})">💾 Сохранить</button>
+                                    </div>
+                                </div>
+
+                                <div class="notes-list">
+                                    ${(show.episodeNotes && show.episodeNotes.length > 0) 
+                                        ? show.episodeNotes.map(note => `
+                                            <div class="note-item">
+                                                <button class="note-item-delete" onclick="deleteNote(${show.id}, ${note.id})" title="Удалить">✕</button>
+                                                <div class="note-item-header">
+                                                    <span class="note-item-episode">${note.episode}</span>
+                                                    <span class="note-item-date">${note.date}</span>
+                                                </div>
+                                                <div class="note-item-text">${escapeHtml(note.text)}</div>
+                                            </div>
+                                        `).join('')
+                                        : '<div class="empty-notes">Пока нет заметок. Добавь первую! 💭</div>'
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="time-remaining">
+                        <span class="label">⏱️ До конца сезона:</span>
+                        <span class="value">${formatTime(remainingTime > 0 ? remainingTime : 0)}</span>
+                    </div>
+                    <div class="time-remaining" style="margin-top: 6px;">
+                        <span class="label">🎬 До конца сериала:</span>
+                        <span class="value">${remainingInSeries} серий</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatTime(minutes) {
+            if (minutes <= 0) return '0 мин';
+            const h = Math.floor(minutes / 60);
+            const m = minutes % 60;
+            if (h > 0) return `${h}ч ${m}мин`;
+            return `${m} мин`;
+        }
+
+        function updateMinute(id) {
+            const show = shows.find(s => s.id === id);
+            if (!show) return;
+            
+            const input = document.getElementById(`minute-${id}`);
+            const minute = parseInt(input.value) || 0;
+            show.currentMinute = Math.max(0, Math.min(show.episodeDuration, minute));
+            show.lastWatched = new Date().toISOString();
+            
+            saveShows();
+            renderShows();
+            showToast(`⏱️ Отметка: ${show.currentMinute} мин`);
+        }
+
+        function markWatched(id) {
+            const show = shows.find(s => s.id === id);
+            if (!show) return;
+            
+            show.watchedEpisodes++;
+            show.lastWatched = new Date().toISOString();
+            show.currentMinute = 0;
+            
+            show.currentEpisode++;
+            if (show.currentEpisode > show.episodesPerSeason) {
+                show.currentEpisode = 1;
+                if (show.currentSeason < show.totalSeasons) {
+                    show.currentSeason++;
+                    showToast(`🎉 Сезон завершён! Начат сезон ${show.currentSeason}`);
+                } else {
+                    showToast(`🏆 "${show.title}" полностью просмотрен!`);
+                }
+            } else {
+                showToast(`✅ Серия отмечена! Следующая: S${show.currentSeason}E${show.currentEpisode}`);
+            }
+            
+            saveShows();
+            renderShows();
+            updateStats();
+        }
+
+        function nextEpisode(id) {
+            const show = shows.find(s => s.id === id);
+            if (!show) return;
+            
+            show.currentMinute = 0;
+            show.currentEpisode++;
+            show.lastWatched = new Date().toISOString();
+            
+            if (show.currentEpisode > show.episodesPerSeason) {
+                show.currentEpisode = 1;
+                if (show.currentSeason < show.totalSeasons) {
+                    show.currentSeason++;
+                    showToast(`📅 Переход на сезон ${show.currentSeason}`);
+                } else {
+                    show.currentEpisode = show.episodesPerSeason;
+                    showToast('⚠️ Это последний сезон и серия');
+                }
+            } else {
+                showToast(`⏭️ Серия ${show.currentEpisode}`);
+            }
+            
+            saveShows();
+            renderShows();
+        }
+
+        function prevEpisode(id) {
+            const show = shows.find(s => s.id === id);
+            if (!show) return;
+            
+            show.currentMinute = 0;
+            show.currentEpisode--;
+            
+            if (show.currentEpisode < 1) {
+                if (show.currentSeason > 1) {
+                    show.currentSeason--;
+                    show.currentEpisode = show.episodesPerSeason;
+                    showToast(`⏮ Сезон ${show.currentSeason}, серия ${show.currentEpisode}`);
+                } else {
+                    show.currentEpisode = 1;
+                    showToast('⚠️ Это первая серия');
+                }
+            } else {
+                showToast(`⏮ Серия ${show.currentEpisode}`);
+            }
+            
+            saveShows();
+            renderShows();
+        }
+
+        function nextSeason(id) {
+            const show = shows.find(s => s.id === id);
+            if (!show) return;
+            
+            if (show.currentSeason < show.totalSeasons) {
+                show.currentSeason++;
+                show.currentEpisode = 1;
+                show.currentMinute = 0;
+                show.lastWatched = new Date().toISOString();
+                saveShows();
+                renderShows();
+                showToast(`📅 Сезон ${show.currentSeason} из ${show.totalSeasons}`);
+            } else {
+                if (confirm(`Это последний сезон "${show.title}".\n\nДобавить сезон ${show.totalSeasons + 1}?`)) {
+                    show.totalSeasons++;
+                    show.currentSeason++;
+                    show.currentEpisode = 1;
+                    show.currentMinute = 0;
+                    show.lastWatched = new Date().toISOString();
+                    saveShows();
+                    renderShows();
+                    showToast(`🆕 Добавлен сезон ${show.currentSeason}! Всего: ${show.totalSeasons}`);
+                }
+            }
+        }
+
+        function addEpisodes(id) {
+            const show = shows.find(s => s.id === id);
+            if (!show) return;
+            
+            const num = prompt(`Сколько серий добавить в сезон ${show.currentSeason}? (сейчас: ${show.episodesPerSeason})`, '5');
+            if (num === null) return;
+            
+            const count = parseInt(num);
+            if (isNaN(count) || count <= 0 || count > 100) {
+                showToast('⚠️ Введи число от 1 до 100');
+                return;
+            }
+            
+            show.episodesPerSeason += count;
+            saveShows();
+            renderShows();
+            updateStats();
+            showToast(`➕ В сезоне теперь ${show.episodesPerSeason} серий`);
+        }
+
+        function addSeasons(id) {
+            const show = shows.find(s => s.id === id);
+            if (!show) return;
+            
+            const num = prompt(`Сколько сезонов добавить? (сейчас: ${show.totalSeasons})`, '1');
+            if (num === null) return;
+            
+            const count = parseInt(num);
+            if (isNaN(count) || count <= 0 || count > 20) {
+                showToast('⚠️ Введи число от 1 до 20');
+                return;
+            }
+            
+            show.totalSeasons += count;
+            saveShows();
+            renderShows();
+            updateStats();
+            showToast(`🆕 Теперь сезонов: ${show.totalSeasons}`);
+        }
+
+        function updateStats() {
+            const totalShows = shows.length;
+            const totalEpisodes = shows.reduce((sum, s) => sum + s.watchedEpisodes, 0);
+            const totalMinutes = shows.reduce((sum, s) => {
+                return sum + s.watchedEpisodes * s.episodeDuration + s.currentMinute;
+            }, 0);
+            const totalHours = (totalMinutes / 60).toFixed(1);
+
+            document.getElementById('statShows').textContent = totalShows;
+            document.getElementById('statEpisodes').textContent = totalEpisodes;
+            document.getElementById('statTime').textContent = `${totalHours}ч`;
+
+            if (shows.length > 0) {
+                const favorite = shows.reduce((fav, s) => s.watchedEpisodes > fav.watchedEpisodes ? s : fav, shows[0]);
+                document.getElementById('favoriteName').textContent = `${favorite.emoji} ${favorite.title}`;
+                document.getElementById('favoriteCount').textContent = `${favorite.watchedEpisodes} серий просмотрено`;
+            } else {
+                document.getElementById('favoriteName').textContent = '—';
+                document.getElementById('favoriteCount').textContent = 'Любимый сериал';
+            }
+        }
+
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.textContent = text;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        document.getElementById('showTitle').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') addShow();
+        });
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
