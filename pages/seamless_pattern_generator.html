@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌸 Генератор бесшовных узоров</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body {
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #fef9f3 0%, #f5e6d3 50%, #e8d5c4 100%);
+            color: #3d2817;
+            padding: 20px;
+            position: relative;
+        }
+
+        .cloud {
+            position: fixed;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 100px;
+            filter: blur(25px);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 100px;
+        }
+
+        .cloud-1 {
+            width: 220px; height: 70px;
+            top: 8%; left: -60px;
+            animation: drift 45s linear infinite;
+        }
+        .cloud-1::before { width: 110px; height: 110px; top: -55px; left: 35px; }
+        .cloud-1::after { width: 130px; height: 90px; top: -35px; left: 90px; }
+
+        .cloud-2 {
+            width: 170px; height: 55px;
+            top: 45%; right: -40px;
+            animation: drift 55s linear infinite reverse;
+        }
+        .cloud-2::before { width: 90px; height: 90px; top: -45px; left: 25px; }
+        .cloud-2::after { width: 110px; height: 75px; top: -30px; left: 70px; }
+
+        @keyframes drift {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(calc(100vw + 400px)); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 2.4em;
+            font-weight: 900;
+            background: linear-gradient(135deg, #d4796a 0%, #c9a87c 50%, #a87c6a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #8b6f5e;
+            font-size: 1em;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (max-width: 1000px) {
+            .main-layout { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background: white;
+            border-radius: 24px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(212, 121, 106, 0.12);
+            border: 2px solid rgba(212, 121, 106, 0.1);
+        }
+
+        .panel-scroll {
+            max-height: 90vh;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .panel-scroll::-webkit-scrollbar { width: 6px; }
+        .panel-scroll::-webkit-scrollbar-thumb {
+            background: rgba(212, 121, 106, 0.3);
+            border-radius: 3px;
+        }
+
+        .panel-title {
+            font-size: 1.1em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #d4796a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .style-presets {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .preset-btn {
+            padding: 10px 8px;
+            background: rgba(212, 121, 106, 0.08);
+            border: 2px solid rgba(212, 121, 106, 0.2);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .preset-btn:hover {
+            background: rgba(212, 121, 106, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .preset-btn.active {
+            background: linear-gradient(135deg, #d4796a, #e8a87c);
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 5px 15px rgba(212, 121, 106, 0.4);
+        }
+
+        .preset-btn .icon { font-size: 1.4em; }
+        .preset-btn .name { font-size: 0.75em; font-weight: 700; }
+
+        .shape-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-bottom: 20px;
+        }
+
+        .shape-btn {
+            aspect-ratio: 1;
+            background: rgba(212, 121, 106, 0.08);
+            border: 2px solid rgba(212, 121, 106, 0.2);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4em;
+        }
+
+        .shape-btn:hover {
+            background: rgba(212, 121, 106, 0.15);
+            transform: scale(1.05);
+        }
+
+        .shape-btn.active {
+            background: linear-gradient(135deg, #d4796a, #e8a87c);
+            border-color: transparent;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(212, 121, 106, 0.4);
+        }
+
+        .setting-group {
+            margin-bottom: 14px;
+        }
+
+        .setting-group label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85em;
+            font-weight: 600;
+            color: #8b6f5e;
+            margin-bottom: 6px;
+        }
+
+        .setting-group label .value {
+            font-family: 'JetBrains Mono', monospace;
+            color: #d4796a;
+            font-weight: 700;
+        }
+
+        .setting-group input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: rgba(212, 121, 106, 0.15);
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .setting-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #d4796a, #e8a87c);
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(212, 121, 106, 0.4);
+        }
+
+        .color-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .color-row input[type="color"] {
+            width: 45px;
+            height: 40px;
+            border: 2px solid rgba(212, 121, 106, 0.3);
+            border-radius: 10px;
+            cursor: pointer;
+            background: none;
+            padding: 3px;
+        }
+
+        .color-row input[type="text"] {
+            flex: 1;
+            padding: 8px 10px;
+            background: rgba(212, 121, 106, 0.08);
+            border: 2px solid rgba(212, 121, 106, 0.2);
+            border-radius: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            font-weight: 600;
+            color: #3d2817;
+            outline: none;
+        }
+
+        .color-row input[type="text"]:focus {
+            border-color: #d4796a;
+        }
+
+        .bg-color-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(212, 121, 106, 0.05);
+            border-radius: 10px;
+        }
+
+        .bg-color-row label {
+            font-size: 0.85em;
+            font-weight: 600;
+            color: #8b6f5e;
+            flex: 1;
+        }
+
+        .bg-color-row input[type="color"] {
+            width: 40px;
+            height: 35px;
+            border: 2px solid rgba(212, 121, 106, 0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            background: none;
+            padding: 2px;
+        }
+
+        .fill-modes {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 15px;
+        }
+
+        .fill-btn {
+            padding: 8px;
+            background: rgba(212, 121, 106, 0.08);
+            border: 2px solid rgba(212, 121, 106, 0.2);
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.75em;
+            font-weight: 700;
+            color: #8b6f5e;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .fill-btn:hover { background: rgba(212, 121, 106, 0.15); }
+
+        .fill-btn.active {
+            background: #d4796a;
+            border-color: #d4796a;
+            color: white;
+        }
+
+        .layout-modes {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            margin-bottom: 15px;
+        }
+
+        .layout-btn {
+            padding: 8px;
+            background: rgba(212, 121, 106, 0.08);
+            border: 2px solid rgba(212, 121, 106, 0.2);
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.75em;
+            font-weight: 700;
+            color: #8b6f5e;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .layout-btn:hover { background: rgba(212, 121, 106, 0.15); }
+
+        .layout-btn.active {
+            background: #c9a87c;
+            border-color: #c9a87c;
+            color: white;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .action-btn {
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #d4796a, #e8a87c);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(212, 121, 106, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(212, 121, 106, 0.1);
+            color: #d4796a;
+            border: 2px solid rgba(212, 121, 106, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(212, 121, 106, 0.2);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(39, 174, 96, 0.4);
+        }
+
+        .canvas-panel {
+            text-align: center;
+            padding: 25px;
+        }
+
+        .canvas-info {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 12px;
+            background: rgba(212, 121, 106, 0.05);
+            border-radius: 12px;
+            font-size: 0.85em;
+            color: #8b6f5e;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .canvas-info span {
+            font-weight: 700;
+            color: #d4796a;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            background: rgba(0, 0, 0, 0.03);
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 2px dashed rgba(212, 121, 106, 0.3);
+        }
+
+        #patternCanvas {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            display: block;
+            margin: 0 auto;
+        }
+
+        .seamless-badge {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+        }
+
+        .tile-size-info {
+            font-size: 0.8em;
+            color: #8b6f5e;
+            margin-top: 10px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: white;
+            color: #3d2817;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 3000;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border: 2px solid rgba(212, 121, 106, 0.3);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #8b6f5e;
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover { color: #d4796a; }
+
+        .loading-screen {
+            position: fixed;
+            inset: 0;
+            background: #fef9f3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.6s;
+        }
+
+        .loading-screen.hide { opacity: 0; pointer-events: none; }
+
+        .loading-icon {
+            font-size: 4em;
+            animation: loadPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes loadPulse {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.15) rotate(10deg); }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8em; }
+            .shape-grid { grid-template-columns: repeat(5, 1fr); }
+            .style-presets { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-icon">🌸</div>
+    </div>
+
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🌸 Генератор бесшовных узоров</h1>
+            <p>Создай идеальный повторяющийся узор для ткани, вышивки или обоев</p>
+        </div>
+
+        <div class="main-layout">
+            <div class="panel">
+                <div class="panel-scroll">
+                    <div class="panel-title">
+                        <span>✨</span>
+                        <span>Стиль</span>
+                    </div>
+
+                    <div class="style-presets">
+                        <button class="preset-btn active" data-style="boho" onclick="applyPreset('boho')">
+                            <span class="icon">🪶</span>
+                            <span class="name">Бохо</span>
+                        </button>
+                        <button class="preset-btn" data-style="minimal" onclick="applyPreset('minimal')">
+                            <span class="icon">⚪</span>
+                            <span class="name">Минимализм</span>
+                        </button>
+                        <button class="preset-btn" data-style="geo" onclick="applyPreset('geo')">
+                            <span class="icon">🔷</span>
+                            <span class="name">Геометрия</span>
+                        </button>
+                        <button class="preset-btn" data-style="floral" onclick="applyPreset('floral')">
+                            <span class="icon">🌿</span>
+                            <span class="name">Флористика</span>
+                        </button>
+                        <button class="preset-btn" data-style="nordic" onclick="applyPreset('nordic')">
+                            <span class="icon">❄️</span>
+                            <span class="name">Скандинавский</span>
+                        </button>
+                        <button class="preset-btn" data-style="japanese" onclick="applyPreset('japanese')">
+                            <span class="icon">🌸</span>
+                            <span class="name">Японский</span>
+                        </button>
+                        <button class="preset-btn" data-style="kids" onclick="applyPreset('kids')">
+                            <span class="icon">🎈</span>
+                            <span class="name">Детский</span>
+                        </button>
+                        <button class="preset-btn" data-style="artdeco" onclick="applyPreset('artdeco')">
+                            <span class="icon">✨</span>
+                            <span class="name">Арт-деко</span>
+                        </button>
+                        <button class="preset-btn" data-style="watercolor" onclick="applyPreset('watercolor')">
+                            <span class="icon">🎨</span>
+                            <span class="name">Акварель</span>
+                        </button>
+                        <button class="preset-btn" data-style="polkadot" onclick="applyPreset('polkadot')">
+                            <span class="icon">⚫</span>
+                            <span class="name">Полька-дот</span>
+                        </button>
+                    </div>
+
+                    <div class="panel-title">
+                        <span>🎨</span>
+                        <span>Фигура</span>
+                    </div>
+
+                    <div class="shape-grid" id="shapeGrid">
+                        <button class="shape-btn active" data-shape="circle" onclick="setShape('circle')" title="Круг">⭕</button>
+                        <button class="shape-btn" data-shape="leaf" onclick="setShape('leaf')" title="Листик">🍃</button>
+                        <button class="shape-btn" data-shape="star" onclick="setShape('star')" title="Звезда">⭐</button>
+                        <button class="shape-btn" data-shape="drop" onclick="setShape('drop')" title="Капля">💧</button>
+                        <button class="shape-btn" data-shape="heart" onclick="setShape('heart')" title="Сердце">💗</button>
+                        <button class="shape-btn" data-shape="diamond" onclick="setShape('diamond')" title="Ромб">💠</button>
+                        <button class="shape-btn" data-shape="flower" onclick="setShape('flower')" title="Цветок">🌸</button>
+                        <button class="shape-btn" data-shape="cross" onclick="setShape('cross')" title="Крест">✚</button>
+                        <button class="shape-btn" data-shape="triangle" onclick="setShape('triangle')" title="Треугольник">🔺</button>
+                        <button class="shape-btn" data-shape="hexagon" onclick="setShape('hexagon')" title="Шестиугольник">⬡</button>
+                        <button class="shape-btn" data-shape="moon" onclick="setShape('moon')" title="Полумесяц">🌙</button>
+                        <button class="shape-btn" data-shape="lightning" onclick="setShape('lightning')" title="Молния">⚡</button>
+                        <button class="shape-btn" data-shape="spiral" onclick="setShape('spiral')" title="Спираль">🌀</button>
+                        <button class="shape-btn" data-shape="wave" onclick="setShape('wave')" title="Волна">〰️</button>
+                        <button class="shape-btn" data-shape="zigzag" onclick="setShape('zigzag')" title="Зигзаг">⚡</button>
+                        <button class="shape-btn" data-shape="x" onclick="setShape('x')" title="Крестик">✖</button>
+                        <button class="shape-btn" data-shape="ring" onclick="setShape('ring')" title="Кольцо">⭕</button>
+                        <button class="shape-btn" data-shape="clover" onclick="setShape('clover')" title="Клевер">🍀</button>
+                        <button class="shape-btn" data-shape="sun" onclick="setShape('sun')" title="Солнце">☀️</button>
+                        <button class="shape-btn" data-shape="snowflake" onclick="setShape('snowflake')" title="Снежинка">❄️</button>
+                    </div>
+
+                    <div class="panel-title">
+                        <span>🎨</span>
+                        <span>Цвета</span>
+                    </div>
+
+                    <div class="color-row">
+                        <input type="color" id="shapeColor" value="#d4796a">
+                        <input type="text" id="shapeColorHex" value="#d4796a" maxlength="7" placeholder="#hex">
+                    </div>
+
+                    <div class="color-row">
+                        <input type="color" id="shapeColor2" value="#c9a87c">
+                        <input type="text" id="shapeColor2Hex" value="#c9a87c" maxlength="7" placeholder="2-й цвет">
+                    </div>
+
+                    <div class="bg-color-row">
+                        <label>🖼️ Цвет фона:</label>
+                        <input type="color" id="bgColor" value="#fef9f3">
+                    </div>
+
+                    <div class="panel-title">
+                        <span>🎭</span>
+                        <span>Режим заполнения</span>
+                    </div>
+
+                    <div class="fill-modes">
+                        <button class="fill-btn active" data-fill="filled" onclick="setFill('filled')">Залито</button>
+                        <button class="fill-btn" data-fill="outline" onclick="setFill('outline')">Контур</button>
+                        <button class="fill-btn" data-fill="both" onclick="setFill('both')">Оба</button>
+                    </div>
+
+                    <div class="panel-title">
+                        <span>📐</span>
+                        <span>Расположение</span>
+                    </div>
+
+                    <div class="layout-modes">
+                        <button class="layout-btn active" data-layout="random" onclick="setLayout('random')">🎲 Случайно</button>
+                        <button class="layout-btn" data-layout="grid" onclick="setLayout('grid')">▦ Сетка</button>
+                    </div>
+
+                    <div class="panel-title">
+                        <span>⚙️</span>
+                        <span>Параметры</span>
+                    </div>
+
+                    <div class="setting-group">
+                        <label>Размер фигуры <span class="value" id="sizeValue">30</span></label>
+                        <input type="range" id="sizeSlider" min="10" max="80" value="30">
+                    </div>
+
+                    <div class="setting-group">
+                        <label>Плотность <span class="value" id="densityValue">15</span></label>
+                        <input type="range" id="densitySlider" min="3" max="50" value="15">
+                    </div>
+
+                    <div class="setting-group">
+                        <label>Поворот <span class="value" id="rotationValue">0°</span></label>
+                        <input type="range" id="rotationSlider" min="0" max="360" value="0">
+                    </div>
+
+                    <div class="setting-group">
+                        <label>Размер тайла <span class="value" id="tileValue">400px</span></label>
+                        <input type="range" id="tileSlider" min="200" max="800" step="50" value="400">
+                    </div>
+
+                    <div class="setting-group">
+                        <label>Разброс поворота <span class="value" id="scatterValue">30°</span></label>
+                        <input type="range" id="scatterSlider" min="0" max="180" value="30">
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="action-btn btn-primary" onclick="regeneratePattern()">
+                            🎲 Новый узор
+                        </button>
+                        <button class="action-btn btn-success" onclick="exportPNG()">
+                            💾 Скачать PNG (2048×2048)
+                        </button>
+                        <button class="action-btn btn-secondary" onclick="exportTile()">
+                            📐 Скачать тайл
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel canvas-panel">
+                <div class="panel-title" style="justify-content: center;">
+                    <span>🖼️</span>
+                    <span>Предпросмотр узора</span>
+                </div>
+
+                <div class="canvas-info">
+                    <div>Тайл: <span id="infoTile">400×400</span></div>
+                    <div>Элементов: <span id="infoElements">0</span></div>
+                    <div>Стиль: <span id="infoStyle">Бохо</span></div>
+                </div>
+
+                <div class="canvas-wrapper">
+                    <canvas id="patternCanvas" width="800" height="800"></canvas>
+                    <div class="seamless-badge">✓ Seamless</div>
+                </div>
+
+                <div class="tile-size-info">
+                    Узор бесшовно повторяется по горизонтали и вертикали
+                </div>
+            </div>
+        </div>
+
+        <a href="../index.html" class="back-link">← Вернуться</a>
+    </div>
+
+    <div class="toast" id="toast">Готово! 🌸</div>
+
+    <script>
+        // === СОСТОЯНИЕ ===
+        let currentShape = 'circle';
+        let currentStyle = 'boho';
+        let shapeColor = '#d4796a';
+        let shapeColor2 = '#c9a87c';
+        let bgColor = '#fef9f3';
+        let shapeSize = 30;
+        let density = 15;
+        let rotation = 0;
+        let scatter = 30;
+        let tileSize = 400;
+        let fillMode = 'filled';
+        let layoutMode = 'random';
+        let elements = [];
+        let seed = Math.random() * 10000;
+
+        const canvas = document.getElementById('patternCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // === ПРЕСЕТЫ СТИЛЕЙ ===
+        const presets = {
+            boho: {
+                name: 'Бохо',
+                shapes: ['leaf', 'drop', 'circle', 'flower', 'moon', 'clover'],
+                colors: ['#d4796a', '#c9a87c', '#8b6f5e', '#e8a87c', '#a87c6a'],
+                bgColors: ['#fef9f3', '#f5e6d3', '#ede0d4'],
+                size: 35, density: 18, rotation: 0, scatter: 40,
+                fill: 'filled', layout: 'random'
+            },
+            minimal: {
+                name: 'Минимализм',
+                shapes: ['circle', 'diamond', 'cross', 'ring', 'x'],
+                colors: ['#2c3e50', '#34495e', '#7f8c8d'],
+                bgColors: ['#ffffff', '#f8f9fa', '#ecf0f1'],
+                size: 18, density: 8, rotation: 0, scatter: 0,
+                fill: 'outline', layout: 'grid'
+            },
+            geo: {
+                name: 'Геометрия',
+                shapes: ['diamond', 'star', 'cross', 'circle', 'triangle', 'hexagon'],
+                colors: ['#3498db', '#2ecc71', '#e74c3c', '#f39c12', '#9b59b6'],
+                bgColors: ['#ffffff', '#f5f5f5', '#fafafa'],
+                size: 28, density: 22, rotation: 45, scatter: 0,
+                fill: 'filled', layout: 'grid'
+            },
+            floral: {
+                name: 'Флористика',
+                shapes: ['flower', 'leaf', 'drop', 'heart', 'clover'],
+                colors: ['#ff9aa2', '#ffb7b2', '#ffdac1', '#e2f0cb', '#b5ead7'],
+                bgColors: ['#fff5f5', '#fef9f3', '#f0f8ff'],
+                size: 35, density: 15, rotation: 0, scatter: 30,
+                fill: 'both', layout: 'random'
+            },
+            nordic: {
+                name: 'Скандинавский',
+                shapes: ['snowflake', 'triangle', 'diamond', 'x', 'star'],
+                colors: ['#2c3e50', '#34495e', '#5d6d7e', '#85929e'],
+                bgColors: ['#ecf0f1', '#f4f6f7', '#ffffff'],
+                size: 25, density: 14, rotation: 0, scatter: 15,
+                fill: 'outline', layout: 'grid'
+            },
+            japanese: {
+                name: 'Японский',
+                shapes: ['flower', 'drop', 'moon', 'wave', 'circle'],
+                colors: ['#d63447', '#2c3e50', '#ecf0f1', '#f39c12'],
+                bgColors: ['#fff8f0', '#fef9f3', '#f5f0e8'],
+                size: 30, density: 12, rotation: 0, scatter: 20,
+                fill: 'both', layout: 'random'
+            },
+            kids: {
+                name: 'Детский',
+                shapes: ['star', 'heart', 'circle', 'flower', 'sun', 'drop'],
+                colors: ['#ff6b9d', '#ffd93d', '#6bcb77', '#4d96ff', '#ff9a76'],
+                bgColors: ['#fff9e6', '#f0f8ff', '#fff0f5'],
+                size: 30, density: 20, rotation: 0, scatter: 45,
+                fill: 'filled', layout: 'random'
+            },
+            artdeco: {
+                name: 'Арт-деко',
+                shapes: ['diamond', 'sun', 'star', 'zigzag', 'ring'],
+                colors: ['#d4af37', '#1a1a2e', '#c9a87c', '#8b7355'],
+                bgColors: ['#1a1a2e', '#0f0f1e', '#2c2c3e'],
+                size: 32, density: 16, rotation: 0, scatter: 10,
+                fill: 'both', layout: 'grid'
+            },
+            watercolor: {
+                name: 'Акварель',
+                shapes: ['drop', 'circle', 'flower', 'leaf', 'heart'],
+                colors: ['#a8d8ea', '#aa96da', '#fcbad3', '#ffffd2', '#a8e6cf'],
+                bgColors: ['#fefefe', '#f8f9fa', '#ffffff'],
+                size: 40, density: 10, rotation: 0, scatter: 50,
+                fill: 'filled', layout: 'random'
+            },
+            polkadot: {
+                name: 'Полька-дот',
+                shapes: ['circle', 'ring'],
+                colors: ['#e74c3c', '#3498db', '#f39c12', '#2ecc71'],
+                bgColors: ['#ffffff', '#fef9f3', '#f0f0f0'],
+                size: 20, density: 30, rotation: 0, scatter: 0,
+                fill: 'filled', layout: 'grid'
+            }
+        };
+
+        // === НАСТРОЙКИ ===
+        function setShape(shape) {
+            currentShape = shape;
+            document.querySelectorAll('.shape-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-shape="${shape}"]`).classList.add('active');
+            regeneratePattern();
+        }
+
+        function setFill(mode) {
+            fillMode = mode;
+            document.querySelectorAll('.fill-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-fill="${mode}"]`).classList.add('active');
+            regeneratePattern();
+        }
+
+        function setLayout(mode) {
+            layoutMode = mode;
+            document.querySelectorAll('.layout-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-layout="${mode}"]`).classList.add('active');
+            regeneratePattern();
+        }
+
+        function applyPreset(style) {
+            currentStyle = style;
+            const p = presets[style];
+            
+            document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-style="${style}"]`).classList.add('active');
+
+            const shape = p.shapes[Math.floor(Math.random() * p.shapes.length)];
+            setShape(shape);
+
+            const color = p.colors[Math.floor(Math.random() * p.colors.length)];
+            const color2 = p.colors[Math.floor(Math.random() * p.colors.length)];
+            shapeColor = color;
+            shapeColor2 = color2;
+            document.getElementById('shapeColor').value = color;
+            document.getElementById('shapeColorHex').value = color;
+            document.getElementById('shapeColor2').value = color2;
+            document.getElementById('shapeColor2Hex').value = color2;
+
+            bgColor = p.bgColors[Math.floor(Math.random() * p.bgColors.length)];
+            document.getElementById('bgColor').value = bgColor;
+
+            shapeSize = p.size;
+            density = p.density;
+            rotation = p.rotation;
+            scatter = p.scatter;
+            fillMode = p.fill;
+            layoutMode = p.layout;
+
+            document.getElementById('sizeSlider').value = shapeSize;
+            document.getElementById('sizeValue').textContent = shapeSize;
+            document.getElementById('densitySlider').value = density;
+            document.getElementById('densityValue').textContent = density;
+            document.getElementById('rotationSlider').value = rotation;
+            document.getElementById('rotationValue').textContent = rotation + '°';
+            document.getElementById('scatterSlider').value = scatter;
+            document.getElementById('scatterValue').textContent = scatter + '°';
+
+            document.querySelectorAll('.fill-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-fill="${fillMode}"]`).classList.add('active');
+            document.querySelectorAll('.layout-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-layout="${layoutMode}"]`).classList.add('active');
+
+            document.getElementById('infoStyle').textContent = p.name;
+
+            regeneratePattern();
+        }
+
+        document.getElementById('shapeColor').addEventListener('input', (e) => {
+            shapeColor = e.target.value;
+            document.getElementById('shapeColorHex').value = shapeColor;
+            regeneratePattern();
+        });
+
+        document.getElementById('shapeColorHex').addEventListener('change', (e) => {
+            let val = e.target.value.trim();
+            if (!val.startsWith('#')) val = '#' + val;
+            if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+                shapeColor = val;
+                document.getElementById('shapeColor').value = val;
+                regeneratePattern();
+            }
+        });
+
+        document.getElementById('shapeColor2').addEventListener('input', (e) => {
+            shapeColor2 = e.target.value;
+            document.getElementById('shapeColor2Hex').value = shapeColor2;
+            regeneratePattern();
+        });
+
+        document.getElementById('shapeColor2Hex').addEventListener('change', (e) => {
+            let val = e.target.value.trim();
+            if (!val.startsWith('#')) val = '#' + val;
+            if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+                shapeColor2 = val;
+                document.getElementById('shapeColor2').value = val;
+                regeneratePattern();
+            }
+        });
+
+        document.getElementById('bgColor').addEventListener('input', (e) => {
+            bgColor = e.target.value;
+            regeneratePattern();
+        });
+
+        document.getElementById('sizeSlider').addEventListener('input', (e) => {
+            shapeSize = parseInt(e.target.value);
+            document.getElementById('sizeValue').textContent = shapeSize;
+            regeneratePattern();
+        });
+
+        document.getElementById('densitySlider').addEventListener('input', (e) => {
+            density = parseInt(e.target.value);
+            document.getElementById('densityValue').textContent = density;
+            regeneratePattern();
+        });
+
+        document.getElementById('rotationSlider').addEventListener('input', (e) => {
+            rotation = parseInt(e.target.value);
+            document.getElementById('rotationValue').textContent = rotation + '°';
+            regeneratePattern();
+        });
+
+        document.getElementById('scatterSlider').addEventListener('input', (e) => {
+            scatter = parseInt(e.target.value);
+            document.getElementById('scatterValue').textContent = scatter + '°';
+            regeneratePattern();
+        });
+
+        document.getElementById('tileSlider').addEventListener('input', (e) => {
+            tileSize = parseInt(e.target.value);
+            document.getElementById('tileValue').textContent = tileSize + 'px';
+            document.getElementById('infoTile').textContent = `${tileSize}×${tileSize}`;
+            regeneratePattern();
+        });
+
+        // === ГЕНЕРАЦИЯ ЭЛЕМЕНТОВ ===
+        function seededRandom(s) {
+            let x = Math.sin(s) * 10000;
+            return x - Math.floor(x);
+        }
+
+        function generateElements() {
+            elements = [];
+            seed = Math.random() * 10000;
+            const count = density;
+
+            if (layoutMode === 'grid') {
+                const cols = Math.ceil(Math.sqrt(count));
+                const rows = Math.ceil(count / cols);
+                const cellW = tileSize / cols;
+                const cellH = tileSize / rows;
+                let idx = 0;
+                for (let r = 0; r < rows && idx < count; r++) {
+                    for (let c = 0; c < cols && idx < count; c++) {
+                        const s = seed + idx * 137.5;
+                        elements.push({
+                            x: c * cellW + cellW / 2 + (seededRandom(s + 10) - 0.5) * cellW * 0.3,
+                            y: r * cellH + cellH / 2 + (seededRandom(s + 11) - 0.5) * cellH * 0.3,
+                            size: shapeSize * (0.7 + seededRandom(s + 12) * 0.6),
+                            rotation: rotation + (seededRandom(s + 13) - 0.5) * scatter * 2,
+                            color: seededRandom(s + 14) > 0.5 ? shapeColor : shapeColor2,
+                            alpha: 0.7 + seededRandom(s + 15) * 0.3,
+                            shape: currentShape
+                        });
+                        idx++;
+                    }
+                }
+            } else {
+                for (let i = 0; i < count; i++) {
+                    const s = seed + i * 137.5;
+                    elements.push({
+                        x: seededRandom(s) * tileSize,
+                        y: seededRandom(s + 1) * tileSize,
+                        size: shapeSize * (0.6 + seededRandom(s + 2) * 0.8),
+                        rotation: rotation + (seededRandom(s + 3) - 0.5) * scatter * 2,
+                        color: seededRandom(s + 4) > 0.5 ? shapeColor : shapeColor2,
+                        alpha: 0.6 + seededRandom(s + 5) * 0.4,
+                        shape: currentShape
+                    });
+                }
+            }
+
+            document.getElementById('infoElements').textContent = count;
+        }
+
+        // === ОТРИСОВКА ФИГУР ===
+        function drawShape(ctx, shape, x, y, size, rot, color, alpha) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rot * Math.PI / 180);
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = color;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = Math.max(1.5, size * 0.08);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            const doFill = fillMode === 'filled' || fillMode === 'both';
+            const doStroke = fillMode === 'outline' || fillMode === 'both';
+
+            switch(shape) {
+                case 'circle':
+                    ctx.beginPath();
+                    ctx.arc(0, 0, size / 2, 0, Math.PI * 2);
+                    if (doFill) ctx.fill();
+                    if (doStroke) ctx.stroke();
+                    break;
+
+                case 'ring':
+                    ctx.beginPath();
+                    ctx.arc(0, 0, size / 2, 0, Math.PI * 2);
+                    ctx.lineWidth = size * 0.15;
+                    ctx.stroke();
+                    break;
+
+                case 'leaf':
+                    ctx.beginPath();
+                    ctx.moveTo(0, -size / 2);
+                    ctx.bezierCurveTo(size / 2, -size / 3, size / 2, size / 3, 0, size / 2);
+                    ctx.bezierCurveTo(-size / 2, size / 3, -size / 2, -size / 3, 0, -size / 2);
+                    if (doFill) ctx.fill();
+                    if (doStroke) ctx.stroke();
+                    if (doFill) {
+                        ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(0, -size / 2);
+                        ctx.lineTo(0, size / 2);
+                        ctx.stroke();
+                    }
+                    break;
+
+                case 'star':
+                    drawStar(ctx, 0, 0, 5, size / 2, size / 4);
+                    if (doFill) ctx.fill();
+                    if (doStroke) ctx.stroke();
+                    break;
+
+                case 'drop':
+                    ctx.beginPath();
+                    ctx.moveTo(0, -size / 2);
+                    ctx.bezierCurveTo(size / 2, -size / 4, size / 2, size / 3, 0, size / 2);
+                    ctx.bezierCurveTo(-size / 2, size / 3, -size / 2, -size / 4, 0, -size / 2);
+                    if (doFill) ctx.fill();
+                    if (doStroke) ctx.stroke();
+                    break;
+
+                case 'heart':
+                    ctx.beginPath();
+                    const s = size / 2;
+                    ctx.moveTo(0, s * 0.3);
+                    ctx.bezierCurveTo(-s, -s * 0.3, -s, -s, 0, -s * 0.5);
+                    ctx.bezierCurveTo(s, -s, s, -s * 0.3, 0, s * 0.3);
+                    if (doFill) ctx.fill();
+                    if (doStroke) ctx.stroke();
+                    break;
+
+                case 'diamond':
+                    ctx.beginPath();
+                    ctx.moveTo(0, -size / 2);
+                    ctx.lineTo(size / 2, 0);
+                    ctx.lineTo(0, size / 2);
+                    ctx.lineTo(-size / 2, 0);
+                    ctx.closePath();
+                    if (doFill) ctx.fill();
+                    if (doStroke) ctx.stroke();
+                    break;
+
+                case 'flower':
+                    const petals = 6;
+                    const petalSize = size / 3;
+                    for (let i = 0; i < petals; i++) {
+                        const angle = (i / petals) * Math.PI * 2;
+                        const px = Math.cos(angle) * size / 3;
+                        const py = Math.sin(angle) * size / 3;
+                        ctx.beginPath();
+                        ctx.arc(px, py, petalSize, 0, Math.PI * 2);
+                        if (doFill) ctx.fill();
+                        if (doStroke) ctx.stroke();
+                    }
+                    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, size / 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+
+                case 'cross':
+                    const w = size / 3;
+                    if (doFill) {
+                        ctx.fillRect(-w / 2, -size / 2, w, size);
+                        ctx.fillRect(-size / 2, -w / 2, size, w);
+                    }
+                    if (doStroke) {
+                        ctx.beginPath();
+                        ctx.moveTo(0, -size / 2); ctx.lineTo(0, size / 2);
+                        ctx.moveTo(-size / 2, 0); ctx.lineTo(size / 2, 0);
+                        ctx.stroke();
+                    }
+                    break;
+
+                case 'triangle':
+                    ctx.beginPath();
+                    ctx.moveTo(0, -size / 2);
+                    ctx.lineTo(size / 2, size / 2);
+                    ctx.lineTo(-size / 2, size / 2);
+                    ctx.closePath();
+                    if (doFill) ctx.fill();
+                    if (doStroke) ctx.stroke();
+                    break;
+
+                case 'hexagon':
+                    ctx.beginPath();
+                    for (let i = 0; i < 6; i++) {
+                        const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
+                        const hx = Math.cos(a) * size / 2;
+                        const hy = Math.sin(a) * size / 2;
+                        if (i === 0) ctx.moveTo(hx, hy);
+                        else ctx.lineTo(hx, hy);
+                    }
+                    ctx.closePath();
+                    if (doFill) ctx.fill();
+                    if (doStroke) ctx.stroke();
+                    break;
+
+                case 'moon':
+                    ctx.beginPath();
+                    ctx.arc(0, 0, size / 2, 0, Math.PI * 2);
+                    if (doFill) ctx.fill();
+                    if (doStroke) ctx.stroke();
+                    ctx.globalCompositeOperation = 'destination-out';
+                    ctx.beginPath();
+                    ctx.arc(size / 4, -size / 6, size / 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.globalCompositeOperation = 'source-over';
+                    break;
+
+                case 'lightning':
+                    ctx.beginPath();
+                    ctx.moveTo(-size / 4, -size / 2);
+                    ctx.lineTo(size / 6, -size / 6);
+                    ctx.lineTo(-size / 8, -size / 6);
+                    ctx.lineTo(size / 4, size / 2);
+                    ctx.lineTo(-size / 6, size / 6);
+                    ctx.lineTo(size / 8, size / 6);
+                    ctx.closePath();
+                    if (doFill) ctx.fill();
+                    if (doStroke) ctx.stroke();
+                    break;
+
+                case 'spiral':
+                    ctx.beginPath();
+                    for (let i = 0; i < 50; i++) {
+                        const t = i / 50;
+                        const angle = t * Math.PI * 4;
+                        const r = t * size / 2;
+                        const sx = Math.cos(angle) * r;
+                        const sy = Math.sin(angle) * r;
+                        if (i === 0) ctx.moveTo(sx, sy);
+                        else ctx.lineTo(sx, sy);
+                    }
+                    ctx.lineWidth = size * 0.08;
+                    ctx.stroke();
+                    break;
+
+                case 'wave':
+                    ctx.beginPath();
+                    for (let i = 0; i <= 20; i++) {
+                        const t = i / 20;
+                        const wx = (t - 0.5) * size;
+                        const wy = Math.sin(t * Math.PI * 2) * size / 4;
+                        if (i === 0) ctx.moveTo(wx, wy);
+                        else ctx.lineTo(wx, wy);
+                    }
+                    ctx.lineWidth = size * 0.1;
+                    ctx.stroke();
+                    break;
+
+                case 'zigzag':
+                    ctx.beginPath();
+                    const steps = 5;
+                    for (let i = 0; i <= steps; i++) {
+                        const t = i / steps;
+                        const zx = (t - 0.5) * size;
+                        const zy = (i % 2 === 0 ? -1 : 1) * size / 4;
+                        if (i === 0) ctx.moveTo(zx, zy);
+                        else ctx.lineTo(zx, zy);
+                    }
+                    ctx.lineWidth = size * 0.1;
+                    ctx.stroke();
+                    break;
+
+                case 'x':
+                    ctx.beginPath();
+                    ctx.moveTo(-size / 2, -size / 2);
+                    ctx.lineTo(size / 2, size / 2);
+                    ctx.moveTo(size / 2, -size / 2);
+                    ctx.lineTo(-size / 2, size / 2);
+                    ctx.lineWidth = size * 0.15;
+                    ctx.stroke();
+                    break;
+
+                case 'clover':
+                    for (let i = 0; i < 4; i++) {
+                        const angle = (i / 4) * Math.PI * 2;
+                        const px = Math.cos(angle) * size / 4;
+                        const py = Math.sin(angle) * size / 4;
+                        ctx.beginPath();
+                        ctx.arc(px, py, size / 4, 0, Math.PI * 2);
+                        if (doFill) ctx.fill();
+                        if (doStroke) ctx.stroke();
+                    }
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.quadraticCurveTo(size / 4, size / 3, 0, size / 2);
+                    ctx.lineWidth = size * 0.08;
+                    ctx.stroke();
+                    break;
+
+                case 'sun':
+                    ctx.beginPath();
+                    ctx.arc(0, 0, size / 3, 0, Math.PI * 2);
+                    if (doFill) ctx.fill();
+                    if (doStroke) ctx.stroke();
+                    const rays = 8;
+                    for (let i = 0; i < rays; i++) {
+                        const angle = (i / rays) * Math.PI * 2;
+                        const rx1 = Math.cos(angle) * size / 2.5;
+                        const ry1 = Math.sin(angle) * size / 2.5;
+                        const rx2 = Math.cos(angle) * size / 1.8;
+                        const ry2 = Math.sin(angle) * size / 1.8;
+                        ctx.beginPath();
+                        ctx.moveTo(rx1, ry1);
+                        ctx.lineTo(rx2, ry2);
+                        ctx.lineWidth = size * 0.08;
+                        ctx.stroke();
+                    }
+                    break;
+
+                case 'snowflake':
+                    const arms = 6;
+                    for (let i = 0; i < arms; i++) {
+                        const angle = (i / arms) * Math.PI * 2;
+                        const ex = Math.cos(angle) * size / 2;
+                        const ey = Math.sin(angle) * size / 2;
+                        ctx.beginPath();
+                        ctx.moveTo(0, 0);
+                        ctx.lineTo(ex, ey);
+                        ctx.lineWidth = size * 0.06;
+                        ctx.stroke();
+                        const bx = Math.cos(angle) * size / 3;
+                        const by = Math.sin(angle) * size / 3;
+                        const perp = angle + Math.PI / 2;
+                        const bl = size / 5;
+                        ctx.beginPath();
+                        ctx.moveTo(bx + Math.cos(perp) * bl, by + Math.sin(perp) * bl);
+                        ctx.lineTo(bx - Math.cos(perp) * bl, by - Math.sin(perp) * bl);
+                        ctx.stroke();
+                    }
+                    break;
+            }
+
+            ctx.restore();
+        }
+
+        function drawStar(ctx, cx, cy, spikes, outerR, innerR) {
+            let rot = Math.PI / 2 * 3;
+            let step = Math.PI / spikes;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - outerR);
+            for (let i = 0; i < spikes; i++) {
+                ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+                rot += step;
+                ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+                rot += step;
+            }
+            ctx.closePath();
+        }
+
+        // === ЗАВОРАЧИВАНИЕ КРАЁВ (ИСПРАВЛЕНО) ===
+        function getWrappedPositions(x, y, size, tileSize) {
+            const positions = [{ x, y }];
+            const margin = Math.min(size * 1.5, tileSize * 0.3);
+
+            if (x - margin < 0) positions.push({ x: x + tileSize, y });
+            if (x + margin > tileSize) positions.push({ x: x - tileSize, y });
+            if (y - margin < 0) positions.push({ x, y: y + tileSize });
+            if (y + margin > tileSize) positions.push({ x, y: y - tileSize });
+
+            if (x - margin < 0 && y - margin < 0) positions.push({ x: x + tileSize, y: y + tileSize });
+            if (x + margin > tileSize && y - margin < 0) positions.push({ x: x - tileSize, y: y + tileSize });
+            if (x - margin < 0 && y + margin > tileSize) positions.push({ x: x + tileSize, y: y - tileSize });
+            if (x + margin > tileSize && y + margin > tileSize) positions.push({ x: x - tileSize, y: y - tileSize });
+
+            return positions;
+        }
+
+        // === ОТРИСОВКА ТАЙЛА (ИСПРАВЛЕНО — с масштабированием) ===
+        function drawTile(targetCtx, offsetX, offsetY, tileScale) {
+            targetCtx.fillStyle = bgColor;
+            targetCtx.fillRect(offsetX, offsetY, tileScale, tileScale);
+
+            const scale = tileScale / tileSize;
+
+            elements.forEach(el => {
+                const scaledX = el.x * scale;
+                const scaledY = el.y * scale;
+                const scaledSize = el.size * scale;
+                const scaledTile = tileScale;
+
+                const positions = getWrappedPositions(scaledX, scaledY, scaledSize, scaledTile);
+                positions.forEach(pos => {
+                    drawShape(
+                        targetCtx,
+                        el.shape,
+                        offsetX + pos.x,
+                        offsetY + pos.y,
+                        scaledSize,
+                        el.rotation,
+                        el.color,
+                        el.alpha
+                    );
+                });
+            });
+        }
+
+        // === ГЛАВНАЯ ОТРИСОВКА ===
+        function renderPattern() {
+            const displaySize = 800;
+            canvas.width = displaySize;
+            canvas.height = displaySize;
+
+            const tileScale = displaySize / 2;
+            
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, displaySize, displaySize);
+
+            for (let row = 0; row < 2; row++) {
+                for (let col = 0; col < 2; col++) {
+                    drawTile(ctx, col * tileScale, row * tileScale, tileScale);
+                }
+            }
+
+            ctx.strokeStyle = 'rgba(212, 121, 106, 0.15)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(tileScale, 0);
+            ctx.lineTo(tileScale, displaySize);
+            ctx.moveTo(0, tileScale);
+            ctx.lineTo(displaySize, tileScale);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        function regeneratePattern() {
+            generateElements();
+            renderPattern();
+        }
+
+        // === ЭКСПОРТ PNG (ИСПРАВЛЕНО — полная сетка тайлов) ===
+        function exportPNG() {
+            const exportSize = 2048;
+            const exportCanvas = document.createElement('canvas');
+            exportCanvas.width = exportSize;
+            exportCanvas.height = exportSize;
+            const exportCtx = exportCanvas.getContext('2d');
+
+            const tileScale = tileSize;
+            const tilesPerSide = Math.ceil(exportSize / tileScale);
+
+            exportCtx.fillStyle = bgColor;
+            exportCtx.fillRect(0, 0, exportSize, exportSize);
+
+            for (let row = 0; row < tilesPerSide; row++) {
+                for (let col = 0; col < tilesPerSide; col++) {
+                    drawTile(exportCtx, col * tileScale, row * tileScale, tileScale);
+                }
+            }
+
+            const link = document.createElement('a');
+            link.download = `pattern_${currentShape}_${currentStyle}_${Date.now()}.png`;
+            link.href = exportCanvas.toDataURL('image/png');
+            link.click();
+
+            showToast('💾 PNG 2048×2048 сохранён!');
+        }
+
+        // === ЭКСПОРТ ТАЙЛА (ИСПРАВЛЕНО) ===
+        function exportTile() {
+            const exportCanvas = document.createElement('canvas');
+            exportCanvas.width = tileSize;
+            exportCanvas.height = tileSize;
+            const exportCtx = exportCanvas.getContext('2d');
+
+            drawTile(exportCtx, 0, 0, tileSize);
+
+            const link = document.createElement('a');
+            link.download = `tile_${tileSize}px_${currentShape}_${Date.now()}.png`;
+            link.href = exportCanvas.toDataURL('image/png');
+            link.click();
+
+            showToast(`📐 Тайл ${tileSize}×${tileSize} сохранён!`);
+        }
+
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.textContent = text;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // === СТАРТ ===
+        window.addEventListener('DOMContentLoaded', () => {
+            applyPreset('boho');
+            
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hide');
+            }, 600);
+        });
+    </script>
+</body>
+</html>
