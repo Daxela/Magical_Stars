@@ -161,114 +161,160 @@
             padding: 0 10px;
         }
 
-        /* === НОВАЯ SVG-РУКА === */
         .animation-stage {
             flex: 1;
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 240px;
+            min-height: 260px;
+            position: relative;
         }
 
+        /* === SVG РУКА С ДВИЖЕНИЕМ === */
         .hand-svg {
-            width: 240px;
-            height: 240px;
-            filter: drop-shadow(0 10px 20px rgba(212, 121, 106, 0.2));
+            width: 260px;
+            height: 260px;
+            filter: drop-shadow(0 15px 25px rgba(212, 121, 106, 0.25));
         }
 
-        /* Анимации для частей руки */
-        @keyframes rotateWhole {
+        /* Точки вращения для пальцев — у основания каждого пальца */
+        .finger-thumb { transform-origin: 82px 148px; }
+        .finger-idx { transform-origin: 98px 118px; }
+        .finger-mid { transform-origin: 120px 112px; }
+        .finger-ring { transform-origin: 140px 118px; }
+        .finger-pinky { transform-origin: 158px 128px; }
+        
+        /* Вся рука вращается вокруг запястья */
+        .hand-group { transform-origin: 120px 200px; }
+
+        /* === АНИМАЦИИ === */
+        
+        /* 1. ВРАЩЕНИЕ — вся рука крутится */
+        @keyframes rotateHand {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .anim-rotate .hand-group {
+            animation: rotateHand 4s linear infinite;
+        }
+
+        /* 2. СЖАТИЕ — пальцы сгибаются к ладони */
+        @keyframes curlThumb {
+            0%, 100% { transform: rotate(0deg) translate(0, 0); }
+            50% { transform: rotate(25deg) translate(8px, 12px); }
+        }
+        @keyframes curlFinger {
+            0%, 100% { transform: rotate(0deg) translate(0, 0); }
+            50% { transform: rotate(15deg) translate(0, 18px); }
+        }
+        .anim-squeeze .finger-thumb { animation: curlThumb 1.5s ease-in-out infinite; }
+        .anim-squeeze .finger-idx,
+        .anim-squeeze .finger-mid,
+        .anim-squeeze .finger-ring,
+        .anim-squeeze .finger-pinky { animation: curlFinger 1.5s ease-in-out infinite; }
+        .anim-squeeze .finger-idx { animation-delay: 0s; }
+        .anim-squeeze .finger-mid { animation-delay: 0.05s; }
+        .anim-squeeze .finger-ring { animation-delay: 0.1s; }
+        .anim-squeeze .finger-pinky { animation-delay: 0.15s; }
+
+        /* 3. ВЕЕР — пальцы разводятся */
+        @keyframes fanThumb {
             0%, 100% { transform: rotate(0deg); }
-            25% { transform: rotate(90deg); }
-            50% { transform: rotate(180deg); }
-            75% { transform: rotate(270deg); }
+            50% { transform: rotate(-35deg); }
         }
-
-        @keyframes squeezeFingers {
-            0%, 100% { transform: translateY(0) rotate(0deg); }
-            50% { transform: translateY(15px) rotate(10deg); }
-        }
-
-        @keyframes fanFingers {
+        @keyframes fanIdx {
             0%, 100% { transform: rotate(0deg); }
-            50% { transform: rotate(var(--fan-angle, 15deg)); }
+            50% { transform: rotate(-18deg); }
         }
+        @keyframes fanMid {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-5deg); }
+        }
+        @keyframes fanRing {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(8deg); }
+        }
+        @keyframes fanPinky {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(22deg); }
+        }
+        .anim-fan .finger-thumb { animation: fanThumb 2s ease-in-out infinite; }
+        .anim-fan .finger-idx { animation: fanIdx 2s ease-in-out infinite; }
+        .anim-fan .finger-mid { animation: fanMid 2s ease-in-out infinite; }
+        .anim-fan .finger-ring { animation: fanRing 2s ease-in-out infinite; }
+        .anim-fan .finger-pinky { animation: fanPinky 2s ease-in-out infinite; }
 
+        /* 4. ВОЛНА — рука качается */
         @keyframes waveHand {
             0%, 100% { transform: translateY(0) rotate(0deg); }
-            25% { transform: translateY(-15px) rotate(-10deg); }
-            75% { transform: translateY(15px) rotate(10deg); }
+            25% { transform: translateY(-12px) rotate(-8deg); }
+            75% { transform: translateY(12px) rotate(8deg); }
         }
-
-        @keyframes stretchHand {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.1); }
-        }
-
-        @keyframes shakeHand {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-10px) rotate(-5deg); }
-            75% { transform: translateX(10px) rotate(5deg); }
-        }
-
-        @keyframes prayerHands {
-            0%, 100% { transform: rotate(0deg); }
-            50% { transform: rotate(180deg); }
-        }
-
-        @keyframes thumbTouch {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
-        }
-
-        /* Применение анимаций */
-        .anim-rotate .hand-group {
-            animation: rotateWhole 3s ease-in-out infinite;
-            transform-origin: 120px 180px;
-        }
-
-        .anim-squeeze .finger {
-            animation: squeezeFingers 1.5s ease-in-out infinite;
-        }
-        .anim-squeeze .finger:nth-child(2) { animation-delay: 0s; }
-        .anim-squeeze .finger:nth-child(3) { animation-delay: 0.1s; }
-        .anim-squeeze .finger:nth-child(4) { animation-delay: 0.2s; }
-        .anim-squeeze .finger:nth-child(5) { animation-delay: 0.3s; }
-        .anim-squeeze .finger:nth-child(6) { animation-delay: 0.4s; }
-
-        .anim-fan .finger {
-            animation: fanFingers 2s ease-in-out infinite;
-        }
-        .anim-fan .finger-idx { --fan-angle: -20deg; transform-origin: 95px 130px; }
-        .anim-fan .finger-mid { --fan-angle: -5deg; transform-origin: 115px 130px; }
-        .anim-fan .finger-ring { --fan-angle: 5deg; transform-origin: 135px 130px; }
-        .anim-fan .finger-pinky { --fan-angle: 20deg; transform-origin: 155px 130px; }
-        .anim-fan .finger-thumb { --fan-angle: -30deg; transform-origin: 80px 150px; }
-
         .anim-wave .hand-group {
             animation: waveHand 2s ease-in-out infinite;
-            transform-origin: 120px 200px;
         }
 
+        /* 5. РАСТЯЖКА — рука вытягивается */
+        @keyframes stretchHand {
+            0%, 100% { transform: scaleY(1) scaleX(1); }
+            50% { transform: scaleY(1.12) scaleX(0.95); }
+        }
+        @keyframes stretchFingers {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(1.15); }
+        }
         .anim-stretch .hand-group {
             animation: stretchHand 2.5s ease-in-out infinite;
-            transform-origin: 120px 180px;
+        }
+        .anim-stretch .finger {
+            animation: stretchFingers 2.5s ease-in-out infinite;
         }
 
+        /* 6. ВСТРЯХИВАНИЕ — быстрое дрожание */
+        @keyframes shakeHand {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            20% { transform: translateX(-8px) rotate(-4deg); }
+            40% { transform: translateX(8px) rotate(4deg); }
+            60% { transform: translateX(-6px) rotate(-3deg); }
+            80% { transform: translateX(6px) rotate(3deg); }
+        }
         .anim-shake .hand-group {
-            animation: shakeHand 0.4s ease-in-out infinite;
-            transform-origin: 120px 180px;
+            animation: shakeHand 0.3s ease-in-out infinite;
         }
 
+        /* 7. МОЛИТВА — рука поворачивается ладонью */
+        @keyframes prayerRotate {
+            0%, 100% { transform: rotate(0deg) scaleX(1); }
+            50% { transform: rotate(180deg) scaleX(-1); }
+        }
         .anim-prayer .hand-group {
-            animation: prayerHands 3s ease-in-out infinite;
-            transform-origin: 120px 150px;
+            animation: prayerRotate 3s ease-in-out infinite;
         }
 
-        .anim-fingers .finger-thumb {
-            animation: thumbTouch 1.5s ease-in-out infinite;
-            transform-origin: 80px 150px;
+        /* 8. ПЕРЕБОР — большой палец касается каждого */
+        @keyframes thumbTap1 {
+            0%, 100% { transform: rotate(0deg) translate(0, 0); }
+            25% { transform: rotate(20deg) translate(15px, -10px); }
+            50%, 75% { transform: rotate(0deg) translate(0, 0); }
         }
+        @keyframes tapIdx {
+            0%, 25%, 100% { transform: rotate(0deg); }
+            30%, 45% { transform: rotate(-15deg) translateY(8px); }
+            50% { transform: rotate(0deg); }
+        }
+        @keyframes tapMid {
+            0%, 50%, 100% { transform: rotate(0deg); }
+            55%, 70% { transform: rotate(-12deg) translateY(8px); }
+            75% { transform: rotate(0deg); }
+        }
+        @keyframes tapRing {
+            0%, 75%, 100% { transform: rotate(0deg); }
+            80%, 95% { transform: rotate(10deg) translateY(8px); }
+        }
+        .anim-fingers .finger-thumb { animation: thumbTap1 3s ease-in-out infinite; }
+        .anim-fingers .finger-idx { animation: tapIdx 3s ease-in-out infinite; }
+        .anim-fingers .finger-mid { animation: tapMid 3s ease-in-out infinite; }
+        .anim-fingers .finger-ring { animation: tapRing 3s ease-in-out infinite; }
 
         /* Таймер */
         .timer-display {
@@ -575,7 +621,7 @@
             .header h1 { font-size: 1.6em; }
             .exercise-title { font-size: 1.4em; }
             .timer-time { font-size: 3em; }
-            .hand-svg { width: 200px; height: 200px; }
+            .hand-svg { width: 220px; height: 220px; }
         }
     </style>
 </head>
@@ -601,7 +647,7 @@
             </div>
         </div>
 
-        <div class="program-selector" id="programSelector">
+        <div class="program-selector">
             <button class="program-btn active" data-program="quick" onclick="selectProgram('quick')">
                 <span class="emoji">⚡</span>
                 <span class="name">Быстрая</span>
@@ -630,55 +676,76 @@
             <div class="exercise-description" id="exerciseDesc">Выбери программу и нажми Старт</div>
 
             <div class="animation-stage">
-                <!-- НОВАЯ SVG-РУКА -->
                 <svg class="hand-svg" id="handSvg" viewBox="0 0 240 240">
+                    <defs>
+                        <radialGradient id="skinGrad" cx="40%" cy="35%">
+                            <stop offset="0%" stop-color="#ffe0cc"/>
+                            <stop offset="60%" stop-color="#f4b896"/>
+                            <stop offset="100%" stop-color="#e89878"/>
+                        </radialGradient>
+                        <radialGradient id="nailGrad" cx="50%" cy="30%">
+                            <stop offset="0%" stop-color="#fff5ee"/>
+                            <stop offset="100%" stop-color="#f5d5c5"/>
+                        </radialGradient>
+                        <linearGradient id="palmShadow" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#f4b896" stop-opacity="0"/>
+                            <stop offset="100%" stop-color="#d4796a" stop-opacity="0.3"/>
+                        </linearGradient>
+                    </defs>
+                    
                     <g class="hand-group" id="handGroup">
                         <!-- Запястье -->
-                        <path class="wrist" d="M 95 200 Q 95 220 105 225 L 135 225 Q 145 220 145 200 Z" 
-                              fill="url(#skinGradient)" stroke="#d4796a" stroke-width="1.5"/>
+                        <path d="M 95 195 Q 92 215 100 225 Q 120 232 140 225 Q 148 215 145 195 Z" 
+                              fill="url(#skinGrad)" stroke="#c98a6e" stroke-width="1.5"/>
                         
-                        <!-- Ладонь -->
-                        <ellipse class="palm" cx="120" cy="155" rx="45" ry="50" 
-                                 fill="url(#skinGradient)" stroke="#d4796a" stroke-width="1.5"/>
+                        <!-- Ладонь (основа) -->
+                        <ellipse cx="120" cy="155" rx="48" ry="48" 
+                                 fill="url(#skinGrad)" stroke="#c98a6e" stroke-width="1.5"/>
+                        
+                        <!-- Тень на ладони для объёма -->
+                        <ellipse cx="120" cy="170" rx="35" ry="25" 
+                                 fill="url(#palmShadow)"/>
+                        
+                        <!-- Линии на ладони -->
+                        <path d="M 95 150 Q 120 160 145 150" stroke="#c98a6e" stroke-width="1" fill="none" opacity="0.5"/>
+                        <path d="M 100 165 Q 120 172 140 165" stroke="#c98a6e" stroke-width="1" fill="none" opacity="0.4"/>
                         
                         <!-- Большой палец (слева) -->
                         <g class="finger finger-thumb">
-                            <path d="M 78 140 Q 60 125 55 110 Q 52 100 60 98 Q 70 96 75 108 Q 80 120 82 135 Z" 
-                                  fill="url(#skinGradient)" stroke="#d4796a" stroke-width="1.5"/>
+                            <path d="M 82 148 Q 65 135 58 118 Q 54 108 60 104 Q 68 102 74 112 Q 80 125 82 145 Z" 
+                                  fill="url(#skinGrad)" stroke="#c98a6e" stroke-width="1.5"/>
+                            <!-- Ноготь -->
+                            <ellipse cx="62" cy="108" rx="5" ry="7" fill="url(#nailGrad)" stroke="#c98a6e" stroke-width="0.8" transform="rotate(-20 62 108)"/>
                         </g>
                         
                         <!-- Указательный палец -->
                         <g class="finger finger-idx">
-                            <path d="M 95 115 Q 92 80 95 60 Q 97 50 103 50 Q 109 50 111 60 Q 113 80 110 115 Z" 
-                                  fill="url(#skinGradient)" stroke="#d4796a" stroke-width="1.5"/>
+                            <path d="M 98 118 Q 95 85 97 62 Q 99 50 105 50 Q 111 50 113 62 Q 114 85 112 118 Z" 
+                                  fill="url(#skinGrad)" stroke="#c98a6e" stroke-width="1.5"/>
+                            <ellipse cx="105" cy="54" rx="4.5" ry="6" fill="url(#nailGrad)" stroke="#c98a6e" stroke-width="0.8"/>
                         </g>
                         
                         <!-- Средний палец -->
                         <g class="finger finger-mid">
-                            <path d="M 112 112 Q 112 70 115 48 Q 117 38 123 38 Q 129 38 131 48 Q 133 70 132 112 Z" 
-                                  fill="url(#skinGradient)" stroke="#d4796a" stroke-width="1.5"/>
+                            <path d="M 120 112 Q 119 72 121 48 Q 123 36 129 36 Q 135 36 137 48 Q 138 72 137 112 Z" 
+                                  fill="url(#skinGrad)" stroke="#c98a6e" stroke-width="1.5"/>
+                            <ellipse cx="129" cy="40" rx="4.5" ry="6" fill="url(#nailGrad)" stroke="#c98a6e" stroke-width="0.8"/>
                         </g>
                         
                         <!-- Безымянный палец -->
                         <g class="finger finger-ring">
-                            <path d="M 130 115 Q 132 75 135 58 Q 137 48 143 48 Q 149 48 151 58 Q 152 75 148 115 Z" 
-                                  fill="url(#skinGradient)" stroke="#d4796a" stroke-width="1.5"/>
+                            <path d="M 140 118 Q 142 80 144 60 Q 146 50 152 50 Q 158 50 160 60 Q 161 80 158 118 Z" 
+                                  fill="url(#skinGrad)" stroke="#c98a6e" stroke-width="1.5"/>
+                            <ellipse cx="152" cy="54" rx="4.5" ry="6" fill="url(#nailGrad)" stroke="#c98a6e" stroke-width="0.8"/>
                         </g>
                         
                         <!-- Мизинец -->
                         <g class="finger finger-pinky">
-                            <path d="M 148 120 Q 152 90 155 75 Q 157 65 162 65 Q 167 65 168 75 Q 169 90 164 120 Z" 
-                                  fill="url(#skinGradient)" stroke="#d4796a" stroke-width="1.5"/>
+                            <path d="M 158 128 Q 162 100 164 82 Q 166 72 171 72 Q 176 72 177 82 Q 178 100 174 128 Z" 
+                                  fill="url(#skinGrad)" stroke="#c98a6e" stroke-width="1.5"/>
+                            <ellipse cx="171" cy="76" rx="4" ry="5.5" fill="url(#nailGrad)" stroke="#c98a6e" stroke-width="0.8"/>
                         </g>
                     </g>
-                    
-                    <!-- Градиент кожи -->
-                    <defs>
-                        <radialGradient id="skinGradient" cx="40%" cy="40%">
-                            <stop offset="0%" stop-color="#ffd4b8"/>
-                            <stop offset="100%" stop-color="#f4b896"/>
-                        </radialGradient>
-                    </defs>
                 </svg>
             </div>
 
@@ -858,6 +925,9 @@
             document.getElementById('exerciseDesc').textContent = ex.description;
             
             const hand = document.getElementById('handSvg');
+            // Сбрасываем все анимации и применяем новую
+            hand.className = 'hand-svg';
+            void hand.offsetWidth; // Принудительный reflow
             hand.className = 'hand-svg ' + ex.animation;
         }
 
