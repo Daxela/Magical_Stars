@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 Gaming Cost Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; overflow-y: auto; }
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  background: radial-gradient(ellipse at top, #0a1929 0%, #061220 50%, #020810 100%);
+  color: #e0e8f0;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+}
+.grid-bg {
+  position: fixed; inset: 0; pointer-events: none; z-index: 1;
+  background-image:
+    linear-gradient(rgba(0, 255, 136, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 255, 136, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.container { position: relative; z-index: 10; max-width: 1400px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 30px; }
+.header h1 {
+  font-size: 2.6em; font-weight: 900;
+  background: linear-gradient(135deg, #00ff88 0%, #00d4ff 50%, #ff00ff 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 8px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.header p { color: rgba(224, 232, 240, 0.7); font-size: 1.1em; }
+.main-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 1100px) { .main-layout { grid-template-columns: 1fr; } }
+.panel {
+  background: rgba(20, 10, 40, 0.7);
+  backdrop-filter: blur(20px);
+  border-radius: 20px; padding: 25px;
+  border: 1px solid rgba(0, 255, 136, 0.15);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+.panel-title {
+  font-size: 1.1em; font-weight: 700; margin-bottom: 18px;
+  color: #00ff88; display: flex; align-items: center; gap: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  text-transform: uppercase; letter-spacing: 1px; font-size: 0.95em;
+}
+.form-group { margin-bottom: 16px; }
+.form-group label {
+  display: block; font-size: 0.85em; font-weight: 600;
+  color: rgba(224, 232, 240, 0.8); margin-bottom: 8px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.form-group input, .form-group select {
+  width: 100%; padding: 12px 14px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 2px solid rgba(0, 255, 136, 0.2);
+  border-radius: 10px; color: #00ff88;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1em; font-weight: 600; outline: none;
+  transition: all 0.3s;
+}
+.form-group input:focus, .form-group select:focus {
+  border-color: #00ff88; box-shadow: 0 0 15px rgba(0, 255, 136, 0.2);
+}
+.form-group input::placeholder { color: rgba(0, 255, 136, 0.3); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.btn-calculate {
+  width: 100%; padding: 14px;
+  background: linear-gradient(135deg, #00ff88, #00d4ff);
+  color: #020810; border: none; border-radius: 12px;
+  font-weight: 900; font-size: 1.1em; cursor: pointer;
+  transition: all 0.3s; font-family: inherit;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-top: 10px;
+}
+.btn-calculate:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(0, 255, 136, 0.4);
+}
+.btn-secondary {
+  width: 100%; padding: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e0e8f0; border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px; font-weight: 700; font-size: 0.95em;
+  cursor: pointer; transition: all 0.3s; font-family: inherit;
+  margin-top: 8px;
+}
+.btn-secondary:hover { background: rgba(255, 255, 255, 0.15); }
+
+/* Результат */
+.result-box {
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 16px; padding: 25px;
+  margin-top: 20px; border: 2px solid rgba(0, 255, 136, 0.2);
+  animation: slideIn 0.5s ease;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.result-main {
+  text-align: center; margin-bottom: 20px;
+}
+.result-cost {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 3em; font-weight: 900;
+  line-height: 1; margin-bottom: 10px;
+}
+.result-label {
+  font-size: 1em; color: rgba(224, 232, 240, 0.7);
+  margin-bottom: 15px;
+}
+.verdict {
+  padding: 12px 20px; border-radius: 12px;
+  font-weight: 700; font-size: 1.1em;
+  display: inline-block; margin-top: 10px;
+}
+.verdict.excellent { background: rgba(0, 255, 136, 0.2); color: #00ff88; border: 2px solid #00ff88; }
+.verdict.good { background: rgba(255, 215, 0, 0.2); color: #ffd700; border: 2px solid #ffd700; }
+.verdict.expensive { background: rgba(255, 140, 0, 0.2); color: #ff8c00; border: 2px solid #ff8c00; }
+.verdict.bad { background: rgba(255, 61, 61, 0.2); color: #ff3d3d; border: 2px solid #ff3d3d; }
+
+.comparison-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  margin-top: 20px;
+}
+.comparison-item {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px; padding: 12px;
+  border-left: 3px solid rgba(0, 255, 136, 0.3);
+}
+.comparison-item .label {
+  font-size: 0.8em; color: rgba(224, 232, 240, 0.6);
+  margin-bottom: 5px;
+}
+.comparison-item .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.1em; font-weight: 700; color: #00d4ff;
+}
+.comparison-item .emoji { font-size: 1.5em; margin-bottom: 5px; }
+
+/* Библиотека */
+.library-list {
+  max-height: 400px; overflow-y: auto;
+  padding-right: 5px;
+}
+.library-list::-webkit-scrollbar { width: 6px; }
+.library-list::-webkit-scrollbar-thumb {
+  background: rgba(0, 255, 136, 0.3); border-radius: 3px;
+}
+.game-item {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px; padding: 14px;
+  margin-bottom: 10px; border-left: 3px solid #00ff88;
+  transition: all 0.3s;
+}
+.game-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateX(3px);
+}
+.game-item-header {
+  display: flex; justify-content: space-between;
+  align-items: start; margin-bottom: 8px;
+}
+.game-name {
+  font-weight: 700; font-size: 1em; color: #e0e8f0;
+  flex: 1;
+}
+.game-cost {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700; color: #00ff88; font-size: 0.95em;
+}
+.game-details {
+  font-size: 0.85em; color: rgba(224, 232, 240, 0.6);
+  margin-bottom: 8px;
+}
+.game-details span { margin-right: 15px; }
+.game-actions {
+  display: flex; gap: 6px;
+}
+.game-btn {
+  padding: 6px 12px; border: none; border-radius: 6px;
+  cursor: pointer; font-family: inherit; font-weight: 600;
+  font-size: 0.8em; transition: all 0.2s;
+}
+.game-btn.delete {
+  background: rgba(255, 61, 61, 0.15); color: #ff3d3d;
+}
+.game-btn.delete:hover { background: rgba(255, 61, 61, 0.3); }
+
+/* Статистика */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+  margin-bottom: 20px;
+}
+.stat-card {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 12px; padding: 15px;
+  text-align: center; border: 1px solid rgba(0, 255, 136, 0.15);
+}
+.stat-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.8em; font-weight: 900;
+  color: #00ff88; line-height: 1;
+}
+.stat-label {
+  font-size: 0.75em; color: rgba(224, 232, 240, 0.6);
+  margin-top: 5px; text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.stat-card.highlight {
+  background: linear-gradient(135deg, rgba(0, 255, 136, 0.1), rgba(0, 212, 255, 0.1));
+  border-color: rgba(0, 255, 136, 0.3);
+}
+.stat-card.highlight .stat-value { color: #00d4ff; }
+
+.empty-library {
+  text-align: center; padding: 40px 20px;
+  color: rgba(224, 232, 240, 0.5);
+}
+.empty-library .emoji { font-size: 3em; margin-bottom: 10px; }
+
+.toast {
+  position: fixed; bottom: 30px; left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: linear-gradient(135deg, #00ff88, #00d4ff);
+  color: #020810; padding: 14px 28px; border-radius: 50px;
+  font-weight: 700; opacity: 0; transition: all 0.4s ease;
+  z-index: 3000; box-shadow: 0 10px 30px rgba(0, 255, 136, 0.5);
+  font-family: 'JetBrains Mono', monospace;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.back-link {
+  display: block; text-align: center; margin-top: 25px;
+  color: rgba(224, 232, 240, 0.5); text-decoration: none;
+  font-size: 0.9em; transition: color 0.3s;
+  font-family: 'JetBrains Mono', monospace;
+}
+.back-link:hover { color: #00ff88; }
+
+.loading-screen {
+  position: fixed; inset: 0; background: #020810;
+  display: flex; justify-content: center; align-items: center;
+  z-index: 1000; transition: opacity 0.6s;
+}
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-icon {
+  font-size: 4em; animation: loadPulse 1.5s ease-in-out infinite;
+}
+@keyframes loadPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.8em; }
+  .form-row { grid-template-columns: 1fr; }
+  .comparison-grid { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: 1fr; }
+  .result-cost { font-size: 2em; }
+}
+</style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen"><div class="loading-icon">🎮</div></div>
+<div class="grid-bg"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>🎮 GAMING COST CALCULATOR</h1>
+    <p>Сколько стоит твоё удовольствие?</p>
+  </div>
+
+  <div class="main-layout">
+    <div>
+      <div class="panel">
+        <div class="panel-title">🎯 Рассчитать стоимость</div>
+        
+        <div class="form-group">
+          <label>Название игры</label>
+          <input type="text" id="gameName" placeholder="Cyberpunk 2077">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>💰 Цена</label>
+            <input type="number" id="gamePrice" step="0.01" min="0" placeholder="2000">
+          </div>
+          <div class="form-group">
+            <label>💱 Валюта</label>
+            <select id="currency">
+              <option value="RUB">Рубли (₽)</option>
+              <option value="USD">Доллары ($)</option>
+              <option value="EUR">Евро (€)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>⏱️ Часов наиграно</label>
+          <input type="number" id="gameHours" step="0.1" min="0" placeholder="40">
+        </div>
+
+        <button class="btn-calculate" onclick="calculate()">
+          🎮 Рассчитать
+        </button>
+
+        <div id="resultContainer"></div>
+      </div>
+
+      <div class="panel" style="margin-top: 20px;">
+        <div class="panel-title">📊 Общая статистика</div>
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card">
+            <div class="stat-value" id="statGames">0</div>
+            <div class="stat-label">Игр</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statHours">0</div>
+            <div class="stat-label">Часов</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statSpent">0₽</div>
+            <div class="stat-label">Потрачено</div>
+          </div>
+          <div class="stat-card highlight">
+            <div class="stat-value" id="statAvg">0₽</div>
+            <div class="stat-label">Среднее ₽/час</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">📚 Библиотека игр</div>
+      <div class="library-list" id="libraryList">
+        <div class="empty-library">
+          <div class="emoji">🎮</div>
+          <div>Пока нет игр</div>
+        </div>
+      </div>
+      <button class="btn-secondary" onclick="clearLibrary()">🗑️ Очистить библиотеку</button>
+    </div>
+  </div>
+
+  <a href="../index.html" class="back-link">&lt;-- Вернуться</a>
+</div>
+
+<div class="toast" id="toast">Готово!</div>
+
+<script>
+let library = [];
+const EXCHANGE_RATES = { USD: 90, EUR: 98 };
+
+// Сравнения
+const COMPARISONS = [
+  { emoji: '🎬', label: 'Кино', cost: 300 },
+  { emoji: '🍺', label: 'Бар', cost: 500 },
+  { emoji: '☕', label: 'Кафе', cost: 400 },
+  { emoji: '🎤', label: 'Концерт', cost: 700 }
+];
+
+function init() {
+  loadLibrary();
+  updateStats();
+  renderLibrary();
+  
+  setTimeout(() => {
+    document.getElementById('loadingScreen').classList.add('hide');
+  }, 500);
+}
+
+function loadLibrary() {
+  try {
+    const stored = localStorage.getItem('gamingCostLibrary');
+    if (stored) library = JSON.parse(stored);
+  } catch(e) { library = []; }
+}
+
+function saveLibrary() {
+  localStorage.setItem('gamingCostLibrary', JSON.stringify(library));
+}
+
+function calculate() {
+  const name = document.getElementById('gameName').value.trim();
+  const price = parseFloat(document.getElementById('gamePrice').value);
+  const currency = document.getElementById('currency').value;
+  const hours = parseFloat(document.getElementById('gameHours').value);
+
+  if (!name) { showToast('⚠️ Введи название игры'); return; }
+  if (!price || price <= 0) { showToast('⚠️ Введи цену'); return; }
+  if (!hours || hours <= 0) { showToast('⚠️ Введи часы'); return; }
+
+  // Конвертация в рубли
+  let priceRub = price;
+  if (currency !== 'RUB') priceRub = price * EXCHANGE_RATES[currency];
+
+  const costPerHour = priceRub / hours;
+  const verdict = getVerdict(costPerHour);
+
+  // Добавляем в библиотеку
+  library.unshift({
+    id: Date.now(),
+    name,
+    priceRub,
+    currency,
+    hours,
+    costPerHour,
+    verdict: verdict.type,
+    date: new Date().toISOString()
+  });
+
+  saveLibrary();
+  updateStats();
+  renderLibrary();
+  showResult(costPerHour, verdict, priceRub, hours);
+
+  showToast('✅ Добавлено в библиотеку!');
+}
+
+function getVerdict(costPerHour) {
+  if (costPerHour < 50) {
+    return { type: 'excellent', text: '🎯 Отличная инвестиция!', emoji: '🎯' };
+  } else if (costPerHour < 150) {
+    return { type: 'good', text: '👍 Нормально', emoji: '👍' };
+  } else if (costPerHour < 300) {
+    return { type: 'expensive', text: '😬 Дороговато...', emoji: '😬' };
+  } else {
+    return { type: 'bad', text: '💸 Зря потратил время', emoji: '💸' };
+  }
+}
+
+function showResult(costPerHour, verdict, priceRub, hours) {
+  const container = document.getElementById('resultContainer');
+  
+  let comparisonHtml = COMPARISONS.map(c => {
+    const ratio = (costPerHour / c.cost).toFixed(2);
+    const cheaper = costPerHour < c.cost;
+    return `
+      <div class="comparison-item">
+        <div class="emoji">${c.emoji}</div>
+        <div class="label">${c.label}</div>
+        <div class="value">${c.cost} ₽/час</div>
+        <div style="font-size: 0.8em; margin-top: 5px; color: ${cheaper ? '#00ff88' : '#ff3d3d'};">
+          ${cheaper ? '↓' : '↑'} ${ratio}x ${cheaper ? 'дешевле' : 'дороже'}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="result-box">
+      <div class="result-main">
+        <div class="result-cost" style="color: ${getVerdictColor(verdict.type)};">
+          ${costPerHour.toFixed(2)} ₽
+        </div>
+        <div class="result-label">за один час игры</div>
+        <div class="verdict ${verdict.type}">
+          ${verdict.text}
+        </div>
+      </div>
+
+      <div class="comparison-grid">
+        ${comparisonHtml}
+      </div>
+
+      <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); text-align: center;">
+        <div style="font-size: 0.9em; color: rgba(224, 232, 240, 0.7); margin-bottom: 8px;">
+          Ты потратил ${priceRub.toFixed(0)} ₽ и получил ${hours} часов удовольствия
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function getVerdictColor(type) {
+  const colors = {
+    excellent: '#00ff88',
+    good: '#ffd700',
+    expensive: '#ff8c00',
+    bad: '#ff3d3d'
+  };
+  return colors[type] || '#00ff88';
+}
+
+function updateStats() {
+  const totalGames = library.length;
+  const totalHours = library.reduce((sum, g) => sum + g.hours, 0);
+  const totalSpent = library.reduce((sum, g) => sum + g.priceRub, 0);
+  const avgCost = totalHours > 0 ? totalSpent / totalHours : 0;
+
+  document.getElementById('statGames').textContent = totalGames;
+  document.getElementById('statHours').textContent = totalHours.toFixed(1);
+  document.getElementById('statSpent').textContent = Math.round(totalSpent).toLocaleString('ru-RU') + '₽';
+  document.getElementById('statAvg').textContent = avgCost.toFixed(0) + '₽';
+}
+
+function renderLibrary() {
+  const list = document.getElementById('libraryList');
+
+  if (library.length === 0) {
+    list.innerHTML = `
+      <div class="empty-library">
+        <div class="emoji">🎮</div>
+        <div>Пока нет игр</div>
+      </div>
+    `;
+    return;
+  }
+
+  list.innerHTML = library.map(game => {
+    const date = new Date(game.date).toLocaleDateString('ru-RU', {
+      day: '2-digit', month: '2-digit', year: 'numeric'
+    });
+    const verdictEmoji = getVerdict(game.costPerHour).emoji;
+    
+    return `
+      <div class="game-item">
+        <div class="game-item-header">
+          <div class="game-name">${escapeHtml(game.name)}</div>
+          <div class="game-cost">${game.costPerHour.toFixed(0)} ₽/час ${verdictEmoji}</div>
+        </div>
+        <div class="game-details">
+          <span>💰 ${Math.round(game.priceRub)} ₽</span>
+          <span>⏱️ ${game.hours} ч</span>
+          <span>📅 ${date}</span>
+        </div>
+        <div class="game-actions">
+          <button class="game-btn delete" onclick="deleteGame(${game.id})">🗑️ Удалить</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function deleteGame(id) {
+  if (!confirm('Удалить эту игру из библиотеки?')) return;
+  library = library.filter(g => g.id !== id);
+  saveLibrary();
+  updateStats();
+  renderLibrary();
+  showToast('🗑️ Удалено');
+}
+
+function clearLibrary() {
+  if (library.length === 0) {
+    showToast('📚 Библиотека уже пуста');
+    return;
+  }
+  if (!confirm('Очистить всю библиотеку? Это действие нельзя отменить.')) return;
+  library = [];
+  saveLibrary();
+  updateStats();
+  renderLibrary();
+  document.getElementById('resultContainer').innerHTML = '';
+  showToast('🗑️ Библиотека очищена');
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function showToast(text) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
