@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎂 Калькулятор порций торта</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body {
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #fef9f3 0%, #f5e6d3 50%, #e8d5c4 100%);
+            color: #3d2817;
+            padding: 20px;
+            position: relative;
+        }
+
+        .cloud {
+            position: fixed;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 100px;
+            filter: blur(25px);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 100px;
+        }
+
+        .cloud-1 {
+            width: 220px; height: 70px;
+            top: 8%; left: -60px;
+            animation: drift 45s linear infinite;
+        }
+        .cloud-1::before { width: 110px; height: 110px; top: -55px; left: 35px; }
+        .cloud-1::after { width: 130px; height: 90px; top: -35px; left: 90px; }
+
+        .cloud-2 {
+            width: 170px; height: 55px;
+            top: 45%; right: -40px;
+            animation: drift 55s linear infinite reverse;
+        }
+        .cloud-2::before { width: 90px; height: 90px; top: -45px; left: 25px; }
+        .cloud-2::after { width: 110px; height: 75px; top: -30px; left: 70px; }
+
+        @keyframes drift {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(calc(100vw + 400px)); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 2.4em;
+            font-weight: 900;
+            background: linear-gradient(135deg, #d4796a 0%, #c9a87c 50%, #a87c6a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #8b6f5e;
+            font-size: 1em;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 320px 1fr 300px;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (max-width: 1000px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background: white;
+            border-radius: 24px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(212, 121, 106, 0.12);
+            border: 2px solid rgba(212, 121, 106, 0.1);
+        }
+
+        .panel-title {
+            font-size: 1.15em;
+            font-weight: 700;
+            margin-bottom: 18px;
+            color: #d4796a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Форма торта */
+        .shape-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .shape-btn {
+            padding: 15px 10px;
+            background: rgba(212, 121, 106, 0.08);
+            border: 2px solid rgba(212, 121, 106, 0.2);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            text-align: center;
+        }
+
+        .shape-btn:hover {
+            background: rgba(212, 121, 106, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .shape-btn.active {
+            background: linear-gradient(135deg, #d4796a, #e8a87c);
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 5px 15px rgba(212, 121, 106, 0.3);
+        }
+
+        .shape-btn .icon {
+            font-size: 1.8em;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .shape-btn .name {
+            font-size: 0.8em;
+            font-weight: 700;
+        }
+
+        /* Поля ввода */
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.85em;
+            font-weight: 600;
+            color: #8b6f5e;
+            margin-bottom: 6px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .input-row input {
+            flex: 1;
+            padding: 12px 14px;
+            background: rgba(212, 121, 106, 0.08);
+            border: 2px solid rgba(212, 121, 106, 0.2);
+            border-radius: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #3d2817;
+            outline: none;
+            transition: all 0.3s;
+            width: 0;
+        }
+
+        .input-row input:focus {
+            border-color: #d4796a;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(212, 121, 106, 0.15);
+        }
+
+        .input-row .unit {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: #d4796a;
+            min-width: 35px;
+        }
+
+        /* Режим нарезки */
+        .cut-mode-selector {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .cut-btn {
+            padding: 12px 14px;
+            background: rgba(212, 121, 106, 0.08);
+            border: 2px solid rgba(212, 121, 106, 0.2);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cut-btn:hover {
+            background: rgba(212, 121, 106, 0.15);
+        }
+
+        .cut-btn.active {
+            background: linear-gradient(135deg, #d4796a, #e8a87c);
+            border-color: transparent;
+            color: white;
+        }
+
+        .cut-btn .cut-icon {
+            font-size: 1.4em;
+        }
+
+        .cut-btn .cut-info {
+            flex: 1;
+        }
+
+        .cut-btn .cut-name {
+            font-weight: 700;
+            font-size: 0.95em;
+        }
+
+        .cut-btn .cut-size {
+            font-size: 0.75em;
+            opacity: 0.85;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Canvas */
+        .canvas-panel {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .canvas-container {
+            background: linear-gradient(135deg, #fef9f3, #f5e6d3);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        #cakeCanvas {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+        }
+
+        .cake-info {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            font-size: 0.85em;
+        }
+
+        .cake-info-item {
+            background: rgba(212, 121, 106, 0.08);
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .cake-info-item .label {
+            color: #8b6f5e;
+            font-size: 0.8em;
+        }
+
+        .cake-info-item .value {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: #d4796a;
+            font-size: 1.1em;
+        }
+
+        /* Результат */
+        .result-display {
+            text-align: center;
+            padding: 25px 20px;
+            background: linear-gradient(135deg, rgba(212, 121, 106, 0.15), rgba(201, 168, 124, 0.15));
+            border-radius: 20px;
+            margin-bottom: 20px;
+            border: 2px solid rgba(212, 121, 106, 0.3);
+        }
+
+        .result-label {
+            font-size: 0.9em;
+            color: #8b6f5e;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 4em;
+            font-weight: 900;
+            color: #d4796a;
+            line-height: 1;
+            margin-bottom: 5px;
+        }
+
+        .result-sub {
+            font-size: 0.95em;
+            color: #8b6f5e;
+        }
+
+        /* Пресеты */
+        .presets-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .presets-list::-webkit-scrollbar { width: 6px; }
+        .presets-list::-webkit-scrollbar-thumb {
+            background: rgba(212, 121, 106, 0.3);
+            border-radius: 3px;
+        }
+
+        .preset-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: rgba(212, 121, 106, 0.08);
+            border-radius: 12px;
+            border-left: 4px solid #d4796a;
+            transition: all 0.3s;
+        }
+
+        .preset-item:hover {
+            background: rgba(212, 121, 106, 0.15);
+            transform: translateX(3px);
+        }
+
+        .preset-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .preset-name {
+            font-weight: 700;
+            color: #3d2817;
+            font-size: 0.95em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .preset-details {
+            font-size: 0.8em;
+            color: #8b6f5e;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .preset-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .preset-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .preset-btn.load {
+            background: rgba(0, 200, 100, 0.15);
+            color: #27ae60;
+        }
+
+        .preset-btn.load:hover {
+            background: rgba(0, 200, 100, 0.3);
+            transform: scale(1.1);
+        }
+
+        .preset-btn.delete {
+            background: rgba(255, 100, 100, 0.15);
+            color: #e74c3c;
+        }
+
+        .preset-btn.delete:hover {
+            background: rgba(255, 100, 100, 0.3);
+            transform: scale(1.1);
+        }
+
+        .empty-presets {
+            text-align: center;
+            padding: 30px 20px;
+            color: #8b6f5e;
+            opacity: 0.7;
+        }
+
+        .empty-presets .emoji {
+            font-size: 2.5em;
+            margin-bottom: 8px;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #d4796a, #e8a87c);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(212, 121, 106, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(212, 121, 106, 0.1);
+            color: #d4796a;
+            border: 2px solid rgba(212, 121, 106, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(212, 121, 106, 0.2);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: white;
+            color: #3d2817;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 3000;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border: 2px solid rgba(212, 121, 106, 0.3);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #8b6f5e;
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover { color: #d4796a; }
+
+        .loading-screen {
+            position: fixed;
+            inset: 0;
+            background: #fef9f3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.6s;
+        }
+
+        .loading-screen.hide { opacity: 0; pointer-events: none; }
+
+        .loading-icon {
+            font-size: 4em;
+            animation: loadPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes loadPulse {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.2) rotate(10deg); }
+        }
+
+        @media (max-width: 500px) {
+            .header h1 { font-size: 1.8em; }
+            .result-value { font-size: 3em; }
+            .cake-info { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-icon">🎂</div>
+    </div>
+
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🎂 Калькулятор порций торта</h1>
+            <p>Узнай, на сколько гостей хватит твоего торта</p>
+        </div>
+
+        <div class="main-grid">
+            <!-- Левая панель: настройки -->
+            <div class="panel">
+                <div class="panel-title">
+                    <span>🍰</span>
+                    <span>Параметры торта</span>
+                </div>
+
+                <div style="font-size: 0.85em; color: #8b6f5e; margin-bottom: 10px; font-weight: 600;">Форма:</div>
+                <div class="shape-selector">
+                    <button class="shape-btn active" data-shape="round" onclick="setShape('round')">
+                        <span class="icon">⭕</span>
+                        <span class="name">Круг</span>
+                    </button>
+                    <button class="shape-btn" data-shape="square" onclick="setShape('square')">
+                        <span class="icon">⬜</span>
+                        <span class="name">Квадрат</span>
+                    </button>
+                    <button class="shape-btn" data-shape="rect" onclick="setShape('rect')">
+                        <span class="icon">▭</span>
+                        <span class="name">Прямоуг.</span>
+                    </button>
+                </div>
+
+                <div id="sizeInputs">
+                    <div class="input-group">
+                        <label id="size1Label">Диаметр</label>
+                        <div class="input-row">
+                            <input type="number" id="size1" value="20" min="5" max="100" step="1">
+                            <span class="unit">см</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group" id="size2Group" style="display: none;">
+                        <label>Вторая сторона</label>
+                        <div class="input-row">
+                            <input type="number" id="size2" value="30" min="5" max="100" step="1">
+                            <span class="unit">см</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Высота</label>
+                        <div class="input-row">
+                            <input type="number" id="height" value="10" min="3" max="30" step="1">
+                            <span class="unit">см</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="font-size: 0.85em; color: #8b6f5e; margin: 20px 0 10px; font-weight: 600;">Тип нарезки:</div>
+                <div class="cut-mode-selector">
+                    <button class="cut-btn" data-mode="wedding" onclick="setCutMode('wedding')">
+                        <span class="cut-icon">💒</span>
+                        <div class="cut-info">
+                            <div class="cut-name">Свадебная</div>
+                            <div class="cut-size">2.5 × 5 см • тонкие кусочки</div>
+                        </div>
+                    </button>
+                    <button class="cut-btn active" data-mode="home" onclick="setCutMode('home')">
+                        <span class="cut-icon">🏠</span>
+                        <div class="cut-info">
+                            <div class="cut-name">Домашняя</div>
+                            <div class="cut-size">5 × 5 см • стандарт</div>
+                        </div>
+                    </button>
+                    <button class="cut-btn" data-mode="buffet" onclick="setCutMode('buffet')">
+                        <span class="cut-icon">🥂</span>
+                        <div class="cut-info">
+                            <div class="cut-name">Фуршетная</div>
+                            <div class="cut-size">2.5 × 2.5 см • мини</div>
+                        </div>
+                    </button>
+                </div>
+
+                <button class="action-btn btn-primary" onclick="savePreset()">
+                    💾 Сохранить пресет
+                </button>
+            </div>
+
+            <!-- Центр: Canvas -->
+            <div class="panel canvas-panel">
+                <div class="panel-title" style="justify-content: center;">
+                    <span>🎨</span>
+                    <span>Визуализация торта</span>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="cakeCanvas" width="500" height="500"></canvas>
+                </div>
+
+                <div class="cake-info">
+                    <div class="cake-info-item">
+                        <div class="label">Площадь</div>
+                        <div class="value" id="areaValue">—</div>
+                    </div>
+                    <div class="cake-info-item">
+                        <div class="label">Объём</div>
+                        <div class="value" id="volumeValue">—</div>
+                    </div>
+                    <div class="cake-info-item">
+                        <div class="label">Размер куска</div>
+                        <div class="value" id="pieceSize">—</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Правая панель: результат и пресеты -->
+            <div class="panel">
+                <div class="panel-title">
+                    <span>🎯</span>
+                    <span>Результат</span>
+                </div>
+
+                <div class="result-display">
+                    <div class="result-label">Порций</div>
+                    <div class="result-value" id="portionsCount">0</div>
+                    <div class="result-sub" id="portionsSub">человек</div>
+                </div>
+
+                <div class="panel-title" style="margin-top: 20px;">
+                    <span>⭐</span>
+                    <span>Сохранённые пресеты</span>
+                </div>
+
+                <div class="presets-list" id="presetsList">
+                    <div class="empty-presets">
+                        <div class="emoji">📭</div>
+                        <div>Нет сохранённых пресетов</div>
+                    </div>
+                </div>
+
+                <button class="action-btn btn-secondary" onclick="clearPresets()">
+                    🗑️ Очистить все
+                </button>
+            </div>
+        </div>
+
+        <a href="../index.html" class="back-link">← Вернуться</a>
+    </div>
+
+    <div class="toast" id="toast">Готово! 🎂</div>
+
+    <script>
+        // === СОСТОЯНИЕ ===
+        let shape = 'round';
+        let cutMode = 'home';
+        let presets = [];
+
+        // Размеры кусков для разных режимов нарезки (в см)
+        const cutSizes = {
+            wedding: { width: 2.5, depth: 5, name: 'Свадебная' },
+            home: { width: 5, depth: 5, name: 'Домашняя' },
+            buffet: { width: 2.5, depth: 2.5, name: 'Фуршетная' }
+        };
+
+        // === УПРАВЛЕНИЕ ФОРМОЙ ===
+        function setShape(s) {
+            shape = s;
+            document.querySelectorAll('.shape-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-shape="${s}"]`).classList.add('active');
+
+            const size2Group = document.getElementById('size2Group');
+            const size1Label = document.getElementById('size1Label');
+
+            if (s === 'round') {
+                size1Label.textContent = 'Диаметр';
+                size2Group.style.display = 'none';
+            } else if (s === 'square') {
+                size1Label.textContent = 'Сторона';
+                size2Group.style.display = 'none';
+            } else {
+                size1Label.textContent = 'Длина';
+                size2Group.style.display = 'block';
+            }
+
+            update();
+        }
+
+        function setCutMode(mode) {
+            cutMode = mode;
+            document.querySelectorAll('.cut-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-mode="${mode}"]`).classList.add('active');
+            update();
+        }
+
+        // === РАСЧЁТЫ ===
+        function calculate() {
+            const size1 = parseFloat(document.getElementById('size1').value) || 0;
+            const size2 = parseFloat(document.getElementById('size2').value) || size1;
+            const height = parseFloat(document.getElementById('height').value) || 0;
+            const cut = cutSizes[cutMode];
+
+            let area = 0;
+            let volume = 0;
+
+            if (shape === 'round') {
+                const r = size1 / 2;
+                area = Math.PI * r * r;
+                volume = area * height;
+            } else if (shape === 'square') {
+                area = size1 * size1;
+                volume = area * height;
+            } else {
+                area = size1 * size2;
+                volume = area * height;
+            }
+
+            const pieceArea = cut.width * cut.depth;
+            const portions = Math.floor(area / pieceArea);
+
+            return { area, volume, portions, size1, size2, height, cut };
+        }
+
+        // === ОТРИСОВКА НА CANVAS ===
+        function drawCake() {
+            const canvas = document.getElementById('cakeCanvas');
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width;
+            const H = canvas.height;
+            const data = calculate();
+
+            ctx.clearRect(0, 0, W, H);
+
+            const cx = W / 2;
+            const cy = H / 2;
+            const maxDim = Math.max(data.size1, data.size2);
+            const scale = (Math.min(W, H) - 80) / maxDim;
+
+            // Рисуем торт
+            if (shape === 'round') {
+                drawRoundCake(ctx, cx, cy, data.size1 * scale / 2, data.height * scale * 0.3, data);
+            } else if (shape === 'square') {
+                drawSquareCake(ctx, cx, cy, data.size1 * scale / 2, data.height * scale * 0.3, data);
+            } else {
+                drawRectCake(ctx, cx, cy, data.size1 * scale / 2, data.size2 * scale / 2, data.height * scale * 0.3, data);
+            }
+        }
+
+        function drawRoundCake(ctx, cx, cy, radius, heightOffset, data) {
+            const cut = data.cut;
+
+            // Боковая грань (3D эффект)
+            ctx.fillStyle = '#c98a6e';
+            ctx.beginPath();
+            ctx.ellipse(cx, cy + heightOffset, radius, radius * 0.3, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Верхняя поверхность
+            const gradient = ctx.createRadialGradient(cx - radius * 0.3, cy - radius * 0.3, 0, cx, cy, radius);
+            gradient.addColorStop(0, '#f4b896');
+            gradient.addColorStop(1, '#d4796a');
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, radius, radius * 0.3, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Обводка
+            ctx.strokeStyle = '#a85d4a';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Линии нарезки
+            drawRoundCutLines(ctx, cx, cy, radius, radius * 0.3, data);
+        }
+
+        function drawRoundCutLines(ctx, cx, cy, rx, ry, data) {
+            const cut = data.cut;
+            const r = Math.min(rx, ry);
+            const pieceWidth = cut.width * (rx / data.size1) * 2;
+            const pieceDepth = cut.depth * (ry / data.size1) * 2;
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 4]);
+
+            // Концентрические круги
+            const rings = Math.floor(r / pieceDepth);
+            for (let i = 1; i <= rings; i++) {
+                const ringR = i * pieceDepth;
+                if (ringR < r) {
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, ringR, ringR * (ry/rx), 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+            }
+
+            // Радиальные линии
+            const sectors = Math.floor((2 * Math.PI * r) / pieceWidth);
+            for (let i = 0; i < sectors; i++) {
+                const angle = (i / sectors) * Math.PI * 2;
+                const x = cx + Math.cos(angle) * r;
+                const y = cy + Math.sin(angle) * r * (ry/rx);
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+            }
+
+            ctx.setLineDash([]);
+        }
+
+        function drawSquareCake(ctx, cx, cy, halfSize, heightOffset, data) {
+            const cut = data.cut;
+
+            // Боковая грань
+            ctx.fillStyle = '#c98a6e';
+            ctx.fillRect(cx - halfSize, cy - halfSize + heightOffset, halfSize * 2, halfSize * 2);
+
+            // Верхняя поверхность
+            const gradient = ctx.createLinearGradient(cx - halfSize, cy - halfSize, cx + halfSize, cy + halfSize);
+            gradient.addColorStop(0, '#f4b896');
+            gradient.addColorStop(1, '#d4796a');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(cx - halfSize, cy - halfSize, halfSize * 2, halfSize * 2);
+
+            // Обводка
+            ctx.strokeStyle = '#a85d4a';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(cx - halfSize, cy - halfSize, halfSize * 2, halfSize * 2);
+
+            // Сетка нарезки
+            drawGridCutLines(ctx, cx - halfSize, cy - halfSize, halfSize * 2, halfSize * 2, data);
+        }
+
+        function drawRectCake(ctx, cx, cy, halfW, halfH, heightOffset, data) {
+            const cut = data.cut;
+
+            // Боковая грань
+            ctx.fillStyle = '#c98a6e';
+            ctx.fillRect(cx - halfW, cy - halfH + heightOffset, halfW * 2, halfH * 2);
+
+            // Верхняя поверхность
+            const gradient = ctx.createLinearGradient(cx - halfW, cy - halfH, cx + halfW, cy + halfH);
+            gradient.addColorStop(0, '#f4b896');
+            gradient.addColorStop(1, '#d4796a');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(cx - halfW, cy - halfH, halfW * 2, halfH * 2);
+
+            // Обводка
+            ctx.strokeStyle = '#a85d4a';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(cx - halfW, cy - halfH, halfW * 2, halfH * 2);
+
+            // Сетка нарезки
+            drawGridCutLines(ctx, cx - halfW, cy - halfH, halfW * 2, halfH * 2, data);
+        }
+
+        function drawGridCutLines(ctx, x, y, w, h, data) {
+            const cut = data.cut;
+            const pieceW = cut.width * (w / data.size1);
+            const pieceH = cut.depth * (h / (data.size2 || data.size1));
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 4]);
+
+            // Вертикальные линии
+            const cols = Math.floor(w / pieceW);
+            for (let i = 1; i < cols; i++) {
+                const lx = x + i * pieceW;
+                ctx.beginPath();
+                ctx.moveTo(lx, y);
+                ctx.lineTo(lx, y + h);
+                ctx.stroke();
+            }
+
+            // Горизонтальные линии
+            const rows = Math.floor(h / pieceH);
+            for (let i = 1; i < rows; i++) {
+                const ly = y + i * pieceH;
+                ctx.beginPath();
+                ctx.moveTo(x, ly);
+                ctx.lineTo(x + w, ly);
+                ctx.stroke();
+            }
+
+            ctx.setLineDash([]);
+        }
+
+        // === ОБНОВЛЕНИЕ ===
+        function update() {
+            const data = calculate();
+
+            document.getElementById('areaValue').textContent = `${Math.round(data.area)} см²`;
+            document.getElementById('volumeValue').textContent = `${Math.round(data.volume)} см³`;
+            document.getElementById('pieceSize').textContent = `${data.cut.width}×${data.cut.depth} см`;
+            document.getElementById('portionsCount').textContent = data.portions;
+            document.getElementById('portionsSub').textContent = 
+                data.portions === 1 ? 'человек' : 
+                data.portions < 5 ? 'человека' : 'человек';
+
+            drawCake();
+        }
+
+        // === ПРЕСЕТЫ ===
+        function loadPresets() {
+            const stored = localStorage.getItem('cakePresets');
+            if (stored) {
+                try { presets = JSON.parse(stored); } catch(e) { presets = []; }
+            }
+        }
+
+        function savePresets() {
+            localStorage.setItem('cakePresets', JSON.stringify(presets));
+        }
+
+        function savePreset() {
+            const data = calculate();
+            const name = prompt('Название пресета (например: "Свадебный торт 30 см"):', 
+                `${shape === 'round' ? 'Круг' : shape === 'square' ? 'Квадрат' : 'Прямоуг.'} ${data.size1}×${data.size2 || data.size1} см`);
+            
+            if (!name) return;
+
+            presets.push({
+                id: Date.now(),
+                name,
+                shape,
+                size1: data.size1,
+                size2: data.size2,
+                height: data.height,
+                cutMode,
+                portions: data.portions,
+                createdAt: new Date().toLocaleDateString('ru-RU')
+            });
+
+            savePresets();
+            renderPresets();
+            showToast(`💾 Пресет "${name}" сохранён!`);
+        }
+
+        function renderPresets() {
+            const list = document.getElementById('presetsList');
+            
+            if (presets.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-presets">
+                        <div class="emoji">📭</div>
+                        <div>Нет сохранённых пресетов</div>
+                    </div>
+                `;
+                return;
+            }
+
+            const shapeNames = { round: '⭕ Круг', square: '⬜ Квадрат', rect: '▭ Прямоуг.' };
+            const cutNames = { wedding: '💒 Свадебная', home: '🏠 Домашняя', buffet: '🥂 Фуршетная' };
+
+            list.innerHTML = presets.map(p => `
+                <div class="preset-item">
+                    <div class="preset-info">
+                        <div class="preset-name">${p.name}</div>
+                        <div class="preset-details">
+                            ${shapeNames[p.shape]} • ${p.size1}${p.size2 && p.shape === 'rect' ? '×'+p.size2 : ''} см • ${cutNames[p.cutMode]}
+                            <br>👥 ${p.portions} порций • ${p.createdAt}
+                        </div>
+                    </div>
+                    <div class="preset-actions">
+                        <button class="preset-btn load" onclick="loadPreset(${p.id})" title="Загрузить">▶️</button>
+                        <button class="preset-btn delete" onclick="deletePreset(${p.id})" title="Удалить">✕</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadPreset(id) {
+            const preset = presets.find(p => p.id === id);
+            if (!preset) return;
+
+            setShape(preset.shape);
+            document.getElementById('size1').value = preset.size1;
+            document.getElementById('size2').value = preset.size2 || preset.size1;
+            document.getElementById('height').value = preset.height;
+            setCutMode(preset.cutMode);
+
+            update();
+            showToast(`✅ Пресет "${preset.name}" загружен`);
+        }
+
+        function deletePreset(id) {
+            if (!confirm('Удалить этот пресет?')) return;
+            presets = presets.filter(p => p.id !== id);
+            savePresets();
+            renderPresets();
+            showToast('🗑️ Пресет удалён');
+        }
+
+        function clearPresets() {
+            if (presets.length === 0) return;
+            if (!confirm('Удалить все пресеты?')) return;
+            presets = [];
+            savePresets();
+            renderPresets();
+            showToast('🗑️ Все пресеты удалены');
+        }
+
+        // === УТИЛИТЫ ===
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.textContent = text;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // === ОБРАБОТЧИКИ ===
+        ['size1', 'size2', 'height'].forEach(id => {
+            document.getElementById(id).addEventListener('input', update);
+        });
+
+        // === СТАРТ ===
+        window.addEventListener('DOMContentLoaded', () => {
+            loadPresets();
+            renderPresets();
+            update();
+            
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hide');
+            }, 600);
+        });
+    </script>
+</body>
+</html>
