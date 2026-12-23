@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍫 Температурный трекер шоколада</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body {
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #3e2723 0%, #5d4037 50%, #8d6e63 100%);
+            color: #fff8e1;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Шоколадные капли на фоне */
+        .choco-drops {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.08;
+        }
+
+        .drop {
+            position: absolute;
+            background: #fff8e1;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 2.4em;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffd54f 0%, #ffb74d 50%, #ff8a65 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            color: rgba(255, 248, 225, 0.8);
+            font-size: 1em;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 280px 1fr 320px;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (max-width: 1100px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background: rgba(62, 39, 35, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 25px;
+            border: 2px solid rgba(255, 213, 79, 0.2);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .panel-title {
+            font-size: 1.1em;
+            font-weight: 700;
+            margin-bottom: 18px;
+            color: #ffd54f;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Выбор типа шоколада */
+        .choco-types {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .choco-btn {
+            padding: 16px;
+            background: rgba(255, 248, 225, 0.08);
+            border: 2px solid rgba(255, 213, 79, 0.2);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #fff8e1;
+        }
+
+        .choco-btn:hover {
+            background: rgba(255, 248, 225, 0.15);
+            transform: translateX(5px);
+        }
+
+        .choco-btn.active {
+            background: linear-gradient(135deg, rgba(255, 213, 79, 0.25), rgba(255, 138, 101, 0.25));
+            border-color: #ffd54f;
+            box-shadow: 0 0 20px rgba(255, 213, 79, 0.3);
+        }
+
+        .choco-btn .emoji {
+            font-size: 2em;
+        }
+
+        .choco-btn .info {
+            flex: 1;
+        }
+
+        .choco-btn .name {
+            font-weight: 700;
+            font-size: 1em;
+        }
+
+        .choco-btn .range {
+            font-size: 0.75em;
+            opacity: 0.8;
+            font-family: 'JetBrains Mono', monospace;
+            margin-top: 3px;
+        }
+
+        /* Инфо о температурах */
+        .temp-info {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 14px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .temp-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9em;
+        }
+
+        .temp-row:last-child { border-bottom: none; }
+
+        .temp-row .label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .temp-row .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .temp-row .value {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: #ffd54f;
+        }
+
+        /* Настройки */
+        .settings-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+        }
+
+        .settings-row label {
+            font-size: 0.9em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toggle {
+            position: relative;
+            width: 48px;
+            height: 26px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .toggle.active {
+            background: linear-gradient(135deg, #ffd54f, #ff8a65);
+        }
+
+        .toggle::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .toggle.active::after {
+            left: 25px;
+        }
+
+        /* Центр: термометр */
+        .thermo-panel {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .stage-banner {
+            padding: 15px 25px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            font-weight: 900;
+            font-size: 1.3em;
+            letter-spacing: 1px;
+            transition: all 0.5s;
+            text-transform: uppercase;
+        }
+
+        .stage-banner.idle {
+            background: rgba(255, 248, 225, 0.1);
+            color: rgba(255, 248, 225, 0.6);
+        }
+
+        .stage-banner.heat {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            box-shadow: 0 0 30px rgba(231, 76, 60, 0.5);
+            animation: pulseHeat 2s ease-in-out infinite;
+        }
+
+        .stage-banner.cool {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            box-shadow: 0 0 30px rgba(52, 152, 219, 0.5);
+            animation: pulseCool 2s ease-in-out infinite;
+        }
+
+        .stage-banner.work {
+            background: linear-gradient(135deg, #27ae60, #229954);
+            color: white;
+            box-shadow: 0 0 30px rgba(39, 174, 96, 0.5);
+            animation: pulseWork 2s ease-in-out infinite;
+        }
+
+        .stage-banner.done {
+            background: linear-gradient(135deg, #ffd54f, #ffb74d);
+            color: #3e2723;
+            box-shadow: 0 0 40px rgba(255, 213, 79, 0.6);
+        }
+
+        @keyframes pulseHeat {
+            0%, 100% { box-shadow: 0 0 30px rgba(231, 76, 60, 0.5); }
+            50% { box-shadow: 0 0 50px rgba(231, 76, 60, 0.8); }
+        }
+
+        @keyframes pulseCool {
+            0%, 100% { box-shadow: 0 0 30px rgba(52, 152, 219, 0.5); }
+            50% { box-shadow: 0 0 50px rgba(52, 152, 219, 0.8); }
+        }
+
+        @keyframes pulseWork {
+            0%, 100% { box-shadow: 0 0 30px rgba(39, 174, 96, 0.5); }
+            50% { box-shadow: 0 0 50px rgba(39, 174, 96, 0.8); }
+        }
+
+        .thermo-container {
+            position: relative;
+            display: inline-block;
+            margin: 20px 0;
+        }
+
+        #thermoCanvas {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .current-temp-display {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 3.5em;
+            font-weight: 900;
+            color: #ffd54f;
+            margin: 15px 0;
+            text-shadow: 0 0 20px rgba(255, 213, 79, 0.5);
+        }
+
+        .current-temp-display .unit {
+            font-size: 0.5em;
+            opacity: 0.7;
+            margin-left: 5px;
+        }
+
+        .stage-description {
+            font-size: 1em;
+            color: rgba(255, 248, 225, 0.85);
+            line-height: 1.6;
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            border-left: 4px solid #ffd54f;
+        }
+
+        .timer-display {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2em;
+            font-weight: 700;
+            color: #ffd54f;
+            margin: 15px 0;
+        }
+
+        .timer-label {
+            font-size: 0.85em;
+            opacity: 0.7;
+            margin-bottom: 5px;
+        }
+
+        /* Кнопки управления */
+        .controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .ctrl-btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #27ae60, #229954);
+            color: white;
+            box-shadow: 0 8px 20px rgba(39, 174, 96, 0.4);
+        }
+
+        .btn-start:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(39, 174, 96, 0.6);
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #ffd54f, #ffb74d);
+            color: #3e2723;
+            box-shadow: 0 8px 20px rgba(255, 213, 79, 0.4);
+        }
+
+        .btn-next:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(255, 213, 79, 0.6);
+        }
+
+        .btn-reset {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff8e1;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-reset:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .ctrl-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Правая панель: шаги */
+        .steps-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .step-item {
+            padding: 15px;
+            background: rgba(255, 248, 225, 0.05);
+            border-radius: 12px;
+            border-left: 4px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s;
+        }
+
+        .step-item.active {
+            background: rgba(255, 213, 79, 0.15);
+            border-left-color: #ffd54f;
+            transform: translateX(5px);
+        }
+
+        .step-item.done {
+            opacity: 0.5;
+            border-left-color: #27ae60;
+        }
+
+        .step-item.done .step-title {
+            text-decoration: line-through;
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .step-number {
+            width: 28px;
+            height: 28px;
+            background: rgba(255, 213, 79, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 0.9em;
+            color: #ffd54f;
+            flex-shrink: 0;
+        }
+
+        .step-item.active .step-number {
+            background: #ffd54f;
+            color: #3e2723;
+        }
+
+        .step-item.done .step-number {
+            background: #27ae60;
+            color: white;
+        }
+
+        .step-title {
+            font-weight: 700;
+            font-size: 0.95em;
+        }
+
+        .step-desc {
+            font-size: 0.85em;
+            opacity: 0.8;
+            line-height: 1.5;
+            padding-left: 38px;
+        }
+
+        .step-temp {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: #ffd54f;
+        }
+
+        /* Советы */
+        .tips-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 213, 79, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 213, 79, 0.3);
+        }
+
+        .tips-box h4 {
+            color: #ffd54f;
+            font-size: 0.95em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tips-box ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .tips-box li {
+            font-size: 0.85em;
+            padding: 5px 0 5px 20px;
+            position: relative;
+            opacity: 0.9;
+        }
+
+        .tips-box li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #ffd54f;
+            font-weight: 900;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: rgba(255, 248, 225, 0.6);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover { color: #ffd54f; }
+
+        .loading-screen {
+            position: fixed;
+            inset: 0;
+            background: #3e2723;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.6s;
+        }
+
+        .loading-screen.hide { opacity: 0; pointer-events: none; }
+
+        .loading-icon {
+            font-size: 4em;
+            animation: loadPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes loadPulse {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.2) rotate(10deg); }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #ffd54f;
+            color: #3e2723;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 3000;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8em; }
+            .current-temp-display { font-size: 2.5em; }
+            .stage-banner { font-size: 1em; padding: 12px 18px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-icon">🍫</div>
+    </div>
+
+    <div class="choco-drops" id="chocoDrops"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🍫 Температурный трекер</h1>
+            <p>Пошаговое темперирование шоколада с визуальным термометром</p>
+        </div>
+
+        <div class="main-grid">
+            <!-- Левая панель: выбор шоколада -->
+            <div class="panel">
+                <div class="panel-title">
+                    <span>🍫</span>
+                    <span>Тип шоколада</span>
+                </div>
+
+                <div class="choco-types">
+                    <button class="choco-btn active" data-type="dark" onclick="selectChocolate('dark')">
+                        <span class="emoji">🟫</span>
+                        <div class="info">
+                            <div class="name">Тёмный</div>
+                            <div class="range">31-32°C рабочий</div>
+                        </div>
+                    </button>
+                    <button class="choco-btn" data-type="milk" onclick="selectChocolate('milk')">
+                        <span class="emoji">🟤</span>
+                        <div class="info">
+                            <div class="name">Молочный</div>
+                            <div class="range">29-30°C рабочий</div>
+                        </div>
+                    </button>
+                    <button class="choco-btn" data-type="white" onclick="selectChocolate('white')">
+                        <span class="emoji">⬜</span>
+                        <div class="info">
+                            <div class="name">Белый</div>
+                            <div class="range">27-28°C рабочий</div>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="temp-info" id="tempInfo">
+                    <div class="temp-row">
+                        <div class="label">
+                            <span class="dot" style="background: #e74c3c;"></span>
+                            <span>Плавление</span>
+                        </div>
+                        <div class="value" id="meltTemp">45-50°C</div>
+                    </div>
+                    <div class="temp-row">
+                        <div class="label">
+                            <span class="dot" style="background: #3498db;"></span>
+                            <span>Охлаждение</span>
+                        </div>
+                        <div class="value" id="coolTemp">27-28°C</div>
+                    </div>
+                    <div class="temp-row">
+                        <div class="label">
+                            <span class="dot" style="background: #27ae60;"></span>
+                            <span>Рабочая</span>
+                        </div>
+                        <div class="value" id="workTemp">31-32°C</div>
+                    </div>
+                </div>
+
+                <div class="panel-title" style="margin-top: 20px;">
+                    <span>⚙️</span>
+                    <span>Настройки</span>
+                </div>
+
+                <div class="settings-row">
+                    <label>🔔 Звуки</label>
+                    <div class="toggle active" id="soundToggle" onclick="toggleSound()"></div>
+                </div>
+
+                <div class="settings-row">
+                    <label>⏱️ Таймер этапов</label>
+                    <div class="toggle active" id="timerToggle" onclick="toggleTimer()"></div>
+                </div>
+
+                <div class="settings-row">
+                    <label>🌡️ °C / °F</label>
+                    <div class="toggle" id="unitToggle" onclick="toggleUnit()"></div>
+                </div>
+            </div>
+
+            <!-- Центр: термометр -->
+            <div class="panel thermo-panel">
+                <div class="stage-banner idle" id="stageBanner">
+                    🍫 Готов к темперированию
+                </div>
+
+                <div class="thermo-container">
+                    <canvas id="thermoCanvas" width="280" height="500"></canvas>
+                </div>
+
+                <div class="current-temp-display">
+                    <span id="currentTemp">25</span><span class="unit" id="tempUnit">°C</span>
+                </div>
+
+                <div class="stage-description" id="stageDescription">
+                    Выбери тип шоколада и нажми «Старт», чтобы начать процесс темперирования.
+                </div>
+
+                <div class="timer-label" id="timerLabel">Рекомендуемое время этапа</div>
+                <div class="timer-display" id="timerDisplay">00:00</div>
+
+                <div class="controls">
+                    <button class="ctrl-btn btn-start" id="btnStart" onclick="startProcess()">
+                        ▶️ Старт
+                    </button>
+                    <button class="ctrl-btn btn-next" id="btnNext" onclick="nextStage()" disabled>
+                        ⏭️ Следующий этап
+                    </button>
+                    <button class="ctrl-btn btn-reset" onclick="resetProcess()">
+                        🔄 Сброс
+                    </button>
+                </div>
+            </div>
+
+            <!-- Правая панель: шаги -->
+            <div class="panel">
+                <div class="panel-title">
+                    <span>📋</span>
+                    <span>Этапы процесса</span>
+                </div>
+
+                <div class="steps-list" id="stepsList">
+                    <div class="step-item" data-step="0">
+                        <div class="step-header">
+                            <div class="step-number">1</div>
+                            <div class="step-title">Плавление</div>
+                        </div>
+                        <div class="step-desc">
+                            Нагрей шоколад до <span class="step-temp" id="step1Temp">45-50°C</span>, постоянно помешивая. Используй водяную баню или микроволновку короткими импульсами.
+                        </div>
+                    </div>
+                    <div class="step-item" data-step="1">
+                        <div class="step-header">
+                            <div class="step-number">2</div>
+                            <div class="step-title">Охлаждение</div>
+                        </div>
+                        <div class="step-desc">
+                            Охлади шоколад до <span class="step-temp" id="step2Temp">27-28°C</span>, интенсивно помешивая. Можно поставить миску на холодную поверхность.
+                        </div>
+                    </div>
+                    <div class="step-item" data-step="2">
+                        <div class="step-header">
+                            <div class="step-number">3</div>
+                            <div class="step-title">Рабочая температура</div>
+                        </div>
+                        <div class="step-desc">
+                            Слегка подогрей до <span class="step-temp" id="step3Temp">31-32°C</span>. Шоколад готов к работе — блестит и хорошо застывает.
+                        </div>
+                    </div>
+                    <div class="step-item" data-step="3">
+                        <div class="step-header">
+                            <div class="step-number">4</div>
+                            <div class="step-title">Готово!</div>
+                        </div>
+                        <div class="step-desc">
+                            Шоколад правильно темперирован. Работай быстро — у тебя есть около 15-20 минут, пока он не застынет.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tips-box">
+                    <h4>💡 Советы по темперированию</h4>
+                    <ul>
+                        <li>Используй сухой термометр</li>
+                        <li>Не допускай попадания воды</li>
+                        <li>Помешивай постоянно</li>
+                        <li>Проверь готовность на бумаге</li>
+                        <li>Работай в прохладном помещении</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <a href="../index.html" class="back-link">← Вернуться</a>
+    </div>
+
+    <div class="toast" id="toast">Готово! 🍫</div>
+
+    <script>
+        // === ДАННЫЕ О ШОКОЛАДЕ ===
+        const chocolateData = {
+            dark: {
+                name: 'Тёмный',
+                melt: { min: 45, max: 50, time: 600 },
+                cool: { min: 27, max: 28, time: 900 },
+                work: { min: 31, max: 32, time: 1200 }
+            },
+            milk: {
+                name: 'Молочный',
+                melt: { min: 40, max: 45, time: 500 },
+                cool: { min: 26, max: 27, time: 800 },
+                work: { min: 29, max: 30, time: 1000 }
+            },
+            white: {
+                name: 'Белый',
+                melt: { min: 40, max: 45, time: 450 },
+                cool: { min: 25, max: 26, time: 700 },
+                work: { min: 27, max: 28, time: 900 }
+            }
+        };
+
+        // === СОСТОЯНИЕ ===
+        let currentType = 'dark';
+        let currentStage = -1; // -1 = idle, 0 = melt, 1 = cool, 2 = work, 3 = done
+        let soundEnabled = true;
+        let timerEnabled = true;
+        let useFahrenheit = false;
+        let timerSeconds = 0;
+        let timerInterval = null;
+        let audioCtx = null;
+
+        const canvas = document.getElementById('thermoCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // === ИНИЦИАЛИЗАЦИЯ ===
+        function init() {
+            createDrops();
+            loadSettings();
+            updateTempInfo();
+            drawThermometer(25, 'idle');
+            
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hide');
+            }, 600);
+        }
+
+        function createDrops() {
+            const container = document.getElementById('chocoDrops');
+            for (let i = 0; i < 15; i++) {
+                const drop = document.createElement('div');
+                drop.className = 'drop';
+                const size = Math.random() * 20 + 10;
+                drop.style.width = size + 'px';
+                drop.style.height = (size * 1.3) + 'px';
+                drop.style.left = Math.random() * 100 + '%';
+                drop.style.animationDuration = (Math.random() * 15 + 15) + 's';
+                drop.style.animationDelay = Math.random() * 10 + 's';
+                container.appendChild(drop);
+            }
+        }
+
+        // === НАСТРОЙКИ ===
+        function loadSettings() {
+            const stored = localStorage.getItem('chocoSettings');
+            if (stored) {
+                try {
+                    const s = JSON.parse(stored);
+                    currentType = s.type || 'dark';
+                    soundEnabled = s.sound !== false;
+                    timerEnabled = s.timer !== false;
+                    useFahrenheit = s.fahrenheit || false;
+                    
+                    document.querySelectorAll('.choco-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelector(`[data-type="${currentType}"]`).classList.add('active');
+                    document.getElementById('soundToggle').classList.toggle('active', soundEnabled);
+                    document.getElementById('timerToggle').classList.toggle('active', timerEnabled);
+                    document.getElementById('unitToggle').classList.toggle('active', useFahrenheit);
+                } catch(e) {}
+            }
+        }
+
+        function saveSettings() {
+            localStorage.setItem('chocoSettings', JSON.stringify({
+                type: currentType,
+                sound: soundEnabled,
+                timer: timerEnabled,
+                fahrenheit: useFahrenheit
+            }));
+        }
+
+        function selectChocolate(type) {
+            currentType = type;
+            document.querySelectorAll('.choco-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-type="${type}"]`).classList.add('active');
+            updateTempInfo();
+            saveSettings();
+            if (currentStage === -1) {
+                drawThermometer(25, 'idle');
+            }
+        }
+
+        function updateTempInfo() {
+            const data = chocolateData[currentType];
+            document.getElementById('meltTemp').textContent = `${data.melt.min}-${data.melt.max}°C`;
+            document.getElementById('coolTemp').textContent = `${data.cool.min}-${data.cool.max}°C`;
+            document.getElementById('workTemp').textContent = `${data.work.min}-${data.work.max}°C`;
+            document.getElementById('step1Temp').textContent = `${data.melt.min}-${data.melt.max}°C`;
+            document.getElementById('step2Temp').textContent = `${data.cool.min}-${data.cool.max}°C`;
+            document.getElementById('step3Temp').textContent = `${data.work.min}-${data.work.max}°C`;
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundToggle').classList.toggle('active', soundEnabled);
+            saveSettings();
+        }
+
+        function toggleTimer() {
+            timerEnabled = !timerEnabled;
+            document.getElementById('timerToggle').classList.toggle('active', timerEnabled);
+            saveSettings();
+        }
+
+        function toggleUnit() {
+            useFahrenheit = !useFahrenheit;
+            document.getElementById('unitToggle').classList.toggle('active', useFahrenheit);
+            document.getElementById('tempUnit').textContent = useFahrenheit ? '°F' : '°C';
+            saveSettings();
+            updateTempDisplay();
+        }
+
+        function toFahrenheit(c) {
+            return Math.round(c * 9/5 + 32);
+        }
+
+        function formatTemp(c) {
+            return useFahrenheit ? toFahrenheit(c) : c;
+        }
+
+        // === ОТРИСОВКА ТЕРМОМЕТРА ===
+        function drawThermometer(temp, stage) {
+            const W = canvas.width;
+            const H = canvas.height;
+            ctx.clearRect(0, 0, W, H);
+
+            const centerX = W / 2;
+            const bulbY = H - 70;
+            const bulbR = 45;
+            const tubeTop = 60;
+            const tubeWidth = 30;
+
+            // Определяем цвет ртути по этапу
+            let mercuryColor;
+            let glowColor;
+            if (stage === 'heat' || stage === 0) {
+                mercuryColor = '#e74c3c';
+                glowColor = 'rgba(231, 76, 60, 0.4)';
+            } else if (stage === 'cool' || stage === 1) {
+                mercuryColor = '#3498db';
+                glowColor = 'rgba(52, 152, 219, 0.4)';
+            } else if (stage === 'work' || stage === 2) {
+                mercuryColor = '#27ae60';
+                glowColor = 'rgba(39, 174, 96, 0.4)';
+            } else if (stage === 'done' || stage === 3) {
+                mercuryColor = '#ffd54f';
+                glowColor = 'rgba(255, 213, 79, 0.6)';
+            } else {
+                mercuryColor = '#95a5a6';
+                glowColor = 'rgba(149, 165, 166, 0.3)';
+            }
+
+            // Свечение
+            ctx.shadowBlur = 30;
+            ctx.shadowColor = glowColor;
+
+            // Колба (стеклянная трубка)
+            const tubeGrad = ctx.createLinearGradient(centerX - tubeWidth/2, 0, centerX + tubeWidth/2, 0);
+            tubeGrad.addColorStop(0, 'rgba(255, 255, 255, 0.3)');
+            tubeGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.1)');
+            tubeGrad.addColorStop(1, 'rgba(255, 255, 255, 0.3)');
+            
+            ctx.fillStyle = tubeGrad;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(centerX - tubeWidth/2, tubeTop, tubeWidth, bulbY - tubeTop - bulbR + 20, 15);
+            ctx.fill();
+            ctx.stroke();
+
+            // Шарик колбы
+            const bulbGrad = ctx.createRadialGradient(
+                centerX - 10, bulbY - 10, 5,
+                centerX, bulbY, bulbR
+            );
+            bulbGrad.addColorStop(0, 'rgba(255, 255, 255, 0.4)');
+            bulbGrad.addColorStop(0.7, 'rgba(255, 255, 255, 0.15)');
+            bulbGrad.addColorStop(1, 'rgba(255, 255, 255, 0.3)');
+            
+            ctx.fillStyle = bulbGrad;
+            ctx.beginPath();
+            ctx.arc(centerX, bulbY, bulbR, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.shadowBlur = 0;
+
+            // Ртуть — высота зависит от температуры (шкала 20-55°C)
+            const minTemp = 20;
+            const maxTemp = 55;
+            const tempRatio = Math.max(0, Math.min(1, (temp - minTemp) / (maxTemp - minTemp)));
+            const tubeHeight = bulbY - tubeTop - bulbR + 20;
+            const mercuryHeight = tempRatio * tubeHeight * 0.85;
+            const mercuryTop = bulbY - bulbR + 20 - mercuryHeight;
+
+            // Ртуть в трубке
+            const mercuryGrad = ctx.createLinearGradient(0, mercuryTop, 0, bulbY);
+            mercuryGrad.addColorStop(0, mercuryColor);
+            mercuryGrad.addColorStop(1, shadeColor(mercuryColor, -30));
+            
+            ctx.fillStyle = mercuryGrad;
+            ctx.beginPath();
+            ctx.roundRect(centerX - tubeWidth/2 + 4, mercuryTop, tubeWidth - 8, bulbY - mercuryTop - bulbR + 20, 10);
+            ctx.fill();
+
+            // Ртуть в шарике
+            ctx.beginPath();
+            ctx.arc(centerX, bulbY, bulbR - 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Блик на ртути
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.beginPath();
+            ctx.ellipse(centerX - 8, bulbY - 10, 8, 15, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.roundRect(centerX - tubeWidth/2 + 8, mercuryTop + 5, 4, Math.max(0, bulbY - mercuryTop - bulbR + 10), 2);
+            ctx.fill();
+
+            // Шкала
+            ctx.fillStyle = 'rgba(255, 248, 225, 0.8)';
+            ctx.font = 'bold 12px JetBrains Mono';
+            ctx.textAlign = 'right';
+            
+            const scaleStart = 20;
+            const scaleEnd = 55;
+            const scaleStep = 5;
+            
+            for (let t = scaleStart; t <= scaleEnd; t += scaleStep) {
+                const ratio = (t - minTemp) / (maxTemp - minTemp);
+                const y = bulbY - bulbR + 20 - ratio * tubeHeight * 0.85;
+                
+                // Деление
+                ctx.strokeStyle = 'rgba(255, 248, 225, 0.5)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(centerX + tubeWidth/2 + 5, y);
+                ctx.lineTo(centerX + tubeWidth/2 + 12, y);
+                ctx.stroke();
+                
+                // Цифра
+                const displayTemp = useFahrenheit ? toFahrenheit(t) : t;
+                ctx.fillText(displayTemp, centerX + tubeWidth/2 + 30, y + 4);
+            }
+
+            // Индикатор текущей температуры
+            const currentY = bulbY - bulbR + 20 - tempRatio * tubeHeight * 0.85;
+            ctx.fillStyle = mercuryColor;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = mercuryColor;
+            ctx.beginPath();
+            ctx.moveTo(centerX + tubeWidth/2 + 2, currentY);
+            ctx.lineTo(centerX + tubeWidth/2 + 15, currentY - 5);
+            ctx.lineTo(centerX + tubeWidth/2 + 15, currentY + 5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            // Заголовок на термометре
+            ctx.fillStyle = 'rgba(255, 248, 225, 0.6)';
+            ctx.font = 'bold 11px Nunito';
+            ctx.textAlign = 'center';
+            ctx.fillText('ТЕМПЕРАТУРА', centerX, 30);
+        }
+
+        function shadeColor(color, percent) {
+            const num = parseInt(color.replace('#', ''), 16);
+            const r = Math.min(255, Math.max(0, (num >> 16) + percent));
+            const g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + percent));
+            const b = Math.min(255, Math.max(0, (num & 0x0000FF) + percent));
+            return `rgb(${r},${g},${b})`;
+        }
+
+        // === УПРАВЛЕНИЕ ПРОЦЕССОМ ===
+        function startProcess() {
+            if (!audioCtx) {
+                try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+            }
+            
+            currentStage = 0;
+            updateStage();
+            document.getElementById('btnStart').disabled = true;
+            document.getElementById('btnNext').disabled = false;
+            document.querySelectorAll('.choco-btn').forEach(b => b.style.pointerEvents = 'none');
+            
+            playStageSound('start');
+        }
+
+        function nextStage() {
+            if (currentStage < 3) {
+                currentStage++;
+                updateStage();
+                if (currentStage < 3) {
+                    playStageSound('next');
+                } else {
+                    playStageSound('done');
+                }
+            }
+        }
+
+        function resetProcess() {
+            currentStage = -1;
+            stopTimer();
+            updateStage();
+            document.getElementById('btnStart').disabled = false;
+            document.getElementById('btnNext').disabled = true;
+            document.querySelectorAll('.choco-btn').forEach(b => b.style.pointerEvents = 'auto');
+            drawThermometer(25, 'idle');
+            showToast('🔄 Процесс сброшен');
+        }
+
+        function updateStage() {
+            const banner = document.getElementById('stageBanner');
+            const desc = document.getElementById('stageDescription');
+            const data = chocolateData[currentType];
+            
+            // Обновляем шаги
+            document.querySelectorAll('.step-item').forEach((item, idx) => {
+                item.classList.remove('active', 'done');
+                if (idx < currentStage) item.classList.add('done');
+                if (idx === currentStage) item.classList.add('active');
+            });
+
+            if (currentStage === -1) {
+                banner.className = 'stage-banner idle';
+                banner.textContent = '🍫 Готов к темперированию';
+                desc.textContent = 'Выбери тип шоколада и нажми «Старт», чтобы начать процесс темперирования.';
+                document.getElementById('currentTemp').textContent = formatTemp(25);
+                stopTimer();
+                drawThermometer(25, 'idle');
+            } else if (currentStage === 0) {
+                banner.className = 'stage-banner heat';
+                banner.textContent = '🔥 Этап 1: Плавление';
+                desc.innerHTML = `Нагрей <strong>${data.name.toLowerCase()}</strong> шоколад до <strong>${data.melt.min}-${data.melt.max}°C</strong>, постоянно помешивая. Используй водяную баню. Не перегревай!`;
+                document.getElementById('currentTemp').textContent = formatTemp(data.melt.max);
+                drawThermometer(data.melt.max, 'heat');
+                startStageTimer(data.melt.time);
+            } else if (currentStage === 1) {
+                banner.className = 'stage-banner cool';
+                banner.textContent = '❄️ Этап 2: Охлаждение';
+                desc.innerHTML = `Охлади шоколад до <strong>${data.cool.min}-${data.cool.max}°C</strong>, интенсивно помешивая. Можно поставить миску на холодную поверхность.`;
+                document.getElementById('currentTemp').textContent = formatTemp(data.cool.max);
+                drawThermometer(data.cool.max, 'cool');
+                startStageTimer(data.cool.time);
+            } else if (currentStage === 2) {
+                banner.className = 'stage-banner work';
+                banner.textContent = '✨ Этап 3: Рабочая температура';
+                desc.innerHTML = `Слегка подогрей до <strong>${data.work.min}-${data.work.max}°C</strong>. Шоколад готов к работе — блестит и хорошо застывает.`;
+                document.getElementById('currentTemp').textContent = formatTemp(data.work.max);
+                drawThermometer(data.work.max, 'work');
+                startStageTimer(data.work.time);
+            } else if (currentStage === 3) {
+                banner.className = 'stage-banner done';
+                banner.textContent = '🎉 Шоколад готов!';
+                desc.innerHTML = `Отлично! <strong>${data.name}</strong> шоколад правильно темперирован. Работай быстро — у тебя есть около 15-20 минут, пока он не застынет. Удачи! 🍫`;
+                document.getElementById('currentTemp').textContent = formatTemp(data.work.max);
+                drawThermometer(data.work.max, 'done');
+                stopTimer();
+                document.getElementById('btnNext').disabled = true;
+            }
+        }
+
+        function updateTempDisplay() {
+            if (currentStage >= 0 && currentStage < 3) {
+                updateStage();
+            } else {
+                document.getElementById('currentTemp').textContent = formatTemp(25);
+            }
+        }
+
+        // === ТАЙМЕР ===
+        function startStageTimer(seconds) {
+            stopTimer();
+            if (!timerEnabled) {
+                document.getElementById('timerDisplay').textContent = '∞';
+                document.getElementById('timerLabel').textContent = 'Таймер отключён';
+                return;
+            }
+            
+            timerSeconds = seconds;
+            updateTimerDisplay();
+            document.getElementById('timerLabel').textContent = 'Рекомендуемое время этапа';
+            
+            timerInterval = setInterval(() => {
+                timerSeconds--;
+                updateTimerDisplay();
+                if (timerSeconds <= 0) {
+                    stopTimer();
+                    playStageSound('timer');
+                    showToast('⏰ Время этапа вышло!');
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timerSeconds / 60);
+            const secs = timerSeconds % 60;
+            document.getElementById('timerDisplay').textContent = 
+                `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        // === ЗВУКИ ===
+        function playTone(freq, duration, type = 'sine', volume = 0.3) {
+            if (!audioCtx || !soundEnabled) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.type = type;
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.start(audioCtx.currentTime);
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playStageSound(type) {
+            if (!soundEnabled) return;
+            
+            switch(type) {
+                case 'start':
+                    // Мажорный аккорд — начало
+                    playTone(523.25, 0.3, 'sine', 0.3);
+                    setTimeout(() => playTone(659.25, 0.3, 'sine', 0.3), 150);
+                    setTimeout(() => playTone(783.99, 0.5, 'sine', 0.3), 300);
+                    break;
+                case 'next':
+                    // Переход — восходящий
+                    playTone(440, 0.2, 'sine', 0.25);
+                    setTimeout(() => playTone(554.37, 0.2, 'sine', 0.25), 150);
+                    setTimeout(() => playTone(659.25, 0.3, 'sine', 0.25), 300);
+                    break;
+                case 'done':
+                    // Фанфары — завершение
+                    playTone(523.25, 0.2, 'sine', 0.3);
+                    setTimeout(() => playTone(659.25, 0.2, 'sine', 0.3), 150);
+                    setTimeout(() => playTone(783.99, 0.2, 'sine', 0.3), 300);
+                    setTimeout(() => playTone(1046.5, 0.5, 'sine', 0.3), 450);
+                    break;
+                case 'timer':
+                    // Напоминание — двойной бип
+                    playTone(880, 0.15, 'square', 0.2);
+                    setTimeout(() => playTone(880, 0.15, 'square', 0.2), 250);
+                    break;
+            }
+        }
+
+        // === УТИЛИТЫ ===
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.textContent = text;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // === СТАРТ ===
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
