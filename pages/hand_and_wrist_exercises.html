@@ -22,7 +22,6 @@
             position: relative;
         }
 
-        /* Мягкие облака на фоне */
         .cloud {
             position: fixed;
             background: rgba(255, 255, 255, 0.6);
@@ -67,7 +66,6 @@
             margin: 0 auto;
         }
 
-        /* Заголовок */
         .header {
             text-align: center;
             margin-bottom: 20px;
@@ -88,7 +86,6 @@
             font-size: 0.95em;
         }
 
-        /* Прогресс сверху */
         .progress-bar-container {
             background: rgba(255, 255, 255, 0.6);
             border-radius: 20px;
@@ -114,7 +111,6 @@
             font-weight: 600;
         }
 
-        /* Главная карточка упражнения */
         .exercise-card {
             background: white;
             border-radius: 30px;
@@ -165,146 +161,113 @@
             padding: 0 10px;
         }
 
-        /* Анимационная сцена */
+        /* === НОВАЯ SVG-РУКА === */
         .animation-stage {
             flex: 1;
             display: flex;
             align-items: center;
             justify-content: center;
-            position: relative;
-            min-height: 220px;
+            min-height: 240px;
         }
 
-        /* Большая рука из CSS */
-        .hand-visual {
-            position: relative;
-            width: 180px;
-            height: 180px;
+        .hand-svg {
+            width: 240px;
+            height: 240px;
+            filter: drop-shadow(0 10px 20px rgba(212, 121, 106, 0.2));
         }
 
-        .palm {
-            position: absolute;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 90px;
-            height: 100px;
-            background: linear-gradient(135deg, #ffd4b8 0%, #f4b896 100%);
-            border-radius: 45px 45px 40px 40px;
-            box-shadow: 0 10px 30px rgba(212, 121, 106, 0.3);
+        /* Анимации для частей руки */
+        @keyframes rotateWhole {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(90deg); }
+            50% { transform: rotate(180deg); }
+            75% { transform: rotate(270deg); }
         }
 
-        .finger {
-            position: absolute;
-            background: linear-gradient(135deg, #ffd4b8 0%, #f4b896 100%);
-            border-radius: 12px 12px 8px 8px;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-            transform-origin: bottom center;
+        @keyframes squeezeFingers {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(15px) rotate(10deg); }
         }
 
-        .finger-1 { /* большой */
-            width: 22px; height: 45px;
-            bottom: 80px; left: 25px;
-            transform: rotate(-30deg);
-        }
-        .finger-2 { /* указательный */
-            width: 18px; height: 55px;
-            bottom: 110px; left: 50px;
-        }
-        .finger-3 { /* средний */
-            width: 18px; height: 62px;
-            bottom: 110px; left: 75px;
-        }
-        .finger-4 { /* безымянный */
-            width: 18px; height: 55px;
-            bottom: 110px; left: 100px;
-        }
-        .finger-5 { /* мизинец */
-            width: 16px; height: 45px;
-            bottom: 110px; left: 122px;
+        @keyframes fanFingers {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(var(--fan-angle, 15deg)); }
         }
 
-        .wrist {
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 70px;
-            height: 40px;
-            background: linear-gradient(135deg, #ffd4b8 0%, #f4b896 100%);
-            border-radius: 10px 10px 20px 20px;
+        @keyframes waveHand {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-15px) rotate(-10deg); }
+            75% { transform: translateY(15px) rotate(10deg); }
         }
 
-        /* Анимации для разных упражнений */
-        @keyframes rotate {
-            0%, 100% { transform: translateX(-50%) rotate(0deg); }
-            25% { transform: translateX(-50%) rotate(45deg); }
-            50% { transform: translateX(-50%) rotate(90deg); }
-            75% { transform: translateX(-50%) rotate(45deg); }
-        }
-
-        @keyframes squeeze {
+        @keyframes stretchHand {
             0%, 100% { transform: scale(1); }
-            50% { transform: scale(0.75); }
+            50% { transform: scale(1.1); }
         }
 
-        @keyframes fan {
-            0%, 100% {
-                transform: translateX(-50%) scaleX(1);
-            }
-            50% {
-                transform: translateX(-50%) scaleX(1.3);
-            }
+        @keyframes shakeHand {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px) rotate(-5deg); }
+            75% { transform: translateX(10px) rotate(5deg); }
         }
 
-        @keyframes wave {
-            0%, 100% { transform: translateX(-50%) translateY(0); }
-            50% { transform: translateX(-50%) translateY(-20px); }
+        @keyframes prayerHands {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(180deg); }
         }
 
-        @keyframes stretch {
-            0%, 100% { transform: translateX(-50%) scale(1); }
-            50% { transform: translateX(-50%) scale(1.15); }
+        @keyframes thumbTouch {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
         }
 
-        @keyframes shake {
-            0%, 100% { transform: translateX(-50%) translateX(0); }
-            25% { transform: translateX(-50%) translateX(-15px); }
-            75% { transform: translateX(-50%) translateX(15px); }
+        /* Применение анимаций */
+        .anim-rotate .hand-group {
+            animation: rotateWhole 3s ease-in-out infinite;
+            transform-origin: 120px 180px;
         }
 
-        @keyframes prayer {
-            0%, 100% { transform: translateX(-50%) rotate(0deg); }
-            50% { transform: translateX(-50%) rotate(180deg); }
+        .anim-squeeze .finger {
+            animation: squeezeFingers 1.5s ease-in-out infinite;
+        }
+        .anim-squeeze .finger:nth-child(2) { animation-delay: 0s; }
+        .anim-squeeze .finger:nth-child(3) { animation-delay: 0.1s; }
+        .anim-squeeze .finger:nth-child(4) { animation-delay: 0.2s; }
+        .anim-squeeze .finger:nth-child(5) { animation-delay: 0.3s; }
+        .anim-squeeze .finger:nth-child(6) { animation-delay: 0.4s; }
+
+        .anim-fan .finger {
+            animation: fanFingers 2s ease-in-out infinite;
+        }
+        .anim-fan .finger-idx { --fan-angle: -20deg; transform-origin: 95px 130px; }
+        .anim-fan .finger-mid { --fan-angle: -5deg; transform-origin: 115px 130px; }
+        .anim-fan .finger-ring { --fan-angle: 5deg; transform-origin: 135px 130px; }
+        .anim-fan .finger-pinky { --fan-angle: 20deg; transform-origin: 155px 130px; }
+        .anim-fan .finger-thumb { --fan-angle: -30deg; transform-origin: 80px 150px; }
+
+        .anim-wave .hand-group {
+            animation: waveHand 2s ease-in-out infinite;
+            transform-origin: 120px 200px;
         }
 
-        .anim-rotate .palm, .anim-rotate .finger, .anim-rotate .wrist {
-            animation: rotate 3s ease-in-out infinite;
-            transform-origin: center bottom;
+        .anim-stretch .hand-group {
+            animation: stretchHand 2.5s ease-in-out infinite;
+            transform-origin: 120px 180px;
         }
 
-        .anim-squeeze .palm, .anim-squeeze .finger, .anim-squeeze .wrist {
-            animation: squeeze 1.5s ease-in-out infinite;
+        .anim-shake .hand-group {
+            animation: shakeHand 0.4s ease-in-out infinite;
+            transform-origin: 120px 180px;
         }
 
-        .anim-fan .finger-1 { animation: fan 2s ease-in-out infinite; transform-origin: bottom center; }
-        .anim-fan .finger-5 { animation: fan 2s ease-in-out infinite 0.1s; transform-origin: bottom center; }
-
-        .anim-wave .palm, .anim-wave .finger, .anim-wave .wrist {
-            animation: wave 2s ease-in-out infinite;
+        .anim-prayer .hand-group {
+            animation: prayerHands 3s ease-in-out infinite;
+            transform-origin: 120px 150px;
         }
 
-        .anim-stretch .palm, .anim-stretch .finger, .anim-stretch .wrist {
-            animation: stretch 2.5s ease-in-out infinite;
-        }
-
-        .anim-shake .palm, .anim-shake .finger, .anim-shake .wrist {
-            animation: shake 0.5s ease-in-out infinite;
-        }
-
-        .anim-prayer .palm, .anim-prayer .finger, .anim-prayer .wrist {
-            animation: prayer 3s ease-in-out infinite;
-            transform-origin: center;
+        .anim-fingers .finger-thumb {
+            animation: thumbTouch 1.5s ease-in-out infinite;
+            transform-origin: 80px 150px;
         }
 
         /* Таймер */
@@ -338,16 +301,16 @@
             font-weight: 600;
         }
 
-        /* Кнопки управления */
         .controls {
             display: flex;
             gap: 12px;
             justify-content: center;
             margin-top: 20px;
+            flex-wrap: wrap;
         }
 
         .ctrl-btn {
-            padding: 14px 28px;
+            padding: 14px 24px;
             border: none;
             border-radius: 50px;
             font-weight: 700;
@@ -382,7 +345,6 @@
             transform: translateY(-3px);
         }
 
-        /* Выбор программы */
         .program-selector {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -434,7 +396,6 @@
             font-family: 'JetBrains Mono', monospace;
         }
 
-        /* Список упражнений */
         .exercise-dots {
             display: flex;
             justify-content: center;
@@ -459,7 +420,6 @@
             background: #c9a87c;
         }
 
-        /* Настройки */
         .settings-panel {
             background: white;
             border-radius: 20px;
@@ -517,7 +477,6 @@
             left: 25px;
         }
 
-        /* Статистика */
         .stats-panel {
             background: white;
             border-radius: 20px;
@@ -554,7 +513,6 @@
             font-weight: 600;
         }
 
-        /* Уведомление */
         .toast {
             position: fixed;
             bottom: 30px;
@@ -617,7 +575,7 @@
             .header h1 { font-size: 1.6em; }
             .exercise-title { font-size: 1.4em; }
             .timer-time { font-size: 3em; }
-            .hand-visual { width: 140px; height: 140px; transform: scale(0.8); }
+            .hand-svg { width: 200px; height: 200px; }
         }
     </style>
 </head>
@@ -635,7 +593,6 @@
             <p>5-10 минут заботы о твоих руках</p>
         </div>
 
-        <!-- Прогресс -->
         <div class="progress-bar-container">
             <div class="progress-bar" id="progressBar"></div>
             <div class="progress-info">
@@ -644,7 +601,6 @@
             </div>
         </div>
 
-        <!-- Выбор программы -->
         <div class="program-selector" id="programSelector">
             <button class="program-btn active" data-program="quick" onclick="selectProgram('quick')">
                 <span class="emoji">⚡</span>
@@ -668,22 +624,62 @@
             </button>
         </div>
 
-        <!-- Главная карточка упражнения -->
         <div class="exercise-card">
             <div class="exercise-number" id="exerciseNumber">Упражнение 1</div>
             <div class="exercise-title" id="exerciseTitle">Готов начать?</div>
             <div class="exercise-description" id="exerciseDesc">Выбери программу и нажми Старт</div>
 
             <div class="animation-stage">
-                <div class="hand-visual" id="handVisual">
-                    <div class="finger finger-1"></div>
-                    <div class="finger finger-2"></div>
-                    <div class="finger finger-3"></div>
-                    <div class="finger finger-4"></div>
-                    <div class="finger finger-5"></div>
-                    <div class="palm"></div>
-                    <div class="wrist"></div>
-                </div>
+                <!-- НОВАЯ SVG-РУКА -->
+                <svg class="hand-svg" id="handSvg" viewBox="0 0 240 240">
+                    <g class="hand-group" id="handGroup">
+                        <!-- Запястье -->
+                        <path class="wrist" d="M 95 200 Q 95 220 105 225 L 135 225 Q 145 220 145 200 Z" 
+                              fill="url(#skinGradient)" stroke="#d4796a" stroke-width="1.5"/>
+                        
+                        <!-- Ладонь -->
+                        <ellipse class="palm" cx="120" cy="155" rx="45" ry="50" 
+                                 fill="url(#skinGradient)" stroke="#d4796a" stroke-width="1.5"/>
+                        
+                        <!-- Большой палец (слева) -->
+                        <g class="finger finger-thumb">
+                            <path d="M 78 140 Q 60 125 55 110 Q 52 100 60 98 Q 70 96 75 108 Q 80 120 82 135 Z" 
+                                  fill="url(#skinGradient)" stroke="#d4796a" stroke-width="1.5"/>
+                        </g>
+                        
+                        <!-- Указательный палец -->
+                        <g class="finger finger-idx">
+                            <path d="M 95 115 Q 92 80 95 60 Q 97 50 103 50 Q 109 50 111 60 Q 113 80 110 115 Z" 
+                                  fill="url(#skinGradient)" stroke="#d4796a" stroke-width="1.5"/>
+                        </g>
+                        
+                        <!-- Средний палец -->
+                        <g class="finger finger-mid">
+                            <path d="M 112 112 Q 112 70 115 48 Q 117 38 123 38 Q 129 38 131 48 Q 133 70 132 112 Z" 
+                                  fill="url(#skinGradient)" stroke="#d4796a" stroke-width="1.5"/>
+                        </g>
+                        
+                        <!-- Безымянный палец -->
+                        <g class="finger finger-ring">
+                            <path d="M 130 115 Q 132 75 135 58 Q 137 48 143 48 Q 149 48 151 58 Q 152 75 148 115 Z" 
+                                  fill="url(#skinGradient)" stroke="#d4796a" stroke-width="1.5"/>
+                        </g>
+                        
+                        <!-- Мизинец -->
+                        <g class="finger finger-pinky">
+                            <path d="M 148 120 Q 152 90 155 75 Q 157 65 162 65 Q 167 65 168 75 Q 169 90 164 120 Z" 
+                                  fill="url(#skinGradient)" stroke="#d4796a" stroke-width="1.5"/>
+                        </g>
+                    </g>
+                    
+                    <!-- Градиент кожи -->
+                    <defs>
+                        <radialGradient id="skinGradient" cx="40%" cy="40%">
+                            <stop offset="0%" stop-color="#ffd4b8"/>
+                            <stop offset="100%" stop-color="#f4b896"/>
+                        </radialGradient>
+                    </defs>
+                </svg>
             </div>
 
             <div class="timer-display">
@@ -706,7 +702,6 @@
             </div>
         </div>
 
-        <!-- Настройки -->
         <div class="settings-panel">
             <div class="setting-row">
                 <div class="setting-label">🔔 Звуковые сигналы</div>
@@ -716,13 +711,8 @@
                 <div class="setting-label">📱 Напоминания каждые 30 мин</div>
                 <div class="toggle" id="notifToggle" onclick="toggleNotifications()"></div>
             </div>
-            <div class="setting-row">
-                <div class="setting-label">🎯 Автопереход между упражнениями</div>
-                <div class="toggle active" id="autoToggle" onclick="toggleAuto()"></div>
-            </div>
         </div>
 
-        <!-- Статистика -->
         <div class="stats-panel">
             <div class="stats-grid">
                 <div class="stat-item">
@@ -742,7 +732,6 @@
     <div class="toast" id="toast">Готово! 🎉</div>
 
     <script>
-        // === УПРАЖНЕНИЯ ===
         const exercises = [
             {
                 id: 'rotate',
@@ -798,11 +787,10 @@
                 name: 'Перебор',
                 description: 'Поочерёдно соединяй кончик большого пальца с кончиком каждого другого.',
                 duration: 45,
-                animation: 'anim-squeeze'
+                animation: 'anim-fingers'
             }
         ];
 
-        // === ПРОГРАММЫ ===
         const programs = {
             quick: ['rotate', 'squeeze', 'fan', 'shake'],
             standard: ['rotate', 'squeeze', 'fan', 'wave', 'stretch', 'shake'],
@@ -810,7 +798,6 @@
             break: ['shake', 'stretch', 'fan']
         };
 
-        // === СОСТОЯНИЕ ===
         let currentProgram = 'quick';
         let currentExercises = [];
         let currentExIdx = 0;
@@ -819,17 +806,10 @@
         let isRunning = false;
         let timerInterval = null;
         let soundEnabled = true;
-        let autoNext = true;
         let notificationsEnabled = false;
         let audioCtx = null;
         let reminderInterval = null;
 
-        // === ЗВЁЗДЫ/ОБЛАКА ===
-        function createClouds() {
-            // Облака уже в HTML через CSS
-        }
-
-        // === ПРОГРАММЫ ===
         function selectProgram(prog) {
             currentProgram = prog;
             document.querySelectorAll('.program-btn').forEach(b => b.classList.remove('active'));
@@ -853,7 +833,6 @@
             });
         }
 
-        // === ТАЙМЕР ===
         function resetTimer() {
             stopTimer();
             currentExIdx = 0;
@@ -878,9 +857,8 @@
             document.getElementById('exerciseTitle').textContent = ex.name;
             document.getElementById('exerciseDesc').textContent = ex.description;
             
-            // Анимация
-            const hand = document.getElementById('handVisual');
-            hand.className = 'hand-visual ' + ex.animation;
+            const hand = document.getElementById('handSvg');
+            hand.className = 'hand-svg ' + ex.animation;
         }
 
         function toggleTimer() {
@@ -979,7 +957,6 @@
                 timerEl.classList.remove('urgent');
             }
             
-            // Прогресс
             const totalDuration = currentExercises.reduce((sum, ex) => sum + ex.duration, 0);
             let elapsedTotal = 0;
             for (let i = 0; i < currentExIdx; i++) {
@@ -993,7 +970,6 @@
             document.getElementById('totalTime').textContent = `${Math.round(totalDuration / 60)} мин`;
         }
 
-        // === ЗВУКИ ===
         function playTone(freq, duration, type = 'sine', volume = 0.2) {
             if (!audioCtx) return;
             const osc = audioCtx.createOscillator();
@@ -1014,7 +990,6 @@
             setTimeout(() => playTone(783.99, 0.3, 'sine', 0.2), 300);
         }
 
-        // === УВЕДОМЛЕНИЯ ===
         function showToast(text) {
             const toast = document.getElementById('toast');
             toast.textContent = text;
@@ -1025,11 +1000,6 @@
         function toggleSound() {
             soundEnabled = !soundEnabled;
             document.getElementById('soundToggle').classList.toggle('active', soundEnabled);
-        }
-
-        function toggleAuto() {
-            autoNext = !autoNext;
-            document.getElementById('autoToggle').classList.toggle('active', autoNext);
         }
 
         async function toggleNotifications() {
@@ -1071,7 +1041,6 @@
             }
         }
 
-        // === СТАТИСТИКА ===
         function loadStats() {
             const stored = localStorage.getItem('handGymStats');
             if (stored) {
@@ -1099,14 +1068,12 @@
             document.getElementById('statMinutes').textContent = stats.totalMinutes;
         }
 
-        // === ГОРЯЧИЕ КЛАВИШИ ===
         document.addEventListener('keydown', (e) => {
             if (e.target.tagName === 'INPUT') return;
             if (e.code === 'Space') { e.preventDefault(); toggleTimer(); }
             if (e.code === 'KeyS') skipExercise();
         });
 
-        // === СТАРТ ===
         window.addEventListener('DOMContentLoaded', () => {
             selectProgram('quick');
             renderStats();
