@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔌 Визуализатор портов и протоколов</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body {
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            background: radial-gradient(ellipse at top, #0a1929 0%, #061220 50%, #020810 100%);
+            color: #e0e8f0;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Сетка на фоне */
+        .grid-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            background-image: 
+                linear-gradient(rgba(0, 255, 136, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 136, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .scan-line {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 136, 0.3), transparent);
+            animation: scan 8s linear infinite;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100vh; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1500px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 2.4em;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00ff88 0%, #00d4ff 50%, #00ff88 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+            text-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .header p {
+            color: rgba(224, 232, 240, 0.7);
+            font-size: 1em;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr 320px;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (max-width: 1300px) {
+            .main-layout { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background: rgba(10, 25, 41, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 22px;
+            border: 1px solid rgba(0, 255, 136, 0.15);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .panel-title {
+            font-size: 1.1em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #00ff88;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.95em;
+        }
+
+        /* Поиск */
+        .search-box {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 14px 12px 40px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(0, 255, 136, 0.2);
+            border-radius: 12px;
+            color: #00ff88;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95em;
+            font-weight: 600;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            border-color: #00ff88;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.2);
+        }
+
+        .search-input::placeholder {
+            color: rgba(0, 255, 136, 0.4);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #00ff88;
+            font-size: 1.1em;
+        }
+
+        /* Фильтры категорий */
+        .category-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 15px;
+        }
+
+        .cat-btn {
+            padding: 6px 10px;
+            background: rgba(0, 255, 136, 0.08);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 8px;
+            color: rgba(0, 255, 136, 0.8);
+            font-size: 0.75em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .cat-btn:hover {
+            background: rgba(0, 255, 136, 0.15);
+        }
+
+        .cat-btn.active {
+            background: rgba(0, 255, 136, 0.25);
+            border-color: #00ff88;
+            color: #00ff88;
+        }
+
+        /* Список портов */
+        .ports-list {
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .ports-list::-webkit-scrollbar { width: 6px; }
+        .ports-list::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 136, 0.3);
+            border-radius: 3px;
+        }
+
+        .port-item {
+            padding: 10px 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .port-item:hover {
+            background: rgba(0, 255, 136, 0.08);
+            transform: translateX(3px);
+        }
+
+        .port-item.active {
+            background: rgba(0, 255, 136, 0.15);
+            border-left-color: #00ff88;
+        }
+
+        .port-item.danger-low { border-left-color: #00ff88; }
+        .port-item.danger-med { border-left-color: #ffc107; }
+        .port-item.danger-high { border-left-color: #ff3d3d; }
+
+        .port-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 900;
+            font-size: 0.95em;
+            color: #00d4ff;
+            min-width: 50px;
+        }
+
+        .port-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .port-name {
+            font-weight: 700;
+            font-size: 0.9em;
+            color: #e0e8f0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .port-proto {
+            font-size: 0.7em;
+            color: rgba(224, 232, 240, 0.5);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .danger-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            box-shadow: 0 0 8px currentColor;
+        }
+
+        .danger-dot.low { background: #00ff88; color: #00ff88; }
+        .danger-dot.med { background: #ffc107; color: #ffc107; }
+        .danger-dot.high { background: #ff3d3d; color: #ff3d3d; }
+
+        /* Центр: Canvas и инфо */
+        .center-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .canvas-panel {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .canvas-container {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 16px;
+            padding: 15px;
+            border: 1px solid rgba(0, 255, 136, 0.15);
+            margin-bottom: 15px;
+        }
+
+        #flowCanvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 10px;
+        }
+
+        .flow-legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            font-size: 0.85em;
+            color: rgba(224, 232, 240, 0.7);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        /* Карточка порта */
+        .port-card {
+            padding: 25px;
+        }
+
+        .port-card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.15);
+        }
+
+        .port-card-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 3em;
+            font-weight: 900;
+            color: #00d4ff;
+            line-height: 1;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+        }
+
+        .port-card-info {
+            flex: 1;
+        }
+
+        .port-card-name {
+            font-size: 1.5em;
+            font-weight: 900;
+            color: #e0e8f0;
+            margin-bottom: 4px;
+        }
+
+        .port-card-proto {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            color: rgba(224, 232, 240, 0.6);
+        }
+
+        .danger-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 900;
+            font-size: 0.85em;
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .danger-badge.low {
+            background: rgba(0, 255, 136, 0.15);
+            color: #00ff88;
+            border: 2px solid #00ff88;
+        }
+
+        .danger-badge.med {
+            background: rgba(255, 193, 7, 0.15);
+            color: #ffc107;
+            border: 2px solid #ffc107;
+        }
+
+        .danger-badge.high {
+            background: rgba(255, 61, 61, 0.15);
+            color: #ff3d3d;
+            border: 2px solid #ff3d3d;
+            animation: pulseDanger 2s ease-in-out infinite;
+        }
+
+        @keyframes pulseDanger {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 61, 61, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(255, 61, 61, 0); }
+        }
+
+        .info-section {
+            margin-bottom: 18px;
+        }
+
+        .info-section-title {
+            font-size: 0.85em;
+            font-weight: 700;
+            color: #00ff88;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .info-text {
+            font-size: 0.95em;
+            line-height: 1.6;
+            color: rgba(224, 232, 240, 0.9);
+        }
+
+        .info-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .info-list li {
+            padding: 6px 0 6px 22px;
+            position: relative;
+            font-size: 0.9em;
+            line-height: 1.5;
+            color: rgba(224, 232, 240, 0.85);
+        }
+
+        .info-list li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: #00ff88;
+            font-weight: 900;
+        }
+
+        .recommendations {
+            background: rgba(0, 212, 255, 0.08);
+            border-left: 4px solid #00d4ff;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .recommendations li::before {
+            color: #00d4ff;
+        }
+
+        .warning-box {
+            background: rgba(255, 61, 61, 0.1);
+            border-left: 4px solid #ff3d3d;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .warning-box .info-section-title {
+            color: #ff3d3d;
+        }
+
+        .warning-box li::before {
+            color: #ff3d3d;
+        }
+
+        /* Правая панель: статистика и быстрые ссылки */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid rgba(0, 255, 136, 0.1);
+        }
+
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.6em;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .stat-value.green { color: #00ff88; }
+        .stat-value.yellow { color: #ffc107; }
+        .stat-value.red { color: #ff3d3d; }
+        .stat-value.blue { color: #00d4ff; }
+
+        .stat-label {
+            font-size: 0.7em;
+            color: rgba(224, 232, 240, 0.6);
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        .quick-links {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .quick-link {
+            padding: 10px 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85em;
+            border: 1px solid transparent;
+        }
+
+        .quick-link:hover {
+            background: rgba(0, 255, 136, 0.08);
+            border-color: rgba(0, 255, 136, 0.2);
+            transform: translateX(3px);
+        }
+
+        .quick-link .num {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 900;
+            color: #00d4ff;
+            min-width: 40px;
+        }
+
+        .quick-link .name {
+            flex: 1;
+            color: #e0e8f0;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(224, 232, 240, 0.5);
+        }
+
+        .empty-state .emoji {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(10, 25, 41, 0.95);
+            color: #00ff88;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 3000;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: rgba(224, 232, 240, 0.5);
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: color 0.3s;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .back-link:hover { color: #00ff88; }
+
+        .loading-screen {
+            position: fixed;
+            inset: 0;
+            background: #020810;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.6s;
+        }
+
+        .loading-screen.hide { opacity: 0; pointer-events: none; }
+
+        .loading-icon {
+            font-size: 4em;
+            animation: loadPulse 2s ease-in-out infinite;
+            font-family: 'JetBrains Mono', monospace;
+            color: #00ff88;
+        }
+
+        @keyframes loadPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.15); opacity: 0.7; }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.6em; }
+            .port-card-number { font-size: 2em; }
+            .port-card-name { font-size: 1.1em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-icon">&gt;_</div>
+    </div>
+
+    <div class="grid-bg"></div>
+    <div class="scan-line"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🔌 PORT EXPLORER</h1>
+            <p>Интерактивная энциклопедия портов и протоколов для сисадмина</p>
+        </div>
+
+        <div class="main-layout">
+            <!-- Левая панель: поиск и список -->
+            <div class="panel">
+                <div class="panel-title">
+                    <span>🔍</span>
+                    <span>Поиск порта</span>
+                </div>
+
+                <div class="search-box">
+                    <span class="search-icon">⌕</span>
+                    <input type="text" class="search-input" id="searchInput" placeholder="Порт или сервис...">
+                </div>
+
+                <div class="category-filters" id="categoryFilters">
+                    <button class="cat-btn active" data-cat="all">Все</button>
+                    <button class="cat-btn" data-cat="web">Web</button>
+                    <button class="cat-btn" data-cat="db">БД</button>
+                    <button class="cat-btn" data-cat="mail">Почта</button>
+                    <button class="cat-btn" data-cat="remote">Удалённый</button>
+                    <button class="cat-btn" data-cat="file">Файлы</button>
+                    <button class="cat-btn" data-cat="monitor">Мониторинг</button>
+                    <button class="cat-btn" data-cat="danger">⚠️ Опасные</button>
+                </div>
+
+                <div class="ports-list" id="portsList"></div>
+            </div>
+
+            <!-- Центр: Canvas и детали -->
+            <div class="center-panel">
+                <div class="panel canvas-panel">
+                    <div class="panel-title" style="justify-content: center;">
+                        <span>🌐</span>
+                        <span>Визуализация потока данных</span>
+                    </div>
+                    <div class="canvas-container">
+                        <canvas id="flowCanvas" width="700" height="320"></canvas>
+                    </div>
+                    <div class="flow-legend">
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background: #00ff88;"></div>
+                            <span>Зашифровано</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background: #ffc107;"></div>
+                            <span>Открыто</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background: #ff3d3d;"></div>
+                            <span>Опасно</span>
+                        </div>
+                        <div class="legend-item">
+                            <span>🔒</span>
+                            <span>Шифрование</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel port-card" id="portCard">
+                    <div class="empty-state">
+                        <div class="emoji">🔌</div>
+                        <div style="font-weight: 700; margin-bottom: 5px;">Выбери порт слева</div>
+                        <div style="font-size: 0.9em;">Нажми на любой порт из списка, чтобы увидеть детали</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Правая панель: статистика и быстрые ссылки -->
+            <div class="panel">
+                <div class="panel-title">
+                    <span>📊</span>
+                    <span>Статистика</span>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value green" id="statSafe">0</div>
+                        <div class="stat-label">Безопасных</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value yellow" id="statMed">0</div>
+                        <div class="stat-label">Средний риск</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value red" id="statDanger">0</div>
+                        <div class="stat-label">Опасных</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value blue" id="statTotal">0</div>
+                        <div class="stat-label">Всего портов</div>
+                    </div>
+                </div>
+
+                <div class="panel-title" style="margin-top: 10px;">
+                    <span>⚡</span>
+                    <span>Популярные порты</span>
+                </div>
+
+                <div class="quick-links" id="quickLinks"></div>
+
+                <div class="panel-title" style="margin-top: 25px;">
+                    <span>🛡️</span>
+                    <span>Советы</span>
+                </div>
+
+                <div style="font-size: 0.85em; line-height: 1.6; color: rgba(224, 232, 240, 0.8);">
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="padding: 5px 0 5px 20px; position: relative;">
+                            <span style="position: absolute; left: 0; color: #00ff88;">▸</span>
+                            Закрывай неиспользуемые порты фаерволом
+                        </li>
+                        <li style="padding: 5px 0 5px 20px; position: relative;">
+                            <span style="position: absolute; left: 0; color: #00ff88;">▸</span>
+                            Используй SSH вместо Telnet
+                        </li>
+                        <li style="padding: 5px 0 5px 20px; position: relative;">
+                            <span style="position: absolute; left: 0; color: #00ff88;">▸</span>
+                            Всегда включай TLS/SSL
+                        </li>
+                        <li style="padding: 5px 0 5px 20px; position: relative;">
+                            <span style="position: absolute; left: 0; color: #00ff88;">▸</span>
+                            Меняй стандартные порты сервисов
+                        </li>
+                        <li style="padding: 5px 0 5px 20px; position: relative;">
+                            <span style="position: absolute; left: 0; color: #00ff88;">▸</span>
+                            Регулярно сканируй открытые порты
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <a href="../index.html" class="back-link">&lt;-- Вернуться</a>
+    </div>
+
+    <div class="toast" id="toast">&gt; Готово</div>
+
+    <script>
+        // === БАЗА ПОРТОВ ===
+        const portsDB = [
+            { port: 20, name: 'FTP-Data', proto: 'TCP', cat: 'file', danger: 'high', desc: 'Передача данных по FTP. Используется в пассивном режиме для передачи файлов.', usage: 'Передача файлов между клиентом и сервером', recs: ['Используй SFTP вместо FTP', 'Ограничь доступ по IP', 'Включи TLS (FTPS)'], warn: 'FTP передаёт данные и пароли в открытом виде!' },
+            { port: 21, name: 'FTP-Control', proto: 'TCP', cat: 'file', danger: 'high', desc: 'Управляющее соединение FTP. Через него передаются команды и авторизация.', usage: 'Управление FTP-сессией, аутентификация', recs: ['Замени на SFTP (порт 22)', 'Используй FTPS с явным TLS', 'Ограничь число попыток входа'], warn: 'Пароли передаются в открытом виде. Часто атакуется брутфорсом!' },
+            { port: 22, name: 'SSH', proto: 'TCP', cat: 'remote', danger: 'low', desc: 'Secure Shell — зашифрованный протокол для удалённого управления сервером.', usage: 'Удалённый вход, SCP, SFTP, туннели', recs: ['Используй ключи вместо паролей', 'Отключи root-логин', 'Меняй стандартный порт', 'Включи Fail2Ban', 'Используй 2FA'], warn: null },
+            { port: 23, name: 'Telnet', proto: 'TCP', cat: 'remote', danger: 'high', desc: 'Устаревший протокол удалённого доступа без шифрования.', usage: 'Устарел. Используется для отладки', recs: ['НЕ используй в продакшене', 'Замени на SSH', 'Если нужен — только в локальной сети'], warn: 'ВСЁ передаётся в открытом виде! Логины, пароли, команды — всё видно в сети.' },
+            { port: 25, name: 'SMTP', proto: 'TCP', cat: 'mail', danger: 'med', desc: 'Simple Mail Transfer Protocol — отправка электронной почты.', usage: 'Пересылка писем между почтовыми серверами', recs: ['Включи STARTTLS', 'Настрой SPF, DKIM, DMARC', 'Ограничь relay', 'Используй порт 587 для клиентов'], warn: 'Открытый relay может сделать тебя спамером!' },
+            { port: 53, name: 'DNS', proto: 'UDP/TCP', cat: 'web', danger: 'med', desc: 'Domain Name System — преобразование доменных имён в IP-адреса.', usage: 'Разрешение доменных имён', recs: ['Используй DNSSEC', 'Ограничь рекурсивные запросы', 'Настрой rate limiting', 'Используй DNS over HTTPS/TLS'], warn: 'Уязвим к DNS-spoofing и amplification-атакам' },
+            { port: 67, name: 'DHCP Server', proto: 'UDP', cat: 'web', danger: 'med', desc: 'Dynamic Host Configuration Protocol — автоматическая раздача IP-адресов.', usage: 'Автоматическая настройка сетевых параметров', recs: ['Используй DHCP snooping на свитчах', 'Настрой авторизацию серверов', 'Мониторь rogue DHCP'], warn: 'Rogue DHCP-сервер может перехватить весь трафик!' },
+            { port: 80, name: 'HTTP', proto: 'TCP', cat: 'web', danger: 'med', desc: 'HyperText Transfer Protocol — основа веба. Без шифрования.', usage: 'Веб-сайты, API, веб-сервисы', recs: ['Перенаправляй на HTTPS (301)', 'Используй HSTS', 'Настрой CSP-заголовки', 'Закрой для внешних API'], warn: 'Трафик не шифруется. Не передавай пароли и токены!' },
+            { port: 88, name: 'Kerberos', proto: 'TCP/UDP', cat: 'remote', danger: 'low', desc: 'Протокол сетевой аутентификации с использованием тикетов.', usage: 'Аутентификация в домене Active Directory', recs: ['Используй Kerberos v5', 'Синхронизируй время (NTP)', 'Защищай KDC'], warn: null },
+            { port: 110, name: 'POP3', proto: 'TCP', cat: 'mail', danger: 'med', desc: 'Post Office Protocol v3 — получение почты с сервера.', usage: 'Скачивание почты на клиент', recs: ['Используй POP3S (порт 995)', 'Включи STARTTLS', 'Предпочти IMAP'], warn: 'Без SSL пароли видны в сети' },
+            { port: 111, name: 'RPCBind', proto: 'TCP/UDP', cat: 'file', danger: 'high', desc: 'Служба привязки RPC для NFS и других сервисов.', usage: 'Координация RPC-сервисов', recs: ['Закрой для внешнего доступа', 'Используй только внутри сети', 'Мониторь через rpcinfo'], warn: 'Часто используется для amplification-атак!' },
+            { port: 135, name: 'MS RPC', proto: 'TCP', cat: 'file', danger: 'high', desc: 'Microsoft RPC Endpoint Mapper. Используется в Windows-сетях.', usage: 'Службы Windows, DCOM, WMI', recs: ['Закрой фаерволом извне', 'Ограничь SMB-версии', 'Обновляй Windows регулярно'], warn: 'Через этот порт распространялись WannaCry и NotPetya!' },
+            { port: 137, name: 'NetBIOS-NS', proto: 'UDP', cat: 'file', danger: 'high', desc: 'NetBIOS Name Service — разрешение имён в Windows-сетях.', usage: 'Обнаружение компьютеров в локальной сети', recs: ['Отключи NetBIOS если не нужен', 'Закрой для внешнего доступа'], warn: 'Раскрывает имена компьютеров и пользователей!' },
+            { port: 139, name: 'NetBIOS-SSN', proto: 'TCP', cat: 'file', danger: 'high', desc: 'NetBIOS Session Service — передача файлов и принтеров в Windows.', usage: 'SMB поверх NetBIOS', recs: ['Используй SMBv3 с шифрованием', 'Отключи SMBv1', 'Закрой порт 445 извне'], warn: 'Уязвим для EternalBlue и других SMB-атак!' },
+            { port: 143, name: 'IMAP', proto: 'TCP', cat: 'mail', danger: 'med', desc: 'Internet Message Access Protocol — работа с почтой на сервере.', usage: 'Синхронизация почты между устройствами', recs: ['Используй IMAPS (порт 993)', 'Включи STARTTLS', 'Настрой OAuth2'], warn: 'Без SSL вся почта видна в сети' },
+            { port: 161, name: 'SNMP', proto: 'UDP', cat: 'monitor', danger: 'high', desc: 'Simple Network Management Protocol — мониторинг сетевых устройств.', usage: 'Мониторинг роутеров, свитчей, серверов', recs: ['Используй SNMPv3 с шифрованием', 'Меняй community string', 'Ограничь доступ по IP', 'НЕ используй "public"'], warn: 'SNMPv1/v2 передаёт community string в открытом виде!' },
+            { port: 162, name: 'SNMP-Trap', proto: 'UDP', cat: 'monitor', danger: 'med', desc: 'Порт для получения SNMP-уведомлений (trap/inform).', usage: 'Получение алертов от сетевых устройств', recs: ['Используй SNMPv3', 'Фильтруй источники', 'Логируй все trap-ы'], warn: null },
+            { port: 389, name: 'LDAP', proto: 'TCP', cat: 'remote', danger: 'med', desc: 'Lightweight Directory Access Protocol — доступ к каталогам.', usage: 'Active Directory, аутентификация', recs: ['Используй LDAPS (порт 636)', 'Включи STARTTLS', 'Ограничь анонимный доступ'], warn: 'Без TLS пароли LDAP видны в сети' },
+            { port: 443, name: 'HTTPS', proto: 'TCP', cat: 'web', danger: 'low', desc: 'HTTP поверх TLS/SSL — зашифрованный веб-трафик.', usage: 'Безопасные веб-сайты, API, веб-сервисы', recs: ['Используй TLS 1.2/1.3', 'Настрой HSTS', 'Используй сильные шифры', 'Обновляй сертификаты', 'Включи OCSP Stapling'], warn: null },
+            { port: 445, name: 'SMB', proto: 'TCP', cat: 'file', danger: 'high', desc: 'Server Message Block — общий доступ к файлам и принтерам в Windows.', usage: 'Сетевые диски, принтеры, Active Directory', recs: ['Закрой извне фаерволом', 'Используй SMBv3', 'Отключи SMBv1', 'Включи шифрование SMB'], warn: 'Главный вектор для ransomware-атак! Никогда не открывай в интернет!' },
+            { port: 464, name: 'Kerberos Kpasswd', proto: 'TCP/UDP', cat: 'remote', danger: 'low', desc: 'Смена пароля Kerberos.', usage: 'Изменение паролей в домене', recs: ['Защищай KDC', 'Мониторь попытки смены'], warn: null },
+            { port: 514, name: 'Syslog', proto: 'UDP', cat: 'monitor', danger: 'med', desc: 'Протокол отправки системных логов.', usage: 'Централизованный сбор логов', recs: ['Используй TLS-транспорт (RFC 5425)', 'Ограничь источники', 'Валидируй содержимое'], warn: 'UDP- syslog можно подделать!' },
+            { port: 636, name: 'LDAPS', proto: 'TCP', cat: 'remote', danger: 'low', desc: 'LDAP поверх SSL/TLS — защищённый доступ к каталогам.', usage: 'Безопасная работа с Active Directory', recs: ['Используй вместо 389', 'Проверяй сертификаты', 'Ограничь доступ'], warn: null },
+            { port: 993, name: 'IMAPS', proto: 'TCP', cat: 'mail', danger: 'low', desc: 'IMAP поверх SSL/TLS — безопасная работа с почтой.', usage: 'Зашифрованная синхронизация почты', recs: ['Используй вместо 143', 'Проверяй сертификаты', 'Включи OAuth2'], warn: null },
+            { port: 995, name: 'POP3S', proto: 'TCP', cat: 'mail', danger: 'low', desc: 'POP3 поверх SSL/TLS — безопасное получение почты.', usage: 'Зашифрованное скачивание почты', recs: ['Используй вместо 110', 'Предпочти IMAPS'], warn: null },
+            { port: 1433, name: 'MS SQL', proto: 'TCP', cat: 'db', danger: 'med', desc: 'Microsoft SQL Server — порт по умолчанию.', usage: 'Подключение к MS SQL Server', recs: ['Меняй стандартный порт', 'Ограничь доступ по IP', 'Используй Windows Auth', 'Включи шифрование'], warn: 'Часто атакуется брутфорсом sa-пароля!' },
+            { port: 1521, name: 'Oracle DB', proto: 'TCP', cat: 'db', danger: 'med', desc: 'Oracle Database Listener — порт по умолчанию.', usage: 'Подключение к Oracle DB', recs: ['Меняй стандартный порт', 'Ограничь LISTENER', 'Используй Oracle Advanced Security'], warn: null },
+            { port: 2049, name: 'NFS', proto: 'TCP/UDP', cat: 'file', danger: 'med', desc: 'Network File System — сетевая файловая система.', usage: 'Общий доступ к файлам в Unix/Linux', recs: ['Используй NFSv4 с Kerberos', 'Ограничь exports', 'НЕ открывай в интернет', 'Используй no_root_squash осторожно'], warn: 'NFSv3 без Kerberos не имеет аутентификации!' },
+            { port: 2181, name: 'Zookeeper', proto: 'TCP', cat: 'db', danger: 'high', desc: 'Apache Zookeeper — координация распределённых систем.', usage: 'Kafka, Hadoop, распределённые системы', recs: ['Закрой извне', 'Включи SASL-аутентификацию', 'Используй whitelist IP'], warn: 'Без аутентификации любой может читать/писать данные!' },
+            { port: 2375, name: 'Docker API', proto: 'TCP', cat: 'remote', danger: 'high', desc: 'Docker Engine API без TLS. Полный контроль над Docker.', usage: 'Управление Docker-демоном', recs: ['НИКОГДА не открывай в интернет', 'Используй 2376 с TLS', 'Ограничь доступ Unix socket'], warn: 'Открытый Docker API = полный root на хосте!' },
+            { port: 2376, name: 'Docker TLS', proto: 'TCP', cat: 'remote', danger: 'med', desc: 'Docker Engine API с TLS-шифрованием.', usage: 'Безопасное управление Docker', recs: ['Используй сильные сертификаты', 'Ограничь доступ по IP', 'Регулярно ротируй ключи'], warn: null },
+            { port: 2379, name: 'etcd client', proto: 'TCP', cat: 'db', danger: 'med', desc: 'etcd — хранилище конфигурации Kubernetes.', usage: 'Kubernetes, распределённые KV-хранилища', recs: ['Включи TLS', 'Используй аутентификацию', 'Ограничь доступ'], warn: 'Содержит все секреты Kubernetes!' },
+            { port: 2380, name: 'etcd peer', proto: 'TCP', cat: 'db', danger: 'med', desc: 'etcd peer-to-peer коммуникация между нодами кластера.', usage: 'Синхронизация между etcd-нодами', recs: ['Используй TLS между нодами', 'Ограничь доступ', 'Мониторь кластер'], warn: null },
+            { port: 3000, name: 'Grafana/Dev', proto: 'TCP', cat: 'monitor', danger: 'med', desc: 'Порт по умолчанию для Grafana и многих dev-сервисов.', usage: 'Grafana, Node.js dev-серверы', recs: ['Меняй стандартный порт', 'Включи аутентификацию', 'Используй reverse proxy с HTTPS'], warn: 'Grafana без пароля = полный доступ к метрикам!' },
+            { port: 3306, name: 'MySQL', proto: 'TCP', cat: 'db', danger: 'med', desc: 'MySQL/MariaDB — порт по умолчанию.', usage: 'Подключение к MySQL-серверу', recs: ['НЕ открывай в интернет', 'Используй SSH-туннель', 'Меняй стандартный порт', 'Ограничь пользователей по хосту', 'Включи SSL'], warn: 'Прямой доступ из интернета — частая причина утечек!' },
+            { port: 3389, name: 'RDP', proto: 'TCP', cat: 'remote', danger: 'high', desc: 'Remote Desktop Protocol — удалённый рабочий стол Windows.', usage: 'Удалённое управление Windows-серверами', recs: ['НЕ открывай в интернет', 'Используй VPN или SSH-туннель', 'Включи NLA', 'Ограничь пользователей', 'Включи 2FA'], warn: 'Главная цель для брутфорса и BlueKeep-атак!' },
+            { port: 4194, name: 'cAdvisor', proto: 'TCP', cat: 'monitor', danger: 'med', desc: 'Container Advisor — мониторинг Docker-контейнеров.', usage: 'Метрики контейнеров для Prometheus', recs: ['Закрой извне', 'Используй reverse proxy', 'Ограничь доступ'], warn: 'Раскрывает метрики всех контейнеров!' },
+            { port: 5000, name: 'Docker Registry', proto: 'TCP', cat: 'remote', danger: 'med', desc: 'Docker Registry v2 — хранилище Docker-образов.', usage: 'Приватный реестр Docker-образов', recs: ['Включи аутентификацию', 'Используй TLS', 'Сканируй образы на уязвимости'], warn: 'Открытый реестр = утечка всех образов!' },
+            { port: 5432, name: 'PostgreSQL', proto: 'TCP', cat: 'db', danger: 'med', desc: 'PostgreSQL — порт по умолчанию.', usage: 'Подключение к PostgreSQL', recs: ['НЕ открывай в интернет', 'Настрой pg_hba.conf', 'Используй SSL', 'Меняй стандартный порт', 'Ограничь listen_addresses'], warn: null },
+            { port: 5900, name: 'VNC', proto: 'TCP', cat: 'remote', danger: 'high', desc: 'Virtual Network Computing — удалённый рабочий стол.', usage: 'Графический удалённый доступ', recs: ['НЕ открывай в интернет', 'Используй SSH-туннель', 'Включи пароль', 'Используй TightVNC/TigerVNC'], warn: 'Старые VNC используют слабое шифрование!' },
+            { port: 6379, name: 'Redis', proto: 'TCP', cat: 'db', danger: 'high', desc: 'Redis — in-memory хранилище данных. Без аутентификации по умолчанию!', usage: 'Кэш, очереди, сессии', recs: ['Включи requirepass', 'Ограничь bind 127.0.0.1', 'НЕ открывай в интернет', 'Используй TLS в Redis 6+', 'Переименуй опасные команды'], warn: 'Без пароля любой может прочитать/удалить все данные!' },
+            { port: 6443, name: 'Kubernetes API', proto: 'TCP', cat: 'remote', danger: 'med', desc: 'Kubernetes API Server — управление кластером.', usage: 'kubectl, управление K8s', recs: ['Используй RBAC', 'Ограничь доступ сертификатами', 'Включи audit logging', 'НЕ открывай без аутентификации'], warn: 'Доступ к API = полный контроль над кластером!' },
+            { port: 8080, name: 'HTTP-Alt', proto: 'TCP', cat: 'web', danger: 'med', desc: 'Альтернативный HTTP-порт. Используется многими сервисами.', usage: 'Tomcat, Jenkins, прокси, dev-серверы', recs: ['Закрой фаерволом если не нужен', 'Используй HTTPS', 'Включи аутентификацию'], warn: 'Часто забывают про этот порт при настройке безопасности!' },
+            { port: 8443, name: 'HTTPS-Alt', proto: 'TCP', cat: 'web', danger: 'low', desc: 'Альтернативный HTTPS-порт.', usage: 'Tomcat SSL, Plesk, альтернативные веб-сервисы', recs: ['Используй сильные шифры', 'Обновляй сертификаты', 'Настрой HSTS'], warn: null },
+            { port: 9000, name: 'PHP-FPM', proto: 'TCP', cat: 'web', danger: 'med', desc: 'PHP FastCGI Process Manager.', usage: 'Выполнение PHP-скриптов', recs: ['Используй Unix socket вместо TCP', 'Ограничь listen', 'НЕ открывай в интернет'], warn: 'Открытый PHP-FPM = выполнение произвольного кода!' },
+            { port: 9042, name: 'Cassandra', proto: 'TCP', cat: 'db', danger: 'med', desc: 'Apache Cassandra — распределённая NoSQL БД.', usage: 'NoSQL хранилище', recs: ['Включи аутентификацию', 'Используй TLS', 'Ограничь доступ', 'Настрой client_encryption'], warn: null },
+            { port: 9090, name: 'Prometheus', proto: 'TCP', cat: 'monitor', danger: 'med', desc: 'Prometheus — система мониторинга и алертинга.', usage: 'Сбор метрик, алертинг', recs: ['Используй reverse proxy с auth', 'НЕ открывай в интернет', 'Настрой basic auth'], warn: 'Prometheus без auth раскрывает все метрики инфраструктуры!' },
+            { port: 9092, name: 'Kafka', proto: 'TCP', cat: 'db', danger: 'med', desc: 'Apache Kafka — брокер сообщений.', usage: 'Стриминг данных, очереди сообщений', recs: ['Включи SASL/SSL', 'Ограничь advertised.listeners', 'Используй ACL'], warn: null },
+            { port: 9100, name: 'Node Exporter', proto: 'TCP', cat: 'monitor', danger: 'med', desc: 'Prometheus Node Exporter — метрики хоста.', usage: 'Метрики CPU, RAM, диска, сети', recs: ['Ограничь доступ фаерволом', 'Используй reverse proxy', 'НЕ открывай в интернет'], warn: 'Раскрывает детальную информацию о сервере!' },
+            { port: 9200, name: 'Elasticsearch', proto: 'TCP', cat: 'db', danger: 'high', desc: 'Elasticsearch REST API. Часто оставляют без аутентификации!', usage: 'Поиск, логирование, аналитика', recs: ['Включи X-Pack Security', 'Настрой HTTPS', 'Включи аутентификацию', 'НЕ открывай в интернет', 'Настрой firewall'], warn: 'Тысячи Elasticsearch открыты в интернет без пароля!' },
+            { port: 10250, name: 'Kubelet', proto: 'TCP', cat: 'remote', danger: 'high', desc: 'Kubernetes Kubelet API — управление подами на ноде.', usage: 'Управление контейнерами на worker-ноде', recs: ['Ограничь доступ', 'Используй сертификаты', 'Включи авторизацию', 'НЕ открывай извне'], warn: 'Доступ к Kubelet = выполнение команд в любом поде!' },
+            { port: 11211, name: 'Memcached', proto: 'TCP/UDP', cat: 'db', danger: 'high', desc: 'Memcached — система кэширования. Без аутентификации!', usage: 'Кэш для веб-приложений', recs: ['bind только на 127.0.0.1', 'НЕ открывай UDP', 'Ограничь память', 'Используй SASL если нужно'], warn: 'Используется для крупнейших DDoS-атак в истории (до 1.7 Tbps)!' },
+            { port: 27017, name: 'MongoDB', proto: 'TCP', cat: 'db', danger: 'high', desc: 'MongoDB — NoSQL база данных. По умолчанию без аутентификации!', usage: 'NoSQL хранилище документов', recs: ['Включи auth (security.authorization)', 'bind_ip только локально', 'Используй TLS', 'НЕ открывай в интернет', 'Создай пользователей с ролями'], warn: 'Тысячи MongoDB-утечек из-за открытого доступа без пароля!' }
+        ];
+
+        // === СОСТОЯНИЕ ===
+        let currentPort = null;
+        let currentCategory = 'all';
+        let searchQuery = '';
+        let animationId = null;
+        let packets = [];
+
+        const canvas = document.getElementById('flowCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // === ИНИЦИАЛИЗАЦИЯ ===
+        function init() {
+            renderPortsList();
+            renderQuickLinks();
+            updateStats();
+            startAnimation();
+            
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                searchQuery = e.target.value.toLowerCase();
+                renderPortsList();
+            });
+
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentCategory = btn.dataset.cat;
+                    renderPortsList();
+                });
+            });
+
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hide');
+            }, 600);
+        }
+
+        // === РЕНДЕРИНГ СПИСКА ПОРТОВ ===
+        function renderPortsList() {
+            const list = document.getElementById('portsList');
+            const filtered = portsDB.filter(p => {
+                const matchSearch = !searchQuery || 
+                    p.port.toString().includes(searchQuery) || 
+                    p.name.toLowerCase().includes(searchQuery) ||
+                    p.desc.toLowerCase().includes(searchQuery);
+                const matchCat = currentCategory === 'all' || 
+                    (currentCategory === 'danger' ? p.danger === 'high' : p.cat === currentCategory);
+                return matchSearch && matchCat;
+            });
+
+            if (filtered.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="emoji">🔍</div><div>Ничего не найдено</div></div>';
+                return;
+            }
+
+            list.innerHTML = filtered.map(p => `
+                <div class="port-item danger-${p.danger} ${currentPort && currentPort.port === p.port ? 'active' : ''}" onclick="selectPort(${p.port})">
+                    <div class="port-number">:${p.port}</div>
+                    <div class="port-info">
+                        <div class="port-name">${p.name}</div>
+                        <div class="port-proto">${p.proto}</div>
+                    </div>
+                    <div class="danger-dot ${p.danger}"></div>
+                </div>
+            `).join('');
+        }
+
+        // === БЫСТРЫЕ ССЫЛКИ ===
+        function renderQuickLinks() {
+            const popular = [22, 80, 443, 3306, 5432, 6379, 3389, 8080];
+            document.getElementById('quickLinks').innerHTML = popular.map(port => {
+                const p = portsDB.find(x => x.port === port);
+                return `
+                    <div class="quick-link" onclick="selectPort(${port})">
+                        <span class="num">:${port}</span>
+                        <span class="name">${p.name}</span>
+                        <div class="danger-dot ${p.danger}"></div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // === СТАТИСТИКА ===
+        function updateStats() {
+            const safe = portsDB.filter(p => p.danger === 'low').length;
+            const med = portsDB.filter(p => p.danger === 'med').length;
+            const danger = portsDB.filter(p => p.danger === 'high').length;
+            
+            document.getElementById('statSafe').textContent = safe;
+            document.getElementById('statMed').textContent = med;
+            document.getElementById('statDanger').textContent = danger;
+            document.getElementById('statTotal').textContent = portsDB.length;
+        }
+
+        // === ВЫБОР ПОРТА ===
+        function selectPort(port) {
+            currentPort = portsDB.find(p => p.port === port);
+            if (!currentPort) return;
+            
+            renderPortsList();
+            renderPortCard();
+            resetPackets();
+            showToast(`> Порт :${port} выбран`);
+        }
+
+        // === КАРТОЧКА ПОРТА ===
+        function renderPortCard() {
+            if (!currentPort) return;
+            const p = currentPort;
+            
+            const dangerLabels = { low: 'БЕЗОПАСНО', med: 'ТРЕБУЕТ ВНИМАНИЯ', high: 'ОПАСНО' };
+            const dangerIcons = { low: '🟢', med: '🟡', high: '🔴' };
+
+            document.getElementById('portCard').innerHTML = `
+                <div class="port-card-header">
+                    <div class="port-card-number">:${p.port}</div>
+                    <div class="port-card-info">
+                        <div class="port-card-name">${p.name}</div>
+                        <div class="port-card-proto">${p.proto} • Категория: ${getCategoryName(p.cat)}</div>
+                    </div>
+                    <div class="danger-badge ${p.danger}">${dangerIcons[p.danger]} ${dangerLabels[p.danger]}</div>
+                </div>
+
+                <div class="info-section">
+                    <div class="info-section-title">📋 Описание</div>
+                    <div class="info-text">${p.desc}</div>
+                </div>
+
+                <div class="info-section">
+                    <div class="info-section-title">🎯 Стандартное использование</div>
+                    <div class="info-text">${p.usage}</div>
+                </div>
+
+                <div class="info-section">
+                    <div class="info-section-title">🛡️ Рекомендации по безопасности</div>
+                    <ul class="info-list recommendations">
+                        ${p.recs.map(r => `<li>${r}</li>`).join('')}
+                    </ul>
+                </div>
+
+                ${p.warn ? `
+                    <div class="warning-box">
+                        <div class="info-section-title">⚠️ Предупреждение</div>
+                        <ul class="info-list">
+                            <li>${p.warn}</li>
+                        </ul>
+                    </div>
+                ` : ''}
+            `;
+        }
+
+        function getCategoryName(cat) {
+            const names = {
+                web: '🌐 Web', db: '🗄️ База данных', mail: '📧 Почта',
+                remote: '🖥️ Удалённый доступ', file: '📁 Файлы',
+                monitor: '📊 Мониторинг'
+            };
+            return names[cat] || cat;
+        }
+
+        // === CANVAS АНИМАЦИЯ ===
+        function resetPackets() {
+            packets = [];
+            for (let i = 0; i < 8; i++) {
+                packets.push(createPacket(i * 0.12));
+            }
+        }
+
+        function createPacket(offset = 0) {
+            if (!currentPort) return null;
+            const color = currentPort.danger === 'low' ? '#00ff88' : 
+                         currentPort.danger === 'med' ? '#ffc107' : '#ff3d3d';
+            return {
+                x: offset,
+                y: 0.5 + (Math.random() - 0.5) * 0.15,
+                speed: 0.002 + Math.random() * 0.002,
+                color,
+                size: 3 + Math.random() * 2,
+                trail: []
+            };
+        }
+
+        function startAnimation() {
+            function animate() {
+                drawFlow();
+                animationId = requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        function drawFlow() {
+            const W = canvas.width;
+            const H = canvas.height;
+            ctx.clearRect(0, 0, W, H);
+
+            // Фон
+            const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+            bgGrad.addColorStop(0, '#0a1929');
+            bgGrad.addColorStop(1, '#061220');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, W, H);
+
+            // Сетка
+            ctx.strokeStyle = 'rgba(0, 255, 136, 0.05)';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < W; x += 30) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+            }
+            for (let y = 0; y < H; y += 30) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+            }
+
+            const clientX = 100;
+            const serverX = W - 100;
+            const centerY = H / 2;
+
+            if (currentPort) {
+                // Линия соединения
+                const lineGrad = ctx.createLinearGradient(clientX, 0, serverX, 0);
+                lineGrad.addColorStop(0, 'rgba(0, 212, 255, 0.3)');
+                lineGrad.addColorStop(0.5, currentPort.danger === 'low' ? 'rgba(0, 255, 136, 0.5)' : 
+                                        currentPort.danger === 'med' ? 'rgba(255, 193, 7, 0.5)' : 'rgba(255, 61, 61, 0.5)');
+                lineGrad.addColorStop(1, 'rgba(0, 212, 255, 0.3)');
+                
+                ctx.strokeStyle = lineGrad;
+                ctx.lineWidth = 3;
+                ctx.setLineDash([8, 4]);
+                ctx.lineDashOffset = -Date.now() / 50;
+                ctx.beginPath();
+                ctx.moveTo(clientX + 50, centerY);
+                ctx.lineTo(serverX - 50, centerY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Обновление и отрисовка пакетов
+                packets.forEach((p, i) => {
+                    if (!p) return;
+                    p.x += p.speed;
+                    if (p.x > 1) {
+                        packets[i] = createPacket(0);
+                        return;
+                    }
+
+                    const px = clientX + 50 + (serverX - clientX - 100) * p.x;
+                    const py = centerY + Math.sin(p.x * Math.PI * 4) * 15;
+
+                    // Хвост
+                    p.trail.push({ x: px, y: py });
+                    if (p.trail.length > 15) p.trail.shift();
+
+                    p.trail.forEach((t, idx) => {
+                        const alpha = idx / p.trail.length * 0.5;
+                        ctx.fillStyle = p.color.replace(')', `, ${alpha})`).replace('rgb', 'rgba').replace('#', '');
+                        // Простая реализация прозрачности
+                        ctx.globalAlpha = alpha;
+                        ctx.fillStyle = p.color;
+                        ctx.beginPath();
+                        ctx.arc(t.x, t.y, p.size * 0.6, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                    ctx.globalAlpha = 1;
+
+                    // Пакет
+                    ctx.fillStyle = p.color;
+                    ctx.shadowBlur = 15;
+                    ctx.shadowColor = p.color;
+                    ctx.beginPath();
+                    ctx.arc(px, py, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+
+                    // Замочек для безопасных портов
+                    if (currentPort.danger === 'low' && p.x > 0.4 && p.x < 0.6) {
+                        ctx.fillStyle = '#00ff88';
+                        ctx.font = '14px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('🔒', px, py - 15);
+                    }
+                });
+
+                // Клиент
+                drawDevice(clientX, centerY, 'CLIENT', '💻', '#00d4ff');
+                
+                // Сервер
+                drawDevice(serverX, centerY, 'SERVER', '🖥️', '#00ff88');
+
+                // Порт
+                ctx.fillStyle = currentPort.danger === 'low' ? '#00ff88' : 
+                               currentPort.danger === 'med' ? '#ffc107' : '#ff3d3d';
+                ctx.font = 'bold 14px JetBrains Mono';
+                ctx.textAlign = 'center';
+                ctx.fillText(`:${currentPort.port} ${currentPort.name}`, W / 2, 30);
+
+                // Статус
+                ctx.fillStyle = 'rgba(224, 232, 240, 0.6)';
+                ctx.font = '11px JetBrains Mono';
+                const statusText = currentPort.danger === 'low' ? '[ SECURE ]' : 
+                                  currentPort.danger === 'med' ? '[ CAUTION ]' : '[ DANGER ]';
+                ctx.fillText(statusText, W / 2, H - 20);
+            } else {
+                // Пустое состояние
+                ctx.fillStyle = 'rgba(224, 232, 240, 0.3)';
+                ctx.font = '16px Nunito';
+                ctx.textAlign = 'center';
+                ctx.fillText('Выбери порт для визуализации', W / 2, H / 2);
+            }
+        }
+
+        function drawDevice(x, y, label, emoji, color) {
+            // Круг устройства
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(x, y, 45, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Свечение
+            ctx.shadowBlur = 20;
+            ctx.shadowColor = color;
+            ctx.beginPath();
+            ctx.arc(x, y, 45, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Эмодзи
+            ctx.font = '32px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(emoji, x, y);
+
+            // Подпись
+            ctx.fillStyle = color;
+            ctx.font = 'bold 11px JetBrains Mono';
+            ctx.textBaseline = 'top';
+            ctx.fillText(label, x, y + 55);
+        }
+
+        // === УТИЛИТЫ ===
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.textContent = text;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        // === СТАРТ ===
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
