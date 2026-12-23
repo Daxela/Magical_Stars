@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ Text-to-Art Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body {
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+        
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            min-height: 100vh;
+            background: radial-gradient(ellipse at top, #1a0b2e 0%, #0d0619 50%, #000000 100%);
+            color: #e0e0ff;
+            padding: 20px;
+            position: relative;
+        }
+
+        .stars {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--dur) ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ff00ff 0%, #00ffff 50%, #ffff00 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+        }
+
+        .header p {
+            color: rgba(224, 224, 255, 0.7);
+            font-size: 1.1em;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        @media (max-width: 1100px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background: rgba(20, 10, 40, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 25px;
+            border: 1px solid rgba(255, 0, 255, 0.2);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .panel::-webkit-scrollbar { width: 6px; }
+        .panel::-webkit-scrollbar-thumb {
+            background: rgba(255, 0, 255, 0.3);
+            border-radius: 3px;
+        }
+
+        .panel-title {
+            font-size: 0.95em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #ff00ff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(255, 0, 255, 0.3);
+            border-radius: 14px;
+            color: #e0e0ff;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1em;
+            font-weight: 600;
+            outline: none;
+            transition: all 0.3s;
+            margin-bottom: 15px;
+        }
+
+        .text-input:focus {
+            border-color: #ff00ff;
+            box-shadow: 0 0 20px rgba(255, 0, 255, 0.4);
+        }
+
+        .text-input::placeholder {
+            color: rgba(224, 224, 255, 0.3);
+        }
+
+        .hash-display {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            color: rgba(224, 224, 255, 0.5);
+            padding: 10px 14px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            word-break: break-all;
+            border-left: 3px solid #ff00ff;
+        }
+
+        .hash-display span {
+            color: #00ffff;
+            font-weight: 700;
+        }
+
+        .style-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .style-btn {
+            padding: 12px 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #e0e0ff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .style-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .style-btn.active {
+            background: linear-gradient(135deg, rgba(255, 0, 255, 0.3), rgba(0, 255, 255, 0.3));
+            border-color: #ff00ff;
+            box-shadow: 0 0 15px rgba(255, 0, 255, 0.4);
+        }
+
+        .style-btn .icon { font-size: 1.5em; }
+        .style-btn .name { font-size: 0.7em; }
+
+        /* === ПАЛИТРЫ === */
+        .palette-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 12px;
+        }
+
+        .palette-tab {
+            flex: 1;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #e0e0ff;
+            font-weight: 600;
+            font-size: 0.75em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .palette-tab:hover { background: rgba(255, 255, 255, 0.1); }
+
+        .palette-tab.active {
+            background: rgba(0, 255, 255, 0.2);
+            border-color: #00ffff;
+            color: #00ffff;
+        }
+
+        .palette-section {
+            display: none;
+        }
+
+        .palette-section.active {
+            display: block;
+        }
+
+        .palette-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            margin-bottom: 12px;
+            max-height: 240px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .palette-grid::-webkit-scrollbar { width: 5px; }
+        .palette-grid::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 255, 0.3);
+            border-radius: 3px;
+        }
+
+        .palette-btn {
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .palette-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .palette-btn.active {
+            border-color: #00ffff;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.4);
+        }
+
+        .palette-colors {
+            display: flex;
+            height: 16px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .palette-colors div { flex: 1; }
+
+        .palette-name {
+            font-size: 0.7em;
+            font-weight: 700;
+            color: #e0e0ff;
+            text-align: center;
+        }
+
+        .palette-actions {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .palette-action-btn {
+            flex: 1;
+            padding: 10px;
+            background: rgba(255, 255, 0, 0.15);
+            border: 2px solid rgba(255, 255, 0, 0.3);
+            border-radius: 10px;
+            color: #ffff00;
+            font-weight: 700;
+            font-size: 0.8em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .palette-action-btn:hover {
+            background: rgba(255, 255, 0, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .palette-action-btn.create {
+            background: rgba(0, 255, 136, 0.15);
+            border-color: rgba(0, 255, 136, 0.3);
+            color: #00ff88;
+        }
+
+        .palette-action-btn.create:hover {
+            background: rgba(0, 255, 136, 0.25);
+        }
+
+        /* Редактор палитры */
+        .palette-editor {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+            display: none;
+        }
+
+        .palette-editor.open { display: block; }
+
+        .palette-editor-title {
+            font-size: 0.85em;
+            font-weight: 700;
+            color: #00ff88;
+            margin-bottom: 10px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .color-slots {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .color-slot {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .color-slot input[type="color"] {
+            position: absolute;
+            inset: -10px;
+            width: 60px;
+            height: 60px;
+            border: none;
+            cursor: pointer;
+            background: none;
+        }
+
+        .color-slot .remove-color {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 16px;
+            height: 16px;
+            background: #ff3d3d;
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .add-color-btn {
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 255, 136, 0.2);
+            border: 2px dashed rgba(0, 255, 136, 0.5);
+            border-radius: 8px;
+            color: #00ff88;
+            font-size: 1.5em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .add-color-btn:hover {
+            background: rgba(0, 255, 136, 0.3);
+        }
+
+        .palette-editor-name {
+            width: 100%;
+            padding: 8px 12px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(0, 255, 136, 0.3);
+            border-radius: 8px;
+            color: #e0e0ff;
+            font-family: inherit;
+            font-size: 0.9em;
+            font-weight: 600;
+            outline: none;
+            margin-bottom: 10px;
+        }
+
+        .palette-editor-name:focus {
+            border-color: #00ff88;
+        }
+
+        .palette-editor-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .palette-editor-actions button {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.8em;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .save-palette-btn {
+            background: #00ff88;
+            color: #0d0619;
+        }
+
+        .cancel-palette-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e0e0ff;
+        }
+
+        .complexity-slider {
+            margin-bottom: 20px;
+        }
+
+        .complexity-slider label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            font-weight: 600;
+            color: #e0e0ff;
+        }
+
+        .complexity-slider input[type="range"] {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .complexity-slider input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff00ff, #00ffff);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(255, 0, 255, 0.5);
+        }
+
+        .complexity-value {
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+            color: #00ffff;
+            font-weight: 700;
+            margin-top: 8px;
+            font-size: 0.9em;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .btn-generate {
+            background: linear-gradient(135deg, #ff00ff 0%, #00ffff 100%);
+            color: #0d0619;
+            font-weight: 900;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 0, 255, 0.5);
+        }
+
+        .btn-download {
+            background: rgba(0, 255, 255, 0.15);
+            color: #00ffff;
+            border: 2px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .btn-download:hover {
+            background: rgba(0, 255, 255, 0.25);
+            transform: translateY(-3px);
+        }
+
+        .btn-random {
+            background: rgba(255, 255, 0, 0.15);
+            color: #ffff00;
+            border: 2px solid rgba(255, 255, 0, 0.3);
+        }
+
+        .btn-random:hover {
+            background: rgba(255, 255, 0, 0.25);
+            transform: translateY(-3px);
+        }
+
+        .canvas-panel {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .canvas-container {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid rgba(255, 0, 255, 0.2);
+            box-shadow: 0 0 40px rgba(255, 0, 255, 0.1);
+        }
+
+        #artCanvas {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .canvas-info {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+            font-size: 0.85em;
+            color: rgba(224, 224, 255, 0.7);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .canvas-info span {
+            font-weight: 700;
+            color: #00ffff;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: linear-gradient(135deg, #ff00ff, #00ffff);
+            color: #0d0619;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 3000;
+            box-shadow: 0 10px 30px rgba(255, 0, 255, 0.5);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 30px;
+            color: rgba(224, 224, 255, 0.5);
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover { color: #ff00ff; }
+
+        .loading-screen {
+            position: fixed;
+            inset: 0;
+            background: #000000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.6s;
+        }
+
+        .loading-screen.hide { opacity: 0; pointer-events: none; }
+
+        .loading-icon {
+            font-size: 4em;
+            animation: loadPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes loadPulse {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.2) rotate(180deg); }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2em; }
+            .style-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-icon">✨</div>
+    </div>
+
+    <div class="stars" id="stars"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1>✨ Text-to-Art</h1>
+            <p>Преврати любое слово в уникальное произведение искусства</p>
+        </div>
+
+        <div class="main-grid">
+            <div class="panel">
+                <div class="panel-title">
+                    <span>📝</span>
+                    <span>Твой текст</span>
+                </div>
+
+                <input type="text" class="text-input" id="textInput" placeholder="Введи любое слово..." value="love">
+
+                <div class="hash-display">
+                    Hash: <span id="hashDisplay">—</span>
+                </div>
+
+                <div class="panel-title">
+                    <span>🎨</span>
+                    <span>Стиль</span>
+                </div>
+
+                <div class="style-grid" id="styleGrid"></div>
+
+                <div class="panel-title">
+                    <span>🎭</span>
+                    <span>Палитра</span>
+                </div>
+
+                <div class="palette-tabs">
+                    <button class="palette-tab active" data-tab="presets">Готовые</button>
+                    <button class="palette-tab" data-tab="custom">Мои</button>
+                </div>
+
+                <div class="palette-section active" id="section-presets">
+                    <div class="palette-grid" id="presetPaletteGrid"></div>
+                </div>
+
+                <div class="palette-section" id="section-custom">
+                    <div class="palette-grid" id="customPaletteGrid"></div>
+                    <div id="emptyCustom" style="text-align: center; padding: 20px; color: rgba(224,224,255,0.5); font-size: 0.85em;">
+                        У тебя пока нет своих палитр
+                    </div>
+                </div>
+
+                <div class="palette-actions">
+                    <button class="palette-action-btn" onclick="generateRandomPalette()">
+                        🎲 Случайная
+                    </button>
+                    <button class="palette-action-btn create" onclick="togglePaletteEditor()">
+                        ➕ Создать
+                    </button>
+                </div>
+
+                <!-- Редактор палитры -->
+                <div class="palette-editor" id="paletteEditor">
+                    <div class="palette-editor-title">🎨 Новая палитра</div>
+                    <input type="text" class="palette-editor-name" id="paletteName" placeholder="Название палитры">
+                    <div class="color-slots" id="colorSlots"></div>
+                    <div class="palette-editor-actions">
+                        <button class="cancel-palette-btn" onclick="togglePaletteEditor()">Отмена</button>
+                        <button class="save-palette-btn" onclick="saveCustomPalette()">💾 Сохранить</button>
+                    </div>
+                </div>
+
+                <div class="complexity-slider">
+                    <label>Сложность: <span id="complexityLabel">5</span></label>
+                    <input type="range" id="complexity" min="1" max="10" value="5">
+                    <div class="complexity-value" id="complexityValue">Средняя</div>
+                </div>
+
+                <button class="action-btn btn-generate" onclick="generateArt()">
+                    ✨ Сгенерировать
+                </button>
+                <button class="action-btn btn-random" onclick="randomText()">
+                    🎲 Случайное слово
+                </button>
+                <button class="action-btn btn-download" onclick="downloadArt()">
+                    💾 Скачать PNG
+                </button>
+            </div>
+
+            <div class="panel canvas-panel">
+                <div class="panel-title" style="justify-content: center;">
+                    <span>🖼️</span>
+                    <span>Твой арт</span>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="artCanvas" width="800" height="800"></canvas>
+                </div>
+
+                <div class="canvas-info">
+                    <div>Размер: <span>800×800</span></div>
+                    <div>Стиль: <span id="infoStyle">Фрактал</span></div>
+                    <div>Палитра: <span id="infoPalette">Космос</span></div>
+                </div>
+            </div>
+        </div>
+
+        <a href="../index.html" class="back-link">← Вернуться</a>
+    </div>
+
+    <div class="toast" id="toast">Готово! ✨</div>
+
+    <script>
+        // === СТИЛИ ===
+        const styles = [
+            { id: 'fractal', icon: '🌿', name: 'Фрактал' },
+            { id: 'spirograph', icon: '🌀', name: 'Спирограф' },
+            { id: 'mandala', icon: '✦', name: 'Мандала' },
+            { id: 'waves', icon: '🌊', name: 'Волны' },
+            { id: 'lsystem', icon: '🌱', name: 'L-System' },
+            { id: 'particles', icon: '✨', name: 'Частицы' },
+            { id: 'kaleidoscope', icon: '🔮', name: 'Калейдоскоп' },
+            { id: 'constellation', icon: '⭐', name: 'Созвездие' },
+            { id: 'sacred', icon: '🕉️', name: 'Сакральная' }
+        ];
+
+        // === ГОТОВЫЕ ПАЛИТРЫ ===
+        const presetPalettes = [
+            { name: 'Космос', colors: ['#ff00ff', '#9d00ff', '#00ffff', '#0066ff', '#000033'] },
+            { name: 'Океан', colors: ['#00ffff', '#0099ff', '#0066cc', '#003366', '#001a33'] },
+            { name: 'Огонь', colors: ['#ff0000', '#ff6600', '#ffcc00', '#ff3300', '#330000'] },
+            { name: 'Лес', colors: ['#00ff66', '#00cc44', '#009933', '#66ff99', '#003311'] },
+            { name: 'Радуга', colors: ['#ff0000', '#ff9900', '#ffff00', '#00ff00', '#0000ff'] },
+            { name: 'Закат', colors: ['#ff6b9d', '#ff9a76', '#ffd93d', '#c471ed', '#12c2e9'] },
+            { name: 'Неон', colors: ['#ff00ff', '#00ffff', '#ffff00', '#ff0080', '#80ff00'] },
+            { name: 'Моно', colors: ['#ffffff', '#cccccc', '#999999', '#666666', '#333333'] },
+            { name: 'Пастель', colors: ['#ffb3ba', '#bae1ff', '#baffc9', '#ffffba', '#e8baff'] },
+            { name: 'Винтаж', colors: ['#d4a574', '#8b6f47', '#c9a87c', '#6b4423', '#3d2817'] },
+            { name: 'Киберпанк', colors: ['#ff0080', '#00ffea', '#7b2dff', '#ffea00', '#0a0a0a'] },
+            { name: 'Сакура', colors: ['#ffb7c5', '#ff69b4', '#ff1493', '#c71585', '#4a0e2e'] },
+            { name: 'Арктика', colors: ['#e0f7ff', '#a8e6ff', '#70c5ff', '#3896d4', '#0f3d5c'] },
+            { name: 'Пустыня', colors: ['#f4a460', '#d2691e', '#cd853f', '#8b4513', '#2d1810'] }
+        ];
+
+        // === СОСТОЯНИЕ ===
+        let currentStyle = 'fractal';
+        let currentPaletteIdx = 0;
+        let isCustomPalette = false;
+        let customPalettes = [];
+        let editingColors = ['#ff00ff', '#00ffff', '#ffff00', '#00ff88', '#ff0080'];
+        let complexity = 5;
+        let currentHash = 0;
+
+        const canvas = document.getElementById('artCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // === ХЭШ-ФУНКЦИЯ djb2 ===
+        function djb2(str) {
+            let hash = 5381;
+            for (let i = 0; i < str.length; i++) {
+                hash = ((hash << 5) + hash) + str.charCodeAt(i);
+                hash = hash >>> 0;
+            }
+            return hash;
+        }
+
+        // === PRNG (mulberry32) ===
+        function mulberry32(a) {
+            return function() {
+                a |= 0; a = a + 0x6D2B79F5 | 0;
+                var t = Math.imul(a ^ a >>> 15, 1 | a);
+                t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+                return ((t ^ t >>> 14) >>> 0) / 4294967296;
+            }
+        }
+
+        // === ЗВЁЗДЫ ===
+        function createStars() {
+            const container = document.getElementById('stars');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 3 + 1;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.setProperty('--dur', (Math.random() * 3 + 2) + 's');
+                star.style.animationDelay = Math.random() * 3 + 's';
+                container.appendChild(star);
+            }
+        }
+
+        // === РЕНДЕР СТИЛЕЙ ===
+        function renderStyles() {
+            const grid = document.getElementById('styleGrid');
+            grid.innerHTML = styles.map(s => `
+                <button class="style-btn ${s.id === currentStyle ? 'active' : ''}" data-style="${s.id}" onclick="setStyle('${s.id}')">
+                    <span class="icon">${s.icon}</span>
+                    <span class="name">${s.name}</span>
+                </button>
+            `).join('');
+        }
+
+        // === РЕНДЕР ПАЛИТР ===
+        function renderPalettes() {
+            const presetGrid = document.getElementById('presetPaletteGrid');
+            presetGrid.innerHTML = presetPalettes.map((p, idx) => `
+                <button class="palette-btn ${!isCustomPalette && idx === currentPaletteIdx ? 'active' : ''}" onclick="selectPresetPalette(${idx})">
+                    <div class="palette-colors">
+                        ${p.colors.map(c => `<div style="background: ${c}"></div>`).join('')}
+                    </div>
+                    <div class="palette-name">${p.name}</div>
+                </button>
+            `).join('');
+
+            const customGrid = document.getElementById('customPaletteGrid');
+            const emptyCustom = document.getElementById('emptyCustom');
+            
+            if (customPalettes.length === 0) {
+                customGrid.innerHTML = '';
+                emptyCustom.style.display = 'block';
+            } else {
+                emptyCustom.style.display = 'none';
+                customGrid.innerHTML = customPalettes.map((p, idx) => `
+                    <button class="palette-btn ${isCustomPalette && idx === currentPaletteIdx ? 'active' : ''}" onclick="selectCustomPalette(${idx})">
+                        <div class="palette-colors">
+                            ${p.colors.map(c => `<div style="background: ${c}"></div>`).join('')}
+                        </div>
+                        <div class="palette-name">${p.name}</div>
+                    </button>
+                `).join('');
+            }
+        }
+
+        function selectPresetPalette(idx) {
+            currentPaletteIdx = idx;
+            isCustomPalette = false;
+            renderPalettes();
+            generateArt();
+        }
+
+        function selectCustomPalette(idx) {
+            currentPaletteIdx = idx;
+            isCustomPalette = true;
+            renderPalettes();
+            generateArt();
+        }
+
+        function getCurrentPalette() {
+            if (isCustomPalette) return customPalettes[currentPaletteIdx].colors;
+            return presetPalettes[currentPaletteIdx].colors;
+        }
+
+        function getCurrentPaletteName() {
+            if (isCustomPalette) return customPalettes[currentPaletteIdx].name;
+            return presetPalettes[currentPaletteIdx].name;
+        }
+
+        // === ВКЛАДКИ ПАЛИТР ===
+        document.querySelectorAll('.palette-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.palette-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.palette-section').forEach(s => s.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(`section-${tab.dataset.tab}`).classList.add('active');
+            });
+        });
+
+        // === ГЕНЕРАЦИЯ СЛУЧАЙНОЙ ПАЛИТРЫ ===
+        function generateRandomPalette() {
+            const text = document.getElementById('textInput').value.trim() || 'random';
+            const hash = djb2(text + Date.now());
+            const rand = mulberry32(hash);
+            
+            const baseHue = Math.floor(rand() * 360);
+            const harmonyTypes = ['analogous', 'complementary', 'triadic', 'tetradic', 'split'];
+            const harmony = harmonyTypes[Math.floor(rand() * harmonyTypes.length)];
+            
+            let colors = [];
+            
+            switch(harmony) {
+                case 'analogous':
+                    for (let i = -2; i <= 2; i++) {
+                        colors.push(hslToHex((baseHue + i * 30 + 360) % 360, 70 + rand() * 30, 50 + rand() * 20));
+                    }
+                    break;
+                case 'complementary':
+                    colors.push(hslToHex(baseHue, 80, 50));
+                    colors.push(hslToHex((baseHue + 180) % 360, 80, 50));
+                    colors.push(hslToHex(baseHue, 60, 70));
+                    colors.push(hslToHex((baseHue + 180) % 360, 60, 30));
+                    colors.push(hslToHex((baseHue + 30) % 360, 70, 60));
+                    break;
+                case 'triadic':
+                    for (let i = 0; i < 3; i++) {
+                        colors.push(hslToHex((baseHue + i * 120) % 360, 75, 55));
+                    }
+                    colors.push(hslToHex(baseHue, 60, 75));
+                    colors.push(hslToHex((baseHue + 60) % 360, 60, 35));
+                    break;
+                case 'tetradic':
+                    for (let i = 0; i < 4; i++) {
+                        colors.push(hslToHex((baseHue + i * 90) % 360, 70, 50));
+                    }
+                    colors.push(hslToHex((baseHue + 45) % 360, 80, 65));
+                    break;
+                case 'split':
+                    colors.push(hslToHex(baseHue, 80, 50));
+                    colors.push(hslToHex((baseHue + 150) % 360, 75, 55));
+                    colors.push(hslToHex((baseHue + 210) % 360, 75, 55));
+                    colors.push(hslToHex(baseHue, 60, 75));
+                    colors.push(hslToHex(baseHue, 50, 30));
+                    break;
+            }
+            
+            // Добавляем в пользовательские палитры
+            const paletteName = `Случайная ${new Date().toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'})}`;
+            customPalettes.unshift({ name: paletteName, colors });
+            currentPaletteIdx = 0;
+            isCustomPalette = true;
+            
+            // Переключаемся на вкладку "Мои"
+            document.querySelectorAll('.palette-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.palette-section').forEach(s => s.classList.remove('active'));
+            document.querySelector('[data-tab="custom"]').classList.add('active');
+            document.getElementById('section-custom').classList.add('active');
+            
+            saveCustomPalettes();
+            renderPalettes();
+            generateArt();
+            showToast('🎲 Случайная палитра создана!');
+        }
+
+        function hslToHex(h, s, l) {
+            s /= 100;
+            l /= 100;
+            const a = s * Math.min(l, 1 - l);
+            const f = n => {
+                const k = (n + h / 30) % 12;
+                const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+                return Math.round(255 * color).toString(16).padStart(2, '0');
+            };
+            return `#${f(0)}${f(8)}${f(4)}`;
+        }
+
+        // === РЕДАКТОР ПАЛИТРЫ ===
+        function togglePaletteEditor() {
+            const editor = document.getElementById('paletteEditor');
+            editor.classList.toggle('open');
+            if (editor.classList.contains('open')) {
+                renderColorSlots();
+            }
+        }
+
+        function renderColorSlots() {
+            const container = document.getElementById('colorSlots');
+            container.innerHTML = editingColors.map((color, idx) => `
+                <div class="color-slot" style="background: ${color}">
+                    <input type="color" value="${color}" onchange="updateColor(${idx}, this.value)">
+                    <button class="remove-color" onclick="removeColor(${idx})" ${editingColors.length <= 2 ? 'style="display:none"' : ''}>✕</button>
+                </div>
+            `).join('') + `
+                <button class="add-color-btn" onclick="addColor()">+</button>
+            `;
+        }
+
+        function updateColor(idx, color) {
+            editingColors[idx] = color;
+            renderColorSlots();
+        }
+
+        function addColor() {
+            if (editingColors.length >= 10) {
+                showToast('⚠️ Максимум 10 цветов');
+                return;
+            }
+            const rand = mulberry32(Date.now());
+            editingColors.push(hslToHex(Math.floor(rand() * 360), 70, 55));
+            renderColorSlots();
+        }
+
+        function removeColor(idx) {
+            editingColors.splice(idx, 1);
+            renderColorSlots();
+        }
+
+        function saveCustomPalette() {
+            const name = document.getElementById('paletteName').value.trim();
+            if (!name) {
+                showToast('⚠️ Введи название палитры');
+                return;
+            }
+            if (editingColors.length < 2) {
+                showToast('⚠️ Нужно минимум 2 цвета');
+                return;
+            }
+            
+            customPalettes.unshift({ name, colors: [...editingColors] });
+            currentPaletteIdx = 0;
+            isCustomPalette = true;
+            
+            saveCustomPalettes();
+            renderPalettes();
+            togglePaletteEditor();
+            document.getElementById('paletteName').value = '';
+            
+            // Переключаемся на вкладку "Мои"
+            document.querySelectorAll('.palette-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.palette-section').forEach(s => s.classList.remove('active'));
+            document.querySelector('[data-tab="custom"]').classList.add('active');
+            document.getElementById('section-custom').classList.add('active');
+            
+            generateArt();
+            showToast(`💾 Палитра "${name}" сохранена!`);
+        }
+
+        function saveCustomPalettes() {
+            localStorage.setItem('text2art_customPalettes', JSON.stringify(customPalettes));
+        }
+
+        function loadCustomPalettes() {
+            const stored = localStorage.getItem('text2art_customPalettes');
+            if (stored) {
+                try { customPalettes = JSON.parse(stored); } catch(e) { customPalettes = []; }
+            }
+        }
+
+        // === СТИЛИ ===
+        function setStyle(style) {
+            currentStyle = style;
+            renderStyles();
+            const styleObj = styles.find(s => s.id === style);
+            document.getElementById('infoStyle').textContent = styleObj.name;
+            generateArt();
+        }
+
+        document.getElementById('complexity').addEventListener('input', (e) => {
+            complexity = parseInt(e.target.value);
+            document.getElementById('complexityLabel').textContent = complexity;
+            const labels = ['Минимальная', 'Очень низкая', 'Низкая', 'Ниже средней', 'Средняя', 'Выше средней', 'Высокая', 'Очень высокая', 'Максимальная', 'Безумная'];
+            document.getElementById('complexityValue').textContent = labels[complexity - 1];
+            generateArt();
+        });
+
+        document.getElementById('textInput').addEventListener('input', () => {
+            generateArt();
+        });
+
+        // === ГЕНЕРАЦИЯ АРТА ===
+        function generateArt() {
+            const text = document.getElementById('textInput').value.trim();
+            if (!text) return;
+
+            currentHash = djb2(text);
+            document.getElementById('hashDisplay').textContent = currentHash.toString(16).toUpperCase().padStart(8, '0');
+
+            const rand = mulberry32(currentHash);
+            const palette = getCurrentPalette();
+
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            switch(currentStyle) {
+                case 'fractal': drawFractal(rand, palette); break;
+                case 'spirograph': drawSpirograph(rand, palette); break;
+                case 'mandala': drawMandala(rand, palette); break;
+                case 'waves': drawWaves(rand, palette); break;
+                case 'lsystem': drawLSystem(rand, palette); break;
+                case 'particles': drawParticles(rand, palette); break;
+                case 'kaleidoscope': drawKaleidoscope(rand, palette); break;
+                case 'constellation': drawConstellation(rand, palette); break;
+                case 'sacred': drawSacred(rand, palette); break;
+            }
+
+            document.getElementById('infoPalette').textContent = getCurrentPaletteName();
+        }
+
+        // === ФРАКТАЛ ===
+        function drawFractal(rand, palette) {
+            const depth = complexity + 4;
+            const startLength = 150 + rand() * 100;
+            const angle = Math.PI / 4 + rand() * Math.PI / 4;
+            const lengthRatio = 0.65 + rand() * 0.15;
+
+            function drawBranch(x, y, len, ang, d) {
+                if (d === 0 || len < 2) return;
+                const x2 = x + len * Math.cos(ang);
+                const y2 = y + len * Math.sin(ang);
+                const colorIdx = Math.floor((d / depth) * (palette.length - 1));
+                ctx.strokeStyle = palette[colorIdx];
+                ctx.lineWidth = d * 0.8;
+                ctx.lineCap = 'round';
+                ctx.globalAlpha = 0.7;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+                const newLen = len * lengthRatio;
+                const spread = angle * (0.8 + rand() * 0.4);
+                drawBranch(x2, y2, newLen, ang - spread, d - 1);
+                drawBranch(x2, y2, newLen, ang + spread, d - 1);
+                if (rand() > 0.7 && d > 2) drawBranch(x2, y2, newLen * 0.8, ang, d - 2);
+            }
+
+            ctx.globalAlpha = 1;
+            drawBranch(canvas.width / 2, canvas.height - 50, startLength, -Math.PI / 2, depth);
+        }
+
+        // === СПИРОГРАФ ===
+        function drawSpirograph(rand, palette) {
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const R = 250 + rand() * 100;
+            const r = 50 + rand() * 150;
+            const d = 50 + rand() * 150;
+            const loops = complexity * 50;
+            const steps = 1000 + complexity * 200;
+
+            ctx.globalAlpha = 0.6;
+            ctx.lineWidth = 1.5;
+            for (let i = 0; i <= steps; i++) {
+                const t = (i / steps) * Math.PI * 2 * loops;
+                const x = cx + (R - r) * Math.cos(t) + d * Math.cos((R - r) / r * t);
+                const y = cy + (R - r) * Math.sin(t) - d * Math.sin((R - r) / r * t);
+                const colorIdx = Math.floor((i / steps) * palette.length);
+                ctx.strokeStyle = palette[colorIdx];
+                if (i === 0) { ctx.beginPath(); ctx.moveTo(x, y); }
+                else {
+                    ctx.lineTo(x, y);
+                    if (i % 10 === 0) { ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y); }
+                }
+            }
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+        }
+
+        // === МАНДАЛА ===
+        function drawMandala(rand, palette) {
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const symmetry = 6 + Math.floor(rand() * 12);
+            const layers = complexity + 3;
+            const maxRadius = 350;
+
+            ctx.globalAlpha = 0.8;
+            for (let layer = 0; layer < layers; layer++) {
+                const radius = (maxRadius / layers) * (layer + 1);
+                const elements = 8 + layer * 4 + Math.floor(rand() * 8);
+                const colorIdx = layer % palette.length;
+                ctx.strokeStyle = palette[colorIdx];
+                ctx.fillStyle = palette[colorIdx];
+                ctx.lineWidth = 2;
+
+                for (let i = 0; i < elements; i++) {
+                    const angle = (i / elements) * Math.PI * 2;
+                    const x = cx + radius * Math.cos(angle);
+                    const y = cy + radius * Math.sin(angle);
+                    ctx.save();
+                    ctx.translate(x, y);
+                    ctx.rotate(angle);
+                    const shape = Math.floor(rand() * 4);
+                    const size = 10 + rand() * 20;
+                    if (shape === 0) { ctx.beginPath(); ctx.arc(0, 0, size / 2, 0, Math.PI * 2); ctx.stroke(); }
+                    else if (shape === 1) { ctx.beginPath(); ctx.moveTo(0, -size / 2); ctx.lineTo(size / 2, size / 2); ctx.lineTo(-size / 2, size / 2); ctx.closePath(); ctx.stroke(); }
+                    else if (shape === 2) { ctx.fillRect(-size / 2, -size / 2, size, size); }
+                    else {
+                        ctx.beginPath();
+                        for (let j = 0; j < 5; j++) {
+                            const a = (j / 5) * Math.PI * 2 - Math.PI / 2;
+                            const px = Math.cos(a) * size / 2;
+                            const py = Math.sin(a) * size / 2;
+                            if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                        }
+                        ctx.closePath(); ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                ctx.strokeStyle = palette[colorIdx];
+                ctx.globalAlpha = 0.3;
+                ctx.stroke();
+                ctx.globalAlpha = 0.8;
+            }
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+            ctx.fillStyle = palette[0];
+            ctx.fill();
+            ctx.globalAlpha = 1;
+        }
+
+        // === ВОЛНЫ ===
+        function drawWaves(rand, palette) {
+            const waves = complexity * 3;
+            const amplitude = 50 + rand() * 100;
+            const frequency = 0.01 + rand() * 0.02;
+            const phase = rand() * Math.PI * 2;
+
+            ctx.globalAlpha = 0.6;
+            ctx.lineWidth = 2;
+            for (let w = 0; w < waves; w++) {
+                const y = (canvas.height / (waves + 1)) * (w + 1);
+                const colorIdx = w % palette.length;
+                ctx.strokeStyle = palette[colorIdx];
+                ctx.beginPath();
+                for (let x = 0; x <= canvas.width; x += 2) {
+                    const waveY = y + Math.sin(x * frequency + phase + w) * amplitude * Math.sin(w * 0.5);
+                    if (x === 0) ctx.moveTo(x, waveY); else ctx.lineTo(x, waveY);
+                }
+                ctx.stroke();
+            }
+
+            const circles = complexity * 2;
+            for (let i = 0; i < circles; i++) {
+                const cx = rand() * canvas.width;
+                const cy = rand() * canvas.height;
+                const radius = 20 + rand() * 100;
+                const colorIdx = i % palette.length;
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                ctx.strokeStyle = palette[colorIdx];
+                ctx.globalAlpha = 0.3;
+                ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        // === L-SYSTEM ===
+        function drawLSystem(rand, palette) {
+            const axioms = ['F', 'X', 'F+F+F+F', 'F-F-F-F'];
+            const rulesSets = [
+                { 'F': 'F+F-F-F+F' },
+                { 'X': 'F+X--X+F++FF+F+', 'F': 'F+X--X+F' },
+                { 'F': 'FF' },
+                { 'F': 'F-F++F-F' }
+            ];
+            
+            const axiomIdx = Math.floor(rand() * axioms.length);
+            let axiom = axioms[axiomIdx];
+            const rules = rulesSets[axiomIdx];
+            const iterations = Math.min(complexity + 2, 6);
+            const angle = (Math.PI / 3) + rand() * (Math.PI / 6);
+            const step = 8 - iterations * 0.5;
+
+            let current = axiom;
+            for (let i = 0; i < iterations; i++) {
+                let next = '';
+                for (const ch of current) {
+                    next += rules[ch] || ch;
+                }
+                current = next;
+                if (current.length > 50000) break;
+            }
+
+            let x = canvas.width / 2;
+            let y = canvas.height * 0.7;
+            let ang = -Math.PI / 2;
+            const stack = [];
+
+            ctx.globalAlpha = 0.8;
+            ctx.lineWidth = 1.5;
+            ctx.lineCap = 'round';
+
+            let colorIdx = 0;
+            for (const ch of current) {
+                if (ch === 'F' || ch === 'X') {
+                    const x2 = x + step * Math.cos(ang);
+                    const y2 = y + step * Math.sin(ang);
+                    ctx.strokeStyle = palette[colorIdx % palette.length];
+                    ctx.beginPath();
+                    ctx.moveTo(x, y);
+                    ctx.lineTo(x2, y2);
+                    ctx.stroke();
+                    x = x2; y = y2;
+                    colorIdx++;
+                } else if (ch === '+') {
+                    ang += angle;
+                } else if (ch === '-') {
+                    ang -= angle;
+                } else if (ch === '[') {
+                    stack.push({ x, y, ang });
+                } else if (ch === ']') {
+                    const state = stack.pop();
+                    if (state) { x = state.x; y = state.y; ang = state.ang; }
+                }
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        // === ЧАСТИЦЫ ===
+        function drawParticles(rand, palette) {
+            const numParticles = 200 + complexity * 100;
+            const fieldScale = 0.005 + rand() * 0.005;
+            const trailLength = 30 + complexity * 10;
+
+            // Векторное поле на основе sin/cos
+            function fieldAngle(x, y) {
+                return Math.sin(x * fieldScale) * Math.cos(y * fieldScale) * Math.PI * 2 
+                     + Math.sin((x + y) * fieldScale * 0.5) * Math.PI;
+            }
+
+            ctx.globalAlpha = 0.15;
+            ctx.lineWidth = 1;
+
+            for (let i = 0; i < numParticles; i++) {
+                let x = rand() * canvas.width;
+                let y = rand() * canvas.height;
+                const colorIdx = Math.floor(rand() * palette.length);
+                ctx.strokeStyle = palette[colorIdx];
+                
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                
+                for (let step = 0; step < trailLength; step++) {
+                    const angle = fieldAngle(x, y);
+                    x += Math.cos(angle) * 2;
+                    y += Math.sin(angle) * 2;
+                    ctx.lineTo(x, y);
+                    
+                    if (x < 0 || x >= canvas.width || y < 0 || y >= canvas.height) break;
+                }
+                ctx.stroke();
+            }
+
+            ctx.globalAlpha = 1;
+        }
+
+        // === КАЛЕЙДОСКОП ===
+        function drawKaleidoscope(rand, palette) {
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const symmetry = 6 + Math.floor(rand() * 10);
+            const angleStep = (Math.PI * 2) / symmetry;
+            const elements = 20 + complexity * 10;
+
+            // Рисуем в одном секторе на offscreen canvas
+            const sector = document.createElement('canvas');
+            sector.width = canvas.width;
+            sector.height = canvas.height;
+            const sctx = sector.getContext('2d');
+
+            for (let i = 0; i < elements; i++) {
+                const x = cx + rand() * 350;
+                const y = cy + (rand() - 0.5) * 100;
+                const size = 5 + rand() * 30;
+                const colorIdx = Math.floor(rand() * palette.length);
+                const shape = Math.floor(rand() * 4);
+                
+                sctx.fillStyle = palette[colorIdx];
+                sctx.strokeStyle = palette[colorIdx];
+                sctx.lineWidth = 2;
+                sctx.globalAlpha = 0.6;
+
+                if (shape === 0) {
+                    sctx.beginPath();
+                    sctx.arc(x, y, size / 2, 0, Math.PI * 2);
+                    sctx.fill();
+                } else if (shape === 1) {
+                    sctx.fillRect(x - size/2, y - size/2, size, size);
+                } else if (shape === 2) {
+                    sctx.beginPath();
+                    sctx.moveTo(x, y - size/2);
+                    sctx.lineTo(x + size/2, y + size/2);
+                    sctx.lineTo(x - size/2, y + size/2);
+                    sctx.closePath();
+                    sctx.fill();
+                } else {
+                    sctx.beginPath();
+                    sctx.moveTo(x - size/2, y);
+                    sctx.lineTo(x, y - size/2);
+                    sctx.lineTo(x + size/2, y);
+                    sctx.lineTo(x, y + size/2);
+                    sctx.closePath();
+                    sctx.fill();
+                }
+            }
+
+            // Отражаем сектор
+            ctx.globalAlpha = 1;
+            for (let i = 0; i < symmetry; i++) {
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(i * angleStep);
+                ctx.drawImage(sector, -cx, -cy);
+                ctx.scale(1, -1);
+                ctx.drawImage(sector, -cx, -cy);
+                ctx.restore();
+            }
+        }
+
+        // === СОЗВЕЗДИЕ ===
+        function drawConstellation(rand, palette) {
+            const numStars = 30 + complexity * 15;
+            const stars = [];
+
+            for (let i = 0; i < numStars; i++) {
+                stars.push({
+                    x: rand() * canvas.width,
+                    y: rand() * canvas.height,
+                    size: 1 + rand() * 4,
+                    brightness: 0.3 + rand() * 0.7
+                });
+            }
+
+            // Соединяем близкие звёзды
+            const maxDist = 80 + complexity * 10;
+            ctx.globalAlpha = 0.4;
+            ctx.lineWidth = 1;
+
+            for (let i = 0; i < stars.length; i++) {
+                for (let j = i + 1; j < stars.length; j++) {
+                    const dx = stars[i].x - stars[j].x;
+                    const dy = stars[i].y - stars[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < maxDist) {
+                        const colorIdx = Math.floor((dist / maxDist) * palette.length);
+                        ctx.strokeStyle = palette[colorIdx];
+                        ctx.globalAlpha = 0.3 * (1 - dist / maxDist);
+                        ctx.beginPath();
+                        ctx.moveTo(stars[i].x, stars[i].y);
+                        ctx.lineTo(stars[j].x, stars[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            // Рисуем звёзды
+            ctx.globalAlpha = 1;
+            for (const star of stars) {
+                const colorIdx = Math.floor(rand() * palette.length);
+                ctx.fillStyle = palette[colorIdx];
+                ctx.globalAlpha = star.brightness;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = palette[colorIdx];
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.shadowBlur = 0;
+            ctx.globalAlpha = 1;
+        }
+
+        // === САКРАЛЬНАЯ ГЕОМЕТРИЯ ===
+        function drawSacred(rand, palette) {
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const baseRadius = 60 + rand() * 40;
+            const rings = 2 + Math.floor(complexity / 2);
+
+            ctx.globalAlpha = 0.6;
+            ctx.lineWidth = 1.5;
+
+            // Flower of Life — вложенные круги
+            for (let ring = 0; ring < rings; ring++) {
+                const radius = baseRadius * (ring + 1);
+                const numCircles = ring === 0 ? 1 : ring * 6;
+                const colorIdx = ring % palette.length;
+                ctx.strokeStyle = palette[colorIdx];
+
+                if (ring === 0) {
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, baseRadius, 0, Math.PI * 2);
+                    ctx.stroke();
+                } else {
+                    for (let i = 0; i < numCircles; i++) {
+                        const angle = (i / numCircles) * Math.PI * 2;
+                        const x = cx + radius * Math.cos(angle);
+                        const y = cy + radius * Math.sin(angle);
+                        ctx.beginPath();
+                        ctx.arc(x, y, baseRadius, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            // Metatron's Cube — линии между центрами
+            const centers = [{ x: cx, y: cy }];
+            for (let ring = 1; ring < rings; ring++) {
+                const radius = baseRadius * ring;
+                const numCircles = ring * 6;
+                for (let i = 0; i < numCircles; i++) {
+                    const angle = (i / numCircles) * Math.PI * 2;
+                    centers.push({
+                        x: cx + radius * Math.cos(angle),
+                        y: cy + radius * Math.sin(angle)
+                    });
+                }
+            }
+
+            ctx.globalAlpha = 0.3;
+            const lineColor = palette[palette.length - 1];
+            ctx.strokeStyle = lineColor;
+            for (let i = 0; i < centers.length; i++) {
+                for (let j = i + 1; j < centers.length; j++) {
+                    ctx.beginPath();
+                    ctx.moveTo(centers[i].x, centers[i].y);
+                    ctx.lineTo(centers[j].x, centers[j].y);
+                    ctx.stroke();
+                }
+            }
+
+            ctx.globalAlpha = 1;
+        }
+
+        // === ДЕЙСТВИЯ ===
+        function randomText() {
+            const words = ['love', 'dream', 'code', 'music', 'art', 'peace', 'hope', 'joy', 'star', 'moon', 'sun', 'ocean', 'forest', 'magic', 'wonder', 'infinity', 'cosmos', 'galaxy', 'nebula', 'aurora'];
+            const randomWord = words[Math.floor(Math.random() * words.length)];
+            document.getElementById('textInput').value = randomWord;
+            generateArt();
+            showToast('🎲 Случайное слово: ' + randomWord);
+        }
+
+        function downloadArt() {
+            const link = document.createElement('a');
+            const text = document.getElementById('textInput').value.trim() || 'art';
+            link.download = `text2art_${text}_${currentStyle}_${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('💾 Арт сохранён!');
+        }
+
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.textContent = text;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // === СТАРТ ===
+        window.addEventListener('DOMContentLoaded', () => {
+            createStars();
+            loadCustomPalettes();
+            renderStyles();
+            renderPalettes();
+            generateArt();
+            
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hide');
+            }, 600);
+        });
+    </script>
+</body>
+</html>
