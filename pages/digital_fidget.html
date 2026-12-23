@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🧘 Digital Fidget - Тихий час для мозга</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body {
+            overflow: hidden;
+            width: 100%;
+            height: 100%;
+            font-family: 'Space Grotesk', sans-serif;
+            background: #000;
+            color: #e0e0ff;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 1;
+            cursor: crosshair;
+        }
+
+        .ui-layer {
+            position: fixed;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .mode-wrapper {
+            top: 12px;
+            left: 10px;
+            right: 70px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            pointer-events: auto;
+        }
+
+        .nav-arrow {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            background: rgba(10, 5, 25, 0.8);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            color: #e0e0ff;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+
+        .nav-arrow:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: scale(1.1);
+        }
+
+        .nav-arrow:active { transform: scale(0.95); }
+
+        .nav-arrow.hidden {
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
+        .mode-selector-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mode-selector-container::before,
+        .mode-selector-container::after {
+            content: '';
+            position: absolute;
+            top: 0; bottom: 0;
+            width: 30px;
+            z-index: 2;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .mode-selector-container::before {
+            left: 0;
+            background: linear-gradient(90deg, rgba(10, 5, 25, 0.9), transparent);
+        }
+
+        .mode-selector-container::after {
+            right: 0;
+            background: linear-gradient(-90deg, rgba(10, 5, 25, 0.9), transparent);
+        }
+
+        .mode-selector-container.no-scroll-left::before { opacity: 0; }
+        .mode-selector-container.no-scroll-right::after { opacity: 0; }
+
+        .mode-selector {
+            display: flex;
+            gap: 6px;
+            padding: 8px 10px;
+            background: rgba(10, 5, 25, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .mode-selector::-webkit-scrollbar { display: none; }
+
+        .mode-btn {
+            padding: 8px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #e0e0ff;
+            font-weight: 600;
+            font-size: 0.85em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            scroll-snap-align: start;
+        }
+
+        .mode-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, rgba(255, 0, 255, 0.4), rgba(0, 255, 255, 0.4));
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+        }
+
+        .mode-btn .icon { font-size: 1.1em; }
+
+        .scroll-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            margin-top: 8px;
+            pointer-events: auto;
+        }
+
+        .scroll-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .scroll-dot.active {
+            background: #00ffff;
+            width: 15px;
+            border-radius: 3px;
+        }
+
+        .sound-toggle {
+            position: fixed;
+            top: 18px;
+            right: 15px;
+            z-index: 10;
+            pointer-events: auto;
+            background: rgba(10, 5, 25, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.3em;
+        }
+
+        .sound-toggle:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: scale(1.1);
+        }
+
+        .sound-toggle.muted { opacity: 0.5; }
+
+        .info-panel {
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .info-text {
+            font-size: 0.95em;
+            color: rgba(224, 224, 255, 0.8);
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+            background: rgba(10, 5, 25, 0.6);
+            padding: 8px 20px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 90vw;
+        }
+
+        @media (max-width: 600px) {
+            .mode-wrapper { left: 5px; right: 55px; top: 8px; }
+            .nav-arrow { width: 32px; height: 32px; min-width: 32px; font-size: 0.9em; }
+            .mode-btn { padding: 7px 10px; font-size: 0.78em; }
+            .mode-btn .icon { font-size: 1em; }
+            .info-text { font-size: 0.82em; padding: 6px 14px; }
+            .sound-toggle { width: 38px; height: 38px; top: 12px; right: 10px; }
+        }
+
+        @media (max-width: 380px) {
+            .mode-btn { padding: 6px 8px; font-size: 0.72em; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+
+    <div class="ui-layer mode-wrapper">
+        <button class="nav-arrow hidden" id="prevBtn" onclick="scrollModes(-1)">‹</button>
+        <div class="mode-selector-container" id="modeContainer">
+            <div class="mode-selector" id="modeSelector"></div>
+        </div>
+        <button class="nav-arrow" id="nextBtn" onclick="scrollModes(1)">›</button>
+    </div>
+
+    <div class="ui-layer" style="top: 62px; left: 50%; transform: translateX(-50%); pointer-events: auto;">
+        <div class="scroll-indicator" id="scrollIndicator"></div>
+    </div>
+
+    <button class="sound-toggle" id="soundToggle" onclick="toggleSound()">🔊</button>
+
+    <div class="ui-layer info-panel">
+        <div class="info-text" id="infoText">Двигай мышкой или пальцем</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const modeSelector = document.getElementById('modeSelector');
+        const modeContainer = document.getElementById('modeContainer');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const scrollIndicator = document.getElementById('scrollIndicator');
+        
+        let width, height;
+        let currentMode = 'sand';
+        let soundEnabled = true;
+        let audioCtx = null;
+        let animationId = null;
+        let time = 0;
+
+        const mouse = { x: 0, y: 0, isDown: false, prevX: 0, prevY: 0 };
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        canvas.addEventListener('mousemove', (e) => {
+            mouse.prevX = mouse.x; mouse.prevY = mouse.y;
+            mouse.x = e.clientX; mouse.y = e.clientY;
+            mouse.isDown = true;
+        });
+        canvas.addEventListener('mousedown', () => mouse.isDown = true);
+        canvas.addEventListener('mouseup', () => mouse.isDown = false);
+        canvas.addEventListener('mouseleave', () => mouse.isDown = false);
+
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const t = e.touches[0];
+            mouse.prevX = mouse.x; mouse.prevY = mouse.y;
+            mouse.x = t.clientX; mouse.y = t.clientY;
+            mouse.isDown = true;
+        }, { passive: false });
+        canvas.addEventListener('touchstart', (e) => {
+            const t = e.touches[0];
+            mouse.x = t.clientX; mouse.y = t.clientY;
+            mouse.isDown = true;
+        });
+        canvas.addEventListener('touchend', () => mouse.isDown = false);
+
+        // === AUDIO ===
+        function initAudio() {
+            if (!audioCtx) {
+                try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, duration = 0.5, volume = 0.08, type = 'sine') {
+            if (!soundEnabled || !audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.type = type;
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.start(audioCtx.currentTime);
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playChord(baseFreq) {
+            if (!soundEnabled || !audioCtx) return;
+            [1, 1.5, 2, 2.5].forEach((h, i) => {
+                setTimeout(() => playTone(baseFreq * h, 1.5, 0.04), i * 60);
+            });
+        }
+
+        // === УТИЛИТЫ ===
+        function rand(min, max) { return min + Math.random() * (max - min); }
+        function hsl(h, s, l, a = 1) { return `hsla(${h}, ${s}%, ${l}%, ${a})`; }
+
+        // === НАВИГАЦИЯ ===
+        function scrollModes(direction) {
+            const scrollAmount = 120;
+            modeSelector.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
+        }
+
+        function updateNavArrows() {
+            const scrollLeft = modeSelector.scrollLeft;
+            const maxScroll = modeSelector.scrollWidth - modeSelector.clientWidth;
+            prevBtn.classList.toggle('hidden', scrollLeft < 5);
+            nextBtn.classList.toggle('hidden', scrollLeft >= maxScroll - 5);
+            modeContainer.classList.toggle('no-scroll-left', scrollLeft < 5);
+            modeContainer.classList.toggle('no-scroll-right', scrollLeft >= maxScroll - 5);
+            updateScrollIndicator();
+        }
+
+        function updateScrollIndicator() {
+            const scrollLeft = modeSelector.scrollLeft;
+            const maxScroll = modeSelector.scrollWidth - modeSelector.clientWidth;
+            const progress = maxScroll > 0 ? scrollLeft / maxScroll : 0;
+            const buttons = modeSelector.querySelectorAll('.mode-btn');
+            const total = buttons.length;
+            const activeIdx = Math.round(progress * (Math.min(total, 7) - 1));
+            
+            scrollIndicator.innerHTML = '';
+            for (let i = 0; i < Math.min(total, 7); i++) {
+                const dot = document.createElement('div');
+                dot.className = 'scroll-dot' + (i === activeIdx ? ' active' : '');
+                dot.onclick = () => {
+                    const targetScroll = (i / (Math.min(total, 7) - 1)) * maxScroll;
+                    modeSelector.scrollTo({ left: targetScroll, behavior: 'smooth' });
+                };
+                scrollIndicator.appendChild(dot);
+            }
+        }
+
+        modeSelector.addEventListener('scroll', () => {
+            requestAnimationFrame(updateNavArrows);
+        });
+
+        // === РЕЖИМЫ ===
+        const modes = {};
+
+        modes.sand = {
+            name: 'Песок', icon: '🏖️', hint: 'Двигай мышкой — песок осыпается',
+            particles: [],
+            init() {
+                this.particles = [];
+                for (let i = 0; i < 300; i++) {
+                    this.particles.push({
+                        x: rand(0, width), y: rand(0, height * 0.3),
+                        vx: 0, vy: 0, r: rand(2, 4),
+                        hue: rand(20, 50), sat: rand(60, 90), lit: rand(50, 80),
+                        settled: false
+                    });
+                }
+            },
+            update() {
+                if (mouse.isDown) {
+                    const dx = mouse.x - mouse.prevX, dy = mouse.y - mouse.prevY;
+                    const dist = Math.hypot(dx, dy);
+                    const count = Math.min(Math.floor(dist / 4), 8);
+                    for (let i = 0; i < count; i++) {
+                        const t = i / count;
+                        this.particles.push({
+                            x: mouse.prevX + dx * t + rand(-15, 15),
+                            y: mouse.prevY + dy * t + rand(-15, 15),
+                            vx: rand(-2, 2), vy: rand(0, 3),
+                            r: rand(2, 4), hue: rand(20, 50),
+                            sat: rand(60, 90), lit: rand(50, 80), settled: false
+                        });
+                    }
+                }
+                if (this.particles.length > 1500) this.particles = this.particles.slice(-1500);
+                this.particles.forEach(p => {
+                    if (p.settled) return;
+                    p.vy += 0.25; p.vx *= 0.99; p.vy *= 0.99;
+                    p.x += p.vx; p.y += p.vy;
+                    if (p.y + p.r > height) { p.y = height - p.r; p.vy *= -0.3; p.vx *= 0.7; if (Math.abs(p.vy) < 0.5) p.settled = true; }
+                    if (p.x < p.r) { p.x = p.r; p.vx *= -0.5; }
+                    if (p.x > width - p.r) { p.x = width - p.r; p.vx *= -0.5; }
+                });
+            },
+            draw() {
+                ctx.fillStyle = 'rgba(10, 5, 20, 0.15)';
+                ctx.fillRect(0, 0, width, height);
+                this.particles.forEach(p => {
+                    ctx.fillStyle = hsl(p.hue, p.sat, p.lit, p.settled ? 0.9 : 0.7);
+                    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+                });
+            }
+        };
+
+        modes.lava = {
+            name: 'Лава', icon: '🌋', hint: 'Нажми и удержи — пузыри притягиваются',
+            blobs: [],
+            init() {
+                this.blobs = [];
+                for (let i = 0; i < 12; i++) {
+                    this.blobs.push({
+                        x: rand(0, width), y: rand(0, height),
+                        vx: rand(-1, 1), vy: rand(-1, 1),
+                        r: rand(50, 100), hue: rand(300, 360), phase: rand(0, Math.PI * 2)
+                    });
+                }
+            },
+            update() {
+                this.blobs.forEach(b => {
+                    b.phase += 0.015;
+                    b.x += b.vx + Math.sin(b.phase) * 0.5;
+                    b.y += b.vy + Math.cos(b.phase * 0.7) * 0.5;
+                    if (b.x - b.r < 0 || b.x + b.r > width) b.vx *= -1;
+                    if (b.y - b.r < 0 || b.y + b.r > height) b.vy *= -1;
+                    b.x = Math.max(b.r, Math.min(width - b.r, b.x));
+                    b.y = Math.max(b.r, Math.min(height - b.r, b.y));
+                    if (mouse.isDown) {
+                        const dx = mouse.x - b.x, dy = mouse.y - b.y;
+                        const d = Math.hypot(dx, dy);
+                        if (d < 300 && d > 0) { b.vx += (dx / d) * 0.15; b.vy += (dy / d) * 0.15; }
+                    }
+                    b.vx *= 0.99; b.vy *= 0.99;
+                });
+            },
+            draw() {
+                ctx.fillStyle = 'rgba(13, 6, 25, 0.15)';
+                ctx.fillRect(0, 0, width, height);
+                ctx.globalCompositeOperation = 'screen';
+                this.blobs.forEach(b => {
+                    const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+                    g.addColorStop(0, hsl(b.hue, 80, 60, 0.7));
+                    g.addColorStop(0.5, hsl(b.hue, 80, 50, 0.3));
+                    g.addColorStop(1, 'transparent');
+                    ctx.fillStyle = g;
+                    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+                });
+                ctx.globalCompositeOperation = 'source-over';
+            },
+            click(x, y) {
+                initAudio();
+                // Низкий гул при клике
+                playTone(80, 1.5, 0.08, 'sawtooth');
+                setTimeout(() => playTone(120, 1, 0.05, 'sine'), 200);
+            }
+        };
+
+        modes.sound = {
+            name: 'Звук', icon: '🎵', hint: 'Кликай — волны и звуки',
+            waves: [],
+            init() { this.waves = []; },
+            update() {
+                this.waves = this.waves.filter(w => w.life > 0);
+                this.waves.forEach(w => { w.r += w.speed; w.life -= 0.008; w.alpha = Math.max(0, w.life); });
+            },
+            draw() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+                ctx.fillRect(0, 0, width, height);
+                this.waves.forEach(w => {
+                    ctx.strokeStyle = w.color; ctx.lineWidth = 2; ctx.globalAlpha = w.alpha;
+                    ctx.beginPath(); ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2); ctx.stroke();
+                    ctx.fillStyle = w.color; ctx.globalAlpha = w.alpha * 0.2;
+                    ctx.beginPath(); ctx.arc(w.x, w.y, w.r * 0.7, 0, Math.PI * 2); ctx.fill();
+                });
+                ctx.globalAlpha = 1;
+            },
+            click(x, y) {
+                initAudio();
+                const hue = (x / width) * 360;
+                const color = hsl(hue, 80, 60);
+                const freq = 200 + (y / height) * 600;
+                this.waves.push({ x, y, r: 10, speed: rand(3, 5), life: 1, alpha: 1, color });
+                playChord(freq);
+            }
+        };
+
+        modes.aurora = {
+            name: 'Сияние', icon: '🌌', hint: 'Двигай мышкой — сияние следует',
+            waves: [],
+            init() {
+                this.waves = [];
+                for (let i = 0; i < 5; i++) {
+                    this.waves.push({
+                        y: height * 0.3 + i * 40, hue: 120 + i * 30,
+                        phase: rand(0, Math.PI * 2), amp: rand(30, 60), speed: rand(0.01, 0.03)
+                    });
+                }
+            },
+            update() {
+                this.waves.forEach(w => {
+                    w.phase += w.speed;
+                    if (mouse.isDown) w.y += (mouse.y - w.y) * 0.02;
+                });
+            },
+            draw() {
+                ctx.fillStyle = 'rgba(5, 10, 30, 0.1)';
+                ctx.fillRect(0, 0, width, height);
+                if (Math.random() < 0.3) {
+                    ctx.fillStyle = 'white'; ctx.globalAlpha = rand(0.3, 1);
+                    ctx.fillRect(rand(0, width), rand(0, height * 0.5), 1, 1);
+                    ctx.globalAlpha = 1;
+                }
+                this.waves.forEach(w => {
+                    ctx.beginPath(); ctx.moveTo(0, height);
+                    for (let x = 0; x <= width; x += 5) {
+                        const y = w.y + Math.sin(x * 0.01 + w.phase) * w.amp + Math.sin(x * 0.02 - w.phase * 0.5) * w.amp * 0.5;
+                        ctx.lineTo(x, y);
+                    }
+                    ctx.lineTo(width, height); ctx.closePath();
+                    const g = ctx.createLinearGradient(0, w.y - 100, 0, w.y + 100);
+                    g.addColorStop(0, 'transparent');
+                    g.addColorStop(0.5, hsl(w.hue, 80, 60, 0.15));
+                    g.addColorStop(1, hsl(w.hue + 30, 80, 50, 0.05));
+                    ctx.fillStyle = g; ctx.fill();
+                });
+            }
+        };
+
+        // === ЗВЁЗДОПАД С ЗВУКОМ ===
+        modes.meteor = {
+            name: 'Звёздопад', icon: '🌠', hint: 'Кликай — запускай метеоры со звуком',
+            stars: [], meteors: [],
+            init() {
+                this.stars = [];
+                for (let i = 0; i < 200; i++) {
+                    this.stars.push({ x: rand(0, width), y: rand(0, height), r: rand(0.5, 2), twinkle: rand(0, Math.PI * 2) });
+                }
+                this.meteors = [];
+            },
+            update() {
+                if (Math.random() < 0.02 + (mouse.isDown ? 0.3 : 0)) {
+                    this.meteors.push({
+                        x: rand(0, width), y: rand(0, height * 0.3),
+                        vx: rand(-8, -3), vy: rand(3, 8),
+                        life: 1, trail: [], hue: rand(180, 280)
+                    });
+                }
+                this.meteors.forEach(m => {
+                    m.trail.push({ x: m.x, y: m.y });
+                    if (m.trail.length > 30) m.trail.shift();
+                    m.x += m.vx; m.y += m.vy; m.life -= 0.008;
+                });
+                this.meteors = this.meteors.filter(m => m.life > 0 && m.x > -100 && m.y < height + 100);
+                this.stars.forEach(s => s.twinkle += 0.05);
+            },
+            draw() {
+                ctx.fillStyle = 'rgba(5, 5, 20, 1)';
+                ctx.fillRect(0, 0, width, height);
+                this.stars.forEach(s => {
+                    const alpha = 0.5 + Math.sin(s.twinkle) * 0.5;
+                    ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+                });
+                this.meteors.forEach(m => {
+                    for (let i = 0; i < m.trail.length; i++) {
+                        const t = m.trail[i];
+                        const alpha = (i / m.trail.length) * m.life;
+                        ctx.strokeStyle = hsl(m.hue, 80, 70, alpha);
+                        ctx.lineWidth = (i / m.trail.length) * 3;
+                        ctx.beginPath();
+                        if (i === 0) ctx.moveTo(t.x, t.y);
+                        else { const prev = m.trail[i - 1]; ctx.moveTo(prev.x, prev.y); ctx.lineTo(t.x, t.y); }
+                        ctx.stroke();
+                    }
+                    ctx.fillStyle = hsl(m.hue, 80, 90, m.life);
+                    ctx.shadowBlur = 15; ctx.shadowColor = hsl(m.hue, 80, 70);
+                    ctx.beginPath(); ctx.arc(m.x, m.y, 3, 0, Math.PI * 2); ctx.fill();
+                    ctx.shadowBlur = 0;
+                });
+            },
+            click(x, y) {
+                initAudio();
+                for (let i = 0; i < 3; i++) {
+                    this.meteors.push({
+                        x: x + rand(-50, 50), y: y + rand(-50, 50),
+                        vx: rand(-6, -2), vy: rand(2, 6),
+                        life: 1, trail: [], hue: rand(180, 320)
+                    });
+                }
+                // Свист метеора — нисходящий тон
+                playTone(800, 0.4, 0.06, 'sine');
+                setTimeout(() => playTone(500, 0.3, 0.05, 'sine'), 100);
+                setTimeout(() => playTone(300, 0.3, 0.04, 'sine'), 200);
+            }
+        };
+
+        modes.jellyfish = {
+            name: 'Медузы', icon: '🪼', hint: 'Двигай мышкой — течение воды',
+            jellies: [], bubbles: [],
+            init() {
+                this.jellies = []; this.bubbles = [];
+                for (let i = 0; i < 6; i++) {
+                    this.jellies.push({
+                        x: rand(100, width - 100), y: rand(100, height - 100),
+                        vx: rand(-0.5, 0.5), vy: rand(-0.3, 0.3),
+                        r: rand(40, 70), hue: rand(200, 320),
+                        phase: rand(0, Math.PI * 2),
+                        tentacles: Array.from({length: 8}, () => rand(0, Math.PI * 2))
+                    });
+                }
+            },
+            update() {
+                this.jellies.forEach(j => {
+                    j.phase += 0.03;
+                    j.x += j.vx + Math.sin(j.phase) * 0.3;
+                    j.y += j.vy + Math.cos(j.phase * 0.5) * 0.2;
+                    if (mouse.isDown) {
+                        const dx = mouse.x - mouse.prevX, dy = mouse.y - mouse.prevY;
+                        j.vx += dx * 0.001; j.vy += dy * 0.001;
+                    }
+                    j.vx *= 0.98; j.vy *= 0.98;
+                    if (j.x < j.r) { j.x = j.r; j.vx *= -1; }
+                    if (j.x > width - j.r) { j.x = width - j.r; j.vx *= -1; }
+                    if (j.y < j.r) { j.y = j.r; j.vy *= -1; }
+                    if (j.y > height - j.r) { j.y = height - j.r; j.vy *= -1; }
+                });
+                if (Math.random() < 0.1) {
+                    this.bubbles.push({ x: rand(0, width), y: height + 10, r: rand(2, 6), vy: rand(-1, -0.3), alpha: rand(0.3, 0.7) });
+                }
+                this.bubbles.forEach(b => { b.y += b.vy; b.x += Math.sin(time * 0.01 + b.y * 0.01) * 0.3; });
+                this.bubbles = this.bubbles.filter(b => b.y > -10);
+            },
+            draw() {
+                const g = ctx.createLinearGradient(0, 0, 0, height);
+                g.addColorStop(0, '#001030'); g.addColorStop(1, '#000520');
+                ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
+                this.bubbles.forEach(b => {
+                    ctx.strokeStyle = `rgba(150, 200, 255, ${b.alpha})`; ctx.lineWidth = 1;
+                    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.stroke();
+                });
+                ctx.globalCompositeOperation = 'screen';
+                this.jellies.forEach(j => {
+                    const bellG = ctx.createRadialGradient(j.x, j.y - j.r * 0.3, 0, j.x, j.y, j.r);
+                    bellG.addColorStop(0, hsl(j.hue, 70, 70, 0.6));
+                    bellG.addColorStop(0.7, hsl(j.hue, 70, 50, 0.3));
+                    bellG.addColorStop(1, 'transparent');
+                    ctx.fillStyle = bellG;
+                    ctx.beginPath(); ctx.ellipse(j.x, j.y - j.r * 0.2, j.r, j.r * 0.8, 0, Math.PI, 0); ctx.fill();
+                    ctx.strokeStyle = hsl(j.hue, 70, 60, 0.4); ctx.lineWidth = 2;
+                    for (let i = 0; i < j.tentacles.length; i++) {
+                        const tx = j.x - j.r * 0.7 + (j.r * 1.4 / (j.tentacles.length - 1)) * i;
+                        ctx.beginPath(); ctx.moveTo(tx, j.y);
+                        for (let ty = 0; ty < j.r * 2; ty += 5) {
+                            const wave = Math.sin(ty * 0.1 + j.phase + j.tentacles[i]) * 8;
+                            ctx.lineTo(tx + wave, j.y + ty);
+                        }
+                        ctx.stroke();
+                    }
+                    ctx.fillStyle = hsl(j.hue, 80, 80, 0.3);
+                    ctx.shadowBlur = 30; ctx.shadowColor = hsl(j.hue, 80, 60);
+                    ctx.beginPath(); ctx.arc(j.x, j.y - j.r * 0.3, j.r * 0.3, 0, Math.PI * 2); ctx.fill();
+                    ctx.shadowBlur = 0;
+                });
+                ctx.globalCompositeOperation = 'source-over';
+            },
+            click(x, y) {
+                initAudio();
+                // Мягкий подводный "бульк"
+                playTone(200, 0.6, 0.05, 'sine');
+                setTimeout(() => playTone(250, 0.4, 0.04, 'sine'), 150);
+            }
+        };
+
+        // === ПУЗЫРЬКИ С ЗВУКОМ ===
+        modes.bubbles = {
+            name: 'Пузырьки', icon: '🫧', hint: 'Кликай — создавай пузыри со звуком',
+            bubbles: [],
+            init() {
+                this.bubbles = [];
+                for (let i = 0; i < 30; i++) {
+                    this.bubbles.push(this.createBubble(rand(0, width), rand(height * 0.5, height)));
+                }
+            },
+            createBubble(x, y) {
+                return {
+                    x, y, r: rand(10, 40), vy: rand(-1.5, -0.3), vx: rand(-0.3, 0.3),
+                    hue: rand(180, 280), wobble: rand(0, Math.PI * 2), alpha: rand(0.3, 0.7)
+                };
+            },
+            update() {
+                if (mouse.isDown && Math.random() < 0.3) {
+                    this.bubbles.push(this.createBubble(mouse.x + rand(-20, 20), mouse.y + rand(-20, 20)));
+                }
+                this.bubbles.forEach(b => {
+                    b.wobble += 0.05;
+                    b.x += b.vx + Math.sin(b.wobble) * 0.5;
+                    b.y += b.vy;
+                    if (b.y + b.r < 0) { b.y = height + b.r; b.x = rand(0, width); }
+                });
+                if (this.bubbles.length > 150) this.bubbles = this.bubbles.slice(-150);
+            },
+            draw() {
+                const g = ctx.createLinearGradient(0, 0, 0, height);
+                g.addColorStop(0, '#001530'); g.addColorStop(1, '#000515');
+                ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
+                this.bubbles.forEach(b => {
+                    const bg = ctx.createRadialGradient(b.x - b.r * 0.3, b.y - b.r * 0.3, 0, b.x, b.y, b.r);
+                    bg.addColorStop(0, hsl(b.hue, 70, 80, b.alpha * 0.6));
+                    bg.addColorStop(0.7, hsl(b.hue, 70, 60, b.alpha * 0.3));
+                    bg.addColorStop(1, hsl(b.hue, 70, 50, b.alpha * 0.1));
+                    ctx.fillStyle = bg;
+                    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = hsl(b.hue, 80, 80, b.alpha * 0.8); ctx.lineWidth = 1.5; ctx.stroke();
+                    ctx.fillStyle = `rgba(255, 255, 255, ${b.alpha * 0.6})`;
+                    ctx.beginPath(); ctx.arc(b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.15, 0, Math.PI * 2); ctx.fill();
+                });
+            },
+            click(x, y) {
+                initAudio();
+                for (let i = 0; i < 5; i++) this.bubbles.push(this.createBubble(x + rand(-30, 30), y + rand(-30, 30)));
+                // Высокий "пинг" пузырька
+                const freq = 400 + Math.random() * 400;
+                playTone(freq, 0.3, 0.05, 'sine');
+                setTimeout(() => playTone(freq * 1.5, 0.2, 0.03, 'sine'), 80);
+            }
+        };
+
+        modes.leaves = {
+            name: 'Листопад', icon: '🍂', hint: 'Двигай мышкой — ветер',
+            leaves: [],
+            init() {
+                this.leaves = [];
+                for (let i = 0; i < 40; i++) {
+                    this.leaves.push(this.createLeaf(rand(0, width), rand(-height, height)));
+                }
+            },
+            createLeaf(x, y) {
+                const shapes = ['🍂', '🍁', '🍃', '🌿'];
+                return {
+                    x, y, vx: rand(-1, 1), vy: rand(1, 3),
+                    rot: rand(0, Math.PI * 2), rotSpeed: rand(-0.05, 0.05),
+                    wobble: rand(0, Math.PI * 2), size: rand(15, 30),
+                    shape: shapes[Math.floor(rand(0, shapes.length))], hue: rand(0, 60)
+                };
+            },
+            update() {
+                const windX = mouse.isDown ? (mouse.x - mouse.prevX) * 0.1 : Math.sin(time * 0.01) * 0.5;
+                this.leaves.forEach(l => {
+                    l.wobble += 0.03;
+                    l.x += l.vx + Math.sin(l.wobble) * 0.5 + windX;
+                    l.y += l.vy; l.rot += l.rotSpeed;
+                    if (l.y > height + 50) Object.assign(l, this.createLeaf(rand(0, width), -50));
+                    if (l.x < -50) l.x = width + 50;
+                    if (l.x > width + 50) l.x = -50;
+                });
+            },
+            draw() {
+                const g = ctx.createLinearGradient(0, 0, 0, height);
+                g.addColorStop(0, '#2a1810'); g.addColorStop(1, '#1a0f08');
+                ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
+                this.leaves.forEach(l => {
+                    ctx.save(); ctx.translate(l.x, l.y); ctx.rotate(l.rot);
+                    ctx.font = `${l.size}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    ctx.fillText(l.shape, 0, 0); ctx.restore();
+                });
+            }
+        };
+
+        modes.nebula = {
+            name: 'Туманность', icon: '🌫️', hint: 'Двигай мышкой — рисуешь туман',
+            clouds: [],
+            init() {
+                this.clouds = [];
+                for (let i = 0; i < 20; i++) {
+                    this.clouds.push({
+                        x: rand(0, width), y: rand(0, height), r: rand(100, 250),
+                        hue: rand(200, 320), vx: rand(-0.2, 0.2), vy: rand(-0.2, 0.2),
+                        phase: rand(0, Math.PI * 2)
+                    });
+                }
+            },
+            update() {
+                if (mouse.isDown) {
+                    this.clouds.push({
+                        x: mouse.x + rand(-30, 30), y: mouse.y + rand(-30, 30),
+                        r: rand(80, 180), hue: rand(200, 320),
+                        vx: rand(-0.3, 0.3), vy: rand(-0.3, 0.3), phase: rand(0, Math.PI * 2)
+                    });
+                    if (this.clouds.length > 60) this.clouds.shift();
+                }
+                this.clouds.forEach(c => {
+                    c.phase += 0.01;
+                    c.x += c.vx + Math.sin(c.phase) * 0.2;
+                    c.y += c.vy + Math.cos(c.phase * 0.7) * 0.2;
+                    if (c.x < -c.r) c.x = width + c.r;
+                    if (c.x > width + c.r) c.x = -c.r;
+                    if (c.y < -c.r) c.y = height + c.r;
+                    if (c.y > height + c.r) c.y = -c.r;
+                });
+            },
+            draw() {
+                ctx.fillStyle = 'rgba(5, 2, 15, 0.05)';
+                ctx.fillRect(0, 0, width, height);
+                ctx.globalCompositeOperation = 'screen';
+                this.clouds.forEach(c => {
+                    const g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.r);
+                    g.addColorStop(0, hsl(c.hue, 80, 60, 0.15));
+                    g.addColorStop(0.5, hsl(c.hue + 30, 70, 50, 0.08));
+                    g.addColorStop(1, 'transparent');
+                    ctx.fillStyle = g;
+                    ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill();
+                });
+                ctx.globalCompositeOperation = 'source-over';
+            },
+            click(x, y) {
+                initAudio();
+                // Космический "whooosh"
+                playTone(150, 1.2, 0.04, 'sine');
+                setTimeout(() => playTone(200, 0.8, 0.03, 'sine'), 200);
+            }
+        };
+
+        modes.fire = {
+            name: 'Пламя', icon: '🔥', hint: 'Двигай мышкой — раздувай огонь',
+            particles: [],
+            init() { this.particles = []; },
+            update() {
+                const emitX = mouse.isDown ? mouse.x : width / 2;
+                const emitY = mouse.isDown ? mouse.y : height * 0.7;
+                const count = mouse.isDown ? 8 : 3;
+                for (let i = 0; i < count; i++) {
+                    this.particles.push({
+                        x: emitX + rand(-20, 20), y: emitY + rand(-10, 10),
+                        vx: rand(-1, 1), vy: rand(-4, -1),
+                        life: 1, size: rand(10, 30), hue: rand(0, 60)
+                    });
+                }
+                this.particles.forEach(p => {
+                    p.x += p.vx + Math.sin(time * 0.1 + p.y * 0.01) * 0.5;
+                    p.y += p.vy; p.vy *= 0.98; p.life -= 0.015; p.size *= 0.99;
+                });
+                this.particles = this.particles.filter(p => p.life > 0);
+                if (this.particles.length > 500) this.particles = this.particles.slice(-500);
+            },
+            draw() {
+                ctx.fillStyle = 'rgba(10, 2, 0, 0.2)';
+                ctx.fillRect(0, 0, width, height);
+                ctx.globalCompositeOperation = 'screen';
+                this.particles.forEach(p => {
+                    const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
+                    g.addColorStop(0, hsl(p.hue, 100, 70, p.life));
+                    g.addColorStop(0.5, hsl(p.hue - 20, 100, 50, p.life * 0.5));
+                    g.addColorStop(1, 'transparent');
+                    ctx.fillStyle = g;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+                });
+                ctx.globalCompositeOperation = 'source-over';
+            },
+            click(x, y) {
+                initAudio();
+                // Треск огня
+                for (let i = 0; i < 3; i++) {
+                    setTimeout(() => playTone(rand(100, 300), 0.1, 0.03, 'sawtooth'), i * 50);
+                }
+            }
+        };
+
+        modes.snow = {
+            name: 'Снег', icon: '❄️', hint: 'Двигай мышкой — ветер',
+            flakes: [],
+            init() {
+                this.flakes = [];
+                for (let i = 0; i < 150; i++) {
+                    this.flakes.push(this.createFlake(rand(0, width), rand(0, height)));
+                }
+            },
+            createFlake(x, y) {
+                return {
+                    x, y, r: rand(1, 4), vx: rand(-0.5, 0.5), vy: rand(0.5, 2),
+                    wobble: rand(0, Math.PI * 2), alpha: rand(0.5, 1)
+                };
+            },
+            update() {
+                const wind = mouse.isDown ? (mouse.x - mouse.prevX) * 0.05 : Math.sin(time * 0.005) * 0.3;
+                this.flakes.forEach(f => {
+                    f.wobble += 0.02;
+                    f.x += f.vx + Math.sin(f.wobble) * 0.5 + wind;
+                    f.y += f.vy;
+                    if (f.y > height + 10) Object.assign(f, this.createFlake(rand(0, width), -10));
+                    if (f.x < -10) f.x = width + 10;
+                    if (f.x > width + 10) f.x = -10;
+                });
+            },
+            draw() {
+                const g = ctx.createLinearGradient(0, 0, 0, height);
+                g.addColorStop(0, '#0a1530'); g.addColorStop(1, '#1a2540');
+                ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
+                this.flakes.forEach(f => {
+                    ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+                    ctx.shadowBlur = 5; ctx.shadowColor = 'white';
+                    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+                });
+                ctx.shadowBlur = 0;
+            },
+            click(x, y) {
+                initAudio();
+                // Хруст снега — короткий высокий
+                playTone(2000, 0.1, 0.02, 'triangle');
+                setTimeout(() => playTone(2500, 0.08, 0.015, 'triangle'), 50);
+            }
+        };
+
+        modes.galaxy = {
+            name: 'Галактика', icon: '🌌', hint: 'Двигай мышкой — вращай',
+            stars: [],
+            init() {
+                this.stars = [];
+                for (let i = 0; i < 800; i++) {
+                    const angle = rand(0, Math.PI * 2);
+                    const dist = rand(0, Math.min(width, height) * 0.45);
+                    this.stars.push({
+                        angle, dist,
+                        speed: 0.0005 + (1 - dist / Math.min(width, height) * 0.45) * 0.002,
+                        r: rand(0.5, 2.5), hue: rand(200, 280), brightness: rand(0.5, 1)
+                    });
+                }
+            },
+            update() {
+                const rotSpeed = mouse.isDown ? (mouse.x - width / 2) * 0.00001 : 0.0003;
+                this.stars.forEach(s => { s.angle += s.speed + rotSpeed; });
+            },
+            draw() {
+                ctx.fillStyle = 'rgba(0, 0, 10, 0.15)';
+                ctx.fillRect(0, 0, width, height);
+                const cx = width / 2, cy = height / 2;
+                ctx.globalCompositeOperation = 'screen';
+                const coreG = ctx.createRadialGradient(cx, cy, 0, cx, cy, 80);
+                coreG.addColorStop(0, 'rgba(255, 220, 180, 0.8)');
+                coreG.addColorStop(0.5, 'rgba(255, 150, 100, 0.3)');
+                coreG.addColorStop(1, 'transparent');
+                ctx.fillStyle = coreG;
+                ctx.beginPath(); ctx.arc(cx, cy, 80, 0, Math.PI * 2); ctx.fill();
+                this.stars.forEach(s => {
+                    const x = cx + Math.cos(s.angle) * s.dist;
+                    const y = cy + Math.sin(s.angle) * s.dist * 0.6;
+                    ctx.fillStyle = hsl(s.hue, 60, 70, s.brightness);
+                    ctx.beginPath(); ctx.arc(x, y, s.r, 0, Math.PI * 2); ctx.fill();
+                });
+                ctx.globalCompositeOperation = 'source-over';
+            },
+            click(x, y) {
+                initAudio();
+                // Космический звон
+                playTone(600, 1.5, 0.03, 'sine');
+                setTimeout(() => playTone(900, 1.2, 0.02, 'sine'), 300);
+            }
+        };
+
+        // === РЯБЬ С ЗВУКОМ ===
+        modes.ripple = {
+            name: 'Рябь', icon: '💧', hint: 'Кликай — создавай круги со звуком',
+            ripples: [],
+            init() { this.ripples = []; },
+            update() {
+                this.ripples.forEach(r => { r.r += r.speed; r.life -= 0.005; });
+                this.ripples = this.ripples.filter(r => r.life > 0);
+            },
+            draw() {
+                const g = ctx.createLinearGradient(0, 0, 0, height);
+                g.addColorStop(0, '#001a33'); g.addColorStop(1, '#000d1a');
+                ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
+                this.ripples.forEach(r => {
+                    for (let i = 0; i < 3; i++) {
+                        const rr = r.r - i * 8;
+                        if (rr <= 0) continue;
+                        ctx.strokeStyle = hsl(200, 70, 60, r.life * (1 - i * 0.3));
+                        ctx.lineWidth = 2 - i * 0.5;
+                        ctx.beginPath(); ctx.arc(r.x, r.y, rr, 0, Math.PI * 2); ctx.stroke();
+                    }
+                });
+            },
+            click(x, y) {
+                initAudio();
+                this.ripples.push({ x, y, r: 10, speed: 3, life: 1 });
+                // Мягкий "плюх" воды
+                playTone(400, 0.5, 0.06, 'sine');
+                setTimeout(() => playTone(300, 0.4, 0.04, 'sine'), 100);
+                setTimeout(() => playTone(200, 0.3, 0.03, 'sine'), 200);
+            }
+        };
+
+        // === НАСТРОЙКА ===
+        const modeList = ['sand', 'lava', 'sound', 'aurora', 'meteor', 'jellyfish', 'bubbles', 'leaves', 'nebula', 'fire', 'snow', 'galaxy', 'ripple'];
+
+        function renderModeSelector() {
+            modeSelector.innerHTML = modeList.map(id => {
+                const m = modes[id];
+                return `<button class="mode-btn ${id === currentMode ? 'active' : ''}" data-mode="${id}" onclick="setMode('${id}')">
+                    <span class="icon">${m.icon}</span>
+                    <span>${m.name}</span>
+                </button>`;
+            }).join('');
+            setTimeout(updateNavArrows, 100);
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            renderModeSelector();
+            modes[mode].init();
+            document.getElementById('infoText').textContent = modes[mode].hint;
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, width, height);
+            const activeBtn = modeSelector.querySelector(`[data-mode="${mode}"]`);
+            if (activeBtn) {
+                activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundToggle');
+            btn.textContent = soundEnabled ? '🔊' : '🔇';
+            btn.classList.toggle('muted', !soundEnabled);
+        }
+
+        canvas.addEventListener('click', (e) => {
+            const m = modes[currentMode];
+            if (m.click) m.click(e.clientX, e.clientY);
+        });
+
+        function animate() {
+            time++;
+            const m = modes[currentMode];
+            m.update();
+            m.draw();
+            animationId = requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderModeSelector();
+            setMode('sand');
+            animate();
+        });
+    </script>
+</body>
+</html>
