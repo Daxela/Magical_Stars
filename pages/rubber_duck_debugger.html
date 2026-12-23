@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐥 Резиновая уточка - Debugger</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body {
+            overflow-x: hidden;
+            overflow-y: auto;
+            font-size: 16px; /* Явный базовый размер шрифта */
+        }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #2d3748;
+            padding: 20px;
+            position: relative;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 900;
+            color: white;
+            margin-bottom: 10px;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.1em;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background: white;
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+
+        .panel-title {
+            font-size: 1.3em;
+            font-weight: 900;
+            color: #667eea;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* === УТОЧКА: компактная строка === */
+        .duck-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 12px 15px;
+            background: linear-gradient(135deg, #fff9e6 0%, #fff3cc 100%);
+            border-radius: 16px;
+            border: 2px solid #ffd93d;
+        }
+
+        .duck {
+            font-size: 3em;
+            display: inline-block;
+            animation: duckWobble 2s ease-in-out infinite;
+            cursor: pointer;
+            transition: transform 0.3s;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+
+        .duck:hover {
+            transform: scale(1.15);
+        }
+
+        .duck.quacking {
+            animation: duckQuack 0.5s ease-in-out;
+        }
+
+        @keyframes duckWobble {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        @keyframes duckQuack {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.25) rotate(-15deg); }
+            75% { transform: scale(1.25) rotate(15deg); }
+        }
+
+        /* === ОБЛАЧКО РЕЧИ: компактное, с нормальным шрифтом === */
+        .duck-speech {
+            flex: 1;
+            background: white;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 15px;
+            color: #2d3748;
+            line-height: 1.5;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        /* === ДИАЛОГ: одинаковый размер для user и duck === */
+        .dialogue {
+            max-height: 350px;
+            overflow-y: auto;
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 16px;
+            border: 2px solid #e2e8f0;
+            font-size: 15px;
+        }
+
+        .dialogue::-webkit-scrollbar { width: 8px; }
+        .dialogue::-webkit-scrollbar-thumb {
+            background: #cbd5e0;
+            border-radius: 4px;
+        }
+
+        .message {
+            margin-bottom: 12px;
+            animation: messageSlide 0.3s ease;
+        }
+
+        @keyframes messageSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            text-align: right;
+        }
+
+        .message.duck {
+            text-align: left;
+        }
+
+        /* КРИТИЧНО: одинаковый font-size для обоих типов bubble */
+        .bubble {
+            display: inline-block;
+            padding: 10px 16px;
+            max-width: 85%;
+            font-size: 15px;
+            line-height: 1.5;
+            text-align: left;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .message.user .bubble {
+            background: #667eea;
+            color: white;
+            border-radius: 18px 18px 4px 18px;
+        }
+
+        .message.duck .bubble {
+            background: #fff9e6;
+            border: 2px solid #ffd93d;
+            border-radius: 18px 18px 18px 4px;
+            color: #2d3748;
+        }
+
+        .message-meta {
+            font-size: 12px;
+            color: #a0aec0;
+            margin-top: 4px;
+        }
+
+        /* === ОСТАЛЬНОЕ === */
+        .input-section {
+            margin-bottom: 20px;
+        }
+
+        .bug-input {
+            width: 100%;
+            min-height: 100px;
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            resize: vertical;
+            outline: none;
+            transition: all 0.3s;
+            margin-bottom: 12px;
+        }
+
+        .bug-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .bug-input::placeholder {
+            color: #a0aec0;
+        }
+
+        .category-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .cat-btn {
+            padding: 8px 14px;
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 14px;
+            transition: all 0.3s;
+            color: #4a5568;
+        }
+
+        .cat-btn:hover {
+            background: #edf2f7;
+            transform: translateY(-2px);
+        }
+
+        .cat-btn.active {
+            background: #667eea;
+            border-color: #667eea;
+            color: white;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(72, 187, 120, 0.4);
+        }
+
+        .btn-danger {
+            background: #f56565;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(245, 101, 101, 0.4);
+        }
+
+        .history-list {
+            max-height: 450px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .history-list::-webkit-scrollbar { width: 8px; }
+        .history-list::-webkit-scrollbar-thumb {
+            background: #cbd5e0;
+            border-radius: 4px;
+        }
+
+        .history-item {
+            background: #f7fafc;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s;
+        }
+
+        .history-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .history-item.solved {
+            border-left-color: #48bb78;
+            background: #f0fff4;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 8px;
+        }
+
+        .history-title {
+            font-weight: 700;
+            color: #2d3748;
+            flex: 1;
+            font-size: 14px;
+        }
+
+        .history-date {
+            font-size: 12px;
+            color: #a0aec0;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .history-category {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #667eea;
+            color: white;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .history-item.solved .history-category {
+            background: #48bb78;
+        }
+
+        .history-text {
+            font-size: 13px;
+            color: #4a5568;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .history-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .history-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .history-btn.solve {
+            background: #48bb78;
+            color: white;
+        }
+
+        .history-btn.solve:hover { background: #38a169; }
+
+        .history-btn.delete {
+            background: #f56565;
+            color: white;
+        }
+
+        .history-btn.delete:hover { background: #e53e3e; }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 20px;
+            color: #a0aec0;
+        }
+
+        .empty-state .emoji {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: 900;
+            font-family: 'JetBrains Mono', monospace;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #48bb78;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-weight: 700;
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 3000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-size: 15px;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover { color: white; }
+
+        .loading-screen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.6s;
+        }
+
+        .loading-screen.hide { opacity: 0; pointer-events: none; }
+
+        .loading-icon {
+            font-size: 5em;
+            animation: loadBounce 1s ease-in-out infinite;
+        }
+
+        @keyframes loadBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8em; }
+            .duck { font-size: 2.5em; }
+            .duck-container { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-icon">🐥</div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🐥 Резиновая уточка</h1>
+            <p>Объясни баг уточке — она поможет найти решение!</p>
+        </div>
+
+        <div class="main-grid">
+            <div class="panel">
+                <div class="panel-title">
+                    <span>💬</span>
+                    <span>Диалог с уточкой</span>
+                </div>
+
+                <div class="duck-container">
+                    <div class="duck" id="duck">🐥</div>
+                    <div class="duck-speech" id="duckSpeech">
+                        Привет! Я твоя резиновая уточка. Расскажи мне о своей проблеме, и я помогу найти решение! 🎯
+                    </div>
+                </div>
+
+                <div class="input-section">
+                    <div class="category-selector">
+                        <button class="cat-btn active" data-cat="general">🎯 Общая</button>
+                        <button class="cat-btn" data-cat="syntax">📝 Синтаксис</button>
+                        <button class="cat-btn" data-cat="logic">🧠 Логика</button>
+                        <button class="cat-btn" data-cat="data">📊 Данные</button>
+                        <button class="cat-btn" data-cat="api">🌐 API</button>
+                    </div>
+
+                    <textarea class="bug-input" id="bugInput" placeholder="Опиши свою проблему... Например: 'Функция падает при парсинге JSON'"></textarea>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="askDuck()">
+                            🐥 Спросить уточку
+                        </button>
+                        <button class="btn btn-secondary" onclick="saveSession()">
+                            💾 Сохранить
+                        </button>
+                    </div>
+                </div>
+
+                <div class="dialogue" id="dialogue"></div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">
+                    <span>📚</span>
+                    <span>История отладок</span>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="statTotal">0</div>
+                        <div class="stat-label">Всего</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statSolved">0</div>
+                        <div class="stat-label">Решено</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statRate">0%</div>
+                        <div class="stat-label">Успех</div>
+                    </div>
+                </div>
+
+                <div class="history-list" id="historyList">
+                    <div class="empty-state">
+                        <div class="emoji">📭</div>
+                        <div>Пока нет сохранённых отладок</div>
+                    </div>
+                </div>
+
+                <button class="btn btn-danger" onclick="clearHistory()" style="margin-top: 15px; width: 100%;">
+                    🗑️ Очистить историю
+                </button>
+            </div>
+        </div>
+
+        <a href="../index.html" class="back-link">← Вернуться</a>
+    </div>
+
+    <div class="toast" id="toast">Сохранено! 🐥</div>
+
+    <script>
+        const duckQuestions = {
+    general: [
+        "🤔 Можешь воспроизвести проблему стабильно? Какие шаги нужно сделать?",
+        "🔍 Когда это начало происходить? Что изменилось в коде недавно?",
+        "📋 Покажи мне точное сообщение об ошибке. Что говорит traceback?",
+        "🎯 Ты проверяла, что проблема именно в этом месте? Может, она выше по стеку?",
+        "💡 Если бы ты могла изменить одну вещь, что бы это было?",
+        "🔬 Ты пробовала изолировать проблему? Что если убрать этот кусок кода?",
+        "📊 Какие данные ты подаёшь на вход? Они всегда одинаковые?",
+        "⏰ Проблема возникает сразу или через какое-то время?",
+        "🔄 Ты пробовала перезапустить или очистить кэш?",
+        "📝 Есть ли у тебя тесты, которые ловят эту ошибку?",
+        "🎨 Визуально всё выглядит правильно? Может, проблема в отображении?",
+        "🔐 Может, это проблема с правами доступа или авторизацией?",
+        "🌍 В каком окружении это происходит? Dev, staging, production?",
+        "📱 Проблема воспроизводится на всех устройствах/браузерах?",
+        "🔙 Когда последний раз это работало? Что изменилось с тех пор?",
+        "📈 Проблема возникает при большой нагрузке или всегда?",
+        "👥 Другие разработчики сталкивались с похожим?",
+        "📚 Ты читала документацию по этому модулю/библиотеке?",
+        "🔎 Есть ли похожие issues на GitHub/StackOverflow?",
+        "⚙️ Может, проблема в конфигурации, а не в коде?",
+        "🧪 Ты пробовала другой подход к решению этой задачи?",
+        "📦 Все ли зависимости актуальны? Нет ли конфликтов версий?",
+        "🔗 Проблема связана с внешним сервисом или только с твоим кодом?",
+        "📊 Ты замеряла производительность? Может, это проблема скорости?",
+        "🎭 Может, проблема в тестовых данных, а не в коде?"
+    ],
+    syntax: [
+        "📝 Проверь все скобки — открывающие и закрывающие совпадают?",
+        "🔤 Нет ли опечаток в именах переменных или функций?",
+        "⚡ Точки с запятой на месте? (если язык требует)",
+        "📐 Правильные ли отступы? Может, проблема в блоке кода?",
+        "🔗 Все ли импорты/require на месте?",
+        "📛 Правильно ли написано имя функции/класса?",
+        "🔢 Может, ты используешь строку вместо числа или наоборот?",
+        "📋 Проверь синтаксис объекта/массива — все запятые на месте?",
+        "🔍 Нет ли зарезервированных слов, использованных как переменные?",
+        "📄 Файл сохранён в правильной кодировке (UTF-8)?",
+        "🔡 Регистр букв правильный? camelCase vs snake_case vs PascalCase?",
+        "📌 Нет ли лишних/пропущенных кавычек в строках?",
+        "🔁 Правильно ли написаны ключевые слова (if/else/for/while)?",
+        "📎 Нет ли проблем с экранированием специальных символов?",
+        "🏷️ Правильно ли указаны типы в TypeScript/аннотациях?",
+        "📑 Все ли блоки кода закрыты (if, for, function, class)?",
+        "🔣 Нет ли невидимых символов (zero-width space, BOM)?",
+        "📐 Правильно ли расставлены операторы сравнения (= vs == vs ===)?",
+        "🔗 Импорты используют правильный путь (относительный/абсолютный)?",
+        "📦 Нет ли конфликтов имён между модулями?",
+        "🔤 Правильно ли написано название библиотеки в import?",
+        "📝 Нет ли синтаксических ошибок в комментариях (незакрытые /*)?",
+        "🔢 Правильно ли записаны числовые литералы (0x, 0b, экспонента)?",
+        "📋 Все ли параметры функции перечислены через запятую?",
+        "🔗 Нет ли проблем с template literals (`${...}`)?"
+    ],
+    logic: [
+        "🧠 Проверь условия — все ли случаи покрыты?",
+        "🔄 Цикл точно завершается? Нет ли бесконечного цикла?",
+        "📊 Что происходит с переменными на каждой итерации?",
+        "⚡ Правильный ли порядок операций? Может, нужны скобки?",
+        "🎯 Функция возвращает то, что ты ожидаешь?",
+        "🔀 Все ли ветки if/else работают корректно?",
+        "📈 Растёт ли значение, которое должно расти?",
+        "🔄 Ты обновляешь состояние правильно? Нет ли мутации?",
+        "⏰ Может, проблема в асинхронности? Всё ли выполняется в правильном порядке?",
+        "🎲 Что происходит с граничными значениями (0, -1, максимум)?",
+        "🔁 Цикл проходит нужное количество раз? Проверь условие выхода",
+        "📊 Правильно ли инициализированы переменные до использования?",
+        "🎯 Функция вызывается с правильными аргументами?",
+        "🔀 Нет ли условий, которые никогда не выполняются (dead code)?",
+        "📈 Не переполняется ли счётчик или индекс массива?",
+        "🔄 Рекурсия имеет базовый случай? Не уходит ли в бесконечность?",
+        "⚡ Правильно ли работают логические операторы (&&, ||, !)?",
+        "📊 Не теряются ли данные при преобразовании типов?",
+        "🎯 Возвращаемое значение используется дальше корректно?",
+        "🔀 Все ли пути выполнения функции возвращают значение?",
+        "📈 Не меняется ли переменная, которая не должна меняться?",
+        "🔄 Правильно ли обрабатываются исключения (try/catch)?",
+        "⚡ Нет ли race condition в асинхронном коде?",
+        "📊 Правильно ли работают замыкания в циклах?",
+        "🎯 Не забыла ли ты return в функции?"
+    ],
+    data: [
+        "📊 Какой тип данных ты получаешь на входе? string, number, object?",
+        "⚠️ Может, приходит null или undefined там, где ты не ожидаешь?",
+        "📋 Проверь структуру данных — все ли поля на месте?",
+        "🔢 Нет ли проблем с точностью чисел (floating point)?",
+        "📝 Данные в правильном формате? Может, нужны trim/parse?",
+        "🗄️ База данных возвращает то, что ты ожидаешь?",
+        "📦 Массив не пустой? Правильный ли у него length?",
+        "🔑 Все ли ключи объекта существуют? Нет ли опечаток?",
+        "📅 Даты в правильном формате? Часовой пояс учтён?",
+        "🌐 Данные не обрезались при передаче? Нет ли лимитов?",
+        "🔢 Числа не слишком большие? Нет ли переполнения?",
+        "📊 Данные не дублируются? Нет ли дубликатов в массиве?",
+        "🔤 Строки не содержат лишних пробелов или переносов?",
+        "📦 Массив отсортирован так, как ты ожидаешь?",
+        "🔑 Ключи объекта уникальны? Нет ли перезаписи?",
+        "📊 Данные не кэшируются старым значением?",
+        "🔢 Правильно ли работают операции с BigInt?",
+        "📝 Кодировка текста правильная? Нет ли кракозябр?",
+        "🗄️ Транзакция в БД завершена корректно?",
+        "📦 Не мутирует ли исходный массив/объект?",
+        "🔑 Правильно ли работает сравнение объектов (по ссылке vs по значению)?",
+        "📊 Данные не теряются при сериализации (JSON.stringify)?",
+        "🔢 Индексы массива не выходят за границы?",
+        "📝 Регулярные выражения работают корректно на твоих данных?",
+        "🌐 Данные не кодируются дважды (double encoding)?"
+    ],
+    api: [
+        "🌐 Какой HTTP-код ответа ты получаешь? 200, 404, 500?",
+        "📡 Ты проверяешь response headers? Может, там важная информация?",
+        "⏱️ Нет ли таймаута? Запрос успевает завершиться?",
+        "🔐 Правильные ли credentials/токены ты отправляешь?",
+        "📋 Content-Type правильный? JSON, form-data, x-www-form-urlencoded?",
+        "🌍 CORS не блокирует запрос? Проверь консоль браузера",
+        "📦 Тело запроса формируется правильно? Все поля на месте?",
+        "🔄 Ты обрабатываешь ошибки ответа? Может, сервер возвращает ошибку?",
+        "📊 Данные не слишком большие? Нет ли лимита на размер?",
+        "🔁 Ты не делаешь слишком много запросов? Нет ли rate limiting?",
+        "🌐 URL правильный? Нет ли опечаток в пути?",
+        "📡 Метод запроса правильный? GET, POST, PUT, DELETE?",
+        "🔐 Токен не истёк? Нужно ли его обновить?",
+        "📋 Query parameters передаются корректно?",
+        "🌍 Прокси или firewall не блокирует запрос?",
+        "📦 Response парсится правильно? JSON.parse не падает?",
+        "🔄 Retry-логика работает? Что при сетевых ошибках?",
+        "📊 Pagination работает корректно? Все ли данные получены?",
+        "🔁 Нет ли бесконечного цикла запросов?",
+        "🌐 API версия правильная? v1, v2, v3?",
+        "📡 WebSocket соединение стабильно? Нет ли обрывов?",
+        "🔐 SSL-сертификат валидный? Нет ли проблем с HTTPS?",
+        "📋 Headers авторизации в правильном формате?",
+        "🌍 Base URL правильный? Dev vs production?",
+        "📦 Response не приходит обрезанным (chunked transfer)?"
+    ]
+};
+
+        let currentCategory = 'general';
+        let dialogueHistory = [];
+        let sessionHistory = [];
+        let usedQuestions = { general: [], syntax: [], logic: [], data: [], api: [] };
+
+        function init() {
+            loadHistory();
+            renderHistory();
+            updateStats();
+
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentCategory = btn.dataset.cat;
+                });
+            });
+
+            document.getElementById('bugInput').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && e.ctrlKey) askDuck();
+            });
+
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hide');
+            }, 600);
+        }
+
+        function askDuck() {
+            const input = document.getElementById('bugInput');
+            const bugText = input.value.trim();
+
+            if (!bugText) {
+                showToast('⚠️ Опиши проблему сначала!');
+                return;
+            }
+
+            const duck = document.getElementById('duck');
+            duck.classList.add('quacking');
+            setTimeout(() => duck.classList.remove('quacking'), 500);
+
+            addMessage('user', bugText);
+
+            const question = getRandomQuestion(currentCategory);
+            
+            setTimeout(() => {
+                addMessage('duck', question);
+                document.getElementById('duckSpeech').textContent = question;
+            }, 500);
+
+            input.value = '';
+        }
+
+        function getRandomQuestion(category) {
+            const questions = duckQuestions[category];
+            const used = usedQuestions[category];
+            
+            if (used.length >= questions.length) {
+                usedQuestions[category] = [];
+            }
+
+            let available = questions.filter((_, idx) => !used.includes(idx));
+            let randomIdx = Math.floor(Math.random() * available.length);
+            let question = available[randomIdx];
+            let originalIdx = questions.indexOf(question);
+            
+            usedQuestions[category].push(originalIdx);
+            return question;
+        }
+
+        function addMessage(type, text) {
+            const dialogue = document.getElementById('dialogue');
+            const message = document.createElement('div');
+            message.className = `message ${type}`;
+            
+            const time = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            bubble.textContent = text; // textContent вместо innerHTML — безопасно
+            
+            const meta = document.createElement('div');
+            meta.className = 'message-meta';
+            meta.textContent = `${type === 'user' ? '👤 Ты' : '🐥 Уточка'} • ${time}`;
+            
+            message.appendChild(bubble);
+            message.appendChild(meta);
+            dialogue.appendChild(message);
+            dialogue.scrollTop = dialogue.scrollHeight;
+            
+            dialogueHistory.push({ type, text, time });
+        }
+
+        function saveSession() {
+            if (dialogueHistory.length === 0) {
+                showToast('⚠️ Сначала поговори с уточкой!');
+                return;
+            }
+
+            const bugText = dialogueHistory.find(m => m.type === 'user')?.text || 'Без описания';
+
+            const session = {
+                id: Date.now(),
+                bug: bugText,
+                category: currentCategory,
+                dialogue: [...dialogueHistory],
+                solved: false,
+                date: new Date().toISOString()
+            };
+
+            sessionHistory.unshift(session);
+            if (sessionHistory.length > 50) sessionHistory.pop();
+            
+            saveHistory();
+            renderHistory();
+            updateStats();
+            
+            dialogueHistory = [];
+            document.getElementById('dialogue').innerHTML = '';
+            document.getElementById('duckSpeech').textContent = 'Отлично! Сессия сохранена. Расскажите о новой проблеме! 🎯';
+            
+            showToast('💾 Сессия сохранена!');
+        }
+
+        function loadHistory() {
+            const stored = localStorage.getItem('duckDebuggerHistory');
+            if (stored) {
+                try { sessionHistory = JSON.parse(stored); } catch(e) { sessionHistory = []; }
+            }
+        }
+
+        function saveHistory() {
+            localStorage.setItem('duckDebuggerHistory', JSON.stringify(sessionHistory));
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            
+            if (sessionHistory.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="emoji">📭</div>
+                        <div>Пока нет сохранённых отладок</div>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = sessionHistory.map(session => {
+                const date = new Date(session.date).toLocaleDateString('ru-RU', {
+                    day: '2-digit', month: '2-digit', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                });
+                
+                const categoryNames = {
+                    general: '🎯 Общая', syntax: '📝 Синтаксис',
+                    logic: '🧠 Логика', data: '📊 Данные', api: '🌐 API'
+                };
+
+                const lastDuck = session.dialogue.filter(m => m.type === 'duck').pop();
+
+                return `
+                    <div class="history-item ${session.solved ? 'solved' : ''}">
+                        <div class="history-header">
+                            <div class="history-title">${escapeHtml(session.bug.substring(0, 60))}${session.bug.length > 60 ? '...' : ''}</div>
+                            <div class="history-date">${date}</div>
+                        </div>
+                        <div class="history-category">${categoryNames[session.category]}</div>
+                        <div class="history-text">
+                            <strong>Последний совет:</strong> ${escapeHtml(lastDuck ? lastDuck.text : '')}
+                        </div>
+                        <div class="history-actions">
+                            <button class="history-btn solve" onclick="toggleSolved(${session.id})">
+                                ${session.solved ? '↩️ Вернуть' : '✅ Решено'}
+                            </button>
+                            <button class="history-btn delete" onclick="deleteSession(${session.id})">
+                                🗑️ Удалить
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleSolved(id) {
+            const session = sessionHistory.find(s => s.id === id);
+            if (session) {
+                session.solved = !session.solved;
+                saveHistory();
+                renderHistory();
+                updateStats();
+                showToast(session.solved ? '🎉 Отмечено как решённое!' : '↩️ Статус изменён');
+            }
+        }
+
+        function deleteSession(id) {
+            if (!confirm('Удалить эту отладку?')) return;
+            sessionHistory = sessionHistory.filter(s => s.id !== id);
+            saveHistory();
+            renderHistory();
+            updateStats();
+            showToast('🗑️ Удалено');
+        }
+
+        function clearHistory() {
+            if (sessionHistory.length === 0) {
+                showToast('📭 История уже пуста');
+                return;
+            }
+            if (!confirm('Очистить всю историю отладок?')) return;
+            sessionHistory = [];
+            saveHistory();
+            renderHistory();
+            updateStats();
+            showToast('🗑️ История очищена');
+        }
+
+        function updateStats() {
+            const total = sessionHistory.length;
+            const solved = sessionHistory.filter(s => s.solved).length;
+            const rate = total > 0 ? Math.round((solved / total) * 100) : 0;
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statSolved').textContent = solved;
+            document.getElementById('statRate').textContent = rate + '%';
+        }
+
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.textContent = text;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
