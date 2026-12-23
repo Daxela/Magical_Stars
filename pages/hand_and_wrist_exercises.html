@@ -118,9 +118,6 @@
             box-shadow: 0 15px 50px rgba(212, 121, 106, 0.15);
             margin-bottom: 20px;
             text-align: center;
-            min-height: 480px;
-            display: flex;
-            flex-direction: column;
             position: relative;
             overflow: hidden;
         }
@@ -142,7 +139,6 @@
             font-size: 0.85em;
             font-weight: 700;
             margin-bottom: 15px;
-            align-self: center;
         }
 
         .exercise-title {
@@ -153,168 +149,112 @@
             line-height: 1.2;
         }
 
-        .exercise-description {
-            font-size: 1em;
-            color: #8b6f5e;
-            line-height: 1.5;
-            margin-bottom: 25px;
-            padding: 0 10px;
+        .exercise-emoji {
+            font-size: 3em;
+            margin-bottom: 10px;
+            display: block;
         }
 
-        .animation-stage {
-            flex: 1;
+        /* === ПОДРОБНОЕ ОПИСАНИЕ === */
+        .exercise-details {
+            text-align: left;
+            margin: 20px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(212, 121, 106, 0.08), rgba(201, 168, 124, 0.08));
+            border-radius: 20px;
+            border-left: 4px solid #d4796a;
+        }
+
+        .exercise-details h4 {
+            color: #d4796a;
+            font-size: 1em;
+            margin-bottom: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .steps-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .steps-list li {
+            padding: 10px 0 10px 35px;
+            position: relative;
+            line-height: 1.5;
+            color: #3d2817;
+            border-bottom: 1px dashed rgba(139, 111, 94, 0.15);
+        }
+
+        .steps-list li:last-child {
+            border-bottom: none;
+        }
+
+        .steps-list li::before {
+            content: attr(data-step);
+            position: absolute;
+            left: 0;
+            top: 10px;
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #d4796a, #e8a87c);
+            color: white;
+            border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 260px;
-            position: relative;
+            font-size: 0.8em;
+            font-weight: 900;
         }
 
-        /* === SVG РУКА С ДВИЖЕНИЕМ === */
-        .hand-svg {
-            width: 260px;
-            height: 260px;
-            filter: drop-shadow(0 15px 25px rgba(212, 121, 106, 0.25));
+        .tip-box {
+            margin-top: 15px;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 12px;
+            font-size: 0.9em;
+            color: #8b6f5e;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
         }
 
-        /* Точки вращения для пальцев — у основания каждого пальца */
-        .finger-thumb { transform-origin: 82px 148px; }
-        .finger-idx { transform-origin: 98px 118px; }
-        .finger-mid { transform-origin: 120px 112px; }
-        .finger-ring { transform-origin: 140px 118px; }
-        .finger-pinky { transform-origin: 158px 128px; }
-        
-        /* Вся рука вращается вокруг запястья */
-        .hand-group { transform-origin: 120px 200px; }
-
-        /* === АНИМАЦИИ === */
-        
-        /* 1. ВРАЩЕНИЕ — вся рука крутится */
-        @keyframes rotateHand {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        .anim-rotate .hand-group {
-            animation: rotateHand 4s linear infinite;
+        .tip-box .tip-icon {
+            font-size: 1.3em;
+            flex-shrink: 0;
         }
 
-        /* 2. СЖАТИЕ — пальцы сгибаются к ладони */
-        @keyframes curlThumb {
-            0%, 100% { transform: rotate(0deg) translate(0, 0); }
-            50% { transform: rotate(25deg) translate(8px, 12px); }
-        }
-        @keyframes curlFinger {
-            0%, 100% { transform: rotate(0deg) translate(0, 0); }
-            50% { transform: rotate(15deg) translate(0, 18px); }
-        }
-        .anim-squeeze .finger-thumb { animation: curlThumb 1.5s ease-in-out infinite; }
-        .anim-squeeze .finger-idx,
-        .anim-squeeze .finger-mid,
-        .anim-squeeze .finger-ring,
-        .anim-squeeze .finger-pinky { animation: curlFinger 1.5s ease-in-out infinite; }
-        .anim-squeeze .finger-idx { animation-delay: 0s; }
-        .anim-squeeze .finger-mid { animation-delay: 0.05s; }
-        .anim-squeeze .finger-ring { animation-delay: 0.1s; }
-        .anim-squeeze .finger-pinky { animation-delay: 0.15s; }
-
-        /* 3. ВЕЕР — пальцы разводятся */
-        @keyframes fanThumb {
-            0%, 100% { transform: rotate(0deg); }
-            50% { transform: rotate(-35deg); }
-        }
-        @keyframes fanIdx {
-            0%, 100% { transform: rotate(0deg); }
-            50% { transform: rotate(-18deg); }
-        }
-        @keyframes fanMid {
-            0%, 100% { transform: rotate(0deg); }
-            50% { transform: rotate(-5deg); }
-        }
-        @keyframes fanRing {
-            0%, 100% { transform: rotate(0deg); }
-            50% { transform: rotate(8deg); }
-        }
-        @keyframes fanPinky {
-            0%, 100% { transform: rotate(0deg); }
-            50% { transform: rotate(22deg); }
-        }
-        .anim-fan .finger-thumb { animation: fanThumb 2s ease-in-out infinite; }
-        .anim-fan .finger-idx { animation: fanIdx 2s ease-in-out infinite; }
-        .anim-fan .finger-mid { animation: fanMid 2s ease-in-out infinite; }
-        .anim-fan .finger-ring { animation: fanRing 2s ease-in-out infinite; }
-        .anim-fan .finger-pinky { animation: fanPinky 2s ease-in-out infinite; }
-
-        /* 4. ВОЛНА — рука качается */
-        @keyframes waveHand {
-            0%, 100% { transform: translateY(0) rotate(0deg); }
-            25% { transform: translateY(-12px) rotate(-8deg); }
-            75% { transform: translateY(12px) rotate(8deg); }
-        }
-        .anim-wave .hand-group {
-            animation: waveHand 2s ease-in-out infinite;
+        .tip-box strong {
+            color: #d4796a;
         }
 
-        /* 5. РАСТЯЖКА — рука вытягивается */
-        @keyframes stretchHand {
-            0%, 100% { transform: scaleY(1) scaleX(1); }
-            50% { transform: scaleY(1.12) scaleX(0.95); }
-        }
-        @keyframes stretchFingers {
-            0%, 100% { transform: scaleY(1); }
-            50% { transform: scaleY(1.15); }
-        }
-        .anim-stretch .hand-group {
-            animation: stretchHand 2.5s ease-in-out infinite;
-        }
-        .anim-stretch .finger {
-            animation: stretchFingers 2.5s ease-in-out infinite;
+        .reps-info {
+            display: flex;
+            justify-content: space-around;
+            margin: 15px 0;
+            padding: 12px;
+            background: rgba(212, 121, 106, 0.08);
+            border-radius: 12px;
         }
 
-        /* 6. ВСТРЯХИВАНИЕ — быстрое дрожание */
-        @keyframes shakeHand {
-            0%, 100% { transform: translateX(0) rotate(0deg); }
-            20% { transform: translateX(-8px) rotate(-4deg); }
-            40% { transform: translateX(8px) rotate(4deg); }
-            60% { transform: translateX(-6px) rotate(-3deg); }
-            80% { transform: translateX(6px) rotate(3deg); }
-        }
-        .anim-shake .hand-group {
-            animation: shakeHand 0.3s ease-in-out infinite;
+        .rep-item {
+            text-align: center;
         }
 
-        /* 7. МОЛИТВА — рука поворачивается ладонью */
-        @keyframes prayerRotate {
-            0%, 100% { transform: rotate(0deg) scaleX(1); }
-            50% { transform: rotate(180deg) scaleX(-1); }
-        }
-        .anim-prayer .hand-group {
-            animation: prayerRotate 3s ease-in-out infinite;
+        .rep-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #d4796a;
         }
 
-        /* 8. ПЕРЕБОР — большой палец касается каждого */
-        @keyframes thumbTap1 {
-            0%, 100% { transform: rotate(0deg) translate(0, 0); }
-            25% { transform: rotate(20deg) translate(15px, -10px); }
-            50%, 75% { transform: rotate(0deg) translate(0, 0); }
+        .rep-label {
+            font-size: 0.75em;
+            color: #8b6f5e;
+            margin-top: 3px;
         }
-        @keyframes tapIdx {
-            0%, 25%, 100% { transform: rotate(0deg); }
-            30%, 45% { transform: rotate(-15deg) translateY(8px); }
-            50% { transform: rotate(0deg); }
-        }
-        @keyframes tapMid {
-            0%, 50%, 100% { transform: rotate(0deg); }
-            55%, 70% { transform: rotate(-12deg) translateY(8px); }
-            75% { transform: rotate(0deg); }
-        }
-        @keyframes tapRing {
-            0%, 75%, 100% { transform: rotate(0deg); }
-            80%, 95% { transform: rotate(10deg) translateY(8px); }
-        }
-        .anim-fingers .finger-thumb { animation: thumbTap1 3s ease-in-out infinite; }
-        .anim-fingers .finger-idx { animation: tapIdx 3s ease-in-out infinite; }
-        .anim-fingers .finger-mid { animation: tapMid 3s ease-in-out infinite; }
-        .anim-fingers .finger-ring { animation: tapRing 3s ease-in-out infinite; }
 
         /* Таймер */
         .timer-display {
@@ -621,7 +561,7 @@
             .header h1 { font-size: 1.6em; }
             .exercise-title { font-size: 1.4em; }
             .timer-time { font-size: 3em; }
-            .hand-svg { width: 220px; height: 220px; }
+            .exercise-details { padding: 15px; }
         }
     </style>
 </head>
@@ -672,81 +612,29 @@
 
         <div class="exercise-card">
             <div class="exercise-number" id="exerciseNumber">Упражнение 1</div>
+            <span class="exercise-emoji" id="exerciseEmoji">🤲</span>
             <div class="exercise-title" id="exerciseTitle">Готов начать?</div>
-            <div class="exercise-description" id="exerciseDesc">Выбери программу и нажми Старт</div>
 
-            <div class="animation-stage">
-                <svg class="hand-svg" id="handSvg" viewBox="0 0 240 240">
-                    <defs>
-                        <radialGradient id="skinGrad" cx="40%" cy="35%">
-                            <stop offset="0%" stop-color="#ffe0cc"/>
-                            <stop offset="60%" stop-color="#f4b896"/>
-                            <stop offset="100%" stop-color="#e89878"/>
-                        </radialGradient>
-                        <radialGradient id="nailGrad" cx="50%" cy="30%">
-                            <stop offset="0%" stop-color="#fff5ee"/>
-                            <stop offset="100%" stop-color="#f5d5c5"/>
-                        </radialGradient>
-                        <linearGradient id="palmShadow" x1="0%" y1="0%" x2="0%" y2="100%">
-                            <stop offset="0%" stop-color="#f4b896" stop-opacity="0"/>
-                            <stop offset="100%" stop-color="#d4796a" stop-opacity="0.3"/>
-                        </linearGradient>
-                    </defs>
-                    
-                    <g class="hand-group" id="handGroup">
-                        <!-- Запястье -->
-                        <path d="M 95 195 Q 92 215 100 225 Q 120 232 140 225 Q 148 215 145 195 Z" 
-                              fill="url(#skinGrad)" stroke="#c98a6e" stroke-width="1.5"/>
-                        
-                        <!-- Ладонь (основа) -->
-                        <ellipse cx="120" cy="155" rx="48" ry="48" 
-                                 fill="url(#skinGrad)" stroke="#c98a6e" stroke-width="1.5"/>
-                        
-                        <!-- Тень на ладони для объёма -->
-                        <ellipse cx="120" cy="170" rx="35" ry="25" 
-                                 fill="url(#palmShadow)"/>
-                        
-                        <!-- Линии на ладони -->
-                        <path d="M 95 150 Q 120 160 145 150" stroke="#c98a6e" stroke-width="1" fill="none" opacity="0.5"/>
-                        <path d="M 100 165 Q 120 172 140 165" stroke="#c98a6e" stroke-width="1" fill="none" opacity="0.4"/>
-                        
-                        <!-- Большой палец (слева) -->
-                        <g class="finger finger-thumb">
-                            <path d="M 82 148 Q 65 135 58 118 Q 54 108 60 104 Q 68 102 74 112 Q 80 125 82 145 Z" 
-                                  fill="url(#skinGrad)" stroke="#c98a6e" stroke-width="1.5"/>
-                            <!-- Ноготь -->
-                            <ellipse cx="62" cy="108" rx="5" ry="7" fill="url(#nailGrad)" stroke="#c98a6e" stroke-width="0.8" transform="rotate(-20 62 108)"/>
-                        </g>
-                        
-                        <!-- Указательный палец -->
-                        <g class="finger finger-idx">
-                            <path d="M 98 118 Q 95 85 97 62 Q 99 50 105 50 Q 111 50 113 62 Q 114 85 112 118 Z" 
-                                  fill="url(#skinGrad)" stroke="#c98a6e" stroke-width="1.5"/>
-                            <ellipse cx="105" cy="54" rx="4.5" ry="6" fill="url(#nailGrad)" stroke="#c98a6e" stroke-width="0.8"/>
-                        </g>
-                        
-                        <!-- Средний палец -->
-                        <g class="finger finger-mid">
-                            <path d="M 120 112 Q 119 72 121 48 Q 123 36 129 36 Q 135 36 137 48 Q 138 72 137 112 Z" 
-                                  fill="url(#skinGrad)" stroke="#c98a6e" stroke-width="1.5"/>
-                            <ellipse cx="129" cy="40" rx="4.5" ry="6" fill="url(#nailGrad)" stroke="#c98a6e" stroke-width="0.8"/>
-                        </g>
-                        
-                        <!-- Безымянный палец -->
-                        <g class="finger finger-ring">
-                            <path d="M 140 118 Q 142 80 144 60 Q 146 50 152 50 Q 158 50 160 60 Q 161 80 158 118 Z" 
-                                  fill="url(#skinGrad)" stroke="#c98a6e" stroke-width="1.5"/>
-                            <ellipse cx="152" cy="54" rx="4.5" ry="6" fill="url(#nailGrad)" stroke="#c98a6e" stroke-width="0.8"/>
-                        </g>
-                        
-                        <!-- Мизинец -->
-                        <g class="finger finger-pinky">
-                            <path d="M 158 128 Q 162 100 164 82 Q 166 72 171 72 Q 176 72 177 82 Q 178 100 174 128 Z" 
-                                  fill="url(#skinGrad)" stroke="#c98a6e" stroke-width="1.5"/>
-                            <ellipse cx="171" cy="76" rx="4" ry="5.5" fill="url(#nailGrad)" stroke="#c98a6e" stroke-width="0.8"/>
-                        </g>
-                    </g>
-                </svg>
+            <div class="reps-info" id="repsInfo" style="display: none;">
+                <div class="rep-item">
+                    <div class="rep-value" id="repCount">10</div>
+                    <div class="rep-label">Повторений</div>
+                </div>
+                <div class="rep-item">
+                    <div class="rep-value" id="repTime">60</div>
+                    <div class="rep-label">Секунд</div>
+                </div>
+            </div>
+
+            <div class="exercise-details" id="exerciseDetails">
+                <h4>📋 Как выполнять</h4>
+                <ul class="steps-list" id="stepsList">
+                    <li data-step="1">Выбери программу и нажми Старт</li>
+                </ul>
+                <div class="tip-box" id="tipBox">
+                    <span class="tip-icon">💡</span>
+                    <div>Подробная инструкция появится после выбора программы</div>
+                </div>
             </div>
 
             <div class="timer-display">
@@ -802,59 +690,131 @@
         const exercises = [
             {
                 id: 'rotate',
+                emoji: '🔄',
                 name: 'Вращение кистей',
-                description: 'Медленно вращай кистями по и против часовой стрелки. 10 раз в каждую сторону.',
                 duration: 60,
-                animation: 'anim-rotate'
+                reps: '10 раз в каждую сторону',
+                steps: [
+                    'Вытяни обе руки перед собой на уровне плеч',
+                    'Сожми пальцы в лёгкие кулаки (не напрягай сильно)',
+                    'Начни вращать кистями по часовой стрелке — медленно и плавно',
+                    'Сделай 10 полных оборотов в одну сторону',
+                    'Смени направление — 10 оборотов против часовой стрелки',
+                    'Опусти руки, расслабь кисти, потряси ими 5 секунд'
+                ],
+                tip: 'Движение должно быть плавным, без рывков. Если чувствуешь боль — уменьши амплитуду. Это упражнение особенно полезно после долгой работы за компьютером.'
             },
             {
                 id: 'squeeze',
+                emoji: '✊',
                 name: 'Сжатие кулаков',
-                description: 'Сожми кулаки крепко, задержи на 3 секунды, затем широко разожми пальцы.',
                 duration: 45,
-                animation: 'anim-squeeze'
+                reps: '10-12 повторений',
+                steps: [
+                    'Вытяни руки перед собой, ладони смотрят вверх',
+                    'Медленно сожми пальцы в кулаки — крепко, но без боли',
+                    'Задержи кулаки сжатыми на 3 секунды',
+                    'Медленно разожми пальцы, разведя их максимально широко',
+                    'Задержи пальцы разведёнными на 2 секунды',
+                    'Повтори 10-12 раз, постепенно увеличивая скорость'
+                ],
+                tip: 'Это упражнение улучшает кровообращение в пальцах. Если у тебя артрит или туннельный синдром — сжимай кулаки мягче, без усилия.'
             },
             {
                 id: 'fan',
+                emoji: '🖐️',
                 name: 'Веер пальцев',
-                description: 'Разведи пальцы максимально широко, как веер. Задержи, затем собери вместе.',
                 duration: 45,
-                animation: 'anim-fan'
+                reps: '8-10 повторений',
+                steps: [
+                    'Подними одну руку, ладонь смотрит от тебя',
+                    'Медленно разведи все 5 пальцев максимально широко',
+                    'Представь, что растягиваешь резинку между пальцами',
+                    'Задержи положение на 3-5 секунд (почувствуй натяжение)',
+                    'Медленно собери пальцы вместе',
+                    'Повтори 8-10 раз, затем смени руку'
+                ],
+                tip: 'Если пальцы не разводятся широко — это нормально, особенно по утрам. Регулярная практика увеличит подвижность. Можно помогать второй рукой аккуратно разводить пальцы.'
             },
             {
                 id: 'wave',
-                name: 'Волна',
-                description: 'Подними руки и сделай волнообразное движение кистями, как будто отряхиваешь воду.',
+                emoji: '🌊',
+                name: 'Волна пальцами',
                 duration: 40,
-                animation: 'anim-wave'
+                reps: '15-20 "волн"',
+                steps: [
+                    'Подними обе руки перед собой на уровне глаз',
+                    'Начни с мизинца — подними его вверх',
+                    'Затем безымянный, средний, указательный — по очереди',
+                    'Когда все пальцы подняты — опусти их в обратном порядке',
+                    'Получается волнообразное движение',
+                    'Сделай 15-20 волн, меняя направление'
+                ],
+                tip: 'Это упражнение развивает независимость пальцев — полезно для музыкантов, вязальщиц и всех, кто работает руками. Сначала будет сложно, но с практикой получится.'
             },
             {
                 id: 'stretch',
-                name: 'Растяжка',
-                description: 'Вытяни руку вперёд. Другой рукой мягко потяни кисть на себя. Держи 15 секунд.',
+                emoji: '🤚',
+                name: 'Растяжка запястий',
                 duration: 50,
-                animation: 'anim-stretch'
+                reps: 'По 15 секунд на каждую руку',
+                steps: [
+                    'Вытяни правую руку перед собой ладонью от себя',
+                    'Левой рукой мягко потяни пальцы правой руки на себя',
+                    'Задержи растяжку на 15 секунд (чувствуй натяжение)',
+                    'Поверни правую ладонь к себе и повтори растяжку',
+                    'Смени руку — повтори для левой',
+                    'Встряхни обе кисти для расслабления'
+                ],
+                tip: 'Это самое важное упражнение для профилактики туннельного синдрома! Никогда не тяни резко — только мягкое, приятное натяжение. Если чувствуешь онемение — прекрати.'
             },
             {
                 id: 'shake',
-                name: 'Встряхивание',
-                description: 'Расслабь кисти и встряхни их, как будто стряхиваешь воду с пальцев.',
+                emoji: '💧',
+                name: 'Встряхивание кистей',
                 duration: 30,
-                animation: 'anim-shake'
+                reps: '30 секунд',
+                steps: [
+                    'Опусти руки вдоль тела, полностью расслабь плечи',
+                    'Представь, что стряхиваешь воду с пальцев',
+                    'Начни быстро трясти кистями вверх-вниз',
+                    'Потом добавь вращение — как будто стряхиваешь градусник',
+                    'Продолжай 30 секунд, меняя направление',
+                    'Закончи глубоким вдохом и выдохом'
+                ],
+                tip: 'Отличное завершающее упражнение! Снимает напряжение после всех остальных. Можно делать в любое время — даже стоя в очереди или между задачами.'
             },
             {
                 id: 'prayer',
-                name: 'Молитва',
-                description: 'Соедини ладони перед грудью в позе молитвы. Мягко надавливай друг на друга.',
+                emoji: '🙏',
+                name: 'Поза молитвы',
                 duration: 40,
-                animation: 'anim-prayer'
+                reps: '10 надавливаний',
+                steps: [
+                    'Соедини ладони перед грудью, как в молитве',
+                    'Пальцы смотрят вверх, локти в стороны',
+                    'Медленно опусти соединённые ладони вниз, к животу',
+                    'Задержи нижнее положение на 10 секунд',
+                    'Мягко надавливай ладонями друг на друга 10 раз',
+                    'Подними ладони обратно вверх, расслабь'
+                ],
+                tip: 'Это упражнение растягивает внутреннюю часть запястий — там, где проходит срединный нерв. Очень полезно при онемении пальцев и покалывании.'
             },
             {
                 id: 'fingers',
-                name: 'Перебор',
-                description: 'Поочерёдно соединяй кончик большого пальца с кончиком каждого другого.',
+                emoji: '👌',
+                name: 'Перебор пальцев',
                 duration: 45,
-                animation: 'anim-fingers'
+                reps: '3-4 круга',
+                steps: [
+                    'Соедини кончик большого пальца с кончиком указательного — сделай "ОК"',
+                    'Задержи на 2 секунды, почувствуй касание',
+                    'Перейди к среднему пальцу — снова "ОК"',
+                    'Затем безымянный, затем мизинец',
+                    'Теперь в обратном порядке: мизинец → безымянный → средний → указательный',
+                    'Сделай 3-4 полных круга, постепенно ускоряясь'
+                ],
+                tip: 'Это упражнение на координацию и мелкую моторику. Отлично подходит перед работой, требующей точности: вязание, вышивание, игра на инструменте.'
             }
         ];
 
@@ -921,14 +881,27 @@
             if (!ex) return;
             
             document.getElementById('exerciseNumber').textContent = `Упражнение ${idx + 1} из ${currentExercises.length}`;
+            document.getElementById('exerciseEmoji').textContent = ex.emoji;
             document.getElementById('exerciseTitle').textContent = ex.name;
-            document.getElementById('exerciseDesc').textContent = ex.description;
+            document.getElementById('repTime').textContent = ex.duration;
+            document.getElementById('repCount').textContent = ex.reps;
+            document.getElementById('repsInfo').style.display = 'flex';
             
-            const hand = document.getElementById('handSvg');
-            // Сбрасываем все анимации и применяем новую
-            hand.className = 'hand-svg';
-            void hand.offsetWidth; // Принудительный reflow
-            hand.className = 'hand-svg ' + ex.animation;
+            // Шаги
+            const stepsList = document.getElementById('stepsList');
+            stepsList.innerHTML = '';
+            ex.steps.forEach((step, i) => {
+                const li = document.createElement('li');
+                li.setAttribute('data-step', i + 1);
+                li.textContent = step;
+                stepsList.appendChild(li);
+            });
+            
+            // Совет
+            document.getElementById('tipBox').innerHTML = `
+                <span class="tip-icon">💡</span>
+                <div><strong>Совет:</strong> ${ex.tip}</div>
+            `;
         }
 
         function toggleTimer() {
