@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🎯 Reaction & Aim Trainer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body {
+            overflow-x: hidden;
+            overflow-y: auto;
+            font-family: 'Space Grotesk', sans-serif;
+            background: radial-gradient(ellipse at top, #0a1929 0%, #061220 50%, #020810 100%);
+            color: #e0e8f0;
+            min-height: 100vh;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .grid-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            background-image: 
+                linear-gradient(rgba(0, 255, 136, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 136, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 2.6em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00ff88 0%, #00d4ff 50%, #ff00ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: -1px;
+        }
+
+        .header p {
+            color: rgba(224, 232, 240, 0.7);
+            font-size: 1em;
+        }
+
+        .screen { display: none; }
+        .screen.active { display: block; animation: fadeIn 0.3s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === ГЛАВНОЕ МЕНЮ === */
+        .mode-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 700px) {
+            .mode-grid { grid-template-columns: 1fr; }
+        }
+
+        .mode-card {
+            background: rgba(20, 10, 40, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 20px;
+            padding: 30px 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mode-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #00ff88, #00d4ff);
+        }
+
+        .mode-card:hover {
+            transform: translateY(-5px);
+            border-color: #00ff88;
+            box-shadow: 0 15px 40px rgba(0, 255, 136, 0.2);
+        }
+
+        .mode-card .icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .mode-card h3 {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #00ff88;
+            margin-bottom: 8px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .mode-card p {
+            font-size: 0.9em;
+            color: rgba(224, 232, 240, 0.7);
+            line-height: 1.5;
+        }
+
+        .mode-card .best {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(0, 255, 136, 0.15);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            color: rgba(224, 232, 240, 0.6);
+        }
+
+        .mode-card .best span {
+            color: #00ff88;
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+
+        /* === СТАТИСТИКА === */
+        .stats-panel {
+            background: rgba(20, 10, 40, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 255, 136, 0.15);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .stats-title {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #00ff88;
+            margin-bottom: 15px;
+            font-family: 'JetBrains Mono', monospace;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+        }
+
+        .stat-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid rgba(0, 255, 136, 0.1);
+        }
+
+        .stat-box .value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.8em;
+            font-weight: 900;
+            color: #00ff88;
+            line-height: 1;
+        }
+
+        .stat-box .label {
+            font-size: 0.75em;
+            color: rgba(224, 232, 240, 0.6);
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* === ИГРОВОЕ ПОЛЕ === */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding: 15px 20px;
+            background: rgba(20, 10, 40, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 16px;
+        }
+
+        .game-stat {
+            text-align: center;
+        }
+
+        .game-stat .label {
+            font-size: 0.7em;
+            color: rgba(224, 232, 240, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .game-stat .value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5em;
+            font-weight: 900;
+            color: #00ff88;
+        }
+
+        .game-canvas-wrapper {
+            position: relative;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 16px;
+            padding: 10px;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            box-shadow: 0 0 40px rgba(0, 255, 136, 0.1);
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+            cursor: crosshair;
+        }
+
+        .game-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .ctrl-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00ff88, #00d4ff);
+            color: #020810;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 255, 136, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e0e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* === РЕЗУЛЬТАТЫ === */
+        .result-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 8, 16, 0.95);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+        }
+
+        .result-overlay.show {
+            display: flex;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .result-card {
+            background: rgba(20, 10, 40, 0.9);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 24px;
+            padding: 35px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .result-card h2 {
+            font-size: 2em;
+            color: #00ff88;
+            margin-bottom: 10px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .result-card .subtitle {
+            color: rgba(224, 232, 240, 0.7);
+            margin-bottom: 25px;
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .result-stat {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 255, 136, 0.15);
+        }
+
+        .result-stat .val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.8em;
+            font-weight: 900;
+            color: #00ff88;
+        }
+
+        .result-stat .lbl {
+            font-size: 0.75em;
+            color: rgba(224, 232, 240, 0.6);
+            margin-top: 4px;
+        }
+
+        .new-record-badge {
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            color: #020810;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 900;
+            font-size: 0.9em;
+            display: inline-block;
+            margin-bottom: 20px;
+            animation: recordPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes recordPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .result-actions button {
+            flex: 1;
+            min-width: 140px;
+        }
+
+        /* === ИСТОРИЯ === */
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .history-list::-webkit-scrollbar { width: 6px; }
+        .history-list::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 136, 0.3);
+            border-radius: 3px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            border-left: 3px solid #00ff88;
+            font-size: 0.9em;
+        }
+
+        .history-item .mode {
+            font-weight: 700;
+            color: #00ff88;
+        }
+
+        .history-item .result {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+        }
+
+        .history-item .date {
+            font-size: 0.75em;
+            color: rgba(224, 232, 240, 0.5);
+        }
+
+        .empty-history {
+            text-align: center;
+            padding: 30px;
+            color: rgba(224, 232, 240, 0.5);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: linear-gradient(135deg, #00ff88, #00d4ff);
+            color: #020810;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-weight: 700;
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 3000;
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.5);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: rgba(224, 232, 240, 0.5);
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: color 0.3s;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .back-link:hover { color: #00ff88; }
+
+        .loading-screen {
+            position: fixed;
+            inset: 0;
+            background: #020810;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.6s;
+        }
+
+        .loading-screen.hide { opacity: 0; pointer-events: none; }
+
+        .loading-icon {
+            font-size: 4em;
+            animation: loadPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes loadPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .reaction-flash {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            font-weight: 900;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .reaction-flash.waiting {
+            background: #e74c3c;
+            cursor: not-allowed;
+        }
+
+        .reaction-flash.ready {
+            background: #27ae60;
+            cursor: pointer;
+        }
+
+        .reaction-flash.foul {
+            background: #f39c12;
+            color: #020810;
+        }
+
+        .reaction-flash .msg {
+            max-width: 600px;
+        }
+
+        .reaction-flash .sub {
+            font-size: 0.5em;
+            margin-top: 10px;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8em; }
+            .reaction-flash { font-size: 2em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-icon">🎯</div>
+    </div>
+
+    <div class="grid-bg"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🎯 AIM & REACTION</h1>
+            <p>Тренируй меткость и скорость реакции</p>
+        </div>
+
+        <!-- ГЛАВНОЕ МЕНЮ -->
+        <div class="screen active" id="homeScreen">
+            <div class="mode-grid">
+                <div class="mode-card" onclick="startAimTrainer()">
+                    <div class="icon">🎯</div>
+                    <h3>AIM TRAINER</h3>
+                    <p>Кликай по мишеням как можно быстрее. 30 секунд, разные размеры.</p>
+                    <div class="best">Рекорд: <span id="bestAim">0</span> очков</div>
+                </div>
+
+                <div class="mode-card" onclick="startReaction()">
+                    <div class="icon">⚡</div>
+                    <h3>REACTION TEST</h3>
+                    <p>Жди зелёный — кликай. 5 попыток, замер в миллисекундах.</p>
+                    <div class="best">Рекорд: <span id="bestReaction">—</span> мс</div>
+                </div>
+            </div>
+
+            <div class="stats-panel">
+                <div class="stats-title">📊 Твоя статистика</div>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="value" id="statGames">0</div>
+                        <div class="label">Игр</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="value" id="statAimAvg">—</div>
+                        <div class="label">Средний Aim</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="value" id="statReactAvg">—</div>
+                        <div class="label">Средняя реакция</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="value" id="statAccuracy">—</div>
+                        <div class="label">Точность</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-panel">
+                <div class="stats-title">🕐 История</div>
+                <div class="history-list" id="historyList">
+                    <div class="empty-history">Пока нет игр. Сыграй первую!</div>
+                </div>
+                <button class="ctrl-btn btn-secondary" style="margin-top: 15px; width: 100%;" onclick="clearHistory()">
+                    🗑️ Очистить историю
+                </button>
+            </div>
+        </div>
+
+        <!-- AIM TRAINER -->
+        <div class="screen" id="aimScreen">
+            <div class="game-header">
+                <div class="game-stat">
+                    <div class="label">Очки</div>
+                    <div class="value" id="aimScore">0</div>
+                </div>
+                <div class="game-stat">
+                    <div class="label">Время</div>
+                    <div class="value" id="aimTime">30</div>
+                </div>
+                <div class="game-stat">
+                    <div class="label">Попадания</div>
+                    <div class="value" id="aimHits">0</div>
+                </div>
+                <div class="game-stat">
+                    <div class="label">Точность</div>
+                    <div class="value" id="aimAccuracy">—</div>
+                </div>
+            </div>
+
+            <div class="game-canvas-wrapper">
+                <canvas id="aimCanvas" width="800" height="500"></canvas>
+            </div>
+
+            <div class="game-controls">
+                <button class="ctrl-btn btn-secondary" onclick="showScreen('homeScreen')">
+                    ← Меню
+                </button>
+            </div>
+        </div>
+
+        <!-- REACTION TEST -->
+        <div class="screen" id="reactionScreen">
+            <div class="game-header">
+                <div class="game-stat">
+                    <div class="label">Попытка</div>
+                    <div class="value" id="reactAttempt">0/5</div>
+                </div>
+                <div class="game-stat">
+                    <div class="label">Последняя</div>
+                    <div class="value" id="reactLast">—</div>
+                </div>
+                <div class="game-stat">
+                    <div class="label">Средняя</div>
+                    <div class="value" id="reactAvg">—</div>
+                </div>
+            </div>
+
+            <div class="game-canvas-wrapper" style="cursor: pointer;" id="reactionArea">
+                <canvas id="reactionCanvas" width="800" height="500"></canvas>
+            </div>
+
+            <div class="game-controls">
+                <button class="ctrl-btn btn-secondary" onclick="showScreen('homeScreen')">
+                    ← Меню
+                </button>
+            </div>
+        </div>
+
+        <a href="../index.html" class="back-link">&lt;-- Вернуться</a>
+    </div>
+
+    <!-- ОВЕРЛЕЙ РЕЗУЛЬТАТОВ -->
+    <div class="result-overlay" id="resultOverlay">
+        <div class="result-card">
+            <h2 id="resultTitle">Результат</h2>
+            <div class="subtitle" id="resultSubtitle"></div>
+            <div id="newRecordBadge" style="display: none;">
+                <div class="new-record-badge">🏆 НОВЫЙ РЕКОРД!</div>
+            </div>
+            <div class="result-stats" id="resultStats"></div>
+            <div class="result-actions">
+                <button class="ctrl-btn btn-primary" id="resultPlayAgain" onclick="playAgain()">
+                    🔄 Ещё раз
+                </button>
+                <button class="ctrl-btn btn-secondary" onclick="shareResult()">
+                    📤 Вызов другу
+                </button>
+                <button class="ctrl-btn btn-secondary" onclick="closeResult(); showScreen('homeScreen');">
+                    🏠 Меню
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ВСПЛЫВАЮЩЕЕ СООБЩЕНИЕ -->
+    <div class="toast" id="toast">Готово!</div>
+
+    <script>
+        // === СОСТОЯНИЕ ===
+        let currentMode = null;
+        let stats = { games: 0, aimScores: [], reactionTimes: [], totalClicks: 0, totalHits: 0 };
+        let history = [];
+        let bestAim = 0;
+        let bestReaction = null;
+
+        // AIM TRAINER
+        let aimCanvas, aimCtx;
+        let aimTargets = [];
+        let aimScore = 0;
+        let aimHits = 0;
+        let aimMisses = 0;
+        let aimTimeLeft = 30;
+        let aimTimer = null;
+        let aimStartTime = 0;
+        let aimRunning = false;
+        let aimParticles = [];
+
+        // REACTION
+        let reactionCanvas, reactionCtx;
+        let reactionState = 'idle'; // idle, waiting, ready, done
+        let reactionStartTime = 0;
+        let reactionAttempts = [];
+        let reactionAttempt = 0;
+        let reactionTimeout = null;
+        let reactionReadyTime = 0;
+
+        // === ИНИЦИАЛИЗАЦИЯ ===
+        function init() {
+            loadStats();
+            updateHomeStats();
+            
+            aimCanvas = document.getElementById('aimCanvas');
+            aimCtx = aimCanvas.getContext('2d');
+            reactionCanvas = document.getElementById('reactionCanvas');
+            reactionCtx = reactionCanvas.getContext('2d');
+
+            // Обработчики canvas
+            aimCanvas.addEventListener('mousedown', aimClick);
+            aimCanvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                const rect = aimCanvas.getBoundingClientRect();
+                const scaleX = aimCanvas.width / rect.width;
+                const scaleY = aimCanvas.height / rect.height;
+                aimClickAt((touch.clientX - rect.left) * scaleX, (touch.clientY - rect.top) * scaleY);
+            });
+
+            const reactArea = document.getElementById('reactionArea');
+            reactArea.addEventListener('mousedown', reactionClick);
+            reactArea.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                reactionClick();
+            });
+
+            // Анимация aim
+            requestAnimationFrame(aimLoop);
+
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hide');
+            }, 500);
+        }
+
+        function loadStats() {
+            try {
+                const s = localStorage.getItem('aimReactStats');
+                if (s) stats = JSON.parse(s);
+                const h = localStorage.getItem('aimReactHistory');
+                if (h) history = JSON.parse(h);
+                bestAim = parseInt(localStorage.getItem('bestAim') || '0');
+                bestReaction = localStorage.getItem('bestReaction');
+            } catch(e) {}
+        }
+
+        function saveStats() {
+            localStorage.setItem('aimReactStats', JSON.stringify(stats));
+            localStorage.setItem('aimReactHistory', JSON.stringify(history.slice(0, 20)));
+            localStorage.setItem('bestAim', bestAim);
+            if (bestReaction !== null) localStorage.setItem('bestReaction', bestReaction);
+        }
+
+        function updateHomeStats() {
+            document.getElementById('bestAim').textContent = bestAim;
+            document.getElementById('bestReaction').textContent = bestReaction || '—';
+            document.getElementById('statGames').textContent = stats.games;
+            
+            if (stats.aimScores.length > 0) {
+                const avg = Math.round(stats.aimScores.reduce((a,b) => a+b, 0) / stats.aimScores.length);
+                document.getElementById('statAimAvg').textContent = avg;
+            } else {
+                document.getElementById('statAimAvg').textContent = '—';
+            }
+
+            if (stats.reactionTimes.length > 0) {
+                const avg = Math.round(stats.reactionTimes.reduce((a,b) => a+b, 0) / stats.reactionTimes.length);
+                document.getElementById('statReactAvg').textContent = avg + 'мс';
+            } else {
+                document.getElementById('statReactAvg').textContent = '—';
+            }
+
+            if (stats.totalClicks > 0) {
+                const acc = Math.round((stats.totalHits / stats.totalClicks) * 100);
+                document.getElementById('statAccuracy').textContent = acc + '%';
+            } else {
+                document.getElementById('statAccuracy').textContent = '—';
+            }
+
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            if (history.length === 0) {
+                list.innerHTML = '<div class="empty-history">Пока нет игр. Сыграй первую!</div>';
+                return;
+            }
+            list.innerHTML = history.map(h => `
+                <div class="history-item">
+                    <div>
+                        <div class="mode">${h.mode === 'aim' ? '🎯 Aim' : '⚡ Reaction'}</div>
+                        <div class="date">${h.date}</div>
+                    </div>
+                    <div class="result">${h.result}</div>
+                </div>
+            `).join('');
+        }
+
+        function clearHistory() {
+            if (!confirm('Очистить всю историю и статистику?')) return;
+            stats = { games: 0, aimScores: [], reactionTimes: [], totalClicks: 0, totalHits: 0 };
+            history = [];
+            bestAim = 0;
+            bestReaction = null;
+            saveStats();
+            updateHomeStats();
+            showToast('🗑️ Очищено');
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if (id === 'homeScreen') updateHomeStats();
+            if (id !== 'aimScreen') stopAim();
+            if (id !== 'reactionScreen') stopReaction();
+        }
+
+        // === AIM TRAINER ===
+        function startAimTrainer() {
+            currentMode = 'aim';
+            aimScore = 0;
+            aimHits = 0;
+            aimMisses = 0;
+            aimTimeLeft = 30;
+            aimTargets = [];
+            aimParticles = [];
+            aimRunning = true;
+            aimStartTime = performance.now();
+            
+            updateAimUI();
+            showScreen('aimScreen');
+            spawnTarget();
+            
+            aimTimer = setInterval(() => {
+                aimTimeLeft--;
+                updateAimUI();
+                if (aimTimeLeft <= 0) endAim();
+            }, 1000);
+        }
+
+        function stopAim() {
+            aimRunning = false;
+            if (aimTimer) {
+                clearInterval(aimTimer);
+                aimTimer = null;
+            }
+        }
+
+        function spawnTarget() {
+            const size = 20 + Math.random() * 40; // 20-60px
+            const margin = size;
+            const x = margin + Math.random() * (aimCanvas.width - margin * 2);
+            const y = margin + Math.random() * (aimCanvas.height - margin * 2);
+            const spawnTime = performance.now();
+            
+            aimTargets.push({
+                x, y, size,
+                spawnTime,
+                maxLife: 2000, // исчезает через 2 сек
+                pulse: 0
+            });
+        }
+
+        function aimClick(e) {
+            const rect = aimCanvas.getBoundingClientRect();
+            const scaleX = aimCanvas.width / rect.width;
+            const scaleY = aimCanvas.height / rect.height;
+            const x = (e.clientX - rect.left) * scaleX;
+            const y = (e.clientY - rect.top) * scaleY;
+            aimClickAt(x, y);
+        }
+
+        function aimClickAt(x, y) {
+            if (!aimRunning) return;
+            stats.totalClicks++;
+
+            let hit = false;
+            for (let i = aimTargets.length - 1; i >= 0; i--) {
+                const t = aimTargets[i];
+                const dist = Math.hypot(x - t.x, y - t.y);
+                if (dist <= t.size / 2) {
+                    // Попадание!
+                    const timeToHit = performance.now() - t.spawnTime;
+                    const sizeBonus = Math.round((60 - t.size) / 4); // маленькие = больше очков
+                    const speedBonus = Math.max(0, Math.round((2000 - timeToHit) / 100));
+                    const points = 10 + sizeBonus + speedBonus;
+                    
+                    aimScore += points;
+                    aimHits++;
+                    stats.totalHits++;
+                    
+                    createParticles(t.x, t.y, '#00ff88');
+                    aimTargets.splice(i, 1);
+                    hit = true;
+                    spawnTarget();
+                    break;
+                }
+            }
+            if (!hit) {
+                aimMisses++;
+                createParticles(x, y, '#ff00ff', 5);
+            }
+            updateAimUI();
+        }
+
+        function createParticles(x, y, color, count = 12) {
+            for (let i = 0; i < count; i++) {
+                const angle = (i / count) * Math.PI * 2;
+                const speed = 2 + Math.random() * 4;
+                aimParticles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    life: 1,
+                    color,
+                    size: 2 + Math.random() * 3
+                });
+            }
+        }
+
+        function aimLoop() {
+            if (currentMode === 'aim' && aimRunning) {
+                drawAim();
+            }
+            requestAnimationFrame(aimLoop);
+        }
+
+        function drawAim() {
+            // Фон
+            aimCtx.fillStyle = '#0a1929';
+            aimCtx.fillRect(0, 0, aimCanvas.width, aimCanvas.height);
+
+            // Сетка
+            aimCtx.strokeStyle = 'rgba(0, 255, 136, 0.05)';
+            aimCtx.lineWidth = 1;
+            for (let x = 0; x < aimCanvas.width; x += 40) {
+                aimCtx.beginPath();
+                aimCtx.moveTo(x, 0);
+                aimCtx.lineTo(x, aimCanvas.height);
+                aimCtx.stroke();
+            }
+            for (let y = 0; y < aimCanvas.height; y += 40) {
+                aimCtx.beginPath();
+                aimCtx.moveTo(0, y);
+                aimCtx.lineTo(aimCanvas.width, y);
+                aimCtx.stroke();
+            }
+
+            // Частицы
+            aimParticles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= 0.03;
+                p.vx *= 0.95;
+                p.vy *= 0.95;
+            });
+            aimParticles = aimParticles.filter(p => p.life > 0);
+            
+            aimParticles.forEach(p => {
+                aimCtx.globalAlpha = p.life;
+                aimCtx.fillStyle = p.color;
+                aimCtx.beginPath();
+                aimCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                aimCtx.fill();
+            });
+            aimCtx.globalAlpha = 1;
+
+            // Мишени
+            const now = performance.now();
+            aimTargets.forEach(t => {
+                const age = now - t.spawnTime;
+                const lifeRatio = 1 - age / t.maxLife;
+                t.pulse += 0.1;
+                
+                if (lifeRatio <= 0) {
+                    // Пропущена
+                    aimTargets.splice(aimTargets.indexOf(t), 1);
+                    spawnTarget();
+                    return;
+                }
+
+                const pulseSize = t.size * (1 + Math.sin(t.pulse) * 0.05);
+                
+                // Внешнее свечение
+                aimCtx.shadowBlur = 20;
+                aimCtx.shadowColor = '#00ff88';
+                
+                // Круг
+                aimCtx.fillStyle = 'rgba(0, 255, 136, 0.2)';
+                aimCtx.beginPath();
+                aimCtx.arc(t.x, t.y, pulseSize / 2, 0, Math.PI * 2);
+                aimCtx.fill();
+                
+                aimCtx.strokeStyle = '#00ff88';
+                aimCtx.lineWidth = 2;
+                aimCtx.beginPath();
+                aimCtx.arc(t.x, t.y, pulseSize / 2, 0, Math.PI * 2);
+                aimCtx.stroke();
+                
+                // Центр
+                aimCtx.fillStyle = '#00ff88';
+                aimCtx.beginPath();
+                aimCtx.arc(t.x, t.y, pulseSize / 6, 0, Math.PI * 2);
+                aimCtx.fill();
+                
+                aimCtx.shadowBlur = 0;
+
+                // Кольцо времени жизни
+                aimCtx.strokeStyle = `rgba(255, 0, 255, ${lifeRatio})`;
+                aimCtx.lineWidth = 3;
+                aimCtx.beginPath();
+                aimCtx.arc(t.x, t.y, pulseSize / 2 + 5, -Math.PI / 2, -Math.PI / 2 + lifeRatio * Math.PI * 2);
+                aimCtx.stroke();
+            });
+        }
+
+        function updateAimUI() {
+            document.getElementById('aimScore').textContent = aimScore;
+            document.getElementById('aimTime').textContent = aimTimeLeft;
+            document.getElementById('aimHits').textContent = aimHits;
+            const total = aimHits + aimMisses;
+            const acc = total > 0 ? Math.round((aimHits / total) * 100) : 0;
+            document.getElementById('aimAccuracy').textContent = total > 0 ? acc + '%' : '—';
+        }
+
+        function endAim() {
+            stopAim();
+            stats.games++;
+            stats.aimScores.push(aimScore);
+            if (aimScore > bestAim) bestAim = aimScore;
+            
+            const total = aimHits + aimMisses;
+            const accuracy = total > 0 ? Math.round((aimHits / total) * 100) : 0;
+            
+            history.unshift({
+                mode: 'aim',
+                result: `${aimScore} очков`,
+                date: new Date().toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+            });
+            
+            saveStats();
+            showAimResult(accuracy);
+        }
+
+        function showAimResult(accuracy) {
+            document.getElementById('resultTitle').textContent = '🎯 AIM TRAINER';
+            document.getElementById('resultSubtitle').textContent = 'Время вышло!';
+            document.getElementById('newRecordBadge').style.display = aimScore >= bestAim && aimScore > 0 ? 'block' : 'none';
+            
+            document.getElementById('resultStats').innerHTML = `
+                <div class="result-stat">
+                    <div class="val">${aimScore}</div>
+                    <div class="lbl">Очков</div>
+                </div>
+                <div class="result-stat">
+                    <div class="val">${aimHits}</div>
+                    <div class="lbl">Попаданий</div>
+                </div>
+                <div class="result-stat">
+                    <div class="val">${accuracy}%</div>
+                    <div class="lbl">Точность</div>
+                </div>
+                <div class="result-stat">
+                    <div class="val">${bestAim}</div>
+                    <div class="lbl">Рекорд</div>
+                </div>
+            `;
+            
+            document.getElementById('resultPlayAgain').onclick = startAimTrainer;
+            document.getElementById('resultOverlay').classList.add('show');
+        }
+
+        // === REACTION TEST ===
+        function startReaction() {
+            currentMode = 'reaction';
+            reactionAttempts = [];
+            reactionAttempt = 0;
+            showScreen('reactionScreen');
+            drawReactionIdle();
+            setTimeout(() => nextReactionAttempt(), 500);
+        }
+
+        function stopReaction() {
+            if (reactionTimeout) {
+                clearTimeout(reactionTimeout);
+                reactionTimeout = null;
+            }
+            reactionState = 'idle';
+        }
+
+        function nextReactionAttempt() {
+            if (reactionAttempt >= 5) {
+                endReaction();
+                return;
+            }
+            
+            reactionState = 'waiting';
+            drawReactionWaiting();
+            
+            const delay = 1500 + Math.random() * 3500; // 1.5-5 сек
+            reactionTimeout = setTimeout(() => {
+                reactionState = 'ready';
+                reactionReadyTime = performance.now();
+                drawReactionReady();
+            }, delay);
+        }
+
+        function reactionClick() {
+            if (reactionState === 'waiting') {
+                // Фальстарт!
+                clearTimeout(reactionTimeout);
+                reactionState = 'foul';
+                drawReactionFoul();
+                showToast('⚠️ Фальстарт! Слишком рано');
+                setTimeout(() => nextReactionAttempt(), 1500);
+                return;
+            }
+            
+            if (reactionState === 'ready') {
+                const time = Math.round(performance.now() - reactionReadyTime);
+                reactionAttempts.push(time);
+                reactionAttempt++;
+                reactionState = 'done';
+                drawReactionDone(time);
+                
+                setTimeout(() => nextReactionAttempt(), 1200);
+            }
+        }
+
+        function drawReactionIdle() {
+            reactionCtx.fillStyle = '#0a1929';
+            reactionCtx.fillRect(0, 0, reactionCanvas.width, reactionCanvas.height);
+            reactionCtx.fillStyle = 'rgba(224, 232, 240, 0.7)';
+            reactionCtx.font = '600 24px Space Grotesk';
+            reactionCtx.textAlign = 'center';
+            reactionCtx.fillText('Готов к тесту...', reactionCanvas.width / 2, reactionCanvas.height / 2);
+        }
+
+        function drawReactionWaiting() {
+            reactionCtx.fillStyle = '#e74c3c';
+            reactionCtx.fillRect(0, 0, reactionCanvas.width, reactionCanvas.height);
+            reactionCtx.fillStyle = 'white';
+            reactionCtx.font = '900 48px Space Grotesk';
+            reactionCtx.textAlign = 'center';
+            reactionCtx.fillText('ЖДИ...', reactionCanvas.width / 2, reactionCanvas.height / 2 - 10);
+            reactionCtx.font = '500 20px Space Grotesk';
+            reactionCtx.fillText('Как только экран станет зелёным — кликни!', reactionCanvas.width / 2, reactionCanvas.height / 2 + 40);
+        }
+
+        function drawReactionReady() {
+            reactionCtx.fillStyle = '#27ae60';
+            reactionCtx.fillRect(0, 0, reactionCanvas.width, reactionCanvas.height);
+            reactionCtx.fillStyle = 'white';
+            reactionCtx.font = '900 56px Space Grotesk';
+            reactionCtx.textAlign = 'center';
+            reactionCtx.fillText('КЛИКАЙ!', reactionCanvas.width / 2, reactionCanvas.height / 2);
+        }
+
+        function drawReactionFoul() {
+            reactionCtx.fillStyle = '#f39c12';
+            reactionCtx.fillRect(0, 0, reactionCanvas.width, reactionCanvas.height);
+            reactionCtx.fillStyle = '#020810';
+            reactionCtx.font = '900 48px Space Grotesk';
+            reactionCtx.textAlign = 'center';
+            reactionCtx.fillText('ФАЛЬСТАРТ!', reactionCanvas.width / 2, reactionCanvas.height / 2);
+        }
+
+        function drawReactionDone(time) {
+            reactionCtx.fillStyle = '#0a1929';
+            reactionCtx.fillRect(0, 0, reactionCanvas.width, reactionCanvas.height);
+            reactionCtx.fillStyle = '#00ff88';
+            reactionCtx.font = '900 72px JetBrains Mono';
+            reactionCtx.textAlign = 'center';
+            reactionCtx.fillText(time + ' мс', reactionCanvas.width / 2, reactionCanvas.height / 2);
+            reactionCtx.fillStyle = 'rgba(224, 232, 240, 0.7)';
+            reactionCtx.font = '500 20px Space Grotesk';
+            reactionCtx.fillText(`Попытка ${reactionAttempt}/5`, reactionCanvas.width / 2, reactionCanvas.height / 2 + 50);
+        }
+
+        function endReaction() {
+            const avg = Math.round(reactionAttempts.reduce((a, b) => a + b, 0) / reactionAttempts.length);
+            const best = Math.min(...reactionAttempts);
+            
+            stats.games++;
+            stats.reactionTimes.push(avg);
+            if (bestReaction === null || best < parseInt(bestReaction)) {
+                bestReaction = best;
+            }
+            
+            history.unshift({
+                mode: 'reaction',
+                result: `${avg} мс (лучшая: ${best} мс)`,
+                date: new Date().toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+            });
+            
+            saveStats();
+            showReactionResult(avg, best);
+        }
+
+        function showReactionResult(avg, best) {
+            document.getElementById('resultTitle').textContent = '⚡ REACTION TEST';
+            document.getElementById('resultSubtitle').textContent = 'Все 5 попыток завершены!';
+            document.getElementById('newRecordBadge').style.display = best <= parseInt(bestReaction || '9999') && best < 250 ? 'block' : 'none';
+            
+            let rating = '🐢 Медленно';
+            if (avg < 200) rating = '⚡ Молния!';
+            else if (avg < 250) rating = '🔥 Отлично';
+            else if (avg < 300) rating = '👍 Хорошо';
+            else if (avg < 400) rating = '😐 Средне';
+            
+            document.getElementById('resultStats').innerHTML = `
+                <div class="result-stat">
+                    <div class="val">${avg} мс</div>
+                    <div class="lbl">Среднее</div>
+                </div>
+                <div class="result-stat">
+                    <div class="val">${best} мс</div>
+                    <div class="lbl">Лучшая</div>
+                </div>
+                <div class="result-stat">
+                    <div class="val">${rating}</div>
+                    <div class="lbl">Оценка</div>
+                </div>
+                <div class="result-stat">
+                    <div class="val">${bestReaction} мс</div>
+                    <div class="lbl">Рекорд</div>
+                </div>
+            `;
+            
+            document.getElementById('resultPlayAgain').onclick = startReaction;
+            document.getElementById('resultOverlay').classList.add('show');
+        }
+
+        // === ОБЩИЕ ФУНКЦИИ ===
+        function playAgain() {
+            closeResult();
+            if (currentMode === 'aim') startAimTrainer();
+            else if (currentMode === 'reaction') startReaction();
+        }
+
+        function closeResult() {
+            document.getElementById('resultOverlay').classList.remove('show');
+        }
+
+        function shareResult() {
+            let text = '';
+            if (currentMode === 'aim') {
+                text = `🎯 Я набрал ${aimScore} очков в Aim Trainer! Точность: ${document.getElementById('aimAccuracy').textContent}. Сможешь лучше?`;
+            } else {
+                const avg = Math.round(reactionAttempts.reduce((a, b) => a + b, 0) / reactionAttempts.length);
+                text = `⚡ Моя реакция: ${avg} мс (лучшая: ${Math.min(...reactionAttempts)} мс)! Проверь свою: `;
+            }
+            
+            if (navigator.share) {
+                navigator.share({ title: 'Reaction & Aim Trainer', text }).catch(() => {});
+            } else if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('📋 Скопировано! Отправь другу');
+                });
+            } else {
+                showToast('📋 ' + text);
+            }
+        }
+
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.textContent = text;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeResult();
+        });
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
