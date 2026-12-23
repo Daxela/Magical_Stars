@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💝 Генератор комплиментов для Насти</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; overflow-y: auto; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(180deg, #fef5f7 0%, #fdf2f8 50%, #fce7f3 100%);
+  color: #5a3e4a;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+}
+.hearts-bg {
+  position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0.15;
+}
+.floating-heart {
+  position: absolute; font-size: 2em;
+  animation: floatHeart 20s linear infinite;
+}
+@keyframes floatHeart {
+  0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.7; }
+  90% { opacity: 0.7; }
+  100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+}
+.container { position: relative; z-index: 10; max-width: 900px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 30px; }
+.header h1 {
+  font-size: 2.6em; font-weight: 900;
+  background: linear-gradient(135deg, #ec4899 0%, #f472b6 50%, #fb7185 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 8px;
+}
+.header p { color: #8b6f7e; font-family: 'Caveat', cursive; font-size: 1.6em; }
+.panel {
+  background: white; border-radius: 24px; padding: 28px;
+  box-shadow: 0 10px 40px rgba(236, 72, 153, 0.12);
+  border: 2px solid rgba(236, 72, 153, 0.1);
+  margin-bottom: 20px;
+}
+.panel-title {
+  font-size: 1.15em; font-weight: 900; color: #ec4899;
+  margin-bottom: 18px; display: flex; align-items: center; gap: 10px;
+}
+.categories {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px; margin-bottom: 25px;
+}
+.category-btn {
+  padding: 12px 8px; background: rgba(236, 72, 153, 0.06);
+  border: 2px solid rgba(236, 72, 153, 0.2); border-radius: 14px;
+  cursor: pointer; font-family: inherit; font-weight: 700;
+  font-size: 0.8em; color: #8b6f7e; transition: all 0.3s;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  text-align: center;
+}
+.category-btn:hover {
+  background: rgba(236, 72, 153, 0.12); transform: translateY(-2px);
+}
+.category-btn.active {
+  background: linear-gradient(135deg, #ec4899, #f472b6);
+  color: white; border-color: transparent;
+  box-shadow: 0 8px 20px rgba(236, 72, 153, 0.3);
+}
+.category-btn .emoji { font-size: 1.6em; }
+.generate-btn {
+  width: 100%; padding: 28px;
+  background: linear-gradient(135deg, #ec4899 0%, #f472b6 50%, #fb7185 100%);
+  color: white; border: none; border-radius: 20px;
+  font-weight: 900; font-size: 1.4em; cursor: pointer;
+  transition: all 0.3s; font-family: inherit;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  box-shadow: 0 10px 30px rgba(236, 72, 153, 0.4);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 10px 30px rgba(236, 72, 153, 0.4); }
+  50% { box-shadow: 0 10px 40px rgba(236, 72, 153, 0.6); }
+}
+.generate-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 15px 40px rgba(236, 72, 153, 0.5);
+}
+.generate-btn:active { transform: translateY(0); }
+.compliment-card {
+  margin-top: 25px; min-height: 200px;
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.08), rgba(244, 114, 182, 0.08));
+  border-radius: 20px; padding: 30px;
+  border: 2px solid rgba(236, 72, 153, 0.2);
+  display: none; position: relative; overflow: hidden;
+}
+.compliment-card.show {
+  display: block;
+  animation: complimentAppear 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes complimentAppear {
+  0% { opacity: 0; transform: scale(0.8) translateY(20px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+.compliment-category {
+  font-size: 0.85em; color: #ec4899; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1px;
+  margin-bottom: 15px; display: flex; align-items: center; gap: 8px;
+}
+.compliment-text {
+  font-family: 'Caveat', cursive;
+  font-size: 2em; color: #5a3e4a;
+  line-height: 1.4; margin-bottom: 15px; min-height: 80px;
+}
+.compliment-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.85em; color: #8b6f7e; flex-wrap: wrap; gap: 10px;
+}
+.compliment-actions { display: flex; gap: 8px; }
+.action-btn {
+  padding: 8px 14px; background: rgba(236, 72, 153, 0.1);
+  border: none; border-radius: 8px; cursor: pointer;
+  font-family: inherit; font-weight: 700; font-size: 0.85em;
+  color: #ec4899; transition: all 0.2s;
+}
+.action-btn:hover { background: rgba(236, 72, 153, 0.2); transform: scale(1.05); }
+.heart-burst {
+  position: absolute; pointer-events: none;
+  font-size: 1.5em; animation: heartBurst 1s ease-out forwards;
+}
+@keyframes heartBurst {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+}
+.daily-section {
+  background: linear-gradient(135deg, rgba(251, 113, 133, 0.1), rgba(244, 114, 182, 0.1));
+  border-radius: 16px; padding: 20px;
+  border: 2px dashed rgba(236, 72, 153, 0.3);
+  margin-top: 20px;
+}
+.daily-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 12px; flex-wrap: wrap; gap: 10px;
+}
+.daily-title {
+  font-weight: 900; color: #ec4899;
+  display: flex; align-items: center; gap: 8px;
+}
+.daily-timer {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85em; color: #8b6f7e; font-weight: 700;
+}
+.daily-text {
+  font-family: 'Caveat', cursive;
+  font-size: 1.5em; color: #5a3e4a; line-height: 1.4;
+}
+.editor-section { margin-top: 20px; }
+.add-phrase-form {
+  display: flex; gap: 10px; margin-bottom: 15px;
+}
+.add-phrase-form input {
+  flex: 1; padding: 12px;
+  background: rgba(236, 72, 153, 0.06);
+  border: 2px solid rgba(236, 72, 153, 0.2);
+  border-radius: 12px; font-family: 'Caveat', cursive;
+  font-size: 1.1em; color: #5a3e4a; outline: none;
+}
+.add-phrase-form input:focus {
+  border-color: #ec4899; background: white;
+}
+.add-phrase-form button {
+  padding: 12px 20px; background: linear-gradient(135deg, #ec4899, #f472b6);
+  color: white; border: none; border-radius: 12px;
+  font-weight: 700; cursor: pointer; font-family: inherit;
+  transition: all 0.3s;
+}
+.add-phrase-form button:hover { transform: translateY(-2px); }
+.phrase-list {
+  max-height: 300px; overflow-y: auto; padding-right: 5px;
+}
+.phrase-list::-webkit-scrollbar { width: 6px; }
+.phrase-list::-webkit-scrollbar-thumb {
+  background: rgba(236, 72, 153, 0.3); border-radius: 3px;
+}
+.phrase-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 12px; background: rgba(236, 72, 153, 0.05);
+  border-radius: 10px; margin-bottom: 6px;
+  border-left: 3px solid #ec4899;
+  font-family: 'Caveat', cursive; font-size: 1.1em;
+}
+.phrase-item .text { flex: 1; color: #5a3e4a; }
+.phrase-item .delete-btn {
+  width: 26px; height: 26px; background: rgba(239, 68, 68, 0.1);
+  border: none; border-radius: 6px; cursor: pointer;
+  color: #ef4444; font-size: 0.9em; transition: all 0.2s;
+}
+.phrase-item .delete-btn:hover { background: rgba(239, 68, 68, 0.25); }
+.stats-row {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 12px; margin-top: 20px;
+}
+.stat-item {
+  background: rgba(236, 72, 153, 0.08);
+  border-radius: 12px; padding: 15px; text-align: center;
+}
+.stat-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.8em; font-weight: 900; color: #ec4899;
+}
+.stat-label {
+  font-size: 0.75em; color: #8b6f7e; margin-top: 4px; font-weight: 600;
+}
+.toast {
+  position: fixed; bottom: 30px; left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: white; color: #ec4899;
+  padding: 15px 30px; border-radius: 50px;
+  font-weight: 700; opacity: 0; transition: all 0.4s ease;
+  z-index: 3000; box-shadow: 0 10px 30px rgba(236, 72, 153, 0.3);
+  border: 2px solid rgba(236, 72, 153, 0.3);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.back-link {
+  display: block; text-align: center; margin-top: 25px;
+  color: #8b6f7e; text-decoration: none; font-size: 0.9em;
+  transition: color 0.3s;
+}
+.back-link:hover { color: #ec4899; }
+.loading-screen {
+  position: fixed; inset: 0; background: #fef5f7;
+  display: flex; justify-content: center; align-items: center;
+  z-index: 1000; transition: opacity 0.6s;
+}
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-icon {
+  font-size: 4em; animation: loadPulse 1.5s ease-in-out infinite;
+}
+@keyframes loadPulse {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.15) rotate(10deg); }
+}
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.8em; }
+  .categories { grid-template-columns: repeat(3, 1fr); }
+  .compliment-text { font-size: 1.5em; }
+  .stats-row { grid-template-columns: 1fr; }
+  .add-phrase-form { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen"><div class="loading-icon">💝</div></div>
+<div class="hearts-bg" id="heartsBg"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>💝 Комплименты для Насти</h1>
+    <p>Сделай её день чуточку теплее ✨</p>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">💭 Выбери настроение</div>
+    <div class="categories" id="categories"></div>
+
+    <button class="generate-btn" onclick="generateCompliment()">
+      <span style="font-size: 1.3em;">💝</span>
+      <span>Сказать что-то приятное</span>
+    </button>
+
+    <div class="compliment-card" id="complimentCard">
+      <div class="compliment-category" id="complimentCategory"></div>
+      <div class="compliment-text" id="complimentText"></div>
+      <div class="compliment-footer">
+        <span id="complimentCount">💕 #0</span>
+        <div class="compliment-actions">
+          <button class="action-btn" onclick="copyCompliment()">📋 Скопировать</button>
+          <button class="action-btn" onclick="generateCompliment()">🔄 Ещё</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="daily-section">
+      <div class="daily-header">
+        <div class="daily-title">🌅 Комплимент дня</div>
+        <div class="daily-timer" id="dailyTimer">до следующего: —</div>
+      </div>
+      <div class="daily-text" id="dailyText">Нажми кнопку, чтобы получить комплимент на сегодня</div>
+      <button class="action-btn" style="margin-top: 12px;" onclick="generateDaily()">🎲 Новый комплимент дня</button>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-item">
+        <div class="stat-value" id="statTotal">0</div>
+        <div class="stat-label">Всего сгенерировано</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="statToday">0</div>
+        <div class="stat-label">Сегодня</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="statStreak">0</div>
+        <div class="stat-label">Дней подряд 💪</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">✏️ Свои фразы</div>
+    <p style="font-size: 0.9em; color: #8b6f7e; margin-bottom: 15px;">Добавь личные комплименты, которые знаешь только ты</p>
+    
+    <div class="editor-section">
+      <div class="add-phrase-form">
+        <input type="text" id="newPhrase" placeholder="Напиши свой комплимент..." maxlength="200">
+        <button onclick="addPhrase()">➕ Добавить</button>
+      </div>
+      <div class="phrase-list" id="phraseList"></div>
+    </div>
+  </div>
+
+  <a href="../index.html" class="back-link">← Вернуться</a>
+</div>
+
+<div class="toast" id="toast">Готово! 💝</div>
+
+<script>
+const DEFAULT_PHRASES = {
+  justBecause: [
+    "Ты сегодня особенно красиво улыбнулась",
+    "Мне повезло, что ты у меня есть",
+    "Ты делаешь мой мир лучше просто тем, что ты в нём",
+    "Обожаю, как ты смеёшься",
+    "Ты — лучшее, что со мной случилось",
+    "С тобой даже обычный день становится особенным",
+    "Ты невероятная, и я хочу, чтобы ты это знала",
+    "Мне нравится, как ты морщишь нос, когда думаешь",
+    "Ты пахнешь счастьем",
+    "Рядом с тобой я чувствую себя дома",
+    "Ты — моя любимая причина просыпаться",
+    "С тобой я могу быть собой",
+    "Ты делаешь меня лучше каждый день",
+    "Мне нравится, как ты заботишься о других",
+    "Ты — моё спокойствие в хаосе",
+    "Спасибо, что ты есть в моей жизни",
+    "Ты вдохновляешь меня быть лучше",
+    "Мне нравится смотреть, как ты увлечена чем-то",
+    "Ты — мой человек",
+    "С тобой всё становится проще и радостнее"
+  ],
+  afterHardDay: [
+    "Я горжусь тем, как ты справляешься",
+    "Ты сильнее, чем думаешь",
+    "Сегодня был тяжёлый день, но ты прошла его — это уже победа",
+    "Я вижу, как ты стараешься, и это восхитительно",
+    "Отдохни, ты это заслужила как никто другой",
+    "Ты справляешься лучше, чем тебе кажется",
+    "После такого дня ты всё равно остаёшься прекрасной",
+    "Я рядом. Всегда",
+    "Ты — мой герой без плаща",
+    "Завтра будет лучше, а сегодня — просто выдохни",
+    "Ты прошла через многое и всё ещё улыбаешься",
+    "Я восхищаюсь твоей стойкостью",
+    "Ты имеешь право на усталость",
+    "Ты делаешь больше, чем думаешь",
+    "Помни: ты не одна",
+    "Твоя сила вдохновляет",
+    "Ты справляешься с тем, что многим не под силу",
+    "Я верю в тебя, даже когда ты не веришь в себя",
+    "Ты — воин, просто иногда забываешь об этом",
+    "Завтра новый день, а сегодня ты уже молодец"
+  ],
+  morning: [
+    "С добрым утром, моё счастье",
+    "Просыпаться рядом с тобой — лучшее начало дня",
+    "Ты сегодня ещё красивее, чем вчера",
+    "Доброе утро, солнце моё",
+    "Пусть этот день будет таким же прекрасным, как ты",
+    "Кофе остывает, а ты всё ещё прекрасна",
+    "Новый день — новые причины любить тебя",
+    "Ты — мой будильник счастья",
+    "Доброе утро, любимая",
+    "Сегодня отличный день, потому что ты в нём есть",
+    "Твоя улыбка — лучшее, что я вижу утром",
+    "Просыпаться и знать, что ты рядом — бесценно",
+    "Доброе утро, моя радость",
+    "Ты делаешь каждое утро особенным",
+    "Сегодня твой день, и я в это верю",
+    "Просыпайся, мир ждёт тебя",
+    "Ты — первое, о чём я думаю утром",
+    "Доброе утро, моя любимая",
+    "Сегодня будет хороший день, я чувствую",
+    "Ты — моё утреннее солнце"
+  ],
+  night: [
+    "Спасибо, что ты есть",
+    "Спокойной ночи, моя любимая",
+    "Засыпаю с мыслью о тебе — и это лучшее чувство",
+    "Ты — последний и первый мысль каждого моего дня",
+    "Сладких снов, моя радость",
+    "Спасибо за этот день с тобой",
+    "Обнимаю тебя крепко-крепко",
+    "Ты — мой самый красивый сон наяву",
+    "Спокойной ночи, моё всё",
+    "Завтра я снова буду любить тебя — это гарантировано",
+    "Ты — моя последняя мысль перед сном",
+    "Спокойной ночи, моя звёздочка",
+    "Засыпай, я рядом",
+    "Ты — мой покой и моя радость",
+    "Сладких снов, любимая",
+    "Спасибо за каждый день с тобой",
+    "Ты делаешь мои ночи спокойными",
+    "Засыпай с улыбкой, ты это заслужила",
+    "Ты — мой дом, даже во сне",
+    "Спокойной ночи, моё счастье"
+  ],
+  code: [
+    "Твой код сегодня будет идеальным, я чувствую",
+    "Ты пишешь код лучше, чем многие сеньоры",
+    "Каждая строчка твоего кода — маленькое произведение искусства",
+    "Ты — лучший разработчик, которого я знаю",
+    "Твой GitHub — это поэзия",
+    "С таким программистом как ты любой баг обречён",
+    "Ты делаешь сложное простым — это настоящий талант",
+    "Твой код чище, чем моя совесть",
+    "Ты — та самая сеньор-разработчица из мемов, только реальная",
+    "Любой код рядом с тобой становится лучше",
+    "Ты решаешь задачи, которые другие считают невозможными",
+    "Твой код — это искусство",
+    "Ты — вдохновение для других разработчиков",
+    "С тобой любой проект обречён на успех",
+    "Ты видишь решения там, где другие видят проблемы",
+    "Твой код работает с первого раза (почти всегда)",
+    "Ты — мастер чистого кода",
+    "Твой GitHub — моя гордость",
+    "Ты делаешь программирование красивым",
+    "С тобой я верю в светлое будущее IT"
+  ],
+  mom: [
+    "Ты лучшая мама для нашей дочки",
+    "Наша дочь невероятно lucky, что у неё такая мама",
+    "Смотрю, как ты с ней играешь, и сердце тает",
+    "Ты учишь её быть доброй — и это самое важное",
+    "Наша дочка смеётся как ты — и это прекрасно",
+    "Ты — её целый мир, и она это чувствует",
+    "Спасибо, что делаешь её детство волшебным",
+    "Ты сочетаешь материнство и всё остальное так грациозно",
+    "Наша дочь вырастет и станет такой же крутой, как мама",
+    "Ты — супермама, и это не преувеличение",
+    "Ты — её первый учитель и лучший друг",
+    "Спасибо за каждую бессонную ночь ради неё",
+    "Ты даёшь ей всё самое лучшее",
+    "Наша дочь гордится тобой, даже если ещё не может сказать",
+    "Ты — пример того, какой должна быть мама",
+    "Твоя любовь к ней бесконечна",
+    "Ты создаёшь для неё волшебный мир",
+    "Спасибо, что ты такая заботливая мама",
+    "Ты — её опора и вдохновение",
+    "Наша дочь — самое лучшее, что мы создали вместе"
+  ],
+  beauty: [
+    "Ты невероятно красива, особенно когда не стараешься",
+    "Твои глаза — мой любимый цвет",
+    "Ты красива без макияжа, с макияжем — вообще огонь",
+    "Мне нравится, как ты поправляешь волосы",
+    "Ты — самая красивая женщина, которую я знаю",
+    "Твоя улыбка освещает всё вокруг",
+    "Ты красива изнутри и снаружи",
+    "Мне нравится, как ты одеваешься — у тебя отличный вкус",
+    "Ты — воплощение красоты",
+    "Каждый раз, когда я на тебя смотрю, я влюбляюсь заново",
+    "Ты прекрасна в любом настроении",
+    "Твоя красота — это не только внешность",
+    "Ты — моё произведение искусства",
+    "Мне нравится, как ты двигаешься",
+    "Ты — самая красивая в любой комнате",
+    "Твоя красота заставляет меня замереть",
+    "Ты — воплощение женственности",
+    "Мне нравится всё в тебе",
+    "Ты — моя муза",
+    "Ты красива, даже когда не замечаешь этого"
+  ],
+  intelligence: [
+    "Ты одна из самых умных людей, которых я знаю",
+    "Мне нравится, как ты мыслишь",
+    "Ты всегда находишь правильное решение",
+    "Твой ум восхищает меня",
+    "Ты — интеллектуалка, и это сексуально",
+    "Мне нравится слушать, как ты рассуждаешь",
+    "Ты видишь то, что другие не замечают",
+    "Твой ум — это твоя суперсила",
+    "Ты — самый интересный собеседник",
+    "Мне нравится, как ты анализируешь ситуации",
+    "Ты — кладезь знаний",
+    "Твой интеллект вдохновляет",
+    "Ты всегда знаешь, что сказать",
+    "Мне нравится учиться у тебя",
+    "Ты — ходячая энциклопедия",
+    "Твой ум — это подарок",
+    "Ты решаешь задачи быстрее всех",
+    "Мне нравится, как ты задаёшь вопросы",
+    "Ты — стратег и тактик",
+    "Твой интеллект делает тебя особенной"
+  ],
+  humor: [
+    "Твоё чувство юмора — одно из моих любимых качеств",
+    "Ты умеешь рассмешить даже в худший день",
+    "Мне нравится, как ты шутишь",
+    "Ты — самая смешная женщина, которую я знаю",
+    "С тобой никогда не бывает скучно",
+    "Твой смех заразителен",
+    "Ты умеешь находить юмор в любой ситуации",
+    "Мне нравится, как ты подкалываешь",
+    "Ты — мой личный комик",
+    "С тобой я смеюсь чаще, чем с кем-либо",
+    "Твои шутки всегда в точку",
+    "Ты умеешь разрядить обстановку",
+    "Мне нравится твой сарказм",
+    "Ты — королева юмора",
+    "С тобой каждый день — комедия",
+    "Твой юмор — это искусство",
+    "Ты умеешь смеяться над собой",
+    "Мне нравится, как ты рассказываешь истории",
+    "Ты — мой источник радости",
+    "С тобой жизнь веселее"
+  ],
+  support: [
+    "Спасибо, что всегда поддерживаешь меня",
+    "Ты — моя опора",
+    "С тобой я могу всё",
+    "Спасибо, что веришь в меня",
+    "Ты — моя главная поддержка",
+    "С тобой я чувствую себя непобедимым",
+    "Спасибо, что ты рядом в трудные моменты",
+    "Ты — мой якорь",
+    "С тобой я не боюсь ничего",
+    "Спасибо, что слушаешь меня",
+    "Ты — мой лучший советчик",
+    "С тобой я становлюсь лучше",
+    "Спасибо, что понимаешь меня",
+    "Ты — моё безопасное место",
+    "С тобой я могу быть слабым",
+    "Спасибо, что не осуждаешь",
+    "Ты — моя команда",
+    "С тобой я чувствую себя дома",
+    "Спасибо, что ты есть",
+    "Ты — лучшее, что со мной случилось"
+  ],
+  moments: [
+    "Мне нравится, как мы вместе готовим",
+    "Наши прогулки — лучшее время",
+    "Мне нравится, как мы смеёмся вместе",
+    "Наши вечера — мои любимые",
+    "Мне нравится, как мы смотрим фильмы",
+    "Наши разговоры до утра — бесценны",
+    "Мне нравится, как мы путешествуем",
+    "Наши маленькие ритуалы — это всё",
+    "Мне нравится, как мы вместе молчим",
+    "Наши моменты — мои сокровища",
+    "Мне нравится, как мы танцуем на кухне",
+    "Наши совместные завтраки — лучшие",
+    "Мне нравится, как мы планируем будущее",
+    "Наши воспоминания — моя гордость",
+    "Мне нравится, как мы вместе растём",
+    "Наши приключения — лучшие",
+    "Мне нравится, как мы вместе учимся",
+    "Наши традиции — это мы",
+    "Мне нравится, как мы вместе мечтаем",
+    "Наши моменты — это наша история"
+  ],
+  character: [
+    "Ты — добрый человек",
+    "Мне нравится твоя честность",
+    "Ты — надёжный человек",
+    "Мне нравится твоя искренность",
+    "Ты — сильный человек",
+    "Мне нравится твоя щедрость",
+    "Ты — мудрый человек",
+    "Мне нравится твоя терпеливость",
+    "Ты — отважный человек",
+    "Мне нравится твоя отзывчивость",
+    "Ты — верный человек",
+    "Мне нравится твоя открытость",
+    "Ты — заботливый человек",
+    "Мне нравится твоя справедливость",
+    "Ты — творческий человек",
+    "Мне нравится твоя любознательность",
+    "Ты — страстный человек",
+    "Мне нравится твоя решительность",
+    "Ты — вдохновляющий человек",
+    "Мне нравится всё в твоём характере"
+  ],
+  achievements: [
+    "Я горжусь твоими достижениями",
+    "Ты добилась того, о чём многие только мечтают",
+    "Твой успех — это результат твоего труда",
+    "Ты — пример для подражания",
+    "Мне нравится, как ты ставишь цели",
+    "Ты достигаешь невозможного",
+    "Твои достижения вдохновляют",
+    "Ты — победитель",
+    "Мне нравится, как ты не сдаёшься",
+    "Ты — пример упорства",
+    "Твои успехи — это твои заслуги",
+    "Ты — профессионал",
+    "Мне нравится, как ты растёшь",
+    "Ты — лидер",
+    "Твои достижения — это только начало",
+    "Ты — мастер своего дела",
+    "Мне нравится, как ты преодолеваешь трудности",
+    "Ты — пример успеха",
+    "Твои победы — мои победы",
+    "Ты — лучшая в том, что делаешь"
+  ],
+  care: [
+    "Спасибо за твою заботу",
+    "Ты — самая заботливая",
+    "Мне нравится, как ты заботишься о других",
+    "Твоя забота — это любовь",
+    "Спасибо, что думаешь о нас",
+    "Ты — воплощение заботы",
+    "Мне нравится, как ты создаёшь уют",
+    "Твоя забота делает мир лучше",
+    "Спасибо за каждое маленькое внимание",
+    "Ты — хранительница нашего дома",
+    "Мне нравится, как ты готовишь",
+    "Твоя забота — это искусство",
+    "Спасибо, что замечаешь мелочи",
+    "Ты — душа нашего дома",
+    "Мне нравится, как ты создаёшь атмосферу",
+    "Твоя забота — это подарок",
+    "Спасибо, что ты такая внимательная",
+    "Ты — сердце нашей семьи",
+    "Мне нравится, как ты заботишься о себе",
+    "Твоя забота вдохновляет"
+  ],
+  patience: [
+    "Спасибо за твоё терпение",
+    "Ты — самая терпеливая",
+    "Мне нравится, как ты сохраняешь спокойствие",
+    "Твоё терпение — это сила",
+    "Спасибо, что ждёшь меня",
+    "Ты — пример терпения",
+    "Мне нравится, как ты справляешься с трудностями",
+    "Твоё терпение вдохновляет",
+    "Спасибо, что не сдаёшься",
+    "Ты — воплощение спокойствия",
+    "Мне нравится, как ты решаешь конфликты",
+    "Твоё терпение — это мудрость",
+    "Спасибо, что даёшь мне время",
+    "Ты — мой учитель терпения",
+    "Мне нравится, как ты принимаешь вещи",
+    "Твоё терпение — это любовь",
+    "Спасибо, что ты такая понимающая",
+    "Ты — пример выдержки",
+    "Мне нравится, как ты относишься к жизни",
+    "Твоё терпение — это дар"
+  ],
+  inspiration: [
+    "Ты вдохновляешь меня быть лучше",
+    "Ты — мой источник вдохновения",
+    "Мне нравится, как ты живёшь",
+    "Ты вдохновляешь меня мечтать",
+    "Спасибо, что показываешь пример",
+    "Ты — моя муза",
+    "Мне нравится, как ты относишься к жизни",
+    "Ты вдохновляешь меня расти",
+    "Спасибо, что веришь в мечты",
+    "Ты — пример того, как нужно жить",
+    "Мне нравится, как ты ставишь цели",
+    "Ты вдохновляешь меня действовать",
+    "Спасибо, что не боишься быть собой",
+    "Ты — мой ориентир",
+    "Мне нравится, как ты преодолеваешь трудности",
+    "Ты вдохновляешь меня любить",
+    "Спасибо, что ты такая настоящая",
+    "Ты — пример силы",
+    "Мне нравится, как ты видишь мир",
+    "Ты вдохновляешь меня каждый день"
+  ],
+  friendship: [
+    "Ты — мой лучший друг",
+    "Мне нравится, что мы можем говорить обо всём",
+    "Ты — мой партнёр во всём",
+    "С тобой я чувствую себя понятым",
+    "Ты — мой союзник",
+    "Мне нравится, что мы на одной волне",
+    "Ты — мой человек",
+    "С тобой я могу быть собой",
+    "Ты — моя вторая половина",
+    "Мне нравится, что мы смеёмся над одним и тем же",
+    "Ты — мой лучший собеседник",
+    "С тобой я чувствую себя принятым",
+    "Ты — мой друг и любовь",
+    "Мне нравится, что мы растём вместе",
+    "Ты — моя команда",
+    "С тобой я чувствую себя дома",
+    "Ты — мой партнёр по жизни",
+    "Мне нравится, что мы дополняем друг друга",
+    "Ты — мой лучший выбор",
+    "С тобой жизнь лучше"
+  ],
+  everything: [
+    "Ты — всё, что мне нужно",
+    "Мне нравится всё в тебе",
+    "Ты — идеальна для меня",
+    "С тобой я полный",
+    "Ты — моё всё",
+    "Мне нравится, что ты есть",
+    "Ты — лучшее в моей жизни",
+    "С тобой я счастлив",
+    "Ты — моя вселенная",
+    "Мне нравится, что мы вместе",
+    "Ты — моё счастье",
+    "С тобой я чувствую себя живым",
+    "Ты — моя любовь",
+    "Мне нравится, что ты выбрала меня",
+    "Ты — мой смысл",
+    "С тобой каждый день — подарок",
+    "Ты — моя судьба",
+    "Мне нравится, что мы создаём историю",
+    "Ты — моё будущее",
+    "С тобой я хочу прожить всю жизнь"
+  ]
+};
+
+const CATEGORIES = [
+  { id: 'justBecause', emoji: '💕', name: 'Просто так' },
+  { id: 'afterHardDay', emoji: '🌙', name: 'После тяжёлого дня' },
+  { id: 'morning', emoji: '☀️', name: 'Утром' },
+  { id: 'night', emoji: '🌜', name: 'Перед сном' },
+  { id: 'code', emoji: '💻', name: 'За код' },
+  { id: 'mom', emoji: '👶', name: 'За мамство' },
+  { id: 'beauty', emoji: '💄', name: 'За красоту' },
+  { id: 'intelligence', emoji: '🧠', name: 'За ум' },
+  { id: 'humor', emoji: '😄', name: 'За юмор' },
+  { id: 'support', emoji: '🤝', name: 'За поддержку' },
+  { id: 'moments', emoji: '📸', name: 'За моменты' },
+  { id: 'character', emoji: '⭐', name: 'За характер' },
+  { id: 'achievements', emoji: '🏆', name: 'За достижения' },
+  { id: 'care', emoji: '🏠', name: 'За заботу' },
+  { id: 'patience', emoji: '🧘', name: 'За терпение' },
+  { id: 'inspiration', emoji: '✨', name: 'За вдохновение' },
+  { id: 'friendship', emoji: '👫', name: 'За дружбу' },
+  { id: 'everything', emoji: '💝', name: 'За всё сразу' }
+];
+
+let currentCategory = 'justBecause';
+let customPhrases = {};
+let stats = { total: 0, today: 0, streak: 0, lastDate: null };
+let dailyCompliment = null;
+
+function init() {
+  createFloatingHearts();
+  loadCustomPhrases();
+  loadStats();
+  loadDaily();
+  renderCategories();
+  renderPhrases();
+  updateStats();
+  updateDailyTimer();
+  setInterval(updateDailyTimer, 60000);
+  setTimeout(() => {
+    document.getElementById('loadingScreen').classList.add('hide');
+  }, 600);
+}
+
+function createFloatingHearts() {
+  const container = document.getElementById('heartsBg');
+  const hearts = ['💕', '💖', '💗', '💝', '🌸', '✨', '💫'];
+  for (let i = 0; i < 12; i++) {
+    const heart = document.createElement('div');
+    heart.className = 'floating-heart';
+    heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+    heart.style.left = Math.random() * 100 + '%';
+    heart.style.animationDuration = (Math.random() * 15 + 15) + 's';
+    heart.style.animationDelay = Math.random() * 10 + 's';
+    container.appendChild(heart);
+  }
+}
+
+function loadCustomPhrases() {
+  try {
+    const stored = localStorage.getItem('complimentCustomPhrases');
+    if (stored) customPhrases = JSON.parse(stored);
+  } catch(e) { customPhrases = {}; }
+}
+
+function saveCustomPhrases() {
+  localStorage.setItem('complimentCustomPhrases', JSON.stringify(customPhrases));
+}
+
+function loadStats() {
+  try {
+    const stored = localStorage.getItem('complimentStats');
+    if (stored) {
+      stats = JSON.parse(stored);
+      const today = new Date().toDateString();
+      if (stats.lastDate !== today) {
+        if (stats.lastDate === new Date(Date.now() - 86400000).toDateString()) {
+          stats.streak++;
+        } else if (stats.lastDate !== null) {
+          stats.streak = 0;
+        }
+        stats.today = 0;
+      }
+    }
+  } catch(e) {}
+}
+
+function saveStats() {
+  localStorage.setItem('complimentStats', JSON.stringify(stats));
+}
+
+function loadDaily() {
+  try {
+    const stored = localStorage.getItem('complimentDaily');
+    if (stored) {
+      const data = JSON.parse(stored);
+      const today = new Date().toDateString();
+      if (data.date === today) {
+        dailyCompliment = data;
+      }
+    }
+  } catch(e) {}
+}
+
+function saveDaily() {
+  if (dailyCompliment) {
+    localStorage.setItem('complimentDaily', JSON.stringify(dailyCompliment));
+  }
+}
+
+function renderCategories() {
+  const container = document.getElementById('categories');
+  container.innerHTML = CATEGORIES.map(cat => `
+    <button class="category-btn ${cat.id === currentCategory ? 'active' : ''}" 
+            onclick="selectCategory('${cat.id}')">
+      <span class="emoji">${cat.emoji}</span>
+      <span>${cat.name}</span>
+    </button>
+  `).join('');
+}
+
+function selectCategory(id) {
+  currentCategory = id;
+  renderCategories();
+  renderPhrases();
+}
+
+function getPhrases(categoryId) {
+  const defaults = DEFAULT_PHRASES[categoryId] || [];
+  const custom = customPhrases[categoryId] || [];
+  return [...defaults, ...custom];
+}
+
+function generateCompliment() {
+  const phrases = getPhrases(currentCategory);
+  if (phrases.length === 0) {
+    showToast('⚠️ Нет фраз в этой категории');
+    return;
+  }
+
+  const text = phrases[Math.floor(Math.random() * phrases.length)];
+  const category = CATEGORIES.find(c => c.id === currentCategory);
+
+  stats.total++;
+  stats.today++;
+  stats.lastDate = new Date().toDateString();
+  saveStats();
+  updateStats();
+
+  const card = document.getElementById('complimentCard');
+  document.getElementById('complimentCategory').innerHTML = 
+    `${category.emoji} ${category.name}`;
+  document.getElementById('complimentText').textContent = text;
+  document.getElementById('complimentCount').textContent = `💕 #${stats.total}`;
+
+  card.classList.remove('show');
+  void card.offsetWidth;
+  card.classList.add('show');
+
+  createHeartBurst(card);
+  showToast('💝 Комплимент готов!');
+}
+
+function createHeartBurst(element) {
+  const hearts = ['💕', '💖', '💗', '💝', '❤️', '💘'];
+  for (let i = 0; i < 8; i++) {
+    const heart = document.createElement('div');
+    heart.className = 'heart-burst';
+    heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+    const angle = (i / 8) * Math.PI * 2;
+    const distance = 80 + Math.random() * 60;
+    heart.style.setProperty('--tx', Math.cos(angle) * distance + 'px');
+    heart.style.setProperty('--ty', Math.sin(angle) * distance + 'px');
+    heart.style.left = '50%';
+    heart.style.top = '50%';
+    element.appendChild(heart);
+    setTimeout(() => heart.remove(), 1000);
+  }
+}
+
+function copyCompliment() {
+  const text = document.getElementById('complimentText').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('📋 Скопировано!');
+  }).catch(() => {
+    showToast('⚠️ Не удалось скопировать');
+  });
+}
+
+function generateDaily() {
+  const allPhrases = Object.values(DEFAULT_PHRASES).flat();
+  const allCustom = Object.values(customPhrases).flat();
+  const all = [...allPhrases, ...allCustom];
+  const text = all[Math.floor(Math.random() * all.length)];
+  dailyCompliment = { text, date: new Date().toDateString(), timestamp: Date.now() };
+  saveDaily();
+  renderDaily();
+  showToast('🌅 Комплимент дня обновлён!');
+}
+
+function renderDaily() {
+  const textEl = document.getElementById('dailyText');
+  if (dailyCompliment) {
+    textEl.textContent = dailyCompliment.text;
+  } else {
+    textEl.textContent = 'Нажми кнопку, чтобы получить комплимент на сегодня';
+  }
+}
+
+function updateDailyTimer() {
+  const timerEl = document.getElementById('dailyTimer');
+  const now = new Date();
+  const tomorrow = new Date(now);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  tomorrow.setHours(0, 0, 0, 0);
+  const diff = tomorrow - now;
+  const hours = Math.floor(diff / 3600000);
+  const minutes = Math.floor((diff % 3600000) / 60000);
+  timerEl.textContent = `до следующего: ${hours}ч ${minutes}м`;
+}
+
+function addPhrase() {
+  const input = document.getElementById('newPhrase');
+  const text = input.value.trim();
+  if (!text) { showToast('⚠️ Введи фразу'); return; }
+  if (text.length < 5) { showToast('⚠️ Фраза слишком короткая'); return; }
+  if (!customPhrases[currentCategory]) customPhrases[currentCategory] = [];
+  customPhrases[currentCategory].push(text);
+  saveCustomPhrases();
+  renderPhrases();
+  input.value = '';
+  showToast('✅ Фраза добавлена!');
+}
+
+function deletePhrase(categoryId, index) {
+  if (!customPhrases[categoryId]) return;
+  customPhrases[categoryId].splice(index, 1);
+  if (customPhrases[categoryId].length === 0) delete customPhrases[categoryId];
+  saveCustomPhrases();
+  renderPhrases();
+  showToast('🗑️ Удалено');
+}
+
+function renderPhrases() {
+  const list = document.getElementById('phraseList');
+  const phrases = customPhrases[currentCategory] || [];
+  if (phrases.length === 0) {
+    list.innerHTML = '<div style="text-align: center; padding: 20px; color: #8b6f7e; opacity: 0.6;">Пока нет своих фраз в этой категории</div>';
+    return;
+  }
+  list.innerHTML = phrases.map((p, i) => `
+    <div class="phrase-item">
+      <div class="text">${escapeHtml(p)}</div>
+      <button class="delete-btn" onclick="deletePhrase('${currentCategory}', ${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function updateStats() {
+  document.getElementById('statTotal').textContent = stats.total;
+  document.getElementById('statToday').textContent = stats.today;
+  document.getElementById('statStreak').textContent = stats.streak;
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function showToast(text) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+document.getElementById('newPhrase').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') addPhrase();
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  init();
+  renderDaily();
+});
+</script>
+</body>
+</html>
