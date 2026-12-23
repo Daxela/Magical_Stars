@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>⚡ HIIT & Tabata Timer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body {
+            overflow-x: hidden;
+            overflow-y: auto;
+            font-family: 'Space Grotesk', sans-serif;
+            background: #0a0a0f;
+            color: #fff;
+            min-height: 100vh;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .screen { display: none; min-height: 100vh; }
+        .screen.active { display: block; animation: fadeIn 0.3s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* === ЭКРАН НАСТРОЙКИ === */
+        .setup-screen {
+            padding: 30px 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .setup-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .setup-header h1 {
+            font-size: 2.8em;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff3d3d 0%, #ffaa00 50%, #00ff88 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            letter-spacing: -1px;
+        }
+
+        .setup-header p {
+            color: rgba(255,255,255,0.6);
+            font-size: 1.1em;
+        }
+
+        .presets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .preset-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .preset-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-3px);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .preset-card.active {
+            border-color: #ff3d3d;
+            background: rgba(255, 61, 61, 0.1);
+            box-shadow: 0 0 30px rgba(255, 61, 61, 0.3);
+        }
+
+        .preset-card .icon {
+            font-size: 2em;
+            margin-bottom: 8px;
+        }
+
+        .preset-card .name {
+            font-weight: 700;
+            font-size: 1.1em;
+            margin-bottom: 4px;
+        }
+
+        .preset-card .desc {
+            font-size: 0.85em;
+            color: rgba(255,255,255,0.5);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .custom-settings {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .settings-title {
+            font-size: 1.2em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #ffaa00;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .setting-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .setting-item label {
+            font-size: 0.85em;
+            color: rgba(255,255,255,0.7);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .setting-item input {
+            padding: 14px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            color: #fff;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.3em;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .setting-item input:focus {
+            border-color: #ffaa00;
+            box-shadow: 0 0 20px rgba(255, 170, 0, 0.2);
+        }
+
+        .setting-item .unit {
+            font-size: 0.75em;
+            color: rgba(255,255,255,0.5);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .action-btn {
+            padding: 16px 32px;
+            border: none;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #ff3d3d, #ff6b3d);
+            color: white;
+            box-shadow: 0 8px 25px rgba(255, 61, 61, 0.4);
+        }
+
+        .btn-start:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(255, 61, 61, 0.6);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #00ff88, #00d4ff);
+            color: #0a0a0f;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.4);
+        }
+
+        .saved-presets {
+            margin-top: 25px;
+        }
+
+        .saved-presets-title {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 12px;
+        }
+
+        .saved-presets-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .saved-presets-list::-webkit-scrollbar { width: 6px; }
+        .saved-presets-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 170, 0, 0.3);
+            border-radius: 3px;
+        }
+
+        .saved-preset-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border-left: 4px solid #ffaa00;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .saved-preset-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(3px);
+        }
+
+        .saved-preset-item .info {
+            flex: 1;
+        }
+
+        .saved-preset-item .name {
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .saved-preset-item .details {
+            font-size: 0.8em;
+            color: rgba(255,255,255,0.5);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .saved-preset-item .actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .preset-action-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.2s;
+        }
+
+        .preset-action-btn.play {
+            background: rgba(0, 255, 136, 0.15);
+            color: #00ff88;
+        }
+
+        .preset-action-btn.delete {
+            background: rgba(255, 61, 61, 0.15);
+            color: #ff3d3d;
+        }
+
+        .preset-action-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* === ЭКРАН ТРЕНИРОВКИ === */
+        .workout-screen {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.5s ease;
+            padding: 20px;
+        }
+
+        .workout-screen.phase-work {
+            background: radial-gradient(ellipse at center, #ff3d3d 0%, #8b0000 100%);
+        }
+
+        .workout-screen.phase-rest {
+            background: radial-gradient(ellipse at center, #00ff88 0%, #006644 100%);
+        }
+
+        .workout-screen.phase-break {
+            background: radial-gradient(ellipse at center, #00d4ff 0%, #004466 100%);
+        }
+
+        .workout-screen.phase-done {
+            background: radial-gradient(ellipse at center, #ffaa00 0%, #8b5a00 100%);
+        }
+
+        .workout-screen.phase-idle {
+            background: radial-gradient(ellipse at center, #2a2a3e 0%, #0a0a0f 100%);
+        }
+
+        .phase-label {
+            font-size: 2em;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            margin-bottom: 20px;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            animation: phasePulse 1s ease-in-out infinite;
+        }
+
+        @keyframes phasePulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+        }
+
+        .timer-display {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(8rem, 25vw, 20rem);
+            font-weight: 900;
+            line-height: 1;
+            text-shadow: 0 8px 40px rgba(0,0,0,0.5);
+            margin-bottom: 30px;
+            transition: all 0.3s;
+        }
+
+        .timer-display.countdown {
+            animation: timerPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes timerPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .round-info {
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .round-dots {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 90vw;
+        }
+
+        .round-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            transition: all 0.3s;
+        }
+
+        .round-dot.done {
+            background: rgba(255,255,255,0.9);
+            box-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        .round-dot.current {
+            background: #fff;
+            transform: scale(1.5);
+            box-shadow: 0 0 20px rgba(255,255,255,0.8);
+        }
+
+        .progress-bar-container {
+            width: 80%;
+            max-width: 600px;
+            height: 8px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 40px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: white;
+            border-radius: 4px;
+            transition: width 0.1s linear;
+            box-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        .workout-controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .workout-btn {
+            padding: 14px 24px;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            color: white;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .workout-btn:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-2px);
+        }
+
+        .workout-btn.primary {
+            background: rgba(255,255,255,0.9);
+            color: #0a0a0f;
+            border-color: white;
+        }
+
+        .workout-btn.primary:hover {
+            background: white;
+        }
+
+        .back-link {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: color 0.3s;
+            background: rgba(0,0,0,0.3);
+            padding: 8px 16px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .back-link:hover { color: white; }
+
+        .fullscreen-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fullscreen-btn:hover {
+            background: rgba(255,255,255,0.1);
+            transform: scale(1.1);
+        }
+
+        .sound-toggle {
+            position: fixed;
+            top: 20px;
+            right: 80px;
+            z-index: 100;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sound-toggle:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .sound-toggle.muted {
+            opacity: 0.5;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0,0,0,0.9);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-weight: 700;
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 3000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 2px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .loading-screen {
+            position: fixed;
+            inset: 0;
+            background: #0a0a0f;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.6s;
+        }
+
+        .loading-screen.hide { opacity: 0; pointer-events: none; }
+
+        .loading-icon {
+            font-size: 4em;
+            animation: loadPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes loadPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        /* Модалка сохранения пресета */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal {
+            background: #1a1a2e;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .modal h3 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            color: #ffaa00;
+        }
+
+        .modal input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0,0,0,0.4);
+            border: 2px solid rgba(255,255,255,0.15);
+            border-radius: 10px;
+            color: white;
+            font-family: inherit;
+            font-size: 1em;
+            outline: none;
+            margin-bottom: 20px;
+        }
+
+        .modal input[type="text"]:focus {
+            border-color: #ffaa00;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .modal-actions .save {
+            background: linear-gradient(135deg, #00ff88, #00d4ff);
+            color: #0a0a0f;
+        }
+
+        .modal-actions .cancel {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .setup-header h1 { font-size: 2em; }
+            .phase-label { font-size: 1.3em; letter-spacing: 4px; }
+            .round-info { font-size: 1.1em; }
+            .workout-btn { padding: 12px 18px; font-size: 0.9em; }
+        }
+
+        @media (max-width: 480px) {
+            .presets-grid { grid-template-columns: 1fr 1fr; }
+            .settings-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-icon">⚡</div>
+    </div>
+
+    <!-- ЭКРАН НАСТРОЙКИ -->
+    <div class="screen active" id="setupScreen">
+        <div class="setup-screen">
+            <div class="setup-header">
+                <h1>⚡ HIIT & TABATA</h1>
+                <p>Мощный интервальный таймер для тренировок</p>
+            </div>
+
+            <div class="presets-grid" id="presetsGrid">
+                <div class="preset-card active" data-preset="tabata" onclick="selectPreset('tabata')">
+                    <div class="icon">🔥</div>
+                    <div class="name">Tabata</div>
+                    <div class="desc">20/10 × 8</div>
+                </div>
+                <div class="preset-card" data-preset="hiit1" onclick="selectPreset('hiit1')">
+                    <div class="icon">💪</div>
+                    <div class="name">HIIT Classic</div>
+                    <div class="desc">40/20 × 8</div>
+                </div>
+                <div class="preset-card" data-preset="hiit2" onclick="selectPreset('hiit2')">
+                    <div class="icon">⚡</div>
+                    <div class="name">HIIT Hard</div>
+                    <div class="desc">45/15 × 10</div>
+                </div>
+                <div class="preset-card" data-preset="emom" onclick="selectPreset('emom')">
+                    <div class="icon">🏋️</div>
+                    <div class="name">EMOM</div>
+                    <div class="desc">30/30 × 10</div>
+                </div>
+                <div class="preset-card" data-preset="short" onclick="selectPreset('short')">
+                    <div class="icon">⏱️</div>
+                    <div class="name">Быстрая</div>
+                    <div class="desc">30/15 × 6</div>
+                </div>
+                <div class="preset-card" data-preset="long" onclick="selectPreset('long')">
+                    <div class="icon">🔋</div>
+                    <div class="name">Длинная</div>
+                    <div class="desc">60/30 × 8</div>
+                </div>
+            </div>
+
+            <div class="custom-settings">
+                <div class="settings-title">⚙️ Настройки тренировки</div>
+                <div class="settings-grid">
+                    <div class="setting-item">
+                        <label>Время работы</label>
+                        <input type="number" id="workTime" value="20" min="5" max="300">
+                        <span class="unit">секунд</span>
+                    </div>
+                    <div class="setting-item">
+                        <label>Время отдыха</label>
+                        <input type="number" id="restTime" value="10" min="5" max="300">
+                        <span class="unit">секунд</span>
+                    </div>
+                    <div class="setting-item">
+                        <label>Раундов</label>
+                        <input type="number" id="rounds" value="8" min="1" max="50">
+                        <span class="unit">раундов</span>
+                    </div>
+                    <div class="setting-item">
+                        <label>Перерыв между подходами</label>
+                        <input type="number" id="breakTime" value="60" min="0" max="600">
+                        <span class="unit">секунд (0 = нет)</span>
+                    </div>
+                    <div class="setting-item">
+                        <label>Подходов</label>
+                        <input type="number" id="sets" value="1" min="1" max="10">
+                        <span class="unit">подходов</span>
+                    </div>
+                    <div class="setting-item">
+                        <label>Подготовка</label>
+                        <input type="number" id="prepTime" value="10" min="0" max="60">
+                        <span class="unit">секунд</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="action-btn btn-start" onclick="startWorkout()">
+                    ▶️ НАЧАТЬ ТРЕНИРОВКУ
+                </button>
+                <button class="action-btn btn-save" onclick="openSaveModal()">
+                    💾 Сохранить пресет
+                </button>
+            </div>
+
+            <div class="saved-presets" id="savedPresetsSection" style="display: none;">
+                <div class="saved-presets-title">📚 Мои пресеты</div>
+                <div class="saved-presets-list" id="savedPresetsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ЭКРАН ТРЕНИРОВКИ -->
+    <div class="screen" id="workoutScreen">
+        <div class="workout-screen phase-idle" id="workoutBg">
+            <a href="#" class="back-link" onclick="event.preventDefault(); exitWorkout();">← Выход</a>
+            <button class="sound-toggle" id="soundToggle" onclick="toggleSound()">🔊</button>
+            <button class="fullscreen-btn" onclick="toggleFullscreen()">⛶</button>
+
+            <div class="phase-label" id="phaseLabel">ПОДГОТОВКА</div>
+            <div class="timer-display" id="timerDisplay">10</div>
+            <div class="round-info" id="roundInfo">Раунд 1 из 8</div>
+            <div class="round-dots" id="roundDots"></div>
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="progressBar" style="width: 100%"></div>
+            </div>
+            <div class="workout-controls">
+                <button class="workout-btn primary" id="btnPause" onclick="togglePause()">⏸️ Пауза</button>
+                <button class="workout-btn" onclick="skipPhase()">⏭️ Пропустить</button>
+                <button class="workout-btn" onclick="exitWorkout()">🏠 Выход</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА СОХРАНЕНИЯ -->
+    <div class="modal-overlay" id="saveModal">
+        <div class="modal">
+            <h3>💾 Сохранить пресет</h3>
+            <input type="text" id="presetName" placeholder="Название пресета" maxlength="30">
+            <div class="modal-actions">
+                <button class="cancel" onclick="closeSaveModal()">Отмена</button>
+                <button class="save" onclick="savePreset()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Готово!</div>
+
+    <script>
+        // === СОСТОЯНИЕ ===
+        let currentPreset = 'tabata';
+        let savedPresets = [];
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        // Параметры тренировки
+        let config = {
+            workTime: 20,
+            restTime: 10,
+            rounds: 8,
+            breakTime: 60,
+            sets: 1,
+            prepTime: 10
+        };
+
+        // Состояние тренировки
+        let workoutState = {
+            phase: 'idle', // idle, prep, work, rest, break, done
+            currentRound: 1,
+            currentSet: 1,
+            timeLeft: 0,
+            phaseDuration: 0,
+            running: false,
+            paused: false,
+            timer: null,
+            lastTick: 0
+        };
+
+        const presets = {
+            tabata: { work: 20, rest: 10, rounds: 8, break: 60, sets: 1, prep: 10 },
+            hiit1: { work: 40, rest: 20, rounds: 8, break: 60, sets: 1, prep: 10 },
+            hiit2: { work: 45, rest: 15, rounds: 10, break: 90, sets: 1, prep: 10 },
+            emom: { work: 30, rest: 30, rounds: 10, break: 60, sets: 1, prep: 10 },
+            short: { work: 30, rest: 15, rounds: 6, break: 30, sets: 1, prep: 5 },
+            long: { work: 60, rest: 30, rounds: 8, break: 120, sets: 1, prep: 15 }
+        };
+
+        // === ИНИЦИАЛИЗАЦИЯ ===
+        function init() {
+            loadPresets();
+            renderSavedPresets();
+            
+            // Обработчики настроек
+            ['workTime', 'restTime', 'rounds', 'breakTime', 'sets', 'prepTime'].forEach(id => {
+                document.getElementById(id).addEventListener('input', () => {
+                    document.querySelectorAll('.preset-card').forEach(c => c.classList.remove('active'));
+                    currentPreset = 'custom';
+                });
+            });
+
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hide');
+            }, 500);
+        }
+
+        function selectPreset(name) {
+            currentPreset = name;
+            const p = presets[name];
+            
+            document.querySelectorAll('.preset-card').forEach(c => c.classList.remove('active'));
+            document.querySelector(`[data-preset="${name}"]`).classList.add('active');
+            
+            document.getElementById('workTime').value = p.work;
+            document.getElementById('restTime').value = p.rest;
+            document.getElementById('rounds').value = p.rounds;
+            document.getElementById('breakTime').value = p.break;
+            document.getElementById('sets').value = p.sets;
+            document.getElementById('prepTime').value = p.prep;
+        }
+
+        function loadConfig() {
+            config = {
+                workTime: parseInt(document.getElementById('workTime').value) || 20,
+                restTime: parseInt(document.getElementById('restTime').value) || 10,
+                rounds: parseInt(document.getElementById('rounds').value) || 8,
+                breakTime: parseInt(document.getElementById('breakTime').value) || 60,
+                sets: parseInt(document.getElementById('sets').value) || 1,
+                prepTime: parseInt(document.getElementById('prepTime').value) || 10
+            };
+        }
+
+        // === ЗВУКИ (Web Audio API) ===
+        function initAudio() {
+            if (!audioCtx) {
+                try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playBeep(freq = 880, duration = 0.15, volume = 0.3, type = 'sine') {
+            if (!soundEnabled || !audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.start(audioCtx.currentTime);
+                osc.stop(audioCtx.currentTime + duration);
+            } catch(e) {}
+        }
+
+        function playCountdownBeep() {
+            playBeep(880, 0.12, 0.25);
+        }
+
+        function playPhaseStart() {
+            // Двойной бип — смена фазы
+            playBeep(660, 0.15, 0.3);
+            setTimeout(() => playBeep(880, 0.2, 0.3), 180);
+        }
+
+        function playWorkStart() {
+            // Высокий энергичный
+            playBeep(1046, 0.1, 0.3);
+            setTimeout(() => playBeep(1318, 0.1, 0.3), 120);
+            setTimeout(() => playBeep(1568, 0.2, 0.3), 240);
+        }
+
+        function playRestStart() {
+            // Низкий успокаивающий
+            playBeep(440, 0.2, 0.25);
+            setTimeout(() => playBeep(330, 0.3, 0.25), 200);
+        }
+
+        function playBreakStart() {
+            playBeep(523, 0.15, 0.25);
+            setTimeout(() => playBeep(659, 0.15, 0.25), 150);
+            setTimeout(() => playBeep(784, 0.2, 0.25), 300);
+        }
+
+        function playFinish() {
+            // Фанфары
+            const notes = [523, 659, 784, 1046];
+            notes.forEach((freq, i) => {
+                setTimeout(() => playBeep(freq, 0.3, 0.3), i * 150);
+            });
+            setTimeout(() => {
+                playBeep(1046, 0.6, 0.3);
+            }, 700);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundToggle');
+            btn.textContent = soundEnabled ? '🔊' : '🔇';
+            btn.classList.toggle('muted', !soundEnabled);
+        }
+
+        // === ПОЛНЫЙ ЭКРАН ===
+        function toggleFullscreen() {
+            const el = document.documentElement;
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                if (el.requestFullscreen) el.requestFullscreen();
+                else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+                else if (el.msRequestFullscreen) el.msRequestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            }
+        }
+
+        // === ТРЕНИРОВКА ===
+        function startWorkout() {
+            initAudio();
+            loadConfig();
+            
+            workoutState = {
+                phase: 'prep',
+                currentRound: 1,
+                currentSet: 1,
+                timeLeft: config.prepTime,
+                phaseDuration: config.prepTime,
+                running: true,
+                paused: false,
+                timer: null,
+                lastTick: performance.now()
+            };
+
+            document.getElementById('workoutScreen').classList.add('active');
+            document.getElementById('setupScreen').classList.remove('active');
+            
+            renderRoundDots();
+            updateWorkoutUI();
+            startTimer();
+        }
+
+        function startTimer() {
+            if (workoutState.timer) clearInterval(workoutState.timer);
+            workoutState.lastTick = performance.now();
+            
+            workoutState.timer = setInterval(() => {
+                if (workoutState.paused) return;
+                
+                const now = performance.now();
+                const delta = (now - workoutState.lastTick) / 1000;
+                workoutState.lastTick = now;
+                
+                workoutState.timeLeft -= delta;
+                
+                // Обратный отсчёт 3-2-1
+                const prevSec = Math.ceil(workoutState.timeLeft + delta);
+                const currSec = Math.ceil(workoutState.timeLeft);
+                
+                if (currSec !== prevSec && currSec <= 3 && currSec > 0) {
+                    playCountdownBeep();
+                }
+                
+                if (workoutState.timeLeft <= 0) {
+                    workoutState.timeLeft = 0;
+                    nextPhase();
+                }
+                
+                updateWorkoutUI();
+            }, 50); // 50ms для плавности
+        }
+
+        function nextPhase() {
+            playPhaseStart();
+            
+            if (workoutState.phase === 'prep') {
+                workoutState.phase = 'work';
+                workoutState.timeLeft = config.workTime;
+                workoutState.phaseDuration = config.workTime;
+                playWorkStart();
+            } else if (workoutState.phase === 'work') {
+                if (workoutState.currentRound < config.rounds) {
+                    workoutState.phase = 'rest';
+                    workoutState.timeLeft = config.restTime;
+                    workoutState.phaseDuration = config.restTime;
+                    playRestStart();
+                } else if (workoutState.currentSet < config.sets && config.breakTime > 0) {
+                    workoutState.phase = 'break';
+                    workoutState.timeLeft = config.breakTime;
+                    workoutState.phaseDuration = config.breakTime;
+                    playBreakStart();
+                } else if (workoutState.currentSet < config.sets) {
+                    // Нет перерыва — сразу следующий подход
+                    workoutState.currentSet++;
+                    workoutState.currentRound = 1;
+                    workoutState.phase = 'work';
+                    workoutState.timeLeft = config.workTime;
+                    workoutState.phaseDuration = config.workTime;
+                    playWorkStart();
+                    renderRoundDots();
+                } else {
+                    finishWorkout();
+                    return;
+                }
+            } else if (workoutState.phase === 'rest') {
+                workoutState.currentRound++;
+                workoutState.phase = 'work';
+                workoutState.timeLeft = config.workTime;
+                workoutState.phaseDuration = config.workTime;
+                playWorkStart();
+                renderRoundDots();
+            } else if (workoutState.phase === 'break') {
+                workoutState.currentSet++;
+                workoutState.currentRound = 1;
+                workoutState.phase = 'work';
+                workoutState.timeLeft = config.workTime;
+                workoutState.phaseDuration = config.workTime;
+                playWorkStart();
+                renderRoundDots();
+            }
+            
+            updateWorkoutUI();
+        }
+
+        function finishWorkout() {
+            workoutState.phase = 'done';
+            workoutState.running = false;
+            if (workoutState.timer) clearInterval(workoutState.timer);
+            playFinish();
+            updateWorkoutUI();
+            
+            setTimeout(() => {
+                showToast('🏆 ТРЕНИРОВКА ЗАВЕРШЕНА!');
+            }, 500);
+        }
+
+        function updateWorkoutUI() {
+            const bg = document.getElementById('workoutBg');
+            const phaseLabel = document.getElementById('phaseLabel');
+            const timerDisplay = document.getElementById('timerDisplay');
+            const roundInfo = document.getElementById('roundInfo');
+            const progressBar = document.getElementById('progressBar');
+            
+            // Цвет фона
+            bg.className = 'workout-screen';
+            
+            const phaseNames = {
+                prep: 'ПОДГОТОВКА',
+                work: 'РАБОТА',
+                rest: 'ОТДЫХ',
+                break: 'ПЕРЕРЫВ',
+                done: 'ЗАВЕРШЕНО'
+            };
+            
+            phaseLabel.textContent = phaseNames[workoutState.phase] || '';
+            
+            if (workoutState.phase === 'done') {
+                bg.classList.add('phase-done');
+                timerDisplay.textContent = '🏆';
+                roundInfo.textContent = `Подход ${workoutState.currentSet} из ${config.sets} завершён!`;
+                progressBar.style.width = '100%';
+                document.getElementById('btnPause').style.display = 'none';
+                return;
+            }
+            
+            document.getElementById('btnPause').style.display = 'flex';
+            
+            if (workoutState.phase === 'prep') {
+                bg.classList.add('phase-idle');
+            } else if (workoutState.phase === 'work') {
+                bg.classList.add('phase-work');
+            } else if (workoutState.phase === 'rest') {
+                bg.classList.add('phase-rest');
+            } else if (workoutState.phase === 'break') {
+                bg.classList.add('phase-break');
+            }
+            
+            // Таймер
+            const secs = Math.ceil(workoutState.timeLeft);
+            timerDisplay.textContent = secs;
+            timerDisplay.classList.toggle('countdown', secs <= 3 && secs > 0);
+            
+            // Инфо о раунде
+            if (workoutState.phase === 'prep') {
+                roundInfo.textContent = `Подход ${workoutState.currentSet} из ${config.sets}`;
+            } else {
+                roundInfo.textContent = `Раунд ${workoutState.currentRound} из ${config.rounds} • Подход ${workoutState.currentSet} из ${config.sets}`;
+            }
+            
+            // Прогресс-бар
+            const progress = workoutState.phaseDuration > 0 
+                ? (workoutState.timeLeft / workoutState.phaseDuration) * 100 
+                : 0;
+            progressBar.style.width = Math.max(0, progress) + '%';
+            
+            // Обновление точек раундов
+            updateRoundDots();
+        }
+
+        function renderRoundDots() {
+            const container = document.getElementById('roundDots');
+            container.innerHTML = '';
+            for (let i = 1; i <= config.rounds; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'round-dot';
+                dot.dataset.round = i;
+                container.appendChild(dot);
+            }
+        }
+
+        function updateRoundDots() {
+            document.querySelectorAll('.round-dot').forEach((dot, idx) => {
+                const roundNum = idx + 1;
+                dot.classList.remove('done', 'current');
+                if (workoutState.phase === 'work' || workoutState.phase === 'rest') {
+                    if (roundNum < workoutState.currentRound) dot.classList.add('done');
+                    else if (roundNum === workoutState.currentRound) dot.classList.add('current');
+                } else if (workoutState.phase === 'break' || workoutState.phase === 'done') {
+                    dot.classList.add('done');
+                }
+            });
+        }
+
+        function togglePause() {
+            workoutState.paused = !workoutState.paused;
+            const btn = document.getElementById('btnPause');
+            btn.innerHTML = workoutState.paused ? '▶️ Продолжить' : '⏸️ Пауза';
+            
+            if (!workoutState.paused) {
+                workoutState.lastTick = performance.now();
+            }
+        }
+
+        function skipPhase() {
+            workoutState.timeLeft = 0;
+        }
+
+        function exitWorkout() {
+            if (workoutState.running && workoutState.phase !== 'done') {
+                if (!confirm('Прервать тренировку?')) return;
+            }
+            if (workoutState.timer) clearInterval(workoutState.timer);
+            workoutState.running = false;
+            
+            document.getElementById('workoutScreen').classList.remove('active');
+            document.getElementById('setupScreen').classList.add('active');
+            
+            if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        // === ПРЕСЕТЫ ===
+        function loadPresets() {
+            try {
+                const stored = localStorage.getItem('hiitPresets');
+                if (stored) savedPresets = JSON.parse(stored);
+            } catch(e) {}
+        }
+
+        function savePresets() {
+            localStorage.setItem('hiitPresets', JSON.stringify(savedPresets));
+        }
+
+        function openSaveModal() {
+            document.getElementById('saveModal').classList.add('show');
+            document.getElementById('presetName').value = '';
+            document.getElementById('presetName').focus();
+        }
+
+        function closeSaveModal() {
+            document.getElementById('saveModal').classList.remove('show');
+        }
+
+        function savePreset() {
+            const name = document.getElementById('presetName').value.trim();
+            if (!name) {
+                showToast('⚠️ Введи название');
+                return;
+            }
+            
+            loadConfig();
+            savedPresets.push({
+                id: Date.now(),
+                name,
+                ...config
+            });
+            
+            savePresets();
+            renderSavedPresets();
+            closeSaveModal();
+            showToast('💾 Пресет сохранён!');
+        }
+
+        function renderSavedPresets() {
+            const section = document.getElementById('savedPresetsSection');
+            const list = document.getElementById('savedPresetsList');
+            
+            if (savedPresets.length === 0) {
+                section.style.display = 'none';
+                return;
+            }
+            
+            section.style.display = 'block';
+            list.innerHTML = savedPresets.map(p => `
+                <div class="saved-preset-item">
+                    <div class="info">
+                        <div class="name">${escapeHtml(p.name)}</div>
+                        <div class="details">${p.workTime}/${p.restTime} × ${p.rounds} р. × ${p.sets} подх.</div>
+                    </div>
+                    <div class="actions">
+                        <button class="preset-action-btn play" onclick="loadSavedPreset(${p.id})" title="Загрузить">▶️</button>
+                        <button class="preset-action-btn delete" onclick="deleteSavedPreset(${p.id})" title="Удалить">✕</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadSavedPreset(id) {
+            const p = savedPresets.find(x => x.id === id);
+            if (!p) return;
+            
+            document.querySelectorAll('.preset-card').forEach(c => c.classList.remove('active'));
+            currentPreset = 'saved';
+            
+            document.getElementById('workTime').value = p.workTime;
+            document.getElementById('restTime').value = p.restTime;
+            document.getElementById('rounds').value = p.rounds;
+            document.getElementById('breakTime').value = p.breakTime;
+            document.getElementById('sets').value = p.sets;
+            document.getElementById('prepTime').value = p.prepTime || 10;
+            
+            showToast(`✅ Загружен: ${p.name}`);
+        }
+
+        function deleteSavedPreset(id) {
+            if (!confirm('Удалить пресет?')) return;
+            savedPresets = savedPresets.filter(p => p.id !== id);
+            savePresets();
+            renderSavedPresets();
+            showToast('🗑️ Удалено');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.textContent = text;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // Закрытие модалки по клику на фон
+        document.getElementById('saveModal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeSaveModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeSaveModal();
+                if (workoutState.running) exitWorkout();
+            }
+            if (e.key === ' ' && workoutState.running) {
+                e.preventDefault();
+                togglePause();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
