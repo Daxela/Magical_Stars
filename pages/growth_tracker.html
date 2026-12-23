@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>👶 Трекер роста дочки</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; overflow-y: auto; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(180deg, #fef5f7 0%, #fdf2f8 50%, #fce7f3 100%);
+  color: #5a3e4a;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+}
+.hearts {
+  position: fixed; inset: 0; pointer-events: none; z-index: 1;
+  opacity: 0.15;
+}
+.heart {
+  position: absolute; font-size: 2em; animation: float 20s linear infinite;
+}
+@keyframes float {
+  0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.6; }
+  100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+}
+.container { position: relative; z-index: 10; max-width: 1400px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 30px; }
+.header h1 {
+  font-size: 2.6em; font-weight: 900;
+  background: linear-gradient(135deg, #ec4899 0%, #f472b6 50%, #fb7185 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 8px;
+}
+.header p { color: #8b6f7e; font-size: 1.1em; font-family: 'Caveat', cursive; font-size: 1.4em; }
+.main-layout { display: grid; grid-template-columns: 340px 1fr; gap: 20px; }
+@media (max-width: 1000px) { .main-layout { grid-template-columns: 1fr; } }
+.panel {
+  background: white; border-radius: 24px; padding: 25px;
+  box-shadow: 0 10px 40px rgba(236, 72, 153, 0.12);
+  border: 2px solid rgba(236, 72, 153, 0.1);
+}
+.panel-title {
+  font-size: 1.15em; font-weight: 900; color: #ec4899;
+  margin-bottom: 18px; display: flex; align-items: center; gap: 10px;
+}
+.form-group { margin-bottom: 14px; }
+.form-group label {
+  display: block; font-size: 0.85em; font-weight: 700;
+  color: #8b6f7e; margin-bottom: 6px;
+}
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; padding: 11px 14px;
+  background: rgba(236, 72, 153, 0.06);
+  border: 2px solid rgba(236, 72, 153, 0.2);
+  border-radius: 12px; font-family: inherit;
+  font-size: 0.95em; font-weight: 600; color: #5a3e4a;
+  outline: none; transition: all 0.3s;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  border-color: #ec4899; background: white;
+  box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.15);
+}
+.form-group textarea { resize: vertical; min-height: 60px; font-family: 'Caveat', cursive; font-size: 1.1em; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.gender-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.gender-btn {
+  padding: 12px; background: rgba(236, 72, 153, 0.06);
+  border: 2px solid rgba(236, 72, 153, 0.2); border-radius: 12px;
+  cursor: pointer; font-family: inherit; font-weight: 700;
+  font-size: 0.9em; color: #8b6f7e; transition: all 0.3s;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.gender-btn:hover { background: rgba(236, 72, 153, 0.12); }
+.gender-btn.active.girl { background: linear-gradient(135deg, #ec4899, #f472b6); color: white; border-color: transparent; }
+.gender-btn.active.boy { background: linear-gradient(135deg, #3b82f6, #60a5fa); color: white; border-color: transparent; }
+.photo-upload {
+  border: 2px dashed rgba(236, 72, 153, 0.3); border-radius: 12px;
+  padding: 15px; text-align: center; cursor: pointer;
+  transition: all 0.3s; margin-bottom: 14px;
+  background: rgba(236, 72, 153, 0.03);
+}
+.photo-upload:hover { border-color: #ec4899; background: rgba(236, 72, 153, 0.08); }
+.photo-upload input { display: none; }
+.photo-upload .icon { font-size: 2em; margin-bottom: 5px; }
+.photo-upload .text { font-size: 0.85em; color: #8b6f7e; font-weight: 600; }
+.photo-preview {
+  width: 100%; height: 120px; object-fit: cover;
+  border-radius: 10px; margin-top: 10px;
+}
+.btn-add {
+  width: 100%; padding: 14px;
+  background: linear-gradient(135deg, #ec4899, #f472b6);
+  color: white; border: none; border-radius: 14px;
+  font-weight: 900; font-size: 1em; cursor: pointer;
+  transition: all 0.3s; font-family: inherit;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 8px 20px rgba(236, 72, 153, 0.3);
+}
+.btn-add:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(236, 72, 153, 0.4); }
+.analysis-box {
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.08), rgba(244, 114, 182, 0.08));
+  border-radius: 16px; padding: 18px; margin-top: 15px;
+  border-left: 4px solid #ec4899;
+}
+.analysis-box .title {
+  font-weight: 900; color: #ec4899; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 8px; font-size: 1em;
+}
+.analysis-box .item {
+  padding: 8px 0; border-bottom: 1px dashed rgba(236, 72, 153, 0.2);
+  font-size: 0.9em; line-height: 1.5;
+}
+.analysis-box .item:last-child { border-bottom: none; }
+.analysis-box .label { color: #8b6f7e; font-weight: 600; }
+.analysis-box .value { color: #ec4899; font-weight: 900; font-family: 'JetBrains Mono', monospace; }
+.analysis-box .comment { color: #5a3e4a; font-style: italic; font-family: 'Caveat', cursive; font-size: 1.1em; }
+.chart-panel { padding: 20px; }
+.chart-controls {
+  display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;
+}
+.chart-toggle {
+  padding: 8px 16px; background: rgba(236, 72, 153, 0.08);
+  border: 2px solid rgba(236, 72, 153, 0.2); border-radius: 10px;
+  cursor: pointer; font-family: inherit; font-weight: 700;
+  font-size: 0.85em; color: #8b6f7e; transition: all 0.3s;
+}
+.chart-toggle:hover { background: rgba(236, 72, 153, 0.15); }
+.chart-toggle.active { background: #ec4899; color: white; border-color: transparent; }
+.chart-container {
+  background: rgba(255, 255, 255, 0.5); border-radius: 16px;
+  padding: 15px; margin-bottom: 15px;
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.05);
+  overflow-x: auto;
+}
+#chartCanvas { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+.chart-legend {
+  display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
+  font-size: 0.8em; color: #8b6f7e; margin-top: 10px;
+}
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.legend-line { width: 20px; height: 3px; border-radius: 2px; }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+.timeline {
+  margin-top: 20px; display: flex; flex-direction: column; gap: 12px;
+  max-height: 400px; overflow-y: auto; padding-right: 5px;
+}
+.timeline::-webkit-scrollbar { width: 6px; }
+.timeline::-webkit-scrollbar-thumb { background: rgba(236, 72, 153, 0.3); border-radius: 3px; }
+.timeline-item {
+  display: flex; gap: 12px; padding: 12px;
+  background: rgba(236, 72, 153, 0.05); border-radius: 14px;
+  border-left: 4px solid #ec4899; transition: all 0.3s;
+}
+.timeline-item:hover { transform: translateX(3px); box-shadow: 0 5px 15px rgba(236, 72, 153, 0.15); }
+.timeline-photo {
+  width: 60px; height: 60px; border-radius: 10px;
+  object-fit: cover; flex-shrink: 0;
+  background: rgba(236, 72, 153, 0.1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5em;
+}
+.timeline-info { flex: 1; min-width: 0; }
+.timeline-date {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.8em;
+  color: #8b6f7e; font-weight: 700;
+}
+.timeline-stats {
+  font-size: 0.9em; font-weight: 700; color: #5a3e4a; margin: 4px 0;
+}
+.timeline-comment {
+  font-family: 'Caveat', cursive; font-size: 1.1em;
+  color: #ec4899; font-style: italic;
+}
+.timeline-delete {
+  width: 28px; height: 28px; background: rgba(239, 68, 68, 0.1);
+  border: none; border-radius: 8px; cursor: pointer;
+  color: #ef4444; font-size: 0.9em; transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.timeline-delete:hover { background: rgba(239, 68, 68, 0.25); }
+.export-btn {
+  width: 100%; padding: 14px; margin-top: 15px;
+  background: linear-gradient(135deg, #10b981, #34d399);
+  color: white; border: none; border-radius: 14px;
+  font-weight: 900; font-size: 1em; cursor: pointer;
+  transition: all 0.3s; font-family: inherit;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+}
+.export-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(16, 185, 129, 0.4); }
+.clear-btn {
+  width: 100%; padding: 12px; margin-top: 10px;
+  background: rgba(239, 68, 68, 0.1); color: #ef4444;
+  border: 2px solid rgba(239, 68, 68, 0.3); border-radius: 12px;
+  font-weight: 700; font-size: 0.9em; cursor: pointer;
+  transition: all 0.3s; font-family: inherit;
+}
+.clear-btn:hover { background: rgba(239, 68, 68, 0.2); }
+.toast {
+  position: fixed; bottom: 30px; left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: white; color: #ec4899;
+  padding: 15px 30px; border-radius: 50px;
+  font-weight: 700; opacity: 0; transition: all 0.4s ease;
+  z-index: 3000; box-shadow: 0 10px 30px rgba(236, 72, 153, 0.3);
+  border: 2px solid rgba(236, 72, 153, 0.3);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.back-link {
+  display: block; text-align: center; margin-top: 25px;
+  color: #8b6f7e; text-decoration: none; font-size: 0.9em;
+  transition: color 0.3s;
+}
+.back-link:hover { color: #ec4899; }
+.loading-screen {
+  position: fixed; inset: 0; background: #fef5f7;
+  display: flex; justify-content: center; align-items: center;
+  z-index: 1000; transition: opacity 0.6s;
+}
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-icon { font-size: 4em; animation: loadPulse 2s ease-in-out infinite; }
+@keyframes loadPulse {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.15) rotate(10deg); }
+}
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.8em; }
+  .form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen"><div class="loading-icon">👶</div></div>
+<div class="hearts" id="hearts"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>👶 Трекер роста дочки</h1>
+    <p>Каждый сантиметр — это маленькое чудо ✨</p>
+  </div>
+
+  <div class="main-layout">
+    <div class="panel">
+      <div class="panel-title">📝 Новая запись</div>
+
+      <div class="gender-selector">
+        <button class="gender-btn girl active" data-gender="girl" onclick="setGender('girl')">👧 Девочка</button>
+        <button class="gender-btn boy" data-gender="boy" onclick="setGender('boy')">👦 Мальчик</button>
+      </div>
+
+      <div class="form-group">
+        <label>📅 Дата</label>
+        <input type="date" id="entryDate">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>📏 Рост (см)</label>
+          <input type="number" id="entryHeight" step="0.1" min="30" max="200" placeholder="75.5">
+        </div>
+        <div class="form-group">
+          <label>⚖️ Вес (кг)</label>
+          <input type="number" id="entryWeight" step="0.1" min="1" max="50" placeholder="9.2">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>📷 Фото (необязательно)</label>
+        <label class="photo-upload">
+          <input type="file" id="entryPhoto" accept="image/*" onchange="handlePhoto(event)">
+          <div class="icon">📸</div>
+          <div class="text">Нажми, чтобы добавить фото</div>
+          <img id="photoPreview" class="photo-preview" style="display: none;">
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label>💭 Комментарий</label>
+        <textarea id="entryComment" placeholder="Научилась стоять! 🎉"></textarea>
+      </div>
+
+      <button class="btn-add" onclick="addEntry()">➕ Добавить запись</button>
+
+      <div class="analysis-box" id="analysisBox" style="display: none;">
+        <div class="title">📊 Анализ последней записи</div>
+        <div id="analysisContent"></div>
+      </div>
+    </div>
+
+    <div class="panel chart-panel">
+      <div class="panel-title">📈 График роста</div>
+
+      <div class="chart-controls">
+        <button class="chart-toggle active" data-metric="height" onclick="setMetric('height')">📏 Рост</button>
+        <button class="chart-toggle" data-metric="weight" onclick="setMetric('weight')">⚖️ Вес</button>
+      </div>
+
+      <div class="chart-container">
+        <canvas id="chartCanvas" width="900" height="500"></canvas>
+      </div>
+
+      <div class="chart-legend" id="chartLegend"></div>
+
+      <button class="export-btn" onclick="exportTimeline()">📥 Экспортировать ленту времени (PNG)</button>
+      <button class="clear-btn" onclick="clearAll()">🗑️ Очистить все данные</button>
+
+      <div class="panel-title" style="margin-top: 25px;">📖 Лента времени</div>
+      <div class="timeline" id="timeline"></div>
+    </div>
+  </div>
+
+  <a href="../index.html" class="back-link">← Вернуться</a>
+</div>
+
+<div class="toast" id="toast">Готово! 👶</div>
+
+<script>
+// === ДАННЫЕ ВОЗ (упрощённые перцентили для 0-60 месяцев) ===
+const WHO_DATA = {
+  girl: {
+    height: {
+      3: [46.1, 49.8, 53.0, 55.6, 57.8, 59.6, 61.2, 62.7, 64.1, 65.4, 66.6, 67.8, 68.9, 70.0, 71.0, 72.0, 72.9, 73.8, 74.7, 75.5, 76.3, 77.1, 77.8, 78.5, 79.2, 79.8, 80.5, 81.1, 81.7, 82.3, 82.9, 83.4, 84.0, 84.5, 85.0, 85.5, 86.0, 86.5, 87.0, 87.4, 87.9, 88.3, 88.8, 89.2, 89.6, 90.0, 90.4, 90.8, 91.2, 91.6, 91.9, 92.3, 92.7, 93.0, 93.4, 93.7, 94.1, 94.4, 94.8, 95.1, 95.5],
+      15: [47.4, 51.2, 54.4, 57.1, 59.4, 61.2, 62.9, 64.4, 65.9, 67.2, 68.5, 69.7, 70.9, 72.0, 73.1, 74.1, 75.1, 76.1, 77.0, 77.9, 78.8, 79.6, 80.4, 81.2, 82.0, 82.7, 83.4, 84.1, 84.8, 85.4, 86.0, 86.6, 87.2, 87.8, 88.3, 88.9, 89.4, 89.9, 90.4, 90.9, 91.4, 91.9, 92.3, 92.8, 93.2, 93.7, 94.1, 94.5, 94.9, 95.3, 95.7, 96.1, 96.5, 96.9, 97.3, 97.7, 98.0, 98.4, 98.8, 99.1, 99.5],
+      50: [49.1, 53.7, 57.1, 59.8, 62.1, 64.0, 65.7, 67.3, 68.8, 70.2, 71.5, 72.8, 74.0, 75.2, 76.4, 77.5, 78.6, 79.7, 80.7, 81.7, 82.7, 83.7, 84.6, 85.5, 86.4, 87.3, 88.2, 89.0, 89.8, 90.6, 91.4, 92.2, 92.9, 93.7, 94.4, 95.1, 95.8, 96.5, 97.1, 97.8, 98.4, 99.0, 99.6, 100.2, 100.8, 101.4, 102.0, 102.5, 103.1, 103.6, 104.2, 104.7, 105.2, 105.7, 106.2, 106.7, 107.2, 107.7, 108.2, 108.7, 109.2],
+      85: [50.8, 56.1, 59.8, 62.7, 65.1, 67.1, 68.9, 70.6, 72.2, 73.7, 75.1, 76.4, 77.7, 78.9, 80.1, 81.3, 82.4, 83.5, 84.6, 85.7, 86.7, 87.7, 88.7, 89.7, 90.7, 91.6, 92.5, 93.4, 94.3, 95.2, 96.0, 96.8, 97.6, 98.4, 99.2, 99.9, 100.7, 101.4, 102.1, 102.8, 103.5, 104.2, 104.8, 105.5, 106.1, 106.7, 107.3, 107.9, 108.5, 109.1, 109.7, 110.3, 110.9, 111.4, 112.0, 112.5, 113.1, 113.6, 114.1, 114.6, 115.1],
+      97: [52.3, 58.4, 62.4, 65.5, 68.1, 70.2, 72.1, 73.9, 75.6, 77.2, 78.7, 80.1, 81.5, 82.8, 84.1, 85.3, 86.5, 87.7, 88.8, 89.9, 91.0, 92.0, 93.0, 94.0, 95.0, 96.0, 96.9, 97.8, 98.7, 99.6, 100.5, 101.3, 102.1, 102.9, 103.7, 104.5, 105.3, 106.0, 106.8, 107.5, 108.2, 108.9, 109.6, 110.3, 111.0, 111.6, 112.3, 112.9, 113.6, 114.2, 114.8, 115.4, 116.0, 116.6, 117.2, 117.7, 118.3, 118.8, 119.4, 119.9, 120.4]
+    },
+    weight: {
+      3: [2.4, 3.2, 3.9, 4.4, 4.8, 5.1, 5.4, 5.6, 5.8, 6.0, 6.2, 6.4, 6.6, 6.8, 7.0, 7.2, 7.4, 7.6, 7.8, 8.0, 8.2, 8.4, 8.6, 8.8, 9.0, 9.2, 9.4, 9.6, 9.8, 10.0, 10.2, 10.4, 10.6, 10.8, 11.0, 11.2, 11.4, 11.6, 11.8, 12.0, 12.2, 12.4, 12.6, 12.8, 13.0, 13.2, 13.4, 13.6, 13.8, 14.0, 14.2, 14.4, 14.6, 14.8, 15.0, 15.2, 15.4, 15.6, 15.8, 16.0, 16.2],
+      15: [2.8, 3.7, 4.5, 5.1, 5.6, 6.0, 6.3, 6.6, 6.9, 7.1, 7.4, 7.6, 7.9, 8.1, 8.3, 8.6, 8.8, 9.0, 9.2, 9.5, 9.7, 9.9, 10.1, 10.3, 10.6, 10.8, 11.0, 11.2, 11.4, 11.6, 11.8, 12.0, 12.2, 12.5, 12.7, 12.9, 13.1, 13.3, 13.5, 13.7, 13.9, 14.1, 14.3, 14.5, 14.7, 14.9, 15.1, 15.4, 15.6, 15.8, 16.0, 16.2, 16.4, 16.6, 16.8, 17.0, 17.2, 17.4, 17.6, 17.8, 18.0],
+      50: [3.2, 4.2, 5.1, 5.8, 6.4, 6.9, 7.3, 7.6, 7.9, 8.2, 8.5, 8.7, 9.0, 9.2, 9.5, 9.7, 9.9, 10.2, 10.4, 10.6, 10.9, 11.1, 11.3, 11.5, 11.8, 12.0, 12.2, 12.4, 12.7, 12.9, 13.1, 13.3, 13.5, 13.7, 14.0, 14.2, 14.4, 14.6, 14.8, 15.0, 15.3, 15.5, 15.7, 15.9, 16.1, 16.3, 16.5, 16.7, 16.9, 17.1, 17.3, 17.6, 17.8, 18.0, 18.2, 18.4, 18.6, 18.8, 19.0, 19.2, 19.4],
+      85: [3.7, 4.8, 5.8, 6.6, 7.3, 7.9, 8.4, 8.8, 9.2, 9.5, 9.9, 10.2, 10.5, 10.8, 11.1, 11.4, 11.7, 12.0, 12.3, 12.6, 12.9, 13.2, 13.5, 13.8, 14.1, 14.4, 14.7, 15.0, 15.3, 15.6, 15.9, 16.2, 16.5, 16.8, 17.1, 17.4, 17.7, 18.0, 18.3, 18.6, 18.9, 19.2, 19.5, 19.8, 20.1, 20.4, 20.7, 21.0, 21.3, 21.6, 21.9, 22.2, 22.5, 22.8, 23.1, 23.4, 23.7, 24.0, 24.3, 24.6, 24.9],
+      97: [4.2, 5.5, 6.6, 7.5, 8.3, 9.0, 9.6, 10.1, 10.6, 11.0, 11.4, 11.8, 12.2, 12.6, 13.0, 13.4, 13.7, 14.1, 14.5, 14.9, 15.3, 15.7, 16.1, 16.5, 16.9, 17.3, 17.7, 18.1, 18.5, 18.9, 19.3, 19.7, 20.1, 20.5, 20.9, 21.3, 21.7, 22.1, 22.5, 22.9, 23.3, 23.7, 24.1, 24.5, 24.9, 25.3, 25.7, 26.1, 26.5, 26.9, 27.3, 27.7, 28.1, 28.5, 28.9, 29.3, 29.7, 30.1, 30.5, 30.9, 31.3]
+    }
+  },
+  boy: {
+    height: {
+      3: [45.7, 49.9, 53.4, 56.2, 58.5, 60.4, 62.1, 63.6, 65.1, 66.4, 67.7, 68.9, 70.1, 71.2, 72.3, 73.4, 74.4, 75.4, 76.4, 77.3, 78.2, 79.1, 80.0, 80.8, 81.6, 82.4, 83.2, 83.9, 84.7, 85.4, 86.1, 86.8, 87.5, 88.2, 88.8, 89.5, 90.1, 90.7, 91.3, 91.9, 92.5, 93.1, 93.7, 94.2, 94.8, 95.3, 95.9, 96.4, 96.9, 97.4, 97.9, 98.4, 98.9, 99.4, 99.9, 100.4, 100.9, 101.3, 101.8, 102.3, 102.7],
+      15: [47.1, 51.5, 55.1, 58.0, 60.4, 62.4, 64.2, 65.8, 67.3, 68.7, 70.0, 71.3, 72.5, 73.7, 74.8, 75.9, 77.0, 78.0, 79.0, 80.0, 81.0, 81.9, 82.8, 83.7, 84.6, 85.4, 86.2, 87.0, 87.8, 88.6, 89.3, 90.1, 90.8, 91.5, 92.2, 92.9, 93.6, 94.2, 94.9, 95.5, 96.1, 96.7, 97.3, 97.9, 98.5, 99.1, 99.7, 100.2, 100.8, 101.3, 101.9, 102.4, 102.9, 103.4, 104.0, 104.5, 105.0, 105.5, 106.0, 106.4, 106.9],
+      50: [49.2, 54.7, 58.4, 61.4, 63.9, 66.0, 67.8, 69.5, 71.1, 72.6, 74.0, 75.4, 76.7, 78.0, 79.2, 80.5, 81.7, 82.9, 84.1, 85.2, 86.4, 87.5, 88.6, 89.7, 90.7, 91.8, 92.8, 93.8, 94.8, 95.8, 96.8, 97.8, 98.7, 99.7, 100.6, 101.6, 102.5, 103.4, 104.3, 105.2, 106.1, 107.0, 107.8, 108.7, 109.5, 110.4, 111.2, 112.0, 112.8, 113.6, 114.4, 115.2, 116.0, 116.7, 117.5, 118.2, 119.0, 119.7, 120.4, 121.1, 121.8],
+      85: [51.1, 57.6, 61.7, 64.9, 67.6, 69.9, 71.9, 73.7, 75.4, 77.0, 78.5, 79.9, 81.3, 82.6, 83.9, 85.1, 86.4, 87.6, 88.8, 89.9, 91.1, 92.2, 93.3, 94.4, 95.5, 96.6, 97.6, 98.7, 99.7, 100.7, 101.7, 102.7, 103.7, 104.7, 105.7, 106.7, 107.6, 108.6, 109.5, 110.4, 111.3, 112.2, 113.1, 114.0, 114.9, 115.7, 116.6, 117.5, 118.3, 119.1, 120.0, 120.8, 121.6, 122.4, 123.2, 124.0, 124.8, 125.5, 126.3, 127.1, 127.8],
+      97: [52.8, 60.4, 64.9, 68.3, 71.2, 73.6, 75.7, 77.6, 79.4, 81.1, 82.6, 84.2, 85.7, 87.1, 88.5, 89.9, 91.2, 92.5, 93.8, 95.0, 96.3, 97.5, 98.7, 99.9, 101.0, 102.2, 103.3, 104.4, 105.5, 106.6, 107.7, 108.8, 109.9, 110.9, 112.0, 113.0, 114.1, 115.1, 116.1, 117.1, 118.1, 119.1, 120.1, 121.1, 122.0, 123.0, 123.9, 124.9, 125.8, 126.7, 127.6, 128.5, 129.4, 130.3, 131.2, 132.1, 132.9, 133.8, 134.6, 135.5, 136.3]
+    },
+    weight: {
+      3: [2.5, 3.4, 4.1, 4.7, 5.1, 5.5, 5.8, 6.0, 6.3, 6.5, 6.7, 6.9, 7.1, 7.3, 7.5, 7.7, 7.9, 8.1, 8.3, 8.5, 8.7, 8.9, 9.1, 9.3, 9.5, 9.7, 9.9, 10.1, 10.3, 10.5, 10.7, 10.9, 11.1, 11.3, 11.5, 11.7, 11.9, 12.1, 12.3, 12.5, 12.7, 12.9, 13.1, 13.3, 13.5, 13.7, 13.9, 14.1, 14.3, 14.5, 14.7, 14.9, 15.1, 15.3, 15.5, 15.7, 15.9, 16.1, 16.3, 16.5, 16.7],
+      15: [2.9, 3.9, 4.7, 5.4, 5.9, 6.4, 6.7, 7.1, 7.4, 7.6, 7.9, 8.2, 8.4, 8.7, 8.9, 9.2, 9.4, 9.6, 9.9, 10.1, 10.3, 10.6, 10.8, 11.0, 11.2, 11.5, 11.7, 11.9, 12.1, 12.3, 12.6, 12.8, 13.0, 13.2, 13.4, 13.6, 13.8, 14.1, 14.3, 14.5, 14.7, 14.9, 15.1, 15.3, 15.5, 15.7, 15.9, 16.1, 16.4, 16.6, 16.8, 17.0, 17.2, 17.4, 17.6, 17.8, 18.0, 18.2, 18.4, 18.6, 18.8],
+      50: [3.3, 4.3, 5.3, 6.0, 6.7, 7.3, 7.7, 8.2, 8.6, 8.9, 9.2, 9.5, 9.8, 10.1, 10.4, 10.7, 10.9, 11.2, 11.5, 11.7, 12.0, 12.2, 12.5, 12.7, 13.0, 13.2, 13.4, 13.7, 13.9, 14.1, 14.4, 14.6, 14.8, 15.0, 15.3, 15.5, 15.7, 15.9, 16.1, 16.3, 16.5, 16.7, 16.9, 17.1, 17.3, 17.5, 17.7, 17.9, 18.1, 18.3, 18.5, 18.7, 18.9, 19.1, 19.3, 19.5, 19.7, 19.9, 20.1, 20.3, 20.5],
+      85: [3.9, 5.0, 6.0, 6.8, 7.6, 8.2, 8.8, 9.3, 9.7, 10.1, 10.5, 10.9, 11.2, 11.6, 11.9, 12.3, 12.6, 12.9, 13.3, 13.6, 13.9, 14.2, 14.5, 14.8, 15.1, 15.4, 15.7, 16.0, 16.3, 16.6, 16.9, 17.2, 17.5, 17.8, 18.1, 18.4, 18.7, 19.0, 19.3, 19.6, 19.9, 20.2, 20.5, 20.8, 21.1, 21.4, 21.7, 22.0, 22.3, 22.6, 22.9, 23.2, 23.5, 23.8, 24.1, 24.4, 24.7, 25.0, 25.3, 25.6, 25.9],
+      97: [4.4, 5.8, 6.9, 7.9, 8.7, 9.4, 10.0, 10.5, 11.0, 11.5, 11.9, 12.3, 12.7, 13.1, 13.5, 13.9, 14.3, 14.7, 15.1, 15.5, 15.9, 16.2, 16.6, 17.0, 17.3, 17.7, 18.0, 18.4, 18.7, 19.1, 19.4, 19.8, 20.1, 20.5, 20.8, 21.1, 21.5, 21.8, 22.1, 22.5, 22.8, 23.1, 23.5, 23.8, 24.1, 24.5, 24.8, 25.1, 25.4, 25.7, 26.1, 26.4, 26.7, 27.0, 27.3, 27.6, 27.9, 28.2, 28.6, 28.9, 29.2]
+    }
+  }
+};
+
+// === СОСТОЯНИЕ ===
+let entries = [];
+let currentGender = 'girl';
+let currentMetric = 'height';
+let currentPhoto = null;
+
+// === ИНИЦИАЛИЗАЦИЯ ===
+function init() {
+  createHearts();
+  loadEntries();
+  setDefaultDate();
+  drawChart();
+  renderTimeline();
+  updateAnalysis();
+
+  setTimeout(() => {
+    document.getElementById('loadingScreen').classList.add('hide');
+  }, 600);
+}
+
+function createHearts() {
+  const container = document.getElementById('hearts');
+  const hearts = ['💕', '💖', '💗', '🌸', '✨'];
+  for (let i = 0; i < 15; i++) {
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+    heart.style.left = Math.random() * 100 + '%';
+    heart.style.animationDuration = (Math.random() * 15 + 15) + 's';
+    heart.style.animationDelay = Math.random() * 10 + 's';
+    container.appendChild(heart);
+  }
+}
+
+function setDefaultDate() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('entryDate').value = today;
+}
+
+function setGender(gender) {
+  currentGender = gender;
+  document.querySelectorAll('.gender-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-gender="${gender}"]`).classList.add('active');
+  drawChart();
+  updateAnalysis();
+}
+
+function setMetric(metric) {
+  currentMetric = metric;
+  document.querySelectorAll('.chart-toggle').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-metric="${metric}"]`).classList.add('active');
+  drawChart();
+}
+
+function handlePhoto(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    currentPhoto = e.target.result;
+    const preview = document.getElementById('photoPreview');
+    preview.src = currentPhoto;
+    preview.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+// === ЗАПИСИ ===
+function addEntry() {
+  const date = document.getElementById('entryDate').value;
+  const height = parseFloat(document.getElementById('entryHeight').value);
+  const weight = parseFloat(document.getElementById('entryWeight').value);
+  const comment = document.getElementById('entryComment').value.trim();
+
+  if (!date) { showToast('⚠️ Выбери дату'); return; }
+  if (!height && !weight) { showToast('⚠️ Введи рост или вес'); return; }
+
+  const entry = {
+    id: Date.now(),
+    date,
+    height: height || null,
+    weight: weight || null,
+    comment,
+    photo: currentPhoto,
+    gender: currentGender
+  };
+
+  entries.push(entry);
+  entries.sort((a, b) => new Date(a.date) - new Date(b.date));
+  saveEntries();
+  drawChart();
+  renderTimeline();
+  updateAnalysis();
+
+  // Сброс формы
+  document.getElementById('entryHeight').value = '';
+  document.getElementById('entryWeight').value = '';
+  document.getElementById('entryComment').value = '';
+  document.getElementById('entryPhoto').value = '';
+  document.getElementById('photoPreview').style.display = 'none';
+  currentPhoto = null;
+
+  showToast('✨ Запись добавлена!');
+}
+
+function deleteEntry(id) {
+  if (!confirm('Удалить эту запись?')) return;
+  entries = entries.filter(e => e.id !== id);
+  saveEntries();
+  drawChart();
+  renderTimeline();
+  updateAnalysis();
+  showToast('🗑️ Удалено');
+}
+
+function clearAll() {
+  if (!confirm('Удалить все записи? Это действие нельзя отменить.')) return;
+  entries = [];
+  saveEntries();
+  drawChart();
+  renderTimeline();
+  updateAnalysis();
+  showToast('🗑️ Все данные удалены');
+}
+
+function loadEntries() {
+  try {
+    const stored = localStorage.getItem('growthTracker');
+    if (stored) entries = JSON.parse(stored);
+  } catch(e) { entries = []; }
+}
+
+function saveEntries() {
+  localStorage.setItem('growthTracker', JSON.stringify(entries));
+}
+
+// === АНАЛИЗ ===
+function getPercentile(value, data) {
+  if (value <= data[3]) return { percentile: 3, label: 'ниже 3-го перцентиля' };
+  if (value >= data[97]) return { percentile: 97, label: 'выше 97-го перцентиля' };
+
+  for (let i = 0; i < [3, 15, 50, 85, 97].length - 1; i++) {
+    const p1 = [3, 15, 50, 85, 97][i];
+    const p2 = [3, 15, 50, 85, 97][i + 1];
+    if (value >= data[p1] && value <= data[p2]) {
+      const ratio = (value - data[p1]) / (data[p2] - data[p1]);
+      const percentile = Math.round(p1 + ratio * (p2 - p1));
+      return { percentile, label: `${percentile}-й перцентиль` };
+    }
+  }
+  return { percentile: 50, label: '50-й перцентиль' };
+}
+
+function getAgeMonths(birthDate, currentDate) {
+  const birth = new Date(birthDate);
+  const current = new Date(currentDate);
+  const years = current.getFullYear() - birth.getFullYear();
+  const months = current.getMonth() - birth.getMonth();
+  return years * 12 + months;
+}
+
+function updateAnalysis() {
+  const box = document.getElementById('analysisBox');
+  const content = document.getElementById('analysisContent');
+
+  if (entries.length === 0) {
+    box.style.display = 'none';
+    return;
+  }
+
+  box.style.display = 'block';
+  const last = entries[entries.length - 1];
+  const first = entries[0];
+  const ageMonths = getAgeMonths(first.date, last.date);
+
+  let html = '';
+
+  if (last.height) {
+    const data = WHO_DATA[last.gender || currentGender].height;
+    const monthIdx = Math.min(ageMonths, 60);
+    const percentiles = {
+      3: data[3][monthIdx],
+      15: data[15][monthIdx],
+      50: data[50][monthIdx],
+      85: data[85][monthIdx],
+      97: data[97][monthIdx]
+    };
+    const result = getPercentile(last.height, percentiles);
+    let comment = '';
+    if (result.percentile < 15) comment = 'Ниже среднего, но это нормально!';
+    else if (result.percentile < 40) comment = 'Чуть ниже среднего';
+    else if (result.percentile < 60) comment = 'В норме, отлично!';
+    else if (result.percentile < 85) comment = 'Выше среднего!';
+    else comment = 'Выше большинства сверстников!';
+
+    html += `
+      <div class="item">
+        <span class="label">📏 Рост:</span> <span class="value">${last.height} см</span><br>
+        <span class="comment">${result.label} — ${comment}</span>
+      </div>
+    `;
+  }
+
+  if (last.weight) {
+    const data = WHO_DATA[last.gender || currentGender].weight;
+    const monthIdx = Math.min(ageMonths, 60);
+    const percentiles = {
+      3: data[3][monthIdx],
+      15: data[15][monthIdx],
+      50: data[50][monthIdx],
+      85: data[85][monthIdx],
+      97: data[97][monthIdx]
+    };
+    const result = getPercentile(last.weight, percentiles);
+    let comment = '';
+    if (result.percentile < 15) comment = 'Ниже среднего';
+    else if (result.percentile < 85) comment = 'В норме, отлично!';
+    else comment = 'Выше среднего';
+
+    html += `
+      <div class="item">
+        <span class="label">⚖️ Вес:</span> <span class="value">${last.weight} кг</span><br>
+        <span class="comment">${result.label} — ${comment}</span>
+      </div>
+    `;
+  }
+
+  if (last.comment) {
+    html += `<div class="item"><span class="comment">💭 "${last.comment}"</span></div>`;
+  }
+
+  content.innerHTML = html;
+}
+
+// === ГРАФИК ===
+function drawChart() {
+  const canvas = document.getElementById('chartCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+
+  ctx.fillStyle = '#fef5f7';
+  ctx.fillRect(0, 0, W, H);
+
+  if (entries.length === 0) {
+    ctx.fillStyle = 'rgba(139, 111, 126, 0.5)';
+    ctx.font = '600 20px Nunito';
+    ctx.textAlign = 'center';
+    ctx.fillText('Добавь первую запись, чтобы увидеть график', W / 2, H / 2);
+    drawLegend();
+    return;
+  }
+
+  const data = WHO_DATA[currentGender][currentMetric];
+  const isHeight = currentMetric === 'height';
+  const unit = isHeight ? 'см' : 'кг';
+
+  // Определяем диапазон
+  const ages = entries.map(e => getAgeMonths(entries[0].date, e.date));
+  const maxAge = Math.max(60, Math.ceil(Math.max(...ages) / 12) * 12);
+  const values = entries.map(e => e[currentMetric]).filter(v => v !== null);
+  const whoValues = Object.values(data).flat();
+  const minVal = Math.min(...whoValues, ...values) * 0.95;
+  const maxVal = Math.max(...whoValues, ...values) * 1.05;
+
+  const padding = { top: 40, right: 40, bottom: 60, left: 70 };
+  const chartW = W - padding.left - padding.right;
+  const chartH = H - padding.top - padding.bottom;
+
+  function xPos(age) { return padding.left + (age / maxAge) * chartW; }
+  function yPos(val) { return padding.top + chartH - ((val - minVal) / (maxVal - minVal)) * chartH; }
+
+  // Сетка
+  ctx.strokeStyle = 'rgba(236, 72, 153, 0.1)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 12; i++) {
+    const x = padding.left + (i / 12) * chartW;
+    ctx.beginPath(); ctx.moveTo(x, padding.top); ctx.lineTo(x, H - padding.bottom); ctx.stroke();
+  }
+  for (let i = 0; i <= 5; i++) {
+    const y = padding.top + (i / 5) * chartH;
+    ctx.beginPath(); ctx.moveTo(padding.left, y); ctx.lineTo(W - padding.right, y); ctx.stroke();
+  }
+
+  // Оси
+  ctx.strokeStyle = 'rgba(139, 111, 126, 0.3)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(padding.left, padding.top);
+  ctx.lineTo(padding.left, H - padding.bottom);
+  ctx.lineTo(W - padding.right, H - padding.bottom);
+  ctx.stroke();
+
+  // Подписи оси X (возраст)
+  ctx.fillStyle = '#8b6f7e';
+  ctx.font = '600 11px Nunito';
+  ctx.textAlign = 'center';
+  for (let i = 0; i <= maxAge; i += 6) {
+    const x = xPos(i);
+    const years = Math.floor(i / 12);
+    const months = i % 12;
+    const label = years > 0 ? `${years}г ${months > 0 ? months + 'м' : ''}` : `${months}м`;
+    ctx.fillText(label, x, H - padding.bottom + 20);
+  }
+
+  // Подписи оси Y
+  ctx.textAlign = 'right';
+  const ySteps = 5;
+  for (let i = 0; i <= ySteps; i++) {
+    const val = minVal + (i / ySteps) * (maxVal - minVal);
+    const y = yPos(val);
+    ctx.fillText(val.toFixed(1), padding.left - 10, y + 4);
+  }
+
+  // Заголовок
+  ctx.fillStyle = '#ec4899';
+  ctx.font = '900 16px Nunito';
+  ctx.textAlign = 'center';
+  ctx.fillText(`${isHeight ? 'Рост' : 'Вес'} (${unit}) — ${currentGender === 'girl' ? 'девочка' : 'мальчик'}`, W / 2, 25);
+
+  // Кривые перцентилей
+  const percentileColors = {
+    3: { color: '#cbd5e1', width: 1.5, dash: [5, 5] },
+    15: { color: '#94a3b8', width: 2, dash: [8, 4] },
+    50: { color: '#64748b', width: 2.5, dash: [] },
+    85: { color: '#94a3b8', width: 2, dash: [8, 4] },
+    97: { color: '#cbd5e1', width: 1.5, dash: [5, 5] }
+  };
+
+  Object.keys(percentileColors).forEach(p => {
+    const pNum = parseInt(p);
+    const style = percentileColors[p];
+    const values = data[pNum];
+
+    ctx.strokeStyle = style.color;
+    ctx.lineWidth = style.width;
+    ctx.setLineDash(style.dash);
+    ctx.beginPath();
+
+    for (let i = 0; i <= maxAge && i < values.length; i++) {
+      const x = xPos(i);
+      const y = yPos(values[i]);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Подпись перцентиля
+    const lastIdx = Math.min(maxAge, values.length - 1);
+    const lastX = xPos(lastIdx);
+    const lastY = yPos(values[lastIdx]);
+    ctx.fillStyle = style.color;
+    ctx.font = '700 10px JetBrains Mono';
+    ctx.textAlign = 'left';
+    ctx.fillText(`P${pNum}`, lastX + 5, lastY + 3);
+  });
+
+  // Точки записей
+  entries.forEach((entry, idx) => {
+    const val = entry[currentMetric];
+    if (val === null) return;
+
+    const age = getAgeMonths(entries[0].date, entry.date);
+    const x = xPos(age);
+    const y = yPos(val);
+
+    // Свечение
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = '#ec4899';
+
+    // Круг
+    ctx.fillStyle = '#ec4899';
+    ctx.beginPath();
+    ctx.arc(x, y, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Обводка
+    ctx.strokeStyle = 'white';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+
+    // Подпись значения
+    ctx.fillStyle = '#ec4899';
+    ctx.font = '700 10px JetBrains Mono';
+    ctx.textAlign = 'left';
+    ctx.fillText(`${val}${unit}`, x + 10, y - 5);
+  });
+
+  drawLegend();
+}
+
+function drawLegend() {
+  const legend = document.getElementById('chartLegend');
+  const items = [
+    { color: '#cbd5e1', label: '3-й перцентиль', type: 'line', dash: true },
+    { color: '#94a3b8', label: '15-й перцентиль', type: 'line', dash: true },
+    { color: '#64748b', label: '50-й перцентиль (медиана)', type: 'line' },
+    { color: '#94a3b8', label: '85-й перцентиль', type: 'line', dash: true },
+    { color: '#cbd5e1', label: '97-й перцентиль', type: 'line', dash: true },
+    { color: '#ec4899', label: 'Записи', type: 'dot' }
+  ];
+
+  legend.innerHTML = items.map(item => `
+    <div class="legend-item">
+      ${item.type === 'line' ?
+        `<div class="legend-line" style="background: ${item.color}; ${item.dash ? 'background: repeating-linear-gradient(90deg, ' + item.color + ' 0, ' + item.color + ' 4px, transparent 4px, transparent 8px);' : ''}"></div>` :
+        `<div class="legend-dot" style="background: ${item.color}"></div>`
+      }
+      <span>${item.label}</span>
+    </div>
+  `).join('');
+}
+
+// === ЛЕНТА ВРЕМЕНИ ===
+function renderTimeline() {
+  const timeline = document.getElementById('timeline');
+
+  if (entries.length === 0) {
+    timeline.innerHTML = '<div style="text-align: center; padding: 30px; color: #8b6f7e; opacity: 0.6;">Пока нет записей</div>';
+    return;
+  }
+
+  timeline.innerHTML = [...entries].reverse().map(entry => {
+    const date = new Date(entry.date).toLocaleDateString('ru-RU', {
+      day: '2-digit', month: 'long', year: 'numeric'
+    });
+    const ageMonths = entries.length > 0 ? getAgeMonths(entries[0].date, entry.date) : 0;
+    const years = Math.floor(ageMonths / 12);
+    const months = ageMonths % 12;
+    const ageLabel = years > 0 ? `${years}г ${months}м` : `${months} мес`;
+
+    return `
+      <div class="timeline-item">
+        <div class="timeline-photo">
+          ${entry.photo ? `<img src="${entry.photo}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 10px;">` : '👶'}
+        </div>
+        <div class="timeline-info">
+          <div class="timeline-date">${date} • ${ageLabel}</div>
+          <div class="timeline-stats">
+            ${entry.height ? `📏 ${entry.height} см` : ''}
+            ${entry.weight ? ` • ⚖️ ${entry.weight} кг` : ''}
+          </div>
+          ${entry.comment ? `<div class="timeline-comment">"${entry.comment}"</div>` : ''}
+        </div>
+        <button class="timeline-delete" onclick="deleteEntry(${entry.id})">✕</button>
+      </div>
+    `;
+  }).join('');
+}
+
+// === ЭКСПОРТ PNG ===
+function exportTimeline() {
+  if (entries.length === 0) {
+    showToast('⚠️ Нет записей для экспорта');
+    return;
+  }
+
+  const exportCanvas = document.createElement('canvas');
+  const ctx = exportCanvas.getContext('2d');
+  const W = 1200;
+  const H = 800;
+  exportCanvas.width = W;
+  exportCanvas.height = H;
+
+  // Фон
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#fef5f7');
+  bg.addColorStop(1, '#fce7f3');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Заголовок
+  ctx.fillStyle = '#ec4899';
+  ctx.font = '900 36px Nunito';
+  ctx.textAlign = 'center';
+  ctx.fillText('👶 Трекер роста', W / 2, 60);
+
+  ctx.fillStyle = '#8b6f7e';
+  ctx.font = '500 18px Caveat';
+  ctx.fillText('Каждый сантиметр — это маленькое чудо ✨', W / 2, 90);
+
+  // График
+  ctx.drawImage(canvas, 100, 120, W - 200, 400);
+
+  // Последние записи
+  ctx.fillStyle = '#ec4899';
+  ctx.font = '700 20px Nunito';
+  ctx.textAlign = 'left';
+  ctx.fillText('📖 Последние записи:', 100, 560);
+
+  const lastEntries = [...entries].reverse().slice(0, 3);
+  let y = 600;
+  lastEntries.forEach(entry => {
+    const date = new Date(entry.date).toLocaleDateString('ru-RU', {
+      day: '2-digit', month: 'long', year: 'numeric'
+    });
+
+    ctx.fillStyle = '#5a3e4a';
+    ctx.font = '600 16px Nunito';
+    ctx.fillText(`📅 ${date}`, 100, y);
+
+    ctx.font = '500 14px Nunito';
+    const stats = [];
+    if (entry.height) stats.push(`📏 ${entry.height} см`);
+    if (entry.weight) stats.push(`⚖️ ${entry.weight} кг`);
+    ctx.fillText(stats.join('  •  '), 100, y + 22);
+
+    if (entry.comment) {
+      ctx.fillStyle = '#ec4899';
+      ctx.font = 'italic 500 14px Caveat';
+      ctx.fillText(`"${entry.comment}"`, 100, y + 44);
+    }
+
+    y += 70;
+  });
+
+  // Подпись
+  ctx.fillStyle = 'rgba(139, 111, 126, 0.5)';
+  ctx.font = '400 12px Nunito';
+  ctx.textAlign = 'center';
+  ctx.fillText(`Создано ${new Date().toLocaleDateString('ru-RU')} • Данные ВОЗ`, W / 2, H - 30);
+
+  // Скачивание
+  const link = document.createElement('a');
+  link.download = `growth_tracker_${new Date().toISOString().split('T')[0]}.png`;
+  link.href = exportCanvas.toDataURL('image/png');
+  link.click();
+
+  showToast('📥 Лента времени сохранена!');
+}
+
+// === УТИЛИТЫ ===
+function showToast(text) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
