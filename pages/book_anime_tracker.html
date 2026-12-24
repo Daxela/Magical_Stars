@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📚 vs 🎌 Книга против Аниме</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; overflow-y: auto; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(180deg, #fef9f3 0%, #f5e6d3 50%, #e8d5c4 100%);
+  color: #3d2817;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+}
+.cloud { position: fixed; background: rgba(255,255,255,0.5); border-radius: 100px; filter: blur(25px); pointer-events: none; z-index: 1; }
+.cloud::before, .cloud::after { content: ''; position: absolute; background: rgba(255,255,255,0.5); border-radius: 100px; }
+.cloud-1 { width: 220px; height: 70px; top: 8%; left: -60px; animation: drift 45s linear infinite; }
+.cloud-1::before { width: 110px; height: 110px; top: -55px; left: 35px; }
+.cloud-1::after { width: 130px; height: 90px; top: -35px; left: 90px; }
+.cloud-2 { width: 170px; height: 55px; top: 45%; right: -40px; animation: drift 55s linear infinite reverse; }
+.cloud-2::before { width: 90px; height: 90px; top: -45px; left: 25px; }
+.cloud-2::after { width: 110px; height: 75px; top: -30px; left: 70px; }
+@keyframes drift { 0% { transform: translateX(0); } 100% { transform: translateX(calc(100vw + 400px)); } }
+
+.container { position: relative; z-index: 10; max-width: 1400px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 25px; }
+.header h1 {
+  font-size: 2.4em; font-weight: 900;
+  background: linear-gradient(135deg, #d4796a 0%, #c9a87c 50%, #a87c6a 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 5px;
+}
+.header p { color: #8b6f5e; font-family: 'Caveat', cursive; font-size: 1.4em; }
+
+.main-layout { display: grid; grid-template-columns: 300px 1fr 320px; gap: 20px; align-items: start; }
+@media (max-width: 1200px) { .main-layout { grid-template-columns: 1fr; } }
+
+.panel {
+  background: white; border-radius: 24px; padding: 22px;
+  box-shadow: 0 10px 40px rgba(212, 121, 106, 0.12);
+  border: 2px solid rgba(212, 121, 106, 0.1);
+  margin-bottom: 20px;
+}
+.panel-title {
+  font-size: 1.1em; font-weight: 900; color: #d4796a;
+  margin-bottom: 15px; display: flex; align-items: center; gap: 10px;
+}
+
+/* Ввод */
+.form-group { margin-bottom: 12px; }
+.form-group label {
+  display: block; font-size: 0.85em; font-weight: 700;
+  color: #8b6f5e; margin-bottom: 6px;
+}
+.form-group input, .form-group select {
+  width: 100%; padding: 10px 12px;
+  background: rgba(212, 121, 106, 0.06);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 10px; font-family: inherit;
+  font-size: 0.95em; font-weight: 600; color: #3d2817;
+  outline: none; transition: all 0.3s;
+}
+.form-group input:focus, .form-group select:focus { border-color: #d4796a; background: white; }
+
+.btn-add {
+  width: 100%; padding: 12px;
+  border: none; border-radius: 12px;
+  font-weight: 900; font-size: 1em; cursor: pointer;
+  transition: all 0.3s; font-family: inherit;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-bottom: 8px;
+}
+.btn-book {
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  color: white;
+  box-shadow: 0 6px 18px rgba(212, 121, 106, 0.4);
+}
+.btn-book:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(212, 121, 106, 0.5); }
+.btn-anime {
+  background: linear-gradient(135deg, #4a90e2, #67b8f0);
+  color: white;
+  box-shadow: 0 6px 18px rgba(74, 144, 226, 0.4);
+}
+.btn-anime:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(74, 144, 226, 0.5); }
+
+.quick-add {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+.quick-btn {
+  padding: 8px;
+  background: rgba(212, 121, 106, 0.08);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.85em;
+  color: #d4796a;
+  transition: all 0.2s;
+}
+.quick-btn:hover { background: rgba(212, 121, 106, 0.15); transform: translateY(-1px); }
+.quick-btn.anime { color: #4a90e2; border-color: rgba(74, 144, 226, 0.2); background: rgba(74, 144, 226, 0.08); }
+.quick-btn.anime:hover { background: rgba(74, 144, 226, 0.15); }
+
+/* Настройки */
+.settings-box {
+  background: rgba(212, 121, 106, 0.06);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.settings-box .row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.85em;
+}
+.settings-box .row:last-child { margin-bottom: 0; }
+.settings-box input {
+  width: 60px;
+  padding: 6px 8px;
+  background: white;
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  color: #3d2817;
+  outline: none;
+  text-align: center;
+}
+.settings-box input:focus { border-color: #d4796a; }
+.settings-box .label { flex: 1; font-weight: 600; color: #8b6f5e; }
+
+/* Центр: соревнование */
+.battle-arena {
+  background: linear-gradient(135deg, rgba(212, 121, 106, 0.05), rgba(74, 144, 226, 0.05));
+  border-radius: 20px;
+  padding: 25px;
+  margin-bottom: 20px;
+  border: 2px solid rgba(212, 121, 106, 0.15);
+}
+
+.battle-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.battle-title {
+  font-size: 1.3em;
+  font-weight: 900;
+  color: #3d2817;
+}
+.battle-date {
+  font-family: 'Caveat', cursive;
+  font-size: 1.1em;
+  color: #8b6f5e;
+}
+
+/* Две полосы */
+.battle-bars {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 15px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.bar-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bar-side.books { align-items: flex-end; text-align: right; }
+.bar-side.anime { align-items: flex-start; text-align: left; }
+
+.bar-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 900;
+  font-size: 1.1em;
+}
+.bar-side.books .bar-label { flex-direction: row-reverse; color: #d4796a; }
+.bar-side.anime .bar-label { color: #4a90e2; }
+
+.bar-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 2em;
+  font-weight: 900;
+  line-height: 1;
+}
+.bar-side.books .bar-value { color: #d4796a; }
+.bar-side.anime .bar-value { color: #4a90e2; }
+
+.bar-unit {
+  font-size: 0.8em;
+  color: #8b6f5e;
+  font-weight: 600;
+}
+
+.bar-track {
+  width: 100%;
+  height: 24px;
+  background: rgba(212, 121, 106, 0.08);
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 12px;
+  transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+  overflow: hidden;
+}
+.bar-fill.books {
+  background: linear-gradient(90deg, #d4796a, #e8a87c);
+  float: right;
+}
+.bar-fill.anime {
+  background: linear-gradient(90deg, #4a90e2, #67b8f0);
+}
+.bar-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  animation: shimmer 2s infinite;
+}
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.vs-badge {
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, #d4796a, #4a90e2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 900;
+  font-size: 1.2em;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  flex-shrink: 0;
+}
+
+/* Баланс-бар (перетягивание каната) */
+.balance-section {
+  margin-top: 20px;
+}
+.balance-label {
+  text-align: center;
+  font-size: 0.9em;
+  font-weight: 700;
+  color: #8b6f5e;
+  margin-bottom: 10px;
+}
+.balance-track {
+  height: 30px;
+  background: rgba(212, 121, 106, 0.08);
+  border-radius: 15px;
+  overflow: hidden;
+  display: flex;
+  position: relative;
+  border: 2px solid rgba(212, 121, 106, 0.15);
+}
+.balance-fill-books {
+  height: 100%;
+  background: linear-gradient(90deg, #d4796a, #e8a87c);
+  transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-left: 10px;
+  color: white;
+  font-weight: 900;
+  font-size: 0.85em;
+  min-width: 40px;
+}
+.balance-fill-anime {
+  height: 100%;
+  background: linear-gradient(90deg, #67b8f0, #4a90e2);
+  transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 10px;
+  color: white;
+  font-weight: 900;
+  font-size: 0.85em;
+  min-width: 40px;
+}
+.balance-center {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(61, 40, 23, 0.2);
+  transform: translateX(-50%);
+}
+
+/* Мотивирующее сообщение */
+.motivation-box {
+  background: linear-gradient(135deg, rgba(212, 121, 106, 0.1), rgba(201, 168, 124, 0.1));
+  border-radius: 16px;
+  padding: 18px;
+  margin-top: 20px;
+  border-left: 4px solid #d4796a;
+  text-align: center;
+}
+.motivation-emoji {
+  font-size: 2.5em;
+  margin-bottom: 8px;
+  animation: bounce 2s ease-in-out infinite;
+}
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.motivation-text {
+  font-family: 'Caveat', cursive;
+  font-size: 1.4em;
+  color: #3d2817;
+  line-height: 1.4;
+}
+.motivation-sub {
+  font-size: 0.85em;
+  color: #8b6f5e;
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+/* Статистика */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+.stat-card {
+  background: rgba(212, 121, 106, 0.08);
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+}
+.stat-card.books { background: rgba(212, 121, 106, 0.1); border-left: 3px solid #d4796a; }
+.stat-card.anime { background: rgba(74, 144, 226, 0.1); border-left: 3px solid #4a90e2; }
+.stat-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.6em;
+  font-weight: 900;
+  line-height: 1;
+}
+.stat-card.books .stat-value { color: #d4796a; }
+.stat-card.anime .stat-value { color: #4a90e2; }
+.stat-label {
+  font-size: 0.75em;
+  color: #8b6f5e;
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.balance-status {
+  padding: 12px;
+  border-radius: 12px;
+  text-align: center;
+  margin-bottom: 15px;
+  font-weight: 700;
+  font-size: 0.95em;
+}
+.balance-status.leading-books {
+  background: rgba(212, 121, 106, 0.15);
+  color: #d4796a;
+  border: 2px solid rgba(212, 121, 106, 0.3);
+}
+.balance-status.leading-anime {
+  background: rgba(74, 144, 226, 0.15);
+  color: #4a90e2;
+  border: 2px solid rgba(74, 144, 226, 0.3);
+}
+.balance-status.balanced {
+  background: rgba(39, 174, 96, 0.15);
+  color: #27ae60;
+  border: 2px solid rgba(39, 174, 96, 0.3);
+}
+
+/* История за день */
+.day-log {
+  max-height: 250px;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+.day-log::-webkit-scrollbar { width: 5px; }
+.day-log::-webkit-scrollbar-thumb { background: rgba(212, 121, 106, 0.3); border-radius: 3px; }
+
+.log-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: rgba(212, 121, 106, 0.05);
+  border-radius: 8px;
+  margin-bottom: 6px;
+  border-left: 3px solid #d4796a;
+  font-size: 0.85em;
+}
+.log-item.anime { border-left-color: #4a90e2; }
+.log-item .icon { font-size: 1.2em; }
+.log-item .info { flex: 1; min-width: 0; }
+.log-item .title { font-weight: 700; color: #3d2817; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.log-item .meta { font-size: 0.8em; color: #8b6f5e; }
+.log-item .amount {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  color: #d4796a;
+}
+.log-item.anime .amount { color: #4a90e2; }
+.log-item .delete-btn {
+  width: 22px; height: 22px;
+  background: rgba(231, 76, 60, 0.1);
+  border: none; border-radius: 6px;
+  cursor: pointer; color: #e74c3c;
+  font-size: 0.8em;
+}
+.log-item .delete-btn:hover { background: rgba(231, 76, 60, 0.25); }
+
+.empty-log {
+  text-align: center;
+  padding: 20px;
+  color: #8b6f5e;
+  font-size: 0.9em;
+}
+
+.btn-reset-day {
+  width: 100%;
+  padding: 10px;
+  background: rgba(231, 76, 60, 0.1);
+  color: #e74c3c;
+  border: 2px solid rgba(231, 76, 60, 0.3);
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.9em;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-family: inherit;
+  margin-top: 10px;
+}
+.btn-reset-day:hover { background: rgba(231, 76, 60, 0.2); }
+
+.toast {
+  position: fixed; bottom: 30px; left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: white; color: #3d2817;
+  padding: 15px 30px; border-radius: 50px;
+  font-weight: 700; opacity: 0; transition: all 0.4s ease;
+  z-index: 3000; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  border: 2px solid rgba(212, 121, 106, 0.3);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.back-link {
+  display: block; text-align: center; margin-top: 25px;
+  color: #8b6f5e; text-decoration: none; font-size: 0.9em; transition: color 0.3s;
+}
+.back-link:hover { color: #d4796a; }
+
+.loading-screen {
+  position: fixed; inset: 0; background: #fef9f3;
+  display: flex; justify-content: center; align-items: center;
+  z-index: 1000; transition: opacity 0.6s;
+}
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-icon { font-size: 4em; animation: loadPulse 2s ease-in-out infinite; }
+@keyframes loadPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.8em; }
+  .battle-bars { grid-template-columns: 1fr; gap: 10px; }
+  .vs-badge { margin: 0 auto; }
+  .bar-side.books { align-items: flex-start; text-align: left; }
+  .bar-side.books .bar-label { flex-direction: row; }
+}
+</style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen"><div class="loading-icon">📚</div></div>
+<div class="cloud cloud-1"></div>
+<div class="cloud cloud-2"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>📚 vs 🎌 Книга против Аниме</h1>
+    <p>Январский челлендж Дани — баланс чтения и просмотра ✨</p>
+  </div>
+
+  <div class="main-layout">
+    <!-- ЛЕВАЯ: ввод -->
+    <div>
+      <div class="panel">
+        <div class="panel-title"><span>📚</span><span>Добавить чтение</span></div>
+        <div class="form-group">
+          <label>Сколько страниц</label>
+          <input type="number" id="pagesInput" min="1" placeholder="30">
+        </div>
+        <div class="form-group">
+          <label>Название книги (опционально)</label>
+          <input type="text" id="bookName" placeholder="Гарри Поттер..." maxlength="40">
+        </div>
+        <button class="btn-add btn-book" onclick="addPages()">📚 Добавить страницы</button>
+        <div class="quick-add">
+          <button class="quick-btn" onclick="quickPages(10)">+10</button>
+          <button class="quick-btn" onclick="quickPages(25)">+25</button>
+          <button class="quick-btn" onclick="quickPages(50)">+50</button>
+          <button class="quick-btn" onclick="quickPages(100)">+100</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>🎌</span><span>Добавить аниме</span></div>
+        <div class="form-group">
+          <label>Сколько серий</label>
+          <input type="number" id="episodesInput" min="1" step="0.5" placeholder="2">
+        </div>
+        <div class="form-group">
+          <label>Название аниме (опционально)</label>
+          <input type="text" id="animeName" placeholder="Атака титанов..." maxlength="40">
+        </div>
+        <button class="btn-add btn-anime" onclick="addEpisodes()">🎌 Добавить серии</button>
+        <div class="quick-add">
+          <button class="quick-btn anime" onclick="quickEpisodes(1)">+1</button>
+          <button class="quick-btn anime" onclick="quickEpisodes(2)">+2</button>
+          <button class="quick-btn anime" onclick="quickEpisodes(3)">+3</button>
+          <button class="quick-btn anime" onclick="quickEpisodes(5)">+5</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>⚙️</span><span>Правило обмена</span></div>
+        <div class="settings-box">
+          <div class="row">
+            <input type="number" id="exchangePages" value="10" min="1" onchange="updateSettings()">
+            <span class="label">страниц книги</span>
+          </div>
+          <div class="row">
+            <span style="font-size: 1.2em;">=</span>
+          </div>
+          <div class="row">
+            <input type="number" id="exchangeEpisodes" value="1" min="1" step="0.5" onchange="updateSettings()">
+            <span class="label">серии аниме</span>
+          </div>
+        </div>
+        <div style="font-size: 0.8em; color: #8b6f5e; text-align: center; font-style: italic;">
+          💡 1 серия аниме "стоит" <span id="rateDisplay">10</span> страниц
+        </div>
+      </div>
+    </div>
+
+    <!-- ЦЕНТР: соревнование -->
+    <div>
+      <div class="battle-arena">
+        <div class="battle-header">
+          <div class="battle-title">⚔️ Сегодняшнее соревнование</div>
+          <div class="battle-date" id="todayDate">—</div>
+        </div>
+
+        <div class="battle-bars">
+          <div class="bar-side books">
+            <div class="bar-label">📚 Книги</div>
+            <div class="bar-value" id="booksValue">0</div>
+            <div class="bar-unit">страниц</div>
+            <div class="bar-track">
+              <div class="bar-fill books" id="booksBar" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="vs-badge">VS</div>
+
+          <div class="bar-side anime">
+            <div class="bar-label">🎌 Аниме</div>
+            <div class="bar-value" id="animeValue">0</div>
+            <div class="bar-unit">серий</div>
+            <div class="bar-track">
+              <div class="bar-fill anime" id="animeBar" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="balance-section">
+          <div class="balance-label">⚖️ Баланс дня (в эквиваленте страниц)</div>
+          <div class="balance-track">
+            <div class="balance-fill-books" id="balanceBooks" style="width: 50%">📚 0</div>
+            <div class="balance-center"></div>
+            <div class="balance-fill-anime" id="balanceAnime" style="width: 50%">🎌 0</div>
+          </div>
+        </div>
+
+        <div class="motivation-box">
+          <div class="motivation-emoji" id="motivationEmoji">🌅</div>
+          <div class="motivation-text" id="motivationText">Начни день с книги или аниме!</div>
+          <div class="motivation-sub" id="motivationSub">Выбери, с чего начнёшь сегодня</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>📜</span><span>История сегодня</span></div>
+        <div class="day-log" id="dayLog">
+          <div class="empty-log">Пока ничего не добавлено</div>
+        </div>
+        <button class="btn-reset-day" onclick="resetDay()">🔄 Сбросить день</button>
+      </div>
+    </div>
+
+    <!-- ПРАВАЯ: статистика -->
+    <div>
+      <div class="panel">
+        <div class="panel-title"><span>📊</span><span>Статистика</span></div>
+        
+        <div class="balance-status" id="balanceStatus">
+          ⚖️ Баланс соблюден
+        </div>
+
+        <div style="font-size: 0.85em; font-weight: 700; color: #8b6f5e; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Сегодня</div>
+        <div class="stats-grid">
+          <div class="stat-card books">
+            <div class="stat-value" id="statTodayPages">0</div>
+            <div class="stat-label">📚 страниц</div>
+          </div>
+          <div class="stat-card anime">
+            <div class="stat-value" id="statTodayEps">0</div>
+            <div class="stat-label">🎌 серий</div>
+          </div>
+        </div>
+
+        <div style="font-size: 0.85em; font-weight: 700; color: #8b6f5e; margin: 12px 0 8px; text-transform: uppercase; letter-spacing: 0.5px;">За неделю</div>
+        <div class="stats-grid">
+          <div class="stat-card books">
+            <div class="stat-value" id="statWeekPages">0</div>
+            <div class="stat-label">📚 страниц</div>
+          </div>
+          <div class="stat-card anime">
+            <div class="stat-value" id="statWeekEps">0</div>
+            <div class="stat-label">🎌 серий</div>
+          </div>
+        </div>
+
+        <div style="font-size: 0.85em; font-weight: 700; color: #8b6f5e; margin: 12px 0 8px; text-transform: uppercase; letter-spacing: 0.5px;">За месяц</div>
+        <div class="stats-grid">
+          <div class="stat-card books">
+            <div class="stat-value" id="statMonthPages">0</div>
+            <div class="stat-label">📚 страниц</div>
+          </div>
+          <div class="stat-card anime">
+            <div class="stat-value" id="statMonthEps">0</div>
+            <div class="stat-label">🎌 серий</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>🏆</span><span>Достижения</span></div>
+        <div id="achievements" style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="padding: 10px; background: rgba(212, 121, 106, 0.08); border-radius: 10px; font-size: 0.9em;">
+            <div style="font-weight: 700;">📖 Первая запись</div>
+            <div style="font-size: 0.85em; color: #8b6f5e;">Добавь первый расход</div>
+          </div>
+          <div style="padding: 10px; background: rgba(212, 121, 106, 0.08); border-radius: 10px; font-size: 0.9em; opacity: 0.5;">
+            <div style="font-weight: 700;">⚖️ Идеальный баланс</div>
+            <div style="font-size: 0.85em; color: #8b6f5e;">День с равным соотношением</div>
+          </div>
+          <div style="padding: 10px; background: rgba(212, 121, 106, 0.08); border-radius: 10px; font-size: 0.9em; opacity: 0.5;">
+            <div style="font-weight: 700;">🔥 7 дней подряд</div>
+            <div style="font-size: 0.85em; color: #8b6f5e;">Неделя без пропусков</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>💡</span><span>Как это работает</span></div>
+        <div style="font-size: 0.85em; line-height: 1.6; color: #4a5568;">
+          <ul style="list-style: none; padding: 0;">
+            <li style="padding: 5px 0 5px 22px; position: relative;">
+              <span style="position: absolute; left: 0;">📚</span> Добавляй страницы книг
+            </li>
+            <li style="padding: 5px 0 5px 22px; position: relative;">
+              <span style="position: absolute; left: 0;">🎌</span> Добавляй серии аниме
+            </li>
+            <li style="padding: 5px 0 5px 22px; position: relative;">
+              <span style="position: absolute; left: 0;">⚖️</span> Смотри кто впереди
+            </li>
+            <li style="padding: 5px 0 5px 22px; position: relative;">
+              <span style="position: absolute; left: 0;">🎯</span> Держи баланс!
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <a href="../index.html" class="back-link">← Вернуться</a>
+</div>
+
+<div class="toast" id="toast">Готово! 📚</div>
+
+<script>
+let data = {
+  exchangeRate: 10, // страниц за 1 серию
+  entries: {} // { "YYYY-MM-DD": { pages: [...], episodes: [...] } }
+};
+
+function init() {
+  loadData();
+  updateDateDisplay();
+  renderAll();
+  setTimeout(() => document.getElementById('loadingScreen').classList.add('hide'), 600);
+}
+
+function loadData() {
+  try {
+    const stored = localStorage.getItem('bookVsAnime');
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      data = { ...data, ...parsed };
+    }
+  } catch(e) {}
+  document.getElementById('exchangePages').value = data.exchangeRate;
+  document.getElementById('exchangeEpisodes').value = 1;
+  document.getElementById('rateDisplay').textContent = data.exchangeRate;
+}
+
+function saveData() {
+  localStorage.setItem('bookVsAnime', JSON.stringify(data));
+}
+
+function updateSettings() {
+  const pages = parseInt(document.getElementById('exchangePages').value) || 10;
+  const episodes = parseFloat(document.getElementById('exchangeEpisodes').value) || 1;
+  data.exchangeRate = Math.round(pages / episodes);
+  if (data.exchangeRate < 1) data.exchangeRate = 1;
+  document.getElementById('rateDisplay').textContent = data.exchangeRate;
+  saveData();
+  renderAll();
+  showToast('⚙️ Правило обновлено');
+}
+
+function dateKey(date) {
+  return date.toISOString().split('T')[0];
+}
+
+function updateDateDisplay() {
+  const today = new Date();
+  const options = { weekday: 'long', day: 'numeric', month: 'long' };
+  document.getElementById('todayDate').textContent = today.toLocaleDateString('ru-RU', options);
+}
+
+function getToday() {
+  const key = dateKey(new Date());
+  if (!data.entries[key]) {
+    data.entries[key] = { pages: [], episodes: [] };
+  }
+  return data.entries[key];
+}
+
+function addPages() {
+  const amount = parseInt(document.getElementById('pagesInput').value);
+  const book = document.getElementById('bookName').value.trim();
+  
+  if (!amount || amount <= 0) { showToast('⚠️ Введи количество страниц', true); return; }
+  
+  const today = getToday();
+  today.pages.push({
+    id: Date.now(),
+    amount,
+    book: book || null,
+    time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+  });
+  
+  saveData();
+  document.getElementById('pagesInput').value = '';
+  document.getElementById('bookName').value = '';
+  renderAll();
+  showToast(`📚 +${amount} страниц!`);
+}
+
+function addEpisodes() {
+  const amount = parseFloat(document.getElementById('episodesInput').value);
+  const anime = document.getElementById('animeName').value.trim();
+  
+  if (!amount || amount <= 0) { showToast('⚠️ Введи количество серий', true); return; }
+  
+  const today = getToday();
+  today.episodes.push({
+    id: Date.now(),
+    amount,
+    anime: anime || null,
+    time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+  });
+  
+  saveData();
+  document.getElementById('episodesInput').value = '';
+  document.getElementById('animeName').value = '';
+  renderAll();
+  showToast(`🎌 +${amount} серий!`);
+}
+
+function quickPages(amount) {
+  document.getElementById('pagesInput').value = amount;
+  addPages();
+}
+
+function quickEpisodes(amount) {
+  document.getElementById('episodesInput').value = amount;
+  addEpisodes();
+}
+
+function deleteEntry(type, id) {
+  const today = getToday();
+  if (type === 'pages') {
+    today.pages = today.pages.filter(e => e.id !== id);
+  } else {
+    today.episodes = today.episodes.filter(e => e.id !== id);
+  }
+  saveData();
+  renderAll();
+  showToast('🗑️ Удалено');
+}
+
+function resetDay() {
+  if (!confirm('Сбросить все записи за сегодня?')) return;
+  const key = dateKey(new Date());
+  data.entries[key] = { pages: [], episodes: [] };
+  saveData();
+  renderAll();
+  showToast('🔄 День сброшен');
+}
+
+function calculateTotals(entries) {
+  const pages = entries.pages.reduce((sum, e) => sum + e.amount, 0);
+  const episodes = entries.episodes.reduce((sum, e) => sum + e.amount, 0);
+  return { pages, episodes };
+}
+
+function calculateBalance(pages, episodes) {
+  const episodesInPages = episodes * data.exchangeRate;
+  const pagesInEpisodes = pages / data.exchangeRate;
+  const diff = pages - episodesInPages;
+  return { episodesInPages, pagesInEpisodes, diff };
+}
+
+function renderBattle() {
+  const today = getToday();
+  const { pages, episodes } = calculateTotals(today);
+  const balance = calculateBalance(pages, episodes);
+  
+  // Значения
+  document.getElementById('booksValue').textContent = pages;
+  document.getElementById('animeValue').textContent = episodes;
+  
+  // Полосы (максимум для визуализации — максимум из двух, нормированный)
+  const maxVal = Math.max(pages, episodes * data.exchangeRate, 1);
+  const booksPercent = Math.min(100, (pages / maxVal) * 100);
+  const animePercent = Math.min(100, (balance.episodesInPages / maxVal) * 100);
+  
+  document.getElementById('booksBar').style.width = booksPercent + '%';
+  document.getElementById('animeBar').style.width = animePercent + '%';
+  
+  // Баланс-бар
+  const total = pages + balance.episodesInPages;
+  let booksBalancePercent = 50;
+  let animeBalancePercent = 50;
+  
+  if (total > 0) {
+    booksBalancePercent = (pages / total) * 100;
+    animeBalancePercent = (balance.episodesInPages / total) * 100;
+  }
+  
+  const booksBar = document.getElementById('balanceBooks');
+  const animeBar = document.getElementById('balanceAnime');
+  booksBar.style.width = booksBalancePercent + '%';
+  animeBar.style.width = animeBalancePercent + '%';
+  booksBar.textContent = `📚 ${pages}`;
+  animeBar.textContent = `🎌 ${balance.episodesInPages.toFixed(0)}`;
+  
+  // Мотивация
+  updateMotivation(pages, episodes, balance);
+}
+
+function updateMotivation(pages, episodes, balance) {
+  const emojiEl = document.getElementById('motivationEmoji');
+  const textEl = document.getElementById('motivationText');
+  const subEl = document.getElementById('motivationSub');
+  
+  if (pages === 0 && episodes === 0) {
+    emojiEl.textContent = '🌅';
+    textEl.textContent = 'Начни день с книги или аниме!';
+    subEl.textContent = 'Выбери, с чего начнёшь сегодня';
+    return;
+  }
+  
+  if (Math.abs(balance.diff) < 1) {
+    emojiEl.textContent = '⚖️';
+    textEl.textContent = 'Идеальный баланс! Ты молодец!';
+    subEl.textContent = 'Книги и аниме в гармонии 🎉';
+    return;
+  }
+  
+  if (balance.diff > 0) {
+    // Книги впереди
+    const aheadPages = Math.round(balance.diff);
+    const aheadEpisodes = (balance.diff / data.exchangeRate).toFixed(1);
+    emojiEl.textContent = '📚✨';
+    textEl.textContent = 'Отлично! Ты прочитал больше, чем посмотрел сегодня!';
+    subEl.textContent = `Книги впереди на ${aheadPages} страниц (или ${aheadEpisodes} серий аниме)`;
+  } else {
+    // Аниме впереди
+    const behindPages = Math.round(Math.abs(balance.diff));
+    const behindEpisodes = (Math.abs(balance.diff) / data.exchangeRate).toFixed(1);
+    emojiEl.textContent = '📖💪';
+    textEl.textContent = `Не забудь про книгу — осталось ${behindPages} страниц до равенства!`;
+    subEl.textContent = `Аниме впереди на ${behindEpisodes} серий. До книг!`;
+  }
+}
+
+function renderDayLog() {
+  const today = getToday();
+  const container = document.getElementById('dayLog');
+  
+  const allEntries = [
+    ...today.pages.map(e => ({ ...e, type: 'pages' })),
+    ...today.episodes.map(e => ({ ...e, type: 'episodes' }))
+  ].sort((a, b) => b.id - a.id);
+  
+  if (allEntries.length === 0) {
+    container.innerHTML = '<div class="empty-log">Пока ничего не добавлено</div>';
+    return;
+  }
+  
+  container.innerHTML = allEntries.map(e => {
+    const isBook = e.type === 'pages';
+    return `
+      <div class="log-item ${isBook ? '' : 'anime'}">
+        <div class="icon">${isBook ? '📚' : '🎌'}</div>
+        <div class="info">
+          <div class="title">${isBook ? (e.book || 'Чтение') : (e.anime || 'Аниме')}</div>
+          <div class="meta">${e.time}</div>
+        </div>
+        <div class="amount">${isBook ? '+' + e.amount + ' стр.' : '+' + e.amount + ' сер.'}</div>
+        <button class="delete-btn" onclick="deleteEntry('${e.type}', ${e.id})">✕</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderStats() {
+  const today = new Date();
+  const todayKey = dateKey(today);
+  const todayData = data.entries[todayKey] || { pages: [], episodes: [] };
+  const todayTotals = calculateTotals(todayData);
+  
+  // Неделя (последние 7 дней)
+  let weekPages = 0, weekEpisodes = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const key = dateKey(d);
+    const dayData = data.entries[key] || { pages: [], episodes: [] };
+    const totals = calculateTotals(dayData);
+    weekPages += totals.pages;
+    weekEpisodes += totals.episodes;
+  }
+  
+  // Месяц (текущий)
+  let monthPages = 0, monthEpisodes = 0;
+  const currentMonth = today.getMonth();
+  const currentYear = today.getFullYear();
+  Object.entries(data.entries).forEach(([key, dayData]) => {
+    const [y, m] = key.split('-').map(Number);
+    if (y === currentYear && m - 1 === currentMonth) {
+      const totals = calculateTotals(dayData);
+      monthPages += totals.pages;
+      monthEpisodes += totals.episodes;
+    }
+  });
+  
+  document.getElementById('statTodayPages').textContent = todayTotals.pages;
+  document.getElementById('statTodayEps').textContent = todayTotals.episodes;
+  document.getElementById('statWeekPages').textContent = weekPages;
+  document.getElementById('statWeekEps').textContent = weekEpisodes;
+  document.getElementById('statMonthPages').textContent = monthPages;
+  document.getElementById('statMonthEps').textContent = monthEpisodes;
+  
+  // Статус баланса за сегодня
+  const todayBalance = calculateBalance(todayTotals.pages, todayTotals.episodes);
+  const statusEl = document.getElementById('balanceStatus');
+  
+  if (todayTotals.pages === 0 && todayTotals.episodes === 0) {
+    statusEl.className = 'balance-status';
+    statusEl.textContent = '🌅 День ещё не начался';
+  } else if (Math.abs(todayBalance.diff) < 1) {
+    statusEl.className = 'balance-status balanced';
+    statusEl.textContent = '⚖️ Идеальный баланс сегодня!';
+  } else if (todayBalance.diff > 0) {
+    statusEl.className = 'balance-status leading-books';
+    statusEl.textContent = `📚 Книги впереди на ${Math.round(todayBalance.diff)} стр.`;
+  } else {
+    statusEl.className = 'balance-status leading-anime';
+    statusEl.textContent = `🎌 Аниме впереди на ${Math.abs(todayBalance.diff / data.exchangeRate).toFixed(1)} сер.`;
+  }
+  
+  // Достижения
+  updateAchievements(todayTotals, todayBalance);
+}
+
+function updateAchievements(todayTotals, todayBalance) {
+  const container = document.getElementById('achievements');
+  const hasAnyEntry = todayTotals.pages > 0 || todayTotals.episodes > 0;
+  const isBalanced = hasAnyEntry && Math.abs(todayBalance.diff) < 1;
+  
+  // Подсчёт дней подряд
+  let streak = 0;
+  const today = new Date();
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const key = dateKey(d);
+    const dayData = data.entries[key];
+    if (dayData && (dayData.pages.length > 0 || dayData.episodes.length > 0)) {
+      streak++;
+    } else if (i > 0) {
+      break;
+    }
+  }
+  const hasStreak = streak >= 7;
+  
+  container.innerHTML = `
+    <div style="padding: 10px; background: rgba(212, 121, 106, 0.08); border-radius: 10px; font-size: 0.9em; ${hasAnyEntry ? '' : 'opacity: 0.5;'}">
+      <div style="font-weight: 700;">📖 Первая запись ${hasAnyEntry ? '✅' : '🔒'}</div>
+      <div style="font-size: 0.85em; color: #8b6f5e;">Добавь первый расход</div>
+    </div>
+    <div style="padding: 10px; background: rgba(39, 174, 96, 0.08); border-radius: 10px; font-size: 0.9em; ${isBalanced ? '' : 'opacity: 0.5;'}">
+      <div style="font-weight: 700;">⚖️ Идеальный баланс ${isBalanced ? '✅' : '🔒'}</div>
+      <div style="font-size: 0.85em; color: #8b6f5e;">День с равным соотношением</div>
+    </div>
+    <div style="padding: 10px; background: rgba(255, 193, 7, 0.08); border-radius: 10px; font-size: 0.9em; ${hasStreak ? '' : 'opacity: 0.5;'}">
+      <div style="font-weight: 700;">🔥 ${streak} дней подряд ${hasStreak ? '✅' : `(${7 - streak} до цели)`}</div>
+      <div style="font-size: 0.85em; color: #8b6f5e;">Неделя без пропусков</div>
+    </div>
+  `;
+}
+
+function renderAll() {
+  renderBattle();
+  renderDayLog();
+  renderStats();
+}
+
+function showToast(text, isError = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.style.borderColor = isError ? '#e74c3c' : 'rgba(212, 121, 106, 0.3)';
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+document.getElementById('pagesInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') addPages();
+});
+document.getElementById('episodesInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') addEpisodes();
+});
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
