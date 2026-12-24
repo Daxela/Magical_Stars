@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🖼️ Генератор обоев Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; overflow-y: auto; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(180deg, #fef9f3 0%, #f5e6d3 50%, #e8d5c4 100%);
+  color: #3d2817;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+}
+.cloud { position: fixed; background: rgba(255,255,255,0.5); border-radius: 100px; filter: blur(25px); pointer-events: none; z-index: 1; }
+.cloud::before, .cloud::after { content: ''; position: absolute; background: rgba(255,255,255,0.5); border-radius: 100px; }
+.cloud-1 { width: 220px; height: 70px; top: 8%; left: -60px; animation: drift 45s linear infinite; }
+.cloud-1::before { width: 110px; height: 110px; top: -55px; left: 35px; }
+.cloud-1::after { width: 130px; height: 90px; top: -35px; left: 90px; }
+.cloud-2 { width: 170px; height: 55px; top: 45%; right: -40px; animation: drift 55s linear infinite reverse; }
+.cloud-2::before { width: 90px; height: 90px; top: -45px; left: 25px; }
+.cloud-2::after { width: 110px; height: 75px; top: -30px; left: 70px; }
+@keyframes drift { 0% { transform: translateX(0); } 100% { transform: translateX(calc(100vw + 400px)); } }
+
+.container { position: relative; z-index: 10; max-width: 1600px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 25px; }
+.header h1 {
+  font-size: 2.4em; font-weight: 900;
+  background: linear-gradient(135deg, #d4796a 0%, #c9a87c 50%, #a87c6a 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 5px;
+}
+.header p { color: #8b6f5e; font-size: 1.05em; }
+
+.main-layout { display: grid; grid-template-columns: 320px 1fr 320px; gap: 20px; align-items: start; }
+@media (max-width: 1200px) { .main-layout { grid-template-columns: 1fr; } }
+
+.panel {
+  background: white; border-radius: 24px; padding: 22px;
+  box-shadow: 0 10px 40px rgba(212, 121, 106, 0.12);
+  border: 2px solid rgba(212, 121, 106, 0.1);
+  margin-bottom: 20px;
+}
+.panel-title {
+  font-size: 1.05em; font-weight: 900; color: #d4796a;
+  margin-bottom: 15px; display: flex; align-items: center; gap: 10px;
+}
+
+/* Стили — чекбоксы */
+.style-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  max-height: 500px; overflow-y: auto; padding-right: 5px;
+}
+.style-grid::-webkit-scrollbar { width: 5px; }
+.style-grid::-webkit-scrollbar-thumb { background: rgba(212, 121, 106, 0.3); border-radius: 3px; }
+
+.style-btn {
+  padding: 10px 6px; background: rgba(212, 121, 106, 0.08);
+  border: 2px solid rgba(212, 121, 106, 0.2); border-radius: 10px;
+  cursor: pointer; font-family: inherit; font-weight: 700;
+  font-size: 0.78em; color: #3d2817; transition: all 0.3s;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  position: relative;
+}
+.style-btn:hover { background: rgba(212, 121, 106, 0.15); transform: translateY(-2px); }
+.style-btn.active {
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  color: white; border-color: transparent;
+  box-shadow: 0 5px 15px rgba(212, 121, 106, 0.4);
+}
+.style-btn .icon { font-size: 1.4em; }
+.style-btn .slot {
+  position: absolute; top: 4px; right: 4px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: rgba(255,255,255,0.9); color: #d4796a;
+  font-size: 0.7em; font-weight: 900;
+  display: none; align-items: center; justify-content: center;
+}
+.style-btn.active .slot { display: flex; }
+.style-btn.slot-1 .slot { background: #ff6b6b; color: white; }
+.style-btn.slot-2 .slot { background: #4ecdc4; color: white; }
+.style-btn.slot-3 .slot { background: #ffe66d; color: #3d2817; }
+
+/* Слои стилей */
+.active-layers {
+  margin-top: 12px; padding-top: 12px;
+  border-top: 1px solid rgba(212, 121, 106, 0.2);
+}
+.layer-item {
+  background: rgba(212, 121, 106, 0.06);
+  border-radius: 10px; padding: 10px;
+  margin-bottom: 8px;
+}
+.layer-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 6px;
+}
+.layer-name { font-weight: 700; font-size: 0.85em; }
+.layer-slot {
+  width: 20px; height: 20px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 0.7em; font-weight: 900; color: white;
+  margin-right: 6px;
+}
+.layer-slot.s1 { background: #ff6b6b; }
+.layer-slot.s2 { background: #4ecdc4; }
+.layer-slot.s3 { background: #ffe66d; color: #3d2817; }
+
+.layer-controls { display: flex; flex-direction: column; gap: 4px; }
+.layer-controls label {
+  font-size: 0.75em; color: #8b6f5e; font-weight: 600;
+  display: flex; justify-content: space-between;
+}
+.layer-controls label .val {
+  font-family: 'JetBrains Mono', monospace; color: #d4796a;
+}
+.layer-controls input[type="range"] {
+  width: 100%; height: 4px;
+  background: rgba(212, 121, 106, 0.15);
+  border-radius: 2px; outline: none;
+  -webkit-appearance: none;
+}
+.layer-controls input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 14px; height: 14px;
+  border-radius: 50%; background: #d4796a; cursor: pointer;
+}
+.layer-controls select {
+  padding: 4px; font-size: 0.75em;
+  background: rgba(212, 121, 106, 0.06);
+  border: 1px solid rgba(212, 121, 106, 0.2);
+  border-radius: 6px; font-family: inherit;
+  font-weight: 600; color: #3d2817; outline: none;
+}
+
+/* Палитра */
+.palette-presets {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  margin-bottom: 12px;
+}
+.palette-btn {
+  padding: 8px; background: rgba(212, 121, 106, 0.08);
+  border: 2px solid rgba(212, 121, 106, 0.2); border-radius: 10px;
+  cursor: pointer; font-family: inherit; font-weight: 700;
+  font-size: 0.75em; color: #3d2817; transition: all 0.3s;
+  text-align: center;
+}
+.palette-btn:hover { background: rgba(212, 121, 106, 0.15); }
+.palette-btn.active {
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  color: white; border-color: transparent;
+}
+.palette-preview {
+  display: flex; height: 12px; border-radius: 4px;
+  overflow: hidden; margin-top: 4px;
+}
+.palette-preview div { flex: 1; }
+
+.custom-palette {
+  background: rgba(212, 121, 106, 0.06);
+  border-radius: 12px; padding: 12px;
+  border: 2px dashed rgba(212, 121, 106, 0.3);
+}
+.custom-palette-title {
+  font-size: 0.85em; font-weight: 700; color: #d4796a;
+  margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
+}
+.color-list { display: flex; flex-direction: column; gap: 6px; }
+.color-item {
+  display: flex; align-items: center; gap: 8px;
+  background: white; padding: 6px; border-radius: 8px;
+}
+.color-item input[type="color"] {
+  width: 36px; height: 32px; border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 6px; cursor: pointer; background: none; padding: 1px;
+}
+.color-item input[type="text"] {
+  flex: 1; padding: 4px 6px;
+  background: rgba(212, 121, 106, 0.06);
+  border: 1px solid rgba(212, 121, 106, 0.2);
+  border-radius: 6px; font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8em; font-weight: 600; color: #3d2817; outline: none;
+}
+.color-item .remove-color {
+  width: 26px; height: 26px;
+  background: rgba(231, 76, 60, 0.1);
+  border: none; border-radius: 6px; cursor: pointer;
+  color: #e74c3c; font-size: 0.9em;
+}
+.color-item .remove-color:hover { background: rgba(231, 76, 60, 0.25); }
+.color-item .remove-color:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.palette-actions {
+  display: flex; gap: 6px; margin-top: 8px;
+}
+.palette-actions button {
+  flex: 1; padding: 8px;
+  background: rgba(212, 121, 106, 0.1);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 8px; cursor: pointer;
+  font-family: inherit; font-weight: 700;
+  font-size: 0.8em; color: #d4796a;
+}
+.palette-actions button:hover { background: rgba(212, 121, 106, 0.2); }
+.palette-actions button.primary {
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  color: white; border-color: transparent;
+}
+
+/* Настройки */
+.setting-group { margin-bottom: 12px; }
+.setting-group label {
+  display: flex; justify-content: space-between;
+  font-size: 0.8em; font-weight: 700; color: #8b6f5e;
+  margin-bottom: 4px;
+}
+.setting-group label .value {
+  font-family: 'JetBrains Mono', monospace;
+  color: #d4796a; font-weight: 700;
+}
+.setting-group input[type="range"] {
+  width: 100%; height: 5px;
+  background: rgba(212, 121, 106, 0.15);
+  border-radius: 3px; outline: none;
+  -webkit-appearance: none;
+}
+.setting-group input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 16px; height: 16px;
+  border-radius: 50%; background: linear-gradient(135deg, #d4796a, #e8a87c);
+  cursor: pointer;
+}
+.setting-group select {
+  width: 100%; padding: 8px;
+  background: rgba(212, 121, 106, 0.06);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 8px; font-family: inherit;
+  font-size: 0.85em; font-weight: 600; color: #3d2817;
+  outline: none; cursor: pointer;
+}
+
+.resolution-select {
+  width: 100%; padding: 10px;
+  background: rgba(212, 121, 106, 0.06);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 10px; font-family: inherit;
+  font-size: 0.9em; font-weight: 600; color: #3d2817;
+  outline: none; cursor: pointer;
+}
+
+.btn {
+  width: 100%; padding: 12px;
+  border: none; border-radius: 12px;
+  font-weight: 700; font-size: 0.95em;
+  cursor: pointer; transition: all 0.3s;
+  font-family: inherit;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-bottom: 8px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  color: white; box-shadow: 0 8px 20px rgba(212, 121, 106, 0.4);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(212, 121, 106, 0.5); }
+.btn-random {
+  background: linear-gradient(135deg, #9b59b6, #e91e63);
+  color: white; box-shadow: 0 8px 20px rgba(155, 89, 182, 0.4);
+}
+.btn-random:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(155, 89, 182, 0.5); }
+.btn-success {
+  background: linear-gradient(135deg, #27ae60, #2ecc71);
+  color: white; box-shadow: 0 8px 20px rgba(39, 174, 96, 0.4);
+}
+.btn-success:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(39, 174, 96, 0.5); }
+.btn-secondary {
+  background: rgba(212, 121, 106, 0.1);
+  color: #d4796a; border: 2px solid rgba(212, 121, 106, 0.3);
+}
+.btn-secondary:hover { background: rgba(212, 121, 106, 0.2); }
+
+/* Canvas */
+.canvas-panel { text-align: center; padding: 25px; }
+.canvas-wrapper {
+  background: rgba(0,0,0,0.05);
+  border-radius: 16px; padding: 15px;
+  margin-bottom: 15px;
+  border: 2px solid rgba(212, 121, 106, 0.2);
+}
+#previewCanvas {
+  max-width: 100%; height: auto;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+.canvas-info {
+  display: flex; justify-content: space-around; flex-wrap: wrap;
+  gap: 10px; font-size: 0.85em; color: #8b6f5e;
+  font-family: 'JetBrains Mono', monospace;
+}
+.canvas-info span { font-weight: 700; color: #d4796a; }
+
+/* Избранное */
+.favorites-list {
+  max-height: 300px; overflow-y: auto; padding-right: 5px;
+}
+.favorites-list::-webkit-scrollbar { width: 5px; }
+.favorites-list::-webkit-scrollbar-thumb { background: rgba(212, 121, 106, 0.3); border-radius: 3px; }
+
+.favorite-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px; background: rgba(212, 121, 106, 0.08);
+  border-radius: 10px; margin-bottom: 6px;
+  cursor: pointer; transition: all 0.2s;
+}
+.favorite-item:hover { background: rgba(212, 121, 106, 0.15); }
+.favorite-item .thumb {
+  width: 50px; height: 30px; border-radius: 6px;
+  object-fit: cover; flex-shrink: 0;
+}
+.favorite-item .info { flex: 1; min-width: 0; }
+.favorite-item .name { font-weight: 700; font-size: 0.85em; }
+.favorite-item .meta { font-size: 0.7em; color: #8b6f5e; }
+.favorite-item .delete {
+  width: 24px; height: 24px; background: rgba(231, 76, 60, 0.1);
+  border: none; border-radius: 6px; cursor: pointer;
+  color: #e74c3c; font-size: 0.85em;
+}
+
+.empty-list { text-align: center; padding: 20px; color: #8b6f5e; font-size: 0.85em; }
+
+.toast {
+  position: fixed; bottom: 30px; left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: white; color: #3d2817;
+  padding: 15px 30px; border-radius: 50px;
+  font-weight: 700; opacity: 0; transition: all 0.4s ease;
+  z-index: 3000; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  border: 2px solid rgba(212, 121, 106, 0.3);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.back-link {
+  display: block; text-align: center; margin-top: 25px;
+  color: #8b6f5e; text-decoration: none; font-size: 0.9em; transition: color 0.3s;
+}
+.back-link:hover { color: #d4796a; }
+
+.loading-screen {
+  position: fixed; inset: 0; background: #fef9f3;
+  display: flex; justify-content: center; align-items: center;
+  z-index: 1000; transition: opacity 0.6s;
+}
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-icon { font-size: 4em; animation: loadPulse 2s ease-in-out infinite; }
+@keyframes loadPulse { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.15) rotate(10deg); } }
+
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.8em; }
+  .style-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen"><div class="loading-icon">🖼️</div></div>
+<div class="cloud cloud-1"></div>
+<div class="cloud cloud-2"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>🖼️ Генератор обоев Pro</h1>
+    <p>Комбинируй стили, создавай палитры, твори уникальные обои</p>
+  </div>
+
+  <div class="main-layout">
+    <!-- ЛЕВАЯ: стили и слои -->
+    <div>
+      <div class="panel">
+        <div class="panel-title">🎨 Стили (макс. 3)</div>
+        <div class="style-grid" id="styleGrid"></div>
+        
+        <div class="active-layers" id="activeLayers" style="display: none;">
+          <div class="panel-title" style="font-size: 0.9em; margin-bottom: 10px;">📚 Слои</div>
+          <div id="layersContainer"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">🌈 Палитры</div>
+        <div class="palette-presets" id="paletteGrid"></div>
+        
+        <div class="custom-palette">
+          <div class="custom-palette-title">✨ Своя палитра</div>
+          <div class="color-list" id="colorList"></div>
+          <div class="palette-actions">
+            <button onclick="addColor()">➕ Цвет</button>
+            <button onclick="shuffleColors()">🎲 Микс</button>
+            <button class="primary" onclick="saveCustomPalette()">💾 Сохранить</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ЦЕНТР: предпросмотр -->
+    <div class="panel canvas-panel">
+      <div class="panel-title" style="justify-content: center;">🖼️ Предпросмотр</div>
+      <div class="canvas-wrapper">
+        <canvas id="previewCanvas" width="600" height="400"></canvas>
+      </div>
+      <div class="canvas-info">
+        <div>Слоёв: <span id="infoLayers">1</span></div>
+        <div>Размер: <span id="infoSize">1920×1080</span></div>
+        <div>Seed: <span id="infoSeed">—</span></div>
+      </div>
+    </div>
+
+    <!-- ПРАВАЯ: настройки и действия -->
+    <div>
+      <div class="panel">
+        <div class="panel-title">⚙️ Параметры</div>
+        <div id="settingsContainer"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">📐 Разрешение</div>
+        <select class="resolution-select" id="resolution" onchange="updateResolution()">
+          <option value="1920x1080">Full HD (1920×1080)</option>
+          <option value="2560x1440">2K (2560×1440)</option>
+          <option value="3840x2160">4K (3840×2160)</option>
+          <option value="1080x1920">Вертикальный HD</option>
+          <option value="1080x1080">Квадрат (1080×1080)</option>
+          <option value="custom">Кастомное...</option>
+        </select>
+        <div id="customResolution" style="display: none; margin-top: 10px;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <input type="number" id="customWidth" placeholder="Ширина" value="1920" style="padding: 8px; border: 2px solid rgba(212,121,106,0.2); border-radius: 8px;">
+            <input type="number" id="customHeight" placeholder="Высота" value="1080" style="padding: 8px; border: 2px solid rgba(212,121,106,0.2); border-radius: 8px;">
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">🎯 Действия</div>
+        <button class="btn btn-random" onclick="randomAll()">🎲 Случайный микс</button>
+        <button class="btn btn-primary" onclick="regenerate()">🔄 Перегенерировать</button>
+        <button class="btn btn-success" onclick="exportPNG()">📥 Скачать PNG</button>
+        <button class="btn btn-secondary" onclick="saveFavorite()">⭐ В избранное</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">⭐ Избранное</div>
+        <div class="favorites-list" id="favoritesList"></div>
+      </div>
+    </div>
+  </div>
+
+  <a href="../index.html" class="back-link">← Вернуться</a>
+</div>
+
+<div class="toast" id="toast">Готово! 🖼️</div>
+
+<script>
+// === СТИЛИ ===
+const STYLES = [
+  { id: 'gradient', icon: '🌈', name: 'Градиент' },
+  { id: 'geometry', icon: '🔷', name: 'Геометрия' },
+  { id: 'waves', icon: '🌊', name: 'Волны' },
+  { id: 'particles', icon: '✨', name: 'Частицы' },
+  { id: 'perlin', icon: '🌫️', name: 'Шум Перлина' },
+  { id: 'minimal', icon: '⭕', name: 'Минимализм' },
+  { id: 'stripes', icon: '📏', name: 'Полосы' },
+  { id: 'checker', icon: '♟️', name: 'Клетка' },
+  { id: 'stars', icon: '⭐', name: 'Звёзды' },
+  { id: 'mosaic', icon: '🧩', name: 'Мозаика' },
+  { id: 'circles', icon: '⚪', name: 'Круги' },
+  { id: 'spiral', icon: '🌀', name: 'Спираль' },
+  { id: 'curves', icon: '〰️', name: 'Кривые' },
+  { id: 'pixel', icon: '👾', name: 'Пиксель-арт' },
+  { id: 'dots', icon: '⚫', name: 'Точки' }
+];
+
+const PALETTE_PRESETS = {
+  neon: { name: 'Неон', colors: ['#ff00ff', '#00ffff', '#ffff00'] },
+  pastel: { name: 'Пастель', colors: ['#ffb3ba', '#bae1ff', '#baffc9', '#ffffba'] },
+  dark: { name: 'Тёмная', colors: ['#1a1a2e', '#16213e', '#0f3460', '#533483'] },
+  nature: { name: 'Природа', colors: ['#2d6a4f', '#52b788', '#95d5b2', '#d8f3dc'] },
+  sunset: { name: 'Закат', colors: ['#ff6b6b', '#feca57', '#ff9ff3', '#f368e0'] },
+  ocean: { name: 'Океан', colors: ['#0077b6', '#00b4d8', '#90e0ef', '#caf0f8'] },
+  fire: { name: 'Огонь', colors: ['#ff0000', '#ff6600', '#ffcc00', '#ff3300'] },
+  forest: { name: 'Лес', colors: ['#1b4332', '#2d6a4f', '#40916c', '#74c69d'] },
+  candy: { name: 'Конфеты', colors: ['#ff99c8', '#fcf6bd', '#d0f4de', '#a9def9', '#e4c1f9'] },
+  mono: { name: 'Монохром', colors: ['#000000', '#333333', '#666666', '#999999', '#cccccc'] },
+  retro: { name: 'Ретро', colors: ['#d4796a', '#c9a87c', '#a87c6a', '#8b6f5e'] },
+  cyber: { name: 'Киберпанк', colors: ['#ff0080', '#00ffea', '#7b2dff', '#ffea00', '#0a0a0a'] }
+};
+
+const SETTINGS = {
+  gradient: [
+    { id: 'angle', label: 'Угол', min: 0, max: 360, value: 45, unit: '°' },
+    { id: 'complexity', label: 'Переходы', min: 2, max: 6, value: 3 },
+    { id: 'radial', label: 'Радиальный', min: 0, max: 100, value: 30, unit: '%' }
+  ],
+  geometry: [
+    { id: 'density', label: 'Плотность', min: 5, max: 60, value: 25 },
+    { id: 'size', label: 'Размер', min: 10, max: 100, value: 40 },
+    { id: 'shape', label: 'Фигура', type: 'select', options: ['triangle', 'hexagon', 'circle', 'square', 'diamond'] }
+  ],
+  waves: [
+    { id: 'amplitude', label: 'Амплитуда', min: 10, max: 150, value: 50 },
+    { id: 'frequency', label: 'Частота', min: 1, max: 20, value: 5 },
+    { id: 'layers', label: 'Слои', min: 2, max: 10, value: 5 }
+  ],
+  particles: [
+    { id: 'count', label: 'Количество', min: 20, max: 300, value: 100 },
+    { id: 'connection', label: 'Дистанция связей', min: 30, max: 200, value: 100 },
+    { id: 'size', label: 'Размер', min: 1, max: 10, value: 3 }
+  ],
+  perlin: [
+    { id: 'scale', label: 'Масштаб', min: 20, max: 250, value: 100 },
+    { id: 'octaves', label: 'Октавы', min: 1, max: 6, value: 4 },
+    { id: 'contrast', label: 'Контраст', min: 0.3, max: 3, value: 1, step: 0.1 }
+  ],
+  minimal: [
+    { id: 'shape', label: 'Фигура', type: 'select', options: ['circle', 'square', 'triangle', 'ring', 'line'] },
+    { id: 'size', label: 'Размер', min: 50, max: 500, value: 200 },
+    { id: 'positionX', label: 'Позиция X', min: 0, max: 100, value: 50, unit: '%' },
+    { id: 'positionY', label: 'Позиция Y', min: 0, max: 100, value: 50, unit: '%' }
+  ],
+  stripes: [
+    { id: 'count', label: 'Количество', min: 3, max: 30, value: 10 },
+    { id: 'angle', label: 'Угол', min: 0, max: 180, value: 45, unit: '°' },
+    { id: 'variation', label: 'Вариация', min: 0, max: 100, value: 20, unit: '%' }
+  ],
+  checker: [
+    { id: 'size', label: 'Размер клетки', min: 10, max: 100, value: 40 },
+    { id: 'offset', label: 'Смещение', min: 0, max: 100, value: 0, unit: '%' },
+    { id: 'distort', label: 'Искажение', min: 0, max: 50, value: 0 }
+  ],
+  stars: [
+    { id: 'count', label: 'Количество', min: 20, max: 500, value: 150 },
+    { id: 'maxSize', label: 'Макс. размер', min: 1, max: 10, value: 4 },
+    { id: 'twinkle', label: 'Мерцание', min: 0, max: 100, value: 50, unit: '%' }
+  ],
+  mosaic: [
+    { id: 'tileSize', label: 'Размер плитки', min: 10, max: 80, value: 30 },
+    { id: 'gap', label: 'Зазор', min: 0, max: 10, value: 2 },
+    { id: 'randomness', label: 'Случайность', min: 0, max: 100, value: 50, unit: '%' }
+  ],
+  circles: [
+    { id: 'count', label: 'Количество', min: 5, max: 50, value: 15 },
+    { id: 'maxRadius', label: 'Макс. радиус', min: 20, max: 300, value: 150 },
+    { id: 'concentric', label: 'Концентрические', min: 0, max: 100, value: 30, unit: '%' }
+  ],
+  spiral: [
+    { id: 'turns', label: 'Витки', min: 2, max: 20, value: 8 },
+    { id: 'thickness', label: 'Толщина', min: 1, max: 30, value: 8 },
+    { id: 'arms', label: 'Рукава', min: 1, max: 6, value: 2 }
+  ],
+  curves: [
+    { id: 'count', label: 'Количество', min: 3, max: 30, value: 10 },
+    { id: 'amplitude', label: 'Амплитуда', min: 20, max: 200, value: 80 },
+    { id: 'smoothness', label: 'Плавность', min: 10, max: 100, value: 50 }
+  ],
+  pixel: [
+    { id: 'pixelSize', label: 'Размер пикселя', min: 4, max: 40, value: 12 },
+    { id: 'noise', label: 'Шум', min: 0, max: 100, value: 50, unit: '%' },
+    { id: 'pattern', label: 'Паттерн', type: 'select', options: ['random', 'gradient', 'checker', 'wave'] }
+  ],
+  dots: [
+    { id: 'spacing', label: 'Расстояние', min: 10, max: 60, value: 25 },
+    { id: 'maxSize', label: 'Макс. размер', min: 2, max: 20, value: 8 },
+    { id: 'pattern', label: 'Паттерн', type: 'select', options: ['grid', 'random', 'radial', 'wave'] }
+  ]
+};
+
+// === СОСТОЯНИЕ ===
+let activeStyles = ['gradient']; // до 3 стилей
+let layerSettings = {}; // { styleId: { alpha, blendMode } }
+let currentPalette = 'neon';
+let currentColors = ['#ff00ff', '#00ffff', '#ffff00'];
+let currentResolution = { width: 1920, height: 1080 };
+let currentSeed = Math.random() * 10000;
+let params = {};
+let favorites = [];
+let customPalettes = [];
+
+const previewCanvas = document.getElementById('previewCanvas');
+const previewCtx = previewCanvas.getContext('2d');
+
+// === ИНИЦИАЛИЗАЦИЯ ===
+function init() {
+  renderStyles();
+  renderPalettes();
+  loadFavorites();
+  loadCustomPalettes();
+  renderFavorites();
+  initColors();
+  updateSettings();
+  regenerate();
+  setTimeout(() => document.getElementById('loadingScreen').classList.add('hide'), 600);
+}
+
+function initColors() {
+  currentColors = [...PALETTE_PRESETS[currentPalette].colors];
+  renderColorList();
+}
+
+// === СТИЛИ ===
+function renderStyles() {
+  const grid = document.getElementById('styleGrid');
+  grid.innerHTML = STYLES.map(s => {
+    const slotIdx = activeStyles.indexOf(s.id);
+    const slotClass = slotIdx >= 0 ? `slot-${slotIdx + 1}` : '';
+    return `
+      <button class="style-btn ${activeStyles.includes(s.id) ? 'active' : ''} ${slotClass}" 
+              onclick="toggleStyle('${s.id}')">
+        <span class="slot">${slotIdx >= 0 ? slotIdx + 1 : ''}</span>
+        <span class="icon">${s.icon}</span>
+        <span>${s.name}</span>
+      </button>
+    `;
+  }).join('');
+  
+  renderActiveLayers();
+}
+
+function toggleStyle(styleId) {
+  const idx = activeStyles.indexOf(styleId);
+  if (idx >= 0) {
+    activeStyles.splice(idx, 1);
+  } else {
+    if (activeStyles.length >= 3) {
+      showToast('⚠️ Максимум 3 стиля', true);
+      return;
+    }
+    activeStyles.push(styleId);
+    if (!layerSettings[styleId]) {
+      layerSettings[styleId] = { alpha: 100, blend: 'source-over' };
+    }
+  }
+  renderStyles();
+  updateSettings();
+  regenerate();
+}
+
+function renderActiveLayers() {
+  const container = document.getElementById('activeLayers');
+  const layersDiv = document.getElementById('layersContainer');
+  
+  if (activeStyles.length <= 1) {
+    container.style.display = 'none';
+    return;
+  }
+  
+  container.style.display = 'block';
+  layersDiv.innerHTML = activeStyles.map((styleId, idx) => {
+    const style = STYLES.find(s => s.id === styleId);
+    const ls = layerSettings[styleId] || { alpha: 100, blend: 'source-over' };
+    const isFirst = idx === 0;
+    
+    return `
+      <div class="layer-item">
+        <div class="layer-header">
+          <div>
+            <span class="layer-slot s${idx + 1}">${idx + 1}</span>
+            <span class="layer-name">${style.icon} ${style.name}</span>
+          </div>
+          ${!isFirst ? `<button onclick="removeLayer('${styleId}')" style="background: none; border: none; cursor: pointer; color: #e74c3c; font-size: 1em;">✕</button>` : ''}
+        </div>
+        ${!isFirst ? `
+          <div class="layer-controls">
+            <label>Прозрачность <span class="val">${ls.alpha}%</span></label>
+            <input type="range" min="0" max="100" value="${ls.alpha}" 
+                   oninput="updateLayerAlpha('${styleId}', this.value)">
+            <label>Режим наложения</label>
+            <select onchange="updateLayerBlend('${styleId}', this.value)">
+              <option value="source-over" ${ls.blend === 'source-over' ? 'selected' : ''}>Обычный</option>
+              <option value="multiply" ${ls.blend === 'multiply' ? 'selected' : ''}>Умножение</option>
+              <option value="screen" ${ls.blend === 'screen' ? 'selected' : ''}>Экран</option>
+              <option value="overlay" ${ls.blend === 'overlay' ? 'selected' : ''}>Перекрытие</option>
+              <option value="lighten" ${ls.blend === 'lighten' ? 'selected' : ''}>Осветление</option>
+              <option value="darken" ${ls.blend === 'darken' ? 'selected' : ''}>Затемнение</option>
+            </select>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function removeLayer(styleId) {
+  activeStyles = activeStyles.filter(s => s !== styleId);
+  renderStyles();
+  updateSettings();
+  regenerate();
+}
+
+function updateLayerAlpha(styleId, value) {
+  if (!layerSettings[styleId]) layerSettings[styleId] = { alpha: 100, blend: 'source-over' };
+  layerSettings[styleId].alpha = parseInt(value);
+  renderActiveLayers();
+  regenerate();
+}
+
+function updateLayerBlend(styleId, value) {
+  if (!layerSettings[styleId]) layerSettings[styleId] = { alpha: 100, blend: 'source-over' };
+  layerSettings[styleId].blend = value;
+  regenerate();
+}
+
+// === ПАЛИТРА ===
+function renderPalettes() {
+  const grid = document.getElementById('paletteGrid');
+  const allPalettes = { ...PALETTE_PRESETS };
+  customPalettes.forEach((p, idx) => {
+    allPalettes['custom_' + idx] = p;
+  });
+  
+  grid.innerHTML = Object.entries(allPalettes).map(([id, p]) => `
+    <button class="palette-btn ${id === currentPalette ? 'active' : ''}" onclick="applyPalette('${id}')">
+      <div>${p.name}</div>
+      <div class="palette-preview">
+        ${p.colors.map(c => `<div style="background: ${c}"></div>`).join('')}
+      </div>
+    </button>
+  `).join('');
+}
+
+function applyPalette(id) {
+  if (id.startsWith('custom_')) {
+    const idx = parseInt(id.split('_')[1]);
+    currentColors = [...customPalettes[idx].colors];
+  } else {
+    currentColors = [...PALETTE_PRESETS[id].colors];
+  }
+  currentPalette = id;
+  renderPalettes();
+  renderColorList();
+  regenerate();
+}
+
+function renderColorList() {
+  const list = document.getElementById('colorList');
+  list.innerHTML = currentColors.map((color, idx) => `
+    <div class="color-item">
+      <input type="color" value="${color}" onchange="updateColor(${idx}, this.value)">
+      <input type="text" value="${color.toUpperCase()}" maxlength="7" 
+             onchange="updateColorHex(${idx}, this.value)">
+      <button class="remove-color" onclick="removeColor(${idx})" 
+              ${currentColors.length <= 2 ? 'disabled' : ''}>✕</button>
+    </div>
+  `).join('');
+}
+
+function updateColor(idx, value) {
+  currentColors[idx] = value;
+  currentPalette = 'custom';
+  renderPalettes();
+  renderColorList();
+  regenerate();
+}
+
+function updateColorHex(idx, value) {
+  let val = value.trim();
+  if (!val.startsWith('#')) val = '#' + val;
+  if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+    currentColors[idx] = val;
+    currentPalette = 'custom';
+    renderPalettes();
+    renderColorList();
+    regenerate();
+  }
+}
+
+function addColor() {
+  if (currentColors.length >= 8) {
+    showToast('⚠️ Максимум 8 цветов', true);
+    return;
+  }
+  const randomColor = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
+  currentColors.push(randomColor);
+  currentPalette = 'custom';
+  renderPalettes();
+  renderColorList();
+  regenerate();
+}
+
+function removeColor(idx) {
+  if (currentColors.length <= 2) {
+    showToast('⚠️ Минимум 2 цвета', true);
+    return;
+  }
+  currentColors.splice(idx, 1);
+  currentPalette = 'custom';
+  renderPalettes();
+  renderColorList();
+  regenerate();
+}
+
+function shuffleColors() {
+  currentColors = currentColors.map(() => 
+    '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0')
+  );
+  currentPalette = 'custom';
+  renderPalettes();
+  renderColorList();
+  regenerate();
+  showToast('🎲 Цвета перемешаны');
+}
+
+function saveCustomPalette() {
+  const name = prompt('Название палитры:', 'Моя палитра ' + (customPalettes.length + 1));
+  if (!name) return;
+  customPalettes.push({
+    name,
+    colors: [...currentColors]
+  });
+  localStorage.setItem('customPalettes', JSON.stringify(customPalettes));
+  renderPalettes();
+  showToast('💾 Палитра сохранена!');
+}
+
+function loadCustomPalettes() {
+  try {
+    const stored = localStorage.getItem('customPalettes');
+    if (stored) customPalettes = JSON.parse(stored);
+  } catch(e) {}
+}
+
+// === НАСТРОЙКИ ===
+function updateSettings() {
+  const container = document.getElementById('settingsContainer');
+  // Показываем настройки для первого активного стиля
+  const primaryStyle = activeStyles[0] || 'gradient';
+  const settings = SETTINGS[primaryStyle] || [];
+  
+  if (!params[primaryStyle]) {
+    params[primaryStyle] = {};
+    settings.forEach(s => { params[primaryStyle][s.id] = s.value; });
+  }
+  
+  container.innerHTML = `
+    <div style="font-size: 0.8em; color: #8b6f5e; margin-bottom: 10px; font-weight: 600;">
+      Настройки: ${STYLES.find(s => s.id === primaryStyle)?.name || primaryStyle}
+    </div>
+    ${settings.map(s => {
+      const val = params[primaryStyle][s.id] ?? s.value;
+      if (s.type === 'select') {
+        return `
+          <div class="setting-group">
+            <label>${s.label}</label>
+            <select onchange="updateParam('${primaryStyle}', '${s.id}', this.value)">
+              ${s.options.map(o => `<option value="${o}" ${o === val ? 'selected' : ''}>${o}</option>`).join('')}
+            </select>
+          </div>
+        `;
+      }
+      return `
+        <div class="setting-group">
+          <label>${s.label} <span class="value" id="val-${s.id}">${val}${s.unit || ''}</span></label>
+          <input type="range" min="${s.min}" max="${s.max}" step="${s.step || 1}" 
+                 value="${val}" oninput="updateParam('${primaryStyle}', '${s.id}', parseFloat(this.value))">
+        </div>
+      `;
+    }).join('')}
+  `;
+}
+
+function updateParam(styleId, id, value) {
+  if (!params[styleId]) params[styleId] = {};
+  params[styleId][id] = value;
+  const el = document.getElementById(`val-${id}`);
+  if (el) {
+    const s = SETTINGS[styleId].find(x => x.id === id);
+    el.textContent = value + (s?.unit || '');
+  }
+  regenerate();
+}
+
+function updateResolution() {
+  const val = document.getElementById('resolution').value;
+  const customDiv = document.getElementById('customResolution');
+  
+  if (val === 'custom') {
+    customDiv.style.display = 'block';
+    currentResolution = {
+      width: parseInt(document.getElementById('customWidth').value) || 1920,
+      height: parseInt(document.getElementById('customHeight').value) || 1080
+    };
+  } else {
+    customDiv.style.display = 'none';
+    const [w, h] = val.split('x').map(Number);
+    currentResolution = { width: w, height: h };
+  }
+  
+  document.getElementById('infoSize').textContent = `${currentResolution.width}×${currentResolution.height}`;
+}
+
+// === ГЕНЕРАЦИЯ ===
+function regenerate() {
+  currentSeed = Math.random() * 10000;
+  document.getElementById('infoSeed').textContent = Math.round(currentSeed);
+  document.getElementById('infoLayers').textContent = activeStyles.length;
+  renderPreview();
+}
+
+function renderPreview() {
+  const W = previewCanvas.width;
+  const H = previewCanvas.height;
+  previewCtx.clearRect(0, 0, W, H);
+  
+  // Рисуем каждый активный стиль как слой
+  activeStyles.forEach((styleId, idx) => {
+    const ls = layerSettings[styleId] || { alpha: 100, blend: 'source-over' };
+    
+    previewCtx.save();
+    previewCtx.globalAlpha = ls.alpha / 100;
+    previewCtx.globalCompositeOperation = ls.blend;
+    
+    drawStyle(styleId, W, H);
+    
+    previewCtx.restore();
+  });
+}
+
+function drawStyle(styleId, W, H) {
+  switch(styleId) {
+    case 'gradient': drawGradient(W, H); break;
+    case 'geometry': drawGeometry(W, H); break;
+    case 'waves': drawWaves(W, H); break;
+    case 'particles': drawParticles(W, H); break;
+    case 'perlin': drawPerlin(W, H); break;
+    case 'minimal': drawMinimal(W, H); break;
+    case 'stripes': drawStripes(W, H); break;
+    case 'checker': drawChecker(W, H); break;
+    case 'stars': drawStars(W, H); break;
+    case 'mosaic': drawMosaic(W, H); break;
+    case 'circles': drawCircles(W, H); break;
+    case 'spiral': drawSpiral(W, H); break;
+    case 'curves': drawCurves(W, H); break;
+    case 'pixel': drawPixel(W, H); break;
+    case 'dots': drawDots(W, H); break;
+  }
+}
+
+function seededRandom(seed) {
+  let x = Math.sin(seed) * 10000;
+  return x - Math.floor(x);
+}
+
+function hexToRgb(hex) {
+  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  return result ? {
+    r: parseInt(result[1], 16),
+    g: parseInt(result[2], 16),
+    b: parseInt(result[3], 16)
+  } : { r: 0, g: 0, b: 0 };
+}
+
+function getColor(idx, alpha = 1) {
+  const color = currentColors[idx % currentColors.length];
+  const rgb = hexToRgb(color);
+  return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alpha})`;
+}
+
+// === СТИЛИ ===
+function drawGradient(W, H) {
+  const p = params.gradient || {};
+  const angle = (p.angle || 45) * Math.PI / 180;
+  const complexity = p.complexity || 3;
+  const radial = (p.radial || 30) / 100;
+  
+  const cx = W / 2, cy = H / 2;
+  const radius = Math.max(W, H);
+  
+  const x1 = cx - Math.cos(angle) * radius;
+  const y1 = cy - Math.sin(angle) * radius;
+  const x2 = cx + Math.cos(angle) * radius;
+  const y2 = cy + Math.sin(angle) * radius;
+  
+  const grad = previewCtx.createLinearGradient(x1, y1, x2, y2);
+  for (let i = 0; i <= complexity; i++) {
+    const t = i / complexity;
+    const colorIdx = Math.floor(t * (currentColors.length - 1));
+    grad.addColorStop(t, currentColors[colorIdx]);
+  }
+  previewCtx.fillStyle = grad;
+  previewCtx.fillRect(0, 0, W, H);
+  
+  if (radial > 0) {
+    const radGrad = previewCtx.createRadialGradient(cx, cy, 0, cx, cy, radius * 0.7);
+    radGrad.addColorStop(0, `rgba(255,255,255,${radial * 0.3})`);
+    radGrad.addColorStop(1, `rgba(0,0,0,${radial * 0.4})`);
+    previewCtx.fillStyle = radGrad;
+    previewCtx.fillRect(0, 0, W, H);
+  }
+}
+
+function drawGeometry(W, H) {
+  const p = params.geometry || {};
+  const density = p.density || 25;
+  const size = p.size || 40;
+  const shape = p.shape || 'triangle';
+  
+  previewCtx.fillStyle = currentColors[0];
+  previewCtx.fillRect(0, 0, W, H);
+  
+  const cols = Math.ceil(W / size) + 2;
+  const rows = Math.ceil(H / (size * 0.866)) + 2;
+  
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const seed = currentSeed + row * 1000 + col;
+      if (seededRandom(seed) * 100 > density) continue;
+      
+      const x = col * size + (row % 2) * size / 2;
+      const y = row * size * 0.866;
+      const colorIdx = Math.floor(seededRandom(seed + 1) * currentColors.length);
+      
+      previewCtx.fillStyle = currentColors[colorIdx];
+      previewCtx.globalAlpha = 0.5 + seededRandom(seed + 2) * 0.5;
+      
+      previewCtx.beginPath();
+      if (shape === 'triangle') {
+        previewCtx.moveTo(x + size/2, y);
+        previewCtx.lineTo(x + size, y + size * 0.866);
+        previewCtx.lineTo(x, y + size * 0.866);
+      } else if (shape === 'hexagon') {
+        for (let i = 0; i < 6; i++) {
+          const angle = (Math.PI / 3) * i - Math.PI / 6;
+          const hx = x + size/2 + Math.cos(angle) * size / 2;
+          const hy = y + size/2 + Math.sin(angle) * size / 2;
+          if (i === 0) previewCtx.moveTo(hx, hy);
+          else previewCtx.lineTo(hx, hy);
+        }
+      } else if (shape === 'circle') {
+        previewCtx.arc(x + size/2, y + size/2, size/2, 0, Math.PI * 2);
+      } else if (shape === 'diamond') {
+        previewCtx.moveTo(x + size/2, y);
+        previewCtx.lineTo(x + size, y + size/2);
+        previewCtx.lineTo(x + size/2, y + size);
+        previewCtx.lineTo(x, y + size/2);
+      } else {
+        previewCtx.rect(x, y, size, size);
+      }
+      previewCtx.closePath();
+      previewCtx.fill();
+    }
+  }
+  previewCtx.globalAlpha = 1;
+}
+
+function drawWaves(W, H) {
+  const p = params.waves || {};
+  const amplitude = p.amplitude || 50;
+  const frequency = p.frequency || 5;
+  const layers = p.layers || 5;
+  
+  previewCtx.fillStyle = currentColors[0];
+  previewCtx.fillRect(0, 0, W, H);
+  
+  for (let layer = 0; layer < layers; layer++) {
+    const t = layer / layers;
+    const colorIdx = Math.floor(t * (currentColors.length - 1));
+    const nextIdx = Math.min(colorIdx + 1, currentColors.length - 1);
+    const localT = (t * (currentColors.length - 1)) - colorIdx;
+    
+    previewCtx.beginPath();
+    previewCtx.moveTo(0, H);
+    
+    for (let x = 0; x <= W; x += 3) {
+      const phase = currentSeed + layer * 100;
+      const y = H / 2 + 
+                Math.sin((x / W) * Math.PI * 2 * frequency + phase) * amplitude * (1 - t * 0.3) +
+                Math.sin((x / W) * Math.PI * 4 * frequency + phase * 1.5) * amplitude * 0.3;
+      previewCtx.lineTo(x, y + (layer - layers / 2) * 20);
+    }
+    
+    previewCtx.lineTo(W, H);
+    previewCtx.closePath();
+    
+    previewCtx.fillStyle = currentColors[nextIdx];
+    previewCtx.globalAlpha = 0.3 + (layer / layers) * 0.4;
+    previewCtx.fill();
+  }
+  previewCtx.globalAlpha = 1;
+}
+
+function drawParticles(W, H) {
+  const p = params.particles || {};
+  const count = p.count || 100;
+  const connectionDist = p.connection || 100;
+  const size = p.size || 3;
+  
+  previewCtx.fillStyle = currentColors[0];
+  previewCtx.fillRect(0, 0, W, H);
+  
+  const particles = [];
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: seededRandom(currentSeed + i * 2) * W,
+      y: seededRandom(currentSeed + i * 2 + 1) * H
+    });
+  }
+  
+  previewCtx.strokeStyle = currentColors[1];
+  previewCtx.lineWidth = 1;
+  
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      
+      if (dist < connectionDist) {
+        previewCtx.globalAlpha = 0.4 * (1 - dist / connectionDist);
+        previewCtx.beginPath();
+        previewCtx.moveTo(particles[i].x, particles[i].y);
+        previewCtx.lineTo(particles[j].x, particles[j].y);
+        previewCtx.stroke();
+      }
+    }
+  }
+  
+  previewCtx.globalAlpha = 1;
+  particles.forEach((pt, i) => {
+    const colorIdx = Math.floor(seededRandom(currentSeed + i * 3) * currentColors.length);
+    previewCtx.fillStyle = currentColors[colorIdx];
+    previewCtx.beginPath();
+    previewCtx.arc(pt.x, pt.y, size, 0, Math.PI * 2);
+    previewCtx.fill();
+  });
+}
+
+function noise2D(x, y, seed) {
+  const n = Math.sin(x * 12.9898 + y * 78.233 + seed) * 43758.5453;
+  return n - Math.floor(n);
+}
+
+function smoothNoise(x, y, seed) {
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  const fx = x - ix;
+  const fy = y - iy;
+  const sx = fx * fx * (3 - 2 * fx);
+  const sy = fy * fy * (3 - 2 * fy);
+  const n00 = noise2D(ix, iy, seed);
+  const n10 = noise2D(ix + 1, iy, seed);
+  const n01 = noise2D(ix, iy + 1, seed);
+  const n11 = noise2D(ix + 1, iy + 1, seed);
+  const nx0 = n00 * (1 - sx) + n10 * sx;
+  const nx1 = n01 * (1 - sx) + n11 * sx;
+  return nx0 * (1 - sy) + nx1 * sy;
+}
+
+function perlinNoise(x, y, seed, octaves) {
+  let value = 0, amplitude = 1, frequency = 1, maxValue = 0;
+  for (let i = 0; i < octaves; i++) {
+    value += smoothNoise(x * frequency, y * frequency, seed + i * 100) * amplitude;
+    maxValue += amplitude;
+    amplitude *= 0.5;
+    frequency *= 2;
+  }
+  return value / maxValue;
+}
+
+function drawPerlin(W, H) {
+  const p = params.perlin || {};
+  const scale = p.scale || 100;
+  const octaves = p.octaves || 4;
+  const contrast = p.contrast || 1;
+  
+  const imageData = previewCtx.createImageData(W, H);
+  const data = imageData.data;
+  const c1 = hexToRgb(currentColors[0]);
+  const c2 = hexToRgb(currentColors[1 % currentColors.length]);
+  const c3 = hexToRgb(currentColors[2 % currentColors.length]);
+  
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      let n = perlinNoise(x / scale, y / scale, currentSeed, octaves);
+      n = Math.pow(n, 1 / contrast);
+      n = Math.max(0, Math.min(1, n));
+      
+      const idx = (y * W + x) * 4;
+      let r, g, b;
+      
+      if (n < 0.5) {
+        const t = n * 2;
+        r = c1.r + (c2.r - c1.r) * t;
+        g = c1.g + (c2.g - c1.g) * t;
+        b = c1.b + (c2.b - c1.b) * t;
+      } else {
+        const t = (n - 0.5) * 2;
+        r = c2.r + (c3.r - c2.r) * t;
+        g = c2.g + (c3.g - c2.g) * t;
+        b = c2.b + (c3.b - c2.b) * t;
+      }
+      
+      data[idx] = r;
+      data[idx + 1] = g;
+      data[idx + 2] = b;
+      data[idx + 3] = 255;
+    }
+  }
+  previewCtx.putImageData(imageData, 0, 0);
+}
+
+function drawMinimal(W, H) {
+  const p = params.minimal || {};
+  const shape = p.shape || 'circle';
+  const size = p.size || 200;
+  const posX = (p.positionX || 50) / 100;
+  const posY = (p.positionY || 50) / 100;
+  
+  previewCtx.fillStyle = currentColors[0];
+  previewCtx.fillRect(0, 0, W, H);
+  
+  const x = W * posX;
+  const y = H * posY;
+  
+  previewCtx.fillStyle = currentColors[1 % currentColors.length];
+  previewCtx.strokeStyle = currentColors[2 % currentColors.length];
+  previewCtx.lineWidth = Math.max(4, size * 0.05);
+  
+  previewCtx.beginPath();
+  if (shape === 'circle') {
+    previewCtx.arc(x, y, size, 0, Math.PI * 2);
+    previewCtx.fill();
+  } else if (shape === 'square') {
+    previewCtx.fillRect(x - size, y - size, size * 2, size * 2);
+  } else if (shape === 'triangle') {
+    previewCtx.moveTo(x, y - size);
+    previewCtx.lineTo(x + size, y + size);
+    previewCtx.lineTo(x - size, y + size);
+    previewCtx.closePath();
+    previewCtx.fill();
+  } else if (shape === 'ring') {
+    previewCtx.arc(x, y, size, 0, Math.PI * 2);
+    previewCtx.lineWidth = size * 0.15;
+    previewCtx.stroke();
+  } else if (shape === 'line') {
+    previewCtx.moveTo(x - size, y);
+    previewCtx.lineTo(x + size, y);
+    previewCtx.lineWidth = size * 0.1;
+    previewCtx.stroke();
+  }
+}
+
+function drawStripes(W, H) {
+  const p = params.stripes || {};
+  const count = p.count || 10;
+  const angle = (p.angle || 45) * Math.PI / 180;
+  const variation = (p.variation || 20) / 100;
+  
+  previewCtx.save();
+  previewCtx.translate(W / 2, H / 2);
+  previewCtx.rotate(angle);
+  previewCtx.translate(-W / 2, -H / 2);
+  
+  const stripeWidth = (W + H) / count;
+  for (let i = 0; i < count + 2; i++) {
+    const colorIdx = i % currentColors.length;
+    const w = stripeWidth * (1 + (seededRandom(currentSeed + i) - 0.5) * variation * 2);
+    const x = i * stripeWidth - stripeWidth;
+    previewCtx.fillStyle = currentColors[colorIdx];
+    previewCtx.fillRect(x, -H, w, H * 3);
+  }
+  previewCtx.restore();
+}
+
+function drawChecker(W, H) {
+  const p = params.checker || {};
+  const size = p.size || 40;
+  const offset = (p.offset || 0) / 100;
+  const distort = p.distort || 0;
+  
+  previewCtx.fillStyle = currentColors[0];
+  previewCtx.fillRect(0, 0, W, H);
+  
+  const cols = Math.ceil(W / size) + 2;
+  const rows = Math.ceil(H / size) + 2;
+  
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      if ((row + col) % 2 === 0) continue;
+      const x = col * size + (row % 2) * size * offset;
+      const y = row * size;
+      const colorIdx = Math.floor(seededRandom(currentSeed + row * 100 + col) * currentColors.length);
+      
+      previewCtx.fillStyle = currentColors[colorIdx];
+      previewCtx.globalAlpha = 0.7;
+      
+      if (distort > 0) {
+        const dx = Math.sin(row * 0.5 + currentSeed) * distort;
+        const dy = Math.cos(col * 0.5 + currentSeed) * distort;
+        previewCtx.fillRect(x + dx, y + dy, size, size);
+      } else {
+        previewCtx.fillRect(x, y, size, size);
+      }
+    }
+  }
+  previewCtx.globalAlpha = 1;
+}
+
+function drawStars(W, H) {
+  const p = params.stars || {};
+  const count = p.count || 150;
+  const maxSize = p.maxSize || 4;
+  const twinkle = (p.twinkle || 50) / 100;
+  
+  previewCtx.fillStyle = currentColors[0];
+  previewCtx.fillRect(0, 0, W, H);
+  
+  for (let i = 0; i < count; i++) {
+    const x = seededRandom(currentSeed + i * 3) * W;
+    const y = seededRandom(currentSeed + i * 3 + 1) * H;
+    const size = seededRandom(currentSeed + i * 3 + 2) * maxSize;
+    const colorIdx = Math.floor(seededRandom(currentSeed + i * 4) * currentColors.length);
+    const alpha = 0.3 + seededRandom(currentSeed + i * 5) * 0.7 * (1 - twinkle * 0.5);
+    
+    previewCtx.fillStyle = currentColors[colorIdx];
+    previewCtx.globalAlpha = alpha;
+    previewCtx.beginPath();
+    previewCtx.arc(x, y, size, 0, Math.PI * 2);
+    previewCtx.fill();
+    
+    // Свечение для крупных звёзд
+    if (size > maxSize * 0.7) {
+      previewCtx.globalAlpha = alpha * 0.3;
+      previewCtx.beginPath();
+      previewCtx.arc(x, y, size * 3, 0, Math.PI * 2);
+      previewCtx.fill();
+    }
+  }
+  previewCtx.globalAlpha = 1;
+}
+
+function drawMosaic(W, H) {
+  const p = params.mosaic || {};
+  const tileSize = p.tileSize || 30;
+  const gap = p.gap || 2;
+  const randomness = (p.randomness || 50) / 100;
+  
+  previewCtx.fillStyle = currentColors[0];
+  previewCtx.fillRect(0, 0, W, H);
+  
+  const cols = Math.ceil(W / tileSize);
+  const rows = Math.ceil(H / tileSize);
+  
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const seed = currentSeed + row * 1000 + col;
+      const colorIdx = Math.floor(seededRandom(seed) * currentColors.length);
+      const alpha = 0.5 + seededRandom(seed + 1) * 0.5 * randomness;
+      
+      previewCtx.fillStyle = currentColors[colorIdx];
+      previewCtx.globalAlpha = alpha;
+      previewCtx.fillRect(col * tileSize + gap / 2, row * tileSize + gap / 2, tileSize - gap, tileSize - gap);
+    }
+  }
+  previewCtx.globalAlpha = 1;
+}
+
+function drawCircles(W, H) {
+  const p = params.circles || {};
+  const count = p.count || 15;
+  const maxRadius = p.maxRadius || 150;
+  const concentric = (p.concentric || 30) / 100;
+  
+  previewCtx.fillStyle = currentColors[0];
+  previewCtx.fillRect(0, 0, W, H);
+  
+  const cx = W / 2, cy = H / 2;
+  
+  for (let i = 0; i < count; i++) {
+    const seed = currentSeed + i * 100;
+    const x = concentric > 0.5 ? cx : seededRandom(seed) * W;
+    const y = concentric > 0.5 ? cy : seededRandom(seed + 1) * H;
+    const radius = maxRadius * (1 - i / count) * (0.5 + seededRandom(seed + 2) * 0.5);
+    const colorIdx = i % currentColors.length;
+    
+    previewCtx.fillStyle = currentColors[colorIdx];
+    previewCtx.globalAlpha = 0.4 + seededRandom(seed + 3) * 0.4;
+    previewCtx.beginPath();
+    previewCtx.arc(x, y, radius, 0, Math.PI * 2);
+    previewCtx.fill();
+  }
+  previewCtx.globalAlpha = 1;
+}
+
+function drawSpiral(W, H) {
+  const p = params.spiral || {};
+  const turns = p.turns || 8;
+  const thickness = p.thickness || 8;
+  const arms = p.arms || 2;
+  
+  previewCtx.fillStyle = currentColors[0];
+  previewCtx.fillRect(0, 0, W, H);
+  
+  const cx = W / 2, cy = H / 2;
+  const maxRadius = Math.min(W, H) * 0.45;
+  
+  for (let arm = 0; arm < arms; arm++) {
+    const armOffset = (arm / arms) * Math.PI * 2;
+    previewCtx.strokeStyle = currentColors[(arm + 1) % currentColors.length];
+    previewCtx.lineWidth = thickness;
+    previewCtx.lineCap = 'round';
+    previewCtx.globalAlpha = 0.7;
+    previewCtx.beginPath();
+    
+    for (let i = 0; i <= turns * 100; i++) {
+      const t = i / (turns * 100);
+      const angle = t * Math.PI * 2 * turns + armOffset;
+      const radius = t * maxRadius;
+      const x = cx + Math.cos(angle) * radius;
+      const y = cy + Math.sin(angle) * radius;
+      
+      if (i === 0) previewCtx.moveTo(x, y);
+      else previewCtx.lineTo(x, y);
+    }
+    previewCtx.stroke();
+  }
+  previewCtx.globalAlpha = 1;
+}
+
+function drawCurves(W, H) {
+  const p = params.curves || {};
+  const count = p.count || 10;
+  const amplitude = p.amplitude || 80;
+  const smoothness = p.smoothness || 50;
+  
+  previewCtx.fillStyle = currentColors[0];
+  previewCtx.fillRect(0, 0, W, H);
+  
+  for (let i = 0; i < count; i++) {
+    const seed = currentSeed + i * 100;
+    const startY = seededRandom(seed) * H;
+    const colorIdx = i % currentColors.length;
+    
+    previewCtx.strokeStyle = currentColors[colorIdx];
+    previewCtx.lineWidth = 2 + seededRandom(seed + 1) * 4;
+    previewCtx.globalAlpha = 0.5 + seededRandom(seed + 2) * 0.5;
+    previewCtx.beginPath();
+    previewCtx.moveTo(0, startY);
+    
+    const steps = 20;
+    for (let j = 1; j <= steps; j++) {
+      const x = (j / steps) * W;
+      const y = startY + Math.sin((j / steps) * Math.PI * 2 * (smoothness / 10) + seed) * amplitude * (seededRandom(seed + j) - 0.5) * 2;
+      previewCtx.lineTo(x, y);
+    }
+    previewCtx.stroke();
+  }
+  previewCtx.globalAlpha = 1;
+}
+
+function drawPixel(W, H) {
+  const p = params.pixel || {};
+  const pixelSize = p.pixelSize || 12;
+  const noise = (p.noise || 50) / 100;
+  const pattern = p.pattern || 'random';
+  
+  const cols = Math.ceil(W / pixelSize);
+  const rows = Math.ceil(H / pixelSize);
+  
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      let colorIdx;
+      const seed = currentSeed + row * 1000 + col;
+      
+      if (pattern === 'random') {
+        colorIdx = Math.floor(seededRandom(seed) * currentColors.length);
+      } else if (pattern === 'gradient') {
+        const t = (col / cols + row / rows) / 2;
+        colorIdx = Math.floor(t * (currentColors.length - 1));
+      } else if (pattern === 'checker') {
+        colorIdx = (row + col) % 2 === 0 ? 0 : 1;
+      } else if (pattern === 'wave') {
+        const t = (Math.sin(col * 0.3 + currentSeed) + 1) / 2;
+        colorIdx = Math.floor(t * (currentColors.length - 1));
+      }
+      
+      if (noise > 0 && seededRandom(seed + 100) < noise * 0.3) {
+        colorIdx = Math.floor(seededRandom(seed + 200) * currentColors.length);
+      }
+      
+      previewCtx.fillStyle = currentColors[colorIdx];
+      previewCtx.fillRect(col * pixelSize, row * pixelSize, pixelSize, pixelSize);
+    }
+  }
+}
+
+function drawDots(W, H) {
+  const p = params.dots || {};
+  const spacing = p.spacing || 25;
+  const maxSize = p.maxSize || 8;
+  const pattern = p.pattern || 'grid';
+  
+  previewCtx.fillStyle = currentColors[0];
+  previewCtx.fillRect(0, 0, W, H);
+  
+  const cols = Math.ceil(W / spacing);
+  const rows = Math.ceil(H / spacing);
+  const cx = W / 2, cy = H / 2;
+  
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const seed = currentSeed + row * 1000 + col;
+      let x, y, size;
+      
+      if (pattern === 'grid') {
+        x = col * spacing + spacing / 2;
+        y = row * spacing + spacing / 2;
+        size = maxSize * 0.7;
+      } else if (pattern === 'random') {
+        x = col * spacing + seededRandom(seed) * spacing;
+        y = row * spacing + seededRandom(seed + 1) * spacing;
+        size = seededRandom(seed + 2) * maxSize;
+      } else if (pattern === 'radial') {
+        const dx = col * spacing - cx;
+        const dy = row * spacing - cy;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        x = col * spacing + spacing / 2;
+        y = row * spacing + spacing / 2;
+        size = Math.max(1, maxSize * (1 - dist / (Math.max(W, H) * 0.7)));
+      } else if (pattern === 'wave') {
+        x = col * spacing + spacing / 2;
+        y = row * spacing + spacing / 2 + Math.sin(col * 0.5 + currentSeed) * spacing * 0.3;
+        size = maxSize * (0.5 + Math.sin(col * 0.3 + currentSeed) * 0.5);
+      }
+      
+      const colorIdx = Math.floor(seededRandom(seed + 3) * currentColors.length);
+      previewCtx.fillStyle = currentColors[colorIdx];
+      previewCtx.globalAlpha = 0.6 + seededRandom(seed + 4) * 0.4;
+      previewCtx.beginPath();
+      previewCtx.arc(x, y, Math.max(1, size), 0, Math.PI * 2);
+      previewCtx.fill();
+    }
+  }
+  previewCtx.globalAlpha = 1;
+}
+
+// === ДЕЙСТВИЯ ===
+function randomAll() {
+  // Случайное количество стилей (1-3)
+  const count = 1 + Math.floor(Math.random() * 3);
+  const shuffled = [...STYLES].sort(() => Math.random() - 0.5);
+  activeStyles = shuffled.slice(0, count).map(s => s.id);
+  
+  // Сбросить настройки слоёв
+  layerSettings = {};
+  activeStyles.forEach((s, i) => {
+    layerSettings[s] = { alpha: i === 0 ? 100 : 50 + Math.floor(Math.random() * 50), blend: 'source-over' };
+  });
+  
+  // Случайная палитра
+  const paletteKeys = Object.keys(PALETTE_PRESETS);
+  applyPalette(paletteKeys[Math.floor(Math.random() * paletteKeys.length)]);
+  
+  // Случайные параметры
+  Object.keys(params).forEach(key => {
+    const settings = SETTINGS[key];
+    if (settings) {
+      settings.forEach(s => {
+        if (s.type !== 'select') {
+          params[key][s.id] = s.min + Math.random() * (s.max - s.min);
+          if (s.step) params[key][s.id] = Math.round(params[key][s.id] / s.step) * s.step;
+          else params[key][s.id] = Math.round(params[key][s.id]);
+        } else {
+          params[key][s.id] = s.options[Math.floor(Math.random() * s.options.length)];
+        }
+      });
+    }
+  });
+  
+  renderStyles();
+  updateSettings();
+  regenerate();
+  showToast('🎲 Случайный микс создан!');
+}
+
+function exportPNG() {
+  const { width, height } = currentResolution;
+  
+  // Сохраняем оригинальные размеры превью
+  const origW = previewCanvas.width;
+  const origH = previewCanvas.height;
+  
+  // Временно меняем размер previewCanvas на целевое разрешение
+  previewCanvas.width = width;
+  previewCanvas.height = height;
+  
+  // Рендерим обои в полном разрешении прямо на previewCanvas
+  renderPreview();
+  
+  // Берём dataURL с previewCanvas (на нём уже есть изображение!)
+  const link = document.createElement('a');
+  link.download = `wallpaper_${activeStyles.join('_')}_${width}x${height}_${Date.now()}.png`;
+  link.href = previewCanvas.toDataURL('image/png');
+  
+  // Восстанавливаем размер превью
+  previewCanvas.width = origW;
+  previewCanvas.height = origH;
+  renderPreview();
+  
+  link.click();
+  showToast('📥 PNG сохранён!');
+}
+
+function saveFavorite() {
+  const thumb = previewCanvas.toDataURL('image/jpeg', 0.5);
+  favorites.unshift({
+    id: Date.now(),
+    styles: [...activeStyles],
+    palette: currentPalette,
+    colors: [...currentColors],
+    params: JSON.parse(JSON.stringify(params)),
+    layerSettings: JSON.parse(JSON.stringify(layerSettings)),
+    resolution: { ...currentResolution },
+    seed: currentSeed,
+    thumb,
+    date: new Date().toLocaleDateString('ru-RU')
+  });
+  
+  if (favorites.length > 20) favorites.pop();
+  
+  try {
+    localStorage.setItem('wallpaperFavorites', JSON.stringify(favorites));
+  } catch(e) {
+    favorites.shift();
+    localStorage.setItem('wallpaperFavorites', JSON.stringify(favorites));
+  }
+  
+  renderFavorites();
+  showToast('⭐ Сохранено в избранное!');
+}
+
+function loadFavorites() {
+  try {
+    const stored = localStorage.getItem('wallpaperFavorites');
+    if (stored) favorites = JSON.parse(stored);
+  } catch(e) {}
+}
+
+function renderFavorites() {
+  const list = document.getElementById('favoritesList');
+  if (favorites.length === 0) {
+    list.innerHTML = '<div class="empty-list">Нет избранных обоев</div>';
+    return;
+  }
+  list.innerHTML = favorites.map(f => `
+    <div class="favorite-item" onclick="loadFavorite(${f.id})">
+      <img class="thumb" src="${f.thumb}" alt="">
+      <div class="info">
+        <div class="name">${f.styles.map(s => STYLES.find(x => x.id === s)?.name || s).join(' + ')}</div>
+        <div class="meta">${f.date}</div>
+      </div>
+      <button class="delete" onclick="deleteFavorite(${f.id}, event)">✕</button>
+    </div>
+  `).join('');
+}
+
+function loadFavorite(id) {
+  const f = favorites.find(x => x.id === id);
+  if (!f) return;
+  
+  activeStyles = [...f.styles];
+  currentPalette = f.palette;
+  currentColors = [...f.colors];
+  params = JSON.parse(JSON.stringify(f.params));
+  layerSettings = JSON.parse(JSON.stringify(f.layerSettings || {}));
+  currentResolution = { ...f.resolution };
+  currentSeed = f.seed;
+  
+  document.getElementById('color1')?.remove(); // cleanup если был
+  renderColorList();
+  renderStyles();
+  updateSettings();
+  regenerate();
+  showToast('📂 Загружено из избранного');
+}
+
+function deleteFavorite(id, event) {
+  event.stopPropagation();
+  if (!confirm('Удалить из избранного?')) return;
+  favorites = favorites.filter(f => f.id !== id);
+  localStorage.setItem('wallpaperFavorites', JSON.stringify(favorites));
+  renderFavorites();
+  showToast('🗑️ Удалено');
+}
+
+function showToast(text, isError = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.style.borderColor = isError ? '#e74c3c' : 'rgba(212, 121, 106, 0.3)';
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
