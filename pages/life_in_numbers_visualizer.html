@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⏰ Моя жизнь в цифрах</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; overflow-y: auto; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(180deg, #fef9f3 0%, #f5e6d3 50%, #e8d5c4 100%);
+  color: #3d2817;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+}
+.cloud { position: fixed; background: rgba(255,255,255,0.5); border-radius: 100px; filter: blur(25px); pointer-events: none; z-index: 1; }
+.cloud::before, .cloud::after { content: ''; position: absolute; background: rgba(255,255,255,0.5); border-radius: 100px; }
+.cloud-1 { width: 220px; height: 70px; top: 8%; left: -60px; animation: drift 45s linear infinite; }
+.cloud-1::before { width: 110px; height: 110px; top: -55px; left: 35px; }
+.cloud-1::after { width: 130px; height: 90px; top: -35px; left: 90px; }
+.cloud-2 { width: 170px; height: 55px; top: 45%; right: -40px; animation: drift 55s linear infinite reverse; }
+.cloud-2::before { width: 90px; height: 90px; top: -45px; left: 25px; }
+.cloud-2::after { width: 110px; height: 75px; top: -30px; left: 70px; }
+@keyframes drift { 0% { transform: translateX(0); } 100% { transform: translateX(calc(100vw + 400px)); } }
+
+.container { position: relative; z-index: 10; max-width: 1600px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 25px; }
+.header h1 {
+  font-size: 2.4em; font-weight: 900;
+  background: linear-gradient(135deg, #d4796a 0%, #c9a87c 50%, #a87c6a 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 5px;
+}
+.header p { color: #8b6f5e; font-family: 'Caveat', cursive; font-size: 1.4em; }
+
+.main-layout { display: grid; grid-template-columns: 320px 1fr 340px; gap: 20px; align-items: start; }
+@media (max-width: 1200px) { .main-layout { grid-template-columns: 1fr; } }
+
+.panel {
+  background: white; border-radius: 24px; padding: 22px;
+  box-shadow: 0 10px 40px rgba(212, 121, 106, 0.12);
+  border: 2px solid rgba(212, 121, 106, 0.1);
+  margin-bottom: 20px;
+}
+.panel-title {
+  font-size: 1.05em; font-weight: 900; color: #d4796a;
+  margin-bottom: 15px; display: flex; align-items: center; gap: 10px;
+}
+
+/* Ползунки */
+.slider-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 8px;
+  background: rgba(212, 121, 106, 0.06);
+  border-radius: 10px;
+  border-left: 4px solid var(--cat-color);
+}
+.slider-item .icon { font-size: 1.5em; }
+.slider-item .info { flex: 1; min-width: 0; }
+.slider-item .name { font-size: 0.85em; font-weight: 700; color: #3d2817; }
+.slider-item input[type="range"] {
+  width: 100%; height: 6px;
+  background: rgba(212, 121, 106, 0.15);
+  border-radius: 3px; outline: none;
+  -webkit-appearance: none;
+  margin-top: 4px;
+}
+.slider-item input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 16px; height: 16px;
+  border-radius: 50%; background: var(--cat-color);
+  cursor: pointer;
+}
+.slider-item .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 900; font-size: 1.1em;
+  color: var(--cat-color);
+  min-width: 45px; text-align: right;
+}
+
+/* Сумма */
+.total-bar {
+  background: linear-gradient(135deg, rgba(212, 121, 106, 0.1), rgba(201, 168, 124, 0.1));
+  border-radius: 12px; padding: 12px;
+  margin-top: 12px; text-align: center;
+}
+.total-bar .label { font-size: 0.8em; color: #8b6f5e; font-weight: 600; }
+.total-bar .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.8em; font-weight: 900; color: #d4796a;
+}
+.total-bar .value.ok { color: #27ae60; }
+.total-bar .value.over { color: #e74c3c; }
+
+/* Одометр */
+.odometer-container {
+  background: linear-gradient(135deg, #1a1a2e, #2d1b4e);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 15px;
+  text-align: center;
+  color: white;
+  box-shadow: inset 0 0 20px rgba(0,0,0,0.3);
+}
+.odometer-title {
+  font-size: 0.85em;
+  color: rgba(255,255,255,0.7);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+.odometer-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 3em;
+  font-weight: 900;
+  color: #00ff88;
+  text-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+  letter-spacing: 2px;
+  transition: all 0.3s;
+}
+.odometer-label {
+  font-size: 0.9em;
+  color: rgba(255,255,255,0.7);
+  margin-top: 5px;
+}
+
+/* Диаграмма */
+.chart-container {
+  background: rgba(212, 121, 106, 0.04);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 15px;
+  text-align: center;
+}
+.chart-container canvas {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+/* Шокирующие факты */
+.shock-fact {
+  background: linear-gradient(135deg, rgba(231, 76, 60, 0.08), rgba(192, 57, 43, 0.08));
+  border-left: 4px solid #e74c3c;
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+  font-family: 'Caveat', cursive;
+  font-size: 1.15em;
+  color: #3d2817;
+  line-height: 1.4;
+  animation: slideIn 0.5s ease;
+}
+.shock-fact.positive {
+  background: linear-gradient(135deg, rgba(39, 174, 96, 0.08), rgba(46, 204, 113, 0.08));
+  border-left-color: #27ae60;
+}
+.shock-fact.neutral {
+  background: linear-gradient(135deg, rgba(52, 152, 219, 0.08), rgba(155, 89, 182, 0.08));
+  border-left-color: #3498db;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.shock-fact .highlight {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 900;
+  color: #e74c3c;
+}
+.shock-fact.positive .highlight { color: #27ae60; }
+.shock-fact.neutral .highlight { color: #3498db; }
+
+/* Цели */
+.goal-item {
+  background: rgba(39, 174, 96, 0.08);
+  border: 2px solid rgba(39, 174, 96, 0.2);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+.goal-item .header {
+  display: flex; justify-content: space-between;
+  align-items: center; margin-bottom: 8px;
+}
+.goal-item .name { font-weight: 700; font-size: 0.9em; }
+.goal-item .target {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700; color: #27ae60;
+}
+.goal-item .suggestion {
+  font-size: 0.8em; color: #8b6f5e;
+  font-style: italic;
+}
+
+/* История месяцев */
+.month-item {
+  background: rgba(212, 121, 106, 0.06);
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-left: 4px solid #d4796a;
+}
+.month-item:hover { background: rgba(212, 121, 106, 0.12); transform: translateX(3px); }
+.month-item .date { font-weight: 700; font-size: 0.9em; }
+.month-item .summary { font-size: 0.75em; color: #8b6f5e; margin-top: 4px; }
+.month-item .delete {
+  float: right; width: 22px; height: 22px;
+  background: rgba(231, 76, 60, 0.1);
+  border: none; border-radius: 6px;
+  cursor: pointer; color: #e74c3c; font-size: 0.8em;
+}
+
+.btn {
+  width: 100%; padding: 12px;
+  border: none; border-radius: 12px;
+  font-weight: 700; font-size: 0.95em;
+  cursor: pointer; transition: all 0.3s;
+  font-family: inherit;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-bottom: 8px;
+}
+.btn-primary { background: linear-gradient(135deg, #d4796a, #e8a87c); color: white; box-shadow: 0 8px 20px rgba(212, 121, 106, 0.4); }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(212, 121, 106, 0.5); }
+.btn-secondary { background: rgba(212, 121, 106, 0.1); color: #d4796a; border: 2px solid rgba(212, 121, 106, 0.3); }
+.btn-secondary:hover { background: rgba(212, 121, 106, 0.2); }
+.btn-success { background: linear-gradient(135deg, #27ae60, #2ecc71); color: white; }
+.btn-success:hover { transform: translateY(-2px); }
+
+.toast {
+  position: fixed; bottom: 30px; left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: white; color: #3d2817;
+  padding: 15px 30px; border-radius: 50px;
+  font-weight: 700; opacity: 0; transition: all 0.4s ease;
+  z-index: 3000; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  border: 2px solid rgba(212, 121, 106, 0.3);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.back-link {
+  display: block; text-align: center; margin-top: 25px;
+  color: #8b6f5e; text-decoration: none; font-size: 0.9em; transition: color 0.3s;
+}
+.back-link:hover { color: #d4796a; }
+
+.loading-screen {
+  position: fixed; inset: 0; background: #fef9f3;
+  display: flex; justify-content: center; align-items: center;
+  z-index: 1000; transition: opacity 0.6s;
+}
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-icon { font-size: 4em; animation: loadPulse 2s ease-in-out infinite; }
+@keyframes loadPulse { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.15) rotate(10deg); } }
+
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.8em; }
+}
+</style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen"><div class="loading-icon">⏰</div></div>
+<div class="cloud cloud-1"></div>
+<div class="cloud cloud-2"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>⏰ Моя жизнь в цифрах</h1>
+    <p>Узнай, куда на самом деле уходит твоё время</p>
+  </div>
+
+  <div class="main-layout">
+    <!-- ЛЕВАЯ: ввод -->
+    <div>
+      <div class="panel">
+        <div class="panel-title">📊 Часы в день</div>
+        <div id="slidersContainer"></div>
+        <div class="total-bar">
+          <div class="label">Всего в сутках</div>
+          <div class="value" id="totalHours">0 / 24</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">🎯 Цели</div>
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label style="font-size: 0.85em; font-weight: 700; color: #8b6f5e; display: block; margin-bottom: 6px;">Категория</label>
+          <select id="goalCategory" style="width: 100%; padding: 8px; background: rgba(212,121,106,0.06); border: 2px solid rgba(212,121,106,0.2); border-radius: 8px; font-family: inherit; font-weight: 600; color: #3d2817; outline: none;"></select>
+        </div>
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label style="font-size: 0.85em; font-weight: 700; color: #8b6f5e; display: block; margin-bottom: 6px;">Цель (часов/день)</label>
+          <input type="number" id="goalTarget" min="0" max="24" step="0.5" value="1" style="width: 100%; padding: 8px; background: rgba(212,121,106,0.06); border: 2px solid rgba(212,121,106,0.2); border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #3d2817; outline: none;">
+        </div>
+        <button class="btn btn-success" onclick="addGoal()">➕ Добавить цель</button>
+        <div id="goalsContainer" style="margin-top: 10px;"></div>
+      </div>
+    </div>
+
+    <!-- ЦЕНТР: диаграмма + факты -->
+    <div>
+      <div class="panel">
+        <div class="panel-title">🕐 Твои 24 часа</div>
+        <div class="chart-container">
+          <canvas id="pieChart" width="500" height="500"></canvas>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">⚡ Шокирующая статистика за год</div>
+        <div id="shockFacts"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">📈 По дням недели</div>
+        <div class="chart-container">
+          <canvas id="barChart" width="700" height="300"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ПРАВАЯ: одометр + история -->
+    <div>
+      <div class="panel">
+        <div class="panel-title">🔢 Одометр жизни</div>
+        <div class="odometer-container">
+          <div class="odometer-title">Прожито часов сна</div>
+          <div class="odometer-value" id="odometerSleep">0</div>
+          <div class="odometer-label">за всю жизнь (~80 лет)</div>
+        </div>
+        <div class="odometer-container">
+          <div class="odometer-title">Прожито часов работы</div>
+          <div class="odometer-value" id="odometerWork">0</div>
+          <div class="odometer-label">за всю жизнь (~80 лет)</div>
+        </div>
+        <div class="odometer-container">
+          <div class="odometer-title">Прожито часов игр</div>
+          <div class="odometer-value" id="odometerGames">0</div>
+          <div class="odometer-label">за всю жизнь (~80 лет)</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">📅 История месяцев</div>
+        <button class="btn btn-primary" onclick="saveMonth()">💾 Сохранить этот месяц</button>
+        <div id="monthsContainer" style="margin-top: 10px; max-height: 300px; overflow-y: auto;"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">📤 Экспорт</div>
+        <button class="btn btn-secondary" onclick="exportPNG()">📥 Сохранить диаграмму PNG</button>
+        <button class="btn btn-secondary" onclick="exportReport()">📄 Экспорт отчёта</button>
+      </div>
+    </div>
+  </div>
+
+  <a href="../index.html" class="back-link">← Вернуться</a>
+</div>
+
+<div class="toast" id="toast">Готово! ⏰</div>
+
+<script>
+const CATEGORIES = [
+  { id: 'sleep', icon: '😴', name: 'Сон', color: '#5b8def' },
+  { id: 'work', icon: '💼', name: 'Работа', color: '#7f8c8d' },
+  { id: 'commute', icon: '🚗', name: 'Дорога', color: '#95a5a6' },
+  { id: 'sport', icon: '🏃', name: 'Спорт', color: '#27ae60' },
+  { id: 'games', icon: '🎮', name: 'Игры', color: '#9b59b6' },
+  { id: 'food', icon: '🍽️', name: 'Еда', color: '#e67e22' },
+  { id: 'social', icon: '📱', name: 'Соцсети', color: '#e74c3c' },
+  { id: 'friends', icon: '👥', name: 'Друзья', color: '#ff6b9d' },
+  { id: 'study', icon: '📚', name: 'Учёба', color: '#1abc9c' }
+];
+
+const DAY_NAMES = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+const MONTH_NAMES = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+
+let hours = {};
+let goals = [];
+let months = [];
+let animationValues = {};
+
+// === ИНИЦИАЛИЗАЦИЯ ===
+function init() {
+  loadData();
+  
+  // Значения по умолчанию
+  const defaults = { sleep: 8, work: 8, commute: 1, sport: 0.5, games: 2, food: 1.5, social: 1.5, friends: 1, study: 0.5 };
+  CATEGORIES.forEach(c => {
+    if (hours[c.id] === undefined) hours[c.id] = defaults[c.id] || 0;
+    animationValues[c.id] = 0;
+  });
+  
+  renderSliders();
+  renderGoalsSelect();
+  renderGoals();
+  renderMonths();
+  updateAll();
+  
+  // Анимация одометра
+  animateOdometers();
+  
+  setTimeout(() => document.getElementById('loadingScreen').classList.add('hide'), 600);
+}
+
+function loadData() {
+  try {
+    const stored = localStorage.getItem('lifeInNumbers');
+    if (stored) {
+      const data = JSON.parse(stored);
+      hours = data.hours || {};
+      goals = data.goals || [];
+      months = data.months || [];
+    }
+  } catch(e) {}
+}
+
+function saveData() {
+  localStorage.setItem('lifeInNumbers', JSON.stringify({ hours, goals, months }));
+}
+
+function renderSliders() {
+  const container = document.getElementById('slidersContainer');
+  container.innerHTML = CATEGORIES.map(c => `
+    <div class="slider-item" style="--cat-color: ${c.color}">
+      <div class="icon">${c.icon}</div>
+      <div class="info">
+        <div class="name">${c.name}</div>
+        <input type="range" min="0" max="16" step="0.5" value="${hours[c.id] || 0}" 
+               oninput="updateHours('${c.id}', this.value)">
+      </div>
+      <div class="value" id="val-${c.id}">${(hours[c.id] || 0).toFixed(1)}</div>
+    </div>
+  `).join('');
+}
+
+function updateHours(id, value) {
+  hours[id] = parseFloat(value);
+  document.getElementById(`val-${id}`).textContent = parseFloat(value).toFixed(1);
+  updateAll();
+  saveData();
+}
+
+function getTotalHours() {
+  return CATEGORIES.reduce((sum, c) => sum + (hours[c.id] || 0), 0);
+}
+
+function updateAll() {
+  const total = getTotalHours();
+  const totalEl = document.getElementById('totalHours');
+  totalEl.textContent = `${total.toFixed(1)} / 24`;
+  totalEl.className = 'value ' + (Math.abs(total - 24) < 0.1 ? 'ok' : total > 24 ? 'over' : '');
+  
+  drawPieChart();
+  drawBarChart();
+  updateShockFacts();
+  updateOdometers();
+  updateGoalsDisplay();
+}
+
+// === КРУГОВАЯ ДИАГРАММА ===
+function drawPieChart() {
+  const canvas = document.getElementById('pieChart');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  const cx = W / 2;
+  const cy = H / 2;
+  const radius = Math.min(W, H) / 2 - 40;
+  
+  ctx.clearRect(0, 0, W, H);
+  
+  const total = getTotalHours();
+  if (total === 0) {
+    ctx.fillStyle = '#8b6f5e';
+    ctx.font = '600 16px Nunito';
+    ctx.textAlign = 'center';
+    ctx.fillText('Введи часы слева', cx, cy);
+    return;
+  }
+  
+  // Сортировка по убыванию
+  const sorted = [...CATEGORIES].sort((a, b) => (hours[b.id] || 0) - (hours[a.id] || 0));
+  
+  let startAngle = -Math.PI / 2;
+  sorted.forEach(cat => {
+    const value = hours[cat.id] || 0;
+    if (value <= 0) return;
+    const sliceAngle = (value / total) * Math.PI * 2;
+    
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, radius, startAngle, startAngle + sliceAngle);
+    ctx.closePath();
+    ctx.fillStyle = cat.color;
+    ctx.fill();
+    ctx.strokeStyle = 'white';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    
+    // Подпись
+    if (sliceAngle > 0.2) {
+      const midAngle = startAngle + sliceAngle / 2;
+      const labelRadius = radius * 0.65;
+      const lx = cx + Math.cos(midAngle) * labelRadius;
+      const ly = cy + Math.sin(midAngle) * labelRadius;
+      
+      ctx.fillStyle = 'white';
+      ctx.font = 'bold 14px Nunito';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${cat.icon} ${Math.round((value / total) * 100)}%`, lx, ly);
+    }
+    
+    startAngle += sliceAngle;
+  });
+  
+  // Центр (дырка для красоты)
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius * 0.35, 0, Math.PI * 2);
+  ctx.fillStyle = 'white';
+  ctx.fill();
+  
+  ctx.fillStyle = '#3d2817';
+  ctx.font = 'bold 24px JetBrains Mono';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(`${total.toFixed(1)}ч`, cx, cy - 10);
+  ctx.font = '600 12px Nunito';
+  ctx.fillStyle = '#8b6f5e';
+  ctx.fillText('в сутках', cx, cy + 15);
+  
+  // Легенда
+  let legendY = H - 30;
+  ctx.font = '600 11px Nunito';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  let legendX = 20;
+  sorted.forEach(cat => {
+    const value = hours[cat.id] || 0;
+    if (value <= 0) return;
+    ctx.fillStyle = cat.color;
+    ctx.fillRect(legendX, legendY - 6, 12, 12);
+    ctx.fillStyle = '#3d2817';
+    ctx.fillText(`${cat.icon} ${cat.name}: ${value.toFixed(1)}ч`, legendX + 18, legendY);
+    legendX += ctx.measureText(`${cat.icon} ${cat.name}: ${value.toFixed(1)}ч`).width + 30;
+    if (legendX > W - 100) {
+      legendX = 20;
+      legendY -= 20;
+    }
+  });
+}
+
+// === СТОЛБЧАТАЯ ДИАГРАММА ===
+function drawBarChart() {
+  const canvas = document.getElementById('barChart');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  const padding = 40;
+  
+  ctx.clearRect(0, 0, W, H);
+  
+  // Моделируем дни недели с вариациями
+  const dayData = DAY_NAMES.map((day, i) => {
+    const isWeekend = i >= 5;
+    const workHours = isWeekend ? (hours.work || 0) * 0.3 : (hours.work || 0);
+    const sportHours = isWeekend ? (hours.sport || 0) * 1.5 : (hours.sport || 0);
+    const gamesHours = isWeekend ? (hours.games || 0) * 1.8 : (hours.games || 0);
+    const friendsHours = isWeekend ? (hours.friends || 0) * 2 : (hours.friends || 0) * 0.5;
+    const socialHours = isWeekend ? (hours.social || 0) * 1.5 : (hours.social || 0);
+    const sleepHours = isWeekend ? (hours.sleep || 0) * 1.2 : (hours.sleep || 0);
+    const studyHours = isWeekend ? (hours.study || 0) * 1.3 : (hours.study || 0);
+    
+    return {
+      day,
+      productive: workHours + studyHours + sportHours,
+      leisure: gamesHours + socialHours + friendsHours,
+      rest: sleepHours + (hours.food || 0) + (hours.commute || 0)
+    };
+  });
+  
+  const maxVal = Math.max(...dayData.map(d => d.productive + d.leisure + d.rest), 24);
+  const barWidth = (W - padding * 2) / DAY_NAMES.length * 0.7;
+  const gap = (W - padding * 2) / DAY_NAMES.length * 0.3;
+  
+  // Оси
+  ctx.strokeStyle = 'rgba(212, 121, 106, 0.3)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(padding, padding);
+  ctx.lineTo(padding, H - padding);
+  ctx.lineTo(W - padding, H - padding);
+  ctx.stroke();
+  
+  // Столбцы
+  dayData.forEach((d, i) => {
+    const x = padding + i * (barWidth + gap) + gap / 2;
+    const totalH = ((d.productive + d.leisure + d.rest) / maxVal) * (H - padding * 2);
+    const prodH = (d.productive / maxVal) * (H - padding * 2);
+    const leisH = (d.leisure / maxVal) * (H - padding * 2);
+    
+    // Продуктивное (зелёное)
+    ctx.fillStyle = '#27ae60';
+    ctx.fillRect(x, H - padding - totalH, barWidth, prodH);
+    
+    // Досуг (фиолетовый)
+    ctx.fillStyle = '#9b59b6';
+    ctx.fillRect(x, H - padding - totalH + prodH, barWidth, leisH);
+    
+    // Отдых (серый)
+    ctx.fillStyle = '#95a5a6';
+    const restH = totalH - prodH - leisH;
+    ctx.fillRect(x, H - padding - totalH + prodH + leisH, barWidth, restH);
+    
+    // Подпись дня
+    ctx.fillStyle = '#3d2817';
+    ctx.font = 'bold 12px Nunito';
+    ctx.textAlign = 'center';
+    ctx.fillText(d.day, x + barWidth / 2, H - padding + 20);
+  });
+  
+  // Легенда
+  const legendY = 20;
+  const legendItems = [
+    { color: '#27ae60', label: 'Продуктивное' },
+    { color: '#9b59b6', label: 'Досуг' },
+    { color: '#95a5a6', label: 'Отдых/быт' }
+  ];
+  let legendX = W / 2 - 150;
+  legendItems.forEach(item => {
+    ctx.fillStyle = item.color;
+    ctx.fillRect(legendX, legendY - 6, 12, 12);
+    ctx.fillStyle = '#3d2817';
+    ctx.font = '600 11px Nunito';
+    ctx.textAlign = 'left';
+    ctx.fillText(item.label, legendX + 18, legendY + 4);
+    legendX += ctx.measureText(item.label).width + 40;
+  });
+}
+
+// === ШОКИРУЮЩИЕ ФАКТЫ ===
+function updateShockFacts() {
+  const container = document.getElementById('shockFacts');
+  const facts = [];
+  
+  const yearDays = 365;
+  const lifeYears = 80;
+  
+  CATEGORIES.forEach(c => {
+    const h = hours[c.id] || 0;
+    if (h <= 0) return;
+    const yearHours = h * yearDays;
+    const yearDays2 = Math.round(yearHours / 24);
+    const lifeHours = h * 365 * lifeYears;
+    const lifeYears2 = (lifeHours / (24 * 365)).toFixed(1);
+    
+    if (c.id === 'sleep') {
+      facts.push({
+        type: 'neutral',
+        text: `Ты спишь <span class="highlight">${yearHours.toLocaleString('ru-RU')} часов</span> в год — это <span class="highlight">${yearDays2} дней</span>. Треть жизни!`
+      });
+    } else if (c.id === 'work') {
+      facts.push({
+        type: 'neutral',
+        text: `На работу уходит <span class="highlight">${yearHours.toLocaleString('ru-RU')} часов</span> в год — <span class="highlight">${Math.round(yearHours / 8)} рабочих дней</span> по 8 часов.`
+      });
+    } else if (c.id === 'games') {
+      const langHours = 600; // часов на базовый уровень языка
+      const langDays = Math.round(langHours / h);
+      facts.push({
+        type: h > 2 ? 'negative' : 'positive',
+        text: `В игры ты играешь <span class="highlight">${yearHours} часов</span> в год — это <span class="highlight">${yearDays2} суток</span>. ${h >= 1 ? `Если бы ты потратил это на изучение языка, выучил бы его за <span class="highlight">${langDays} дней</span>!` : ''}`
+      });
+    } else if (c.id === 'social') {
+      const books = Math.floor(yearHours / 6); // 6 часов на книгу
+      facts.push({
+        type: h > 2 ? 'negative' : 'positive',
+        text: `В соцсетях ты проводишь <span class="highlight">${yearHours} часов</span> в год. За это время можно прочитать <span class="highlight">${books} книг</span>!`
+      });
+    } else if (c.id === 'sport') {
+      facts.push({
+        type: 'positive',
+        text: `На спорт ты тратишь <span class="highlight">${yearHours} часов</span> в год — это <span class="highlight">${yearDays2} суток</span> чистого времени. Отличная инвестиция! 💪`
+      });
+    } else if (c.id === 'study') {
+      const skills = Math.floor(yearHours / 100); // 100 часов на навык
+      facts.push({
+        type: 'positive',
+        text: `На учёбу уходит <span class="highlight">${yearHours} часов</span> в год. Этого хватит, чтобы освоить <span class="highlight">${skills} новых навыков</span>!`
+      });
+    } else if (c.id === 'commute') {
+      const vacationDays = Math.floor(yearHours / 8);
+      facts.push({
+        type: h > 1.5 ? 'negative' : 'neutral',
+        text: `В дороге ты проводишь <span class="highlight">${yearHours} часов</span> в год — это <span class="highlight">${vacationDays} рабочих дней</span>, которые можно было бы провести дома.`
+      });
+    } else if (c.id === 'friends') {
+      facts.push({
+        type: 'positive',
+        text: `С друзьями ты проводишь <span class="highlight">${yearHours} часов</span> в год. Это <span class="highlight">${Math.round(yearHours / 3)} встреч</span> по 3 часа — бесценно!`
+      });
+    } else if (c.id === 'food') {
+      const meals = Math.floor(yearHours * 60 / 30); // 30 минут на приём пищи
+      facts.push({
+        type: 'neutral',
+        text: `На еду уходит <span class="highlight">${yearHours} часов</span> в год — примерно <span class="highlight">${meals} приёмов пищи</span>.`
+      });
+    }
+  });
+  
+  // Самый продуктивный день
+  const dayData = DAY_NAMES.map((day, i) => {
+    const isWeekend = i >= 5;
+    const work = isWeekend ? (hours.work || 0) * 0.3 : (hours.work || 0);
+    const sport = isWeekend ? (hours.sport || 0) * 1.5 : (hours.sport || 0);
+    const study = isWeekend ? (hours.study || 0) * 1.3 : (hours.study || 0);
+    return { day, score: work + sport + study };
+  });
+  const bestDay = dayData.reduce((best, d) => d.score > best.score ? d : best, dayData[0]);
+  facts.push({
+    type: 'neutral',
+    text: `Твой самый продуктивный день — <span class="highlight">${bestDay.day}</span> (${bestDay.score.toFixed(1)} ч продуктивной активности).`
+  });
+  
+  // Прожитые часы
+  const age = 25; // примерный возраст
+  const lifeHoursTotal = age * 365 * 24;
+  facts.push({
+    type: 'neutral',
+    text: `Если тебе ~25 лет, ты уже прожил <span class="highlight">${lifeHoursTotal.toLocaleString('ru-RU')} часов</span>. Осталось примерно <span class="highlight">${(80 - age) * 365 * 24} часов</span>. Распорядись ими мудро!`
+  });
+  
+  container.innerHTML = facts.slice(0, 6).map(f => `
+    <div class="shock-fact ${f.type}">${f.text}</div>
+  `).join('');
+}
+
+// === ОДОМЕТР ===
+function updateOdometers() {
+  const lifeYears = 80;
+  const sleepHours = (hours.sleep || 0) * 365 * lifeYears;
+  const workHours = (hours.work || 0) * 365 * lifeYears;
+  const gamesHours = (hours.games || 0) * 365 * lifeYears;
+  
+  animateValue('odometerSleep', sleepHours);
+  animateValue('odometerWork', workHours);
+  animateValue('odometerGames', gamesHours);
+}
+
+function animateValue(elementId, target) {
+  const el = document.getElementById(elementId);
+  const start = parseInt(el.textContent.replace(/\s/g, '')) || 0;
+  const duration = 1000;
+  const startTime = performance.now();
+  
+  function update(currentTime) {
+    const elapsed = currentTime - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = Math.round(start + (target - start) * eased);
+    el.textContent = current.toLocaleString('ru-RU');
+    if (progress < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+function animateOdometers() {
+  updateOdometers();
+}
+
+// === ЦЕЛИ ===
+function renderGoalsSelect() {
+  const select = document.getElementById('goalCategory');
+  select.innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
+}
+
+function addGoal() {
+  const category = document.getElementById('goalCategory').value;
+  const target = parseFloat(document.getElementById('goalTarget').value);
+  
+  if (!target || target <= 0) { showToast('⚠️ Введи цель', true); return; }
+  
+  // Удаляем старую цель для этой категории
+  goals = goals.filter(g => g.category !== category);
+  goals.push({ category, target });
+  
+  saveData();
+  renderGoals();
+  updateGoalsDisplay();
+  showToast('🎯 Цель добавлена!');
+}
+
+function removeGoal(category) {
+  goals = goals.filter(g => g.category !== category);
+  saveData();
+  renderGoals();
+  updateGoalsDisplay();
+}
+
+function renderGoals() {
+  const container = document.getElementById('goalsContainer');
+  if (goals.length === 0) {
+    container.innerHTML = '<div style="text-align: center; padding: 10px; color: #8b6f5e; font-size: 0.85em;">Нет целей</div>';
+    return;
+  }
+  container.innerHTML = goals.map(g => {
+    const cat = CATEGORIES.find(c => c.id === g.category);
+    const current = hours[g.category] || 0;
+    const diff = g.target - current;
+    return `
+      <div class="goal-item">
+        <div class="header">
+          <div class="name">${cat.icon} ${cat.name}</div>
+          <div class="target">${current.toFixed(1)} → ${g.target} ч</div>
+        </div>
+        <div class="suggestion">${diff > 0 ? `Нужно добавить ${diff.toFixed(1)} ч/день` : '✅ Цель достигнута!'}</div>
+        <button class="btn btn-secondary" style="margin-top: 8px; padding: 6px;" onclick="removeGoal('${g.category}')">🗑️ Удалить</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateGoalsDisplay() {
+  // Обновляем предложения по оптимизации
+  // (уже отображается в renderGoals)
+}
+
+// === ИСТОРИЯ МЕСЯЦЕВ ===
+function saveMonth() {
+  const total = getTotalHours();
+  if (Math.abs(total - 24) > 0.5) {
+    showToast('⚠️ Сначала приведи сумму к 24 часам', true);
+    return;
+  }
+  
+  const now = new Date();
+  const monthData = {
+    id: Date.now(),
+    date: `${MONTH_NAMES[now.getMonth()]} ${now.getFullYear()}`,
+    hours: { ...hours },
+    total
+  };
+  
+  months.unshift(monthData);
+  if (months.length > 12) months.pop();
+  
+  saveData();
+  renderMonths();
+  showToast('💾 Месяц сохранён!');
+}
+
+function renderMonths() {
+  const container = document.getElementById('monthsContainer');
+  if (months.length === 0) {
+    container.innerHTML = '<div style="text-align: center; padding: 15px; color: #8b6f5e; font-size: 0.85em;">Нет сохранённых месяцев</div>';
+    return;
+  }
+  container.innerHTML = months.map(m => `
+    <div class="month-item" onclick="loadMonth(${m.id})">
+      <button class="delete" onclick="event.stopPropagation(); deleteMonth(${m.id})">✕</button>
+      <div class="date">📅 ${m.date}</div>
+      <div class="summary">
+        😴 ${m.hours.sleep || 0}ч · 💼 ${m.hours.work || 0}ч · 🎮 ${m.hours.games || 0}ч · 🏃 ${m.hours.sport || 0}ч
+      </div>
+    </div>
+  `).join('');
+}
+
+function loadMonth(id) {
+  const m = months.find(x => x.id === id);
+  if (!m) return;
+  if (!confirm(`Загрузить данные за ${m.date}? Текущие значения будут заменены.`)) return;
+  hours = { ...m.hours };
+  renderSliders();
+  updateAll();
+  saveData();
+  showToast(`📂 Загружено: ${m.date}`);
+}
+
+function deleteMonth(id) {
+  if (!confirm('Удалить этот месяц?')) return;
+  months = months.filter(m => m.id !== id);
+  saveData();
+  renderMonths();
+  showToast('🗑️ Удалено');
+}
+
+// === ЭКСПОРТ ===
+function exportPNG() {
+  const canvas = document.getElementById('pieChart');
+  const link = document.createElement('a');
+  link.download = `life_in_numbers_${Date.now()}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  showToast('📥 PNG сохранён!');
+}
+
+function exportReport() {
+  const total = getTotalHours();
+  let report = `⏰ МОЯ ЖИЗНЬ В ЦИФРАХ\n`;
+  report += `═`.repeat(40) + `\n\n`;
+  report += `Дата: ${new Date().toLocaleDateString('ru-RU')}\n`;
+  report += `Сумма часов: ${total.toFixed(1)} / 24\n\n`;
+  report += `Распределение дня:\n`;
+  CATEGORIES.forEach(c => {
+    const h = hours[c.id] || 0;
+    const pct = total > 0 ? ((h / total) * 100).toFixed(1) : 0;
+    report += `  ${c.icon} ${c.name}: ${h.toFixed(1)} ч (${pct}%)\n`;
+  });
+  report += `\nГодовая статистика:\n`;
+  CATEGORIES.forEach(c => {
+    const h = hours[c.id] || 0;
+    if (h > 0) {
+      report += `  ${c.icon} ${c.name}: ${Math.round(h * 365)} ч/год = ${Math.round(h * 365 / 24)} дней\n`;
+    }
+  });
+  
+  navigator.clipboard.writeText(report).then(() => {
+    showToast('📋 Отчёт скопирован!');
+  }).catch(() => {
+    showToast('⚠️ Не удалось скопировать', true);
+  });
+}
+
+function showToast(text, isError = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.style.borderColor = isError ? '#e74c3c' : 'rgba(212, 121, 106, 0.3)';
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
