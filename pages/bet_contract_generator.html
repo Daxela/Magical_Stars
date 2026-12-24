@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚡ BET CONTRACT GENERATOR</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; overflow-y: auto; }
+body {
+  font-family: 'Rajdhani', sans-serif;
+  background: #0a0e27;
+  color: #00ff88;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(0,255,136,0.03) 0px, rgba(0,255,136,0.03) 1px, transparent 1px, transparent 2px);
+  pointer-events: none;
+  z-index: 1000;
+}
+.grid-bg {
+  position: fixed;
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(0, 255, 136, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 255, 136, 0.05) 1px, transparent 1px);
+  background-size: 50px 50px;
+  pointer-events: none;
+  z-index: 1;
+}
+.container { position: relative; z-index: 10; max-width: 1200px; margin: 0 auto; }
+
+.header {
+  text-align: center;
+  margin-bottom: 30px;
+  padding: 25px;
+  border: 2px solid rgba(255, 0, 128, 0.5);
+  border-radius: 8px;
+  background: rgba(255, 0, 128, 0.05);
+  box-shadow: 0 0 40px rgba(255, 0, 128, 0.3);
+}
+.header h1 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2.5em;
+  font-weight: 900;
+  color: #ff0080;
+  text-shadow: 0 0 20px rgba(255, 0, 128, 0.8);
+  letter-spacing: 4px;
+  margin-bottom: 5px;
+}
+.header .subtitle {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 1em;
+  color: rgba(0, 255, 136, 0.8);
+  letter-spacing: 2px;
+}
+
+.screen { display: none; animation: fadeIn 0.4s ease; }
+.screen.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Шаблоны */
+.templates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 15px;
+  margin-bottom: 25px;
+}
+.template-card {
+  background: rgba(10, 14, 39, 0.8);
+  border: 2px solid rgba(255, 0, 128, 0.3);
+  border-radius: 12px;
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.template-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #ff0080, #00ff88, #00ccff);
+}
+.template-card:hover {
+  transform: translateY(-5px);
+  border-color: #ff0080;
+  box-shadow: 0 10px 40px rgba(255, 0, 128, 0.4);
+}
+.template-card .icon { font-size: 2.5em; margin-bottom: 10px; }
+.template-card .name {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1em;
+  font-weight: 700;
+  color: #ff0080;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+.template-card .desc {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.95em;
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.4;
+}
+.template-card .penalty {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(255, 0, 128, 0.3);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.85em;
+  color: #ffcc00;
+}
+
+/* Форма */
+.form-panel {
+  background: rgba(10, 14, 39, 0.8);
+  border: 2px solid rgba(0, 255, 136, 0.3);
+  border-radius: 12px;
+  padding: 25px;
+  box-shadow: 0 0 30px rgba(0, 255, 136, 0.15);
+  margin-bottom: 20px;
+}
+.form-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.2em;
+  font-weight: 700;
+  color: #00ff88;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+  text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+}
+.form-group { margin-bottom: 15px; }
+.form-group label {
+  display: block;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.85em;
+  color: rgba(0, 255, 136, 0.8);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+.form-group input, .form-group textarea, .form-group select {
+  width: 100%;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 2px solid rgba(0, 255, 136, 0.3);
+  border-radius: 6px;
+  color: #fff;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1em;
+  font-weight: 600;
+  outline: none;
+  transition: all 0.3s;
+}
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+  border-color: #00ff88;
+  box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+}
+.form-group textarea { resize: vertical; min-height: 80px; font-family: 'Rajdhani', sans-serif; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+.btn {
+  padding: 14px 25px;
+  border: 2px solid;
+  border-radius: 8px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.95em;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-primary {
+  background: rgba(255, 0, 128, 0.2);
+  border-color: #ff0080;
+  color: #ff0080;
+}
+.btn-primary:hover {
+  background: rgba(255, 0, 128, 0.3);
+  box-shadow: 0 0 25px rgba(255, 0, 128, 0.6);
+  transform: translateY(-2px);
+}
+.btn-success {
+  background: rgba(0, 255, 136, 0.2);
+  border-color: #00ff88;
+  color: #00ff88;
+}
+.btn-success:hover {
+  background: rgba(0, 255, 136, 0.3);
+  box-shadow: 0 0 25px rgba(0, 255, 136, 0.6);
+  transform: translateY(-2px);
+}
+.btn-secondary {
+  background: rgba(255, 204, 0, 0.2);
+  border-color: #ffcc00;
+  color: #ffcc00;
+}
+.btn-secondary:hover {
+  background: rgba(255, 204, 0, 0.3);
+  box-shadow: 0 0 25px rgba(255, 204, 0, 0.6);
+  transform: translateY(-2px);
+}
+.btn-danger {
+  background: rgba(255, 51, 102, 0.2);
+  border-color: #ff3366;
+  color: #ff3366;
+}
+.btn-danger:hover {
+  background: rgba(255, 51, 102, 0.3);
+  box-shadow: 0 0 25px rgba(255, 51, 102, 0.6);
+}
+
+.actions-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+
+/* Предпросмотр */
+.preview-container {
+  background: rgba(10, 14, 39, 0.8);
+  border: 2px solid rgba(255, 0, 128, 0.3);
+  border-radius: 12px;
+  padding: 25px;
+  text-align: center;
+  box-shadow: 0 0 40px rgba(255, 0, 128, 0.2);
+}
+.preview-container canvas {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+}
+
+/* Архив */
+.archive-item {
+  background: rgba(10, 14, 39, 0.8);
+  border: 2px solid rgba(0, 255, 136, 0.2);
+  border-left: 5px solid;
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 10px;
+  transition: all 0.3s;
+}
+.archive-item:hover { transform: translateX(5px); }
+.archive-item.pending { border-left-color: #ffcc00; }
+.archive-item.completed { border-left-color: #00ff88; }
+.archive-item.failed { border-left-color: #ff3366; }
+
+.archive-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.archive-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1em;
+  font-weight: 700;
+  color: #ff0080;
+}
+.archive-date {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.85em;
+  color: rgba(255, 255, 255, 0.6);
+}
+.archive-participants {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.95em;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 8px;
+}
+.archive-penalty {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.85em;
+  color: #ffcc00;
+  margin-bottom: 10px;
+}
+.archive-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.archive-actions .btn { padding: 8px 15px; font-size: 0.8em; }
+
+/* Статистика */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+  margin-bottom: 25px;
+}
+.stat-card {
+  background: rgba(10, 14, 39, 0.8);
+  border: 2px solid rgba(0, 255, 136, 0.3);
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+}
+.stat-card .value {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2.5em;
+  font-weight: 900;
+  color: #00ff88;
+  text-shadow: 0 0 15px rgba(0, 255, 136, 0.5);
+}
+.stat-card .label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.8em;
+  color: rgba(255, 255, 255, 0.7);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 5px;
+}
+
+/* Навигация */
+.nav-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.nav-tab {
+  flex: 1;
+  min-width: 150px;
+  padding: 12px;
+  background: rgba(10, 14, 39, 0.8);
+  border: 2px solid rgba(0, 255, 136, 0.2);
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.85em;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.7);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: all 0.3s;
+  text-align: center;
+}
+.nav-tab:hover { border-color: rgba(0, 255, 136, 0.5); color: #00ff88; }
+.nav-tab.active {
+  background: rgba(0, 255, 136, 0.1);
+  border-color: #00ff88;
+  color: #00ff88;
+  box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+}
+
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: rgba(0, 255, 136, 0.95);
+  color: #0a0e27;
+  padding: 15px 30px;
+  border-radius: 8px;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  opacity: 0;
+  transition: all 0.4s ease;
+  z-index: 3000;
+  box-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.back-link {
+  display: block;
+  text-align: center;
+  margin-top: 25px;
+  color: rgba(0, 255, 136, 0.7);
+  text-decoration: none;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.9em;
+  transition: color 0.3s;
+  letter-spacing: 1px;
+}
+.back-link:hover { color: #00ff88; }
+
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  background: #0a0e27;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  transition: opacity 0.6s;
+}
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-icon {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2em;
+  font-weight: 900;
+  color: #ff0080;
+  text-shadow: 0 0 30px rgba(255, 0, 128, 0.8);
+  animation: loadPulse 1.5s ease-in-out infinite;
+  letter-spacing: 3px;
+}
+@keyframes loadPulse { 0%, 100% { opacity: 0.5; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } }
+
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.5em; }
+  .form-row { grid-template-columns: 1fr; }
+  .templates-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="loading-screen" id="loadingScreen"><div class="loading-icon">LOADING...</div></div>
+
+<div class="container">
+  <div class="header">
+    <h1>⚡ BET CONTRACTS</h1>
+    <div class="subtitle">OFFICIAL WAGER DOCUMENTATION SYSTEM</div>
+  </div>
+
+  <!-- Навигация -->
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="showScreen('createScreen')">🎯 Создать пари</div>
+    <div class="nav-tab" onclick="showScreen('archiveScreen')">📁 Архив</div>
+    <div class="nav-tab" onclick="showScreen('statsScreen')">📊 Статистика</div>
+  </div>
+
+  <!-- Экран создания -->
+  <div class="screen active" id="createScreen">
+    <div class="form-title">⚡ ВЫБЕРИ ШАБЛОН ПARI</div>
+    <div class="templates-grid" id="templatesGrid"></div>
+
+    <div class="form-panel">
+      <div class="form-title">📝 ПАРАМЕТРЫ КОНТРАКТА</div>
+      <div class="form-group">
+        <label>Название пари</label>
+        <input type="text" id="contractTitle" placeholder="Например: Битва в FIFA" maxlength="60">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Участник 1</label>
+          <input type="text" id="participant1" placeholder="Иван" maxlength="20">
+        </div>
+        <div class="form-group">
+          <label>Участник 2</label>
+          <input type="text" id="participant2" placeholder="Егор" maxlength="20">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Условия пари</label>
+        <textarea id="contractCondition" placeholder="Кто проиграет в FIFA..." maxlength="200"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Штраф для проигравшего</label>
+        <textarea id="contractPenalty" placeholder="Делает 50 отжиманий..." maxlength="200"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Дата начала</label>
+          <input type="date" id="contractStart">
+        </div>
+        <div class="form-group">
+          <label>Дедлайн</label>
+          <input type="date" id="contractEnd">
+        </div>
+      </div>
+      <div class="actions-row">
+        <button class="btn btn-primary" onclick="generateContract()">⚡ СГЕНЕРИРОВАТЬ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Экран предпросмотра -->
+  <div class="screen" id="previewScreen">
+    <div class="preview-container">
+      <div class="form-title">📄 КОНТРАКТ СГЕНЕРИРОВАН</div>
+      <canvas id="contractCanvas" width="800" height="1000"></canvas>
+      <div class="actions-row" style="justify-content: center; margin-top: 20px;">
+        <button class="btn btn-success" onclick="savePNG()">💾 СОХРАНИТЬ PNG</button>
+        <button class="btn btn-secondary" onclick="shareContract()">📤 ПОДЕЛИТЬСЯ</button>
+        <button class="btn btn-primary" onclick="saveToArchive()">📁 В АРХИВ</button>
+        <button class="btn btn-danger" onclick="showScreen('createScreen')">✕ ОТМЕНА</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Экран архива -->
+  <div class="screen" id="archiveScreen">
+    <div class="form-title">📁 АРХИВ КОНТРАКТОВ</div>
+    <div id="archiveList"></div>
+  </div>
+
+  <!-- Экран статистики -->
+  <div class="screen" id="statsScreen">
+    <div class="form-title">📊 СТАТИСТИКА ПОБЕД</div>
+    <div class="stats-grid" id="statsGrid"></div>
+    <div class="form-panel" style="margin-top: 20px;">
+      <div class="form-title">🏆 ПОСЛЕДНИЕ РЕЗУЛЬТАТЫ</div>
+      <div id="recentResults"></div>
+    </div>
+  </div>
+
+  <a href="../index.html" class="back-link">← RETURN TO BASE</a>
+</div>
+
+<div class="toast" id="toast">SAVED</div>
+
+<script>
+const TEMPLATES = [
+  {
+    icon: '🎮',
+    name: 'DISCORD AVATAR',
+    desc: 'Кто наберёт меньше всего очков в следующей катке',
+    penalty: 'Меняет аватарку в Discord на мем, выбранный победителем, на неделю'
+  },
+  {
+    icon: '🍕',
+    name: 'PIZZA BET',
+    desc: 'Кто первый сольётся с тренировки на этой неделе',
+    penalty: 'Оплачивает пиццу при следующей встрече'
+  },
+  {
+    icon: '⛽',
+    name: 'FUEL BET',
+    desc: 'Кто не пожмёт свой рекорд до конца месяца',
+    penalty: 'Заправляет полный бак другому'
+  },
+  {
+    icon: '🏋️',
+    name: 'PUSHUP BET',
+    desc: 'Кто проиграет в FIFA',
+    penalty: 'Делает 50 отжиманий при встрече'
+  },
+  {
+    icon: '☕',
+    name: 'BREAKFAST BET',
+    desc: 'Кто проспит утреннюю тренировку',
+    penalty: 'Покупает завтрак всем участникам'
+  },
+  {
+    icon: '📚',
+    name: 'BOOK BET',
+    desc: 'Кто не дочитает книгу до пятницы',
+    penalty: 'Моет посуду у победителя неделю'
+  }
+];
+
+let contracts = [];
+let currentContract = null;
+let currentTemplate = null;
+
+function init() {
+  loadData();
+  renderTemplates();
+  document.getElementById('contractStart').value = new Date().toISOString().split('T')[0];
+  const endDate = new Date();
+  endDate.setDate(endDate.getDate() + 7);
+  document.getElementById('contractEnd').value = endDate.toISOString().split('T')[0];
+  setTimeout(() => document.getElementById('loadingScreen').classList.add('hide'), 600);
+}
+
+function loadData() {
+  try {
+    const stored = localStorage.getItem('betContracts');
+    if (stored) contracts = JSON.parse(stored);
+  } catch(e) { contracts = []; }
+}
+
+function saveData() {
+  localStorage.setItem('betContracts', JSON.stringify(contracts));
+}
+
+function renderTemplates() {
+  const grid = document.getElementById('templatesGrid');
+  grid.innerHTML = TEMPLATES.map((t, i) => `
+    <div class="template-card" onclick="selectTemplate(${i})">
+      <div class="icon">${t.icon}</div>
+      <div class="name">${t.name}</div>
+      <div class="desc">${t.desc}</div>
+      <div class="penalty">⚠️ ШТРАФ: ${t.penalty}</div>
+    </div>
+  `).join('');
+}
+
+function selectTemplate(idx) {
+  currentTemplate = TEMPLATES[idx];
+  document.getElementById('contractTitle').value = currentTemplate.name;
+  document.getElementById('contractCondition').value = currentTemplate.desc;
+  document.getElementById('contractPenalty').value = currentTemplate.penalty;
+  showToast('ШАБЛОН ЗАГРУЖЕН');
+  window.scrollTo({ top: document.querySelector('.form-panel').offsetTop - 20, behavior: 'smooth' });
+}
+
+function showScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  if (screenId === 'createScreen') document.querySelectorAll('.nav-tab')[0].classList.add('active');
+  if (screenId === 'archiveScreen') { document.querySelectorAll('.nav-tab')[1].classList.add('active'); renderArchive(); }
+  if (screenId === 'statsScreen') { document.querySelectorAll('.nav-tab')[2].classList.add('active'); renderStats(); }
+}
+
+function generateContract() {
+  const title = document.getElementById('contractTitle').value.trim();
+  const p1 = document.getElementById('participant1').value.trim();
+  const p2 = document.getElementById('participant2').value.trim();
+  const condition = document.getElementById('contractCondition').value.trim();
+  const penalty = document.getElementById('contractPenalty').value.trim();
+  const start = document.getElementById('contractStart').value;
+  const end = document.getElementById('contractEnd').value;
+  
+  if (!title || !p1 || !p2 || !condition || !penalty || !start || !end) {
+    showToast('⚠️ ЗАПОЛНИ ВСЕ ПОЛЯ', true);
+    return;
+  }
+  
+  currentContract = {
+    id: Date.now(),
+    number: 'BET-' + Math.floor(Math.random() * 9000 + 1000),
+    title, p1, p2, condition, penalty, start, end,
+    status: 'pending',
+    createdAt: new Date().toISOString()
+  };
+  
+  drawContract(currentContract);
+  showScreen('previewScreen');
+}
+
+function drawContract(c) {
+  const canvas = document.getElementById('contractCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  
+  // Фон
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+  bgGrad.addColorStop(0, '#0a0e27');
+  bgGrad.addColorStop(0.5, '#151a3a');
+  bgGrad.addColorStop(1, '#0a0e27');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+  
+  // Сетка
+  ctx.strokeStyle = 'rgba(0, 255, 136, 0.05)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 30) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = 0; y < H; y += 30) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  
+  // Внешняя рамка
+  ctx.strokeStyle = '#ff0080';
+  ctx.lineWidth = 4;
+  ctx.shadowColor = '#ff0080';
+  ctx.shadowBlur = 20;
+  ctx.strokeRect(20, 20, W - 40, H - 40);
+  ctx.shadowBlur = 0;
+  
+  // Внутренняя рамка
+  ctx.strokeStyle = '#00ff88';
+  ctx.lineWidth = 2;
+  ctx.shadowColor = '#00ff88';
+  ctx.shadowBlur = 10;
+  ctx.strokeRect(30, 30, W - 60, H - 60);
+  ctx.shadowBlur = 0;
+  
+  // Угловые декорации
+  const corners = [[30, 30], [W-30, 30], [30, H-30], [W-30, H-30]];
+  corners.forEach(([x, y]) => {
+    ctx.fillStyle = '#ff0080';
+    ctx.shadowColor = '#ff0080';
+    ctx.shadowBlur = 15;
+    ctx.beginPath();
+    ctx.arc(x, y, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  });
+  
+  // Заголовок
+  ctx.fillStyle = '#ff0080';
+  ctx.font = 'bold 42px Orbitron';
+  ctx.textAlign = 'center';
+  ctx.shadowColor = '#ff0080';
+  ctx.shadowBlur = 20;
+  ctx.fillText('⚡ КОНТРАКТ НА ПАРИ ⚡', W / 2, 90);
+  ctx.shadowBlur = 0;
+  
+  // Подзаголовок
+  ctx.fillStyle = '#00ff88';
+  ctx.font = '16px Share Tech Mono';
+  ctx.fillText('OFFICIAL WAGER DOCUMENTATION SYSTEM', W / 2, 115);
+  
+  // Разделитель
+  drawDivider(ctx, 50, 135, W - 100);
+  
+  // Номер контракта
+  ctx.fillStyle = '#ffcc00';
+  ctx.font = 'bold 20px Share Tech Mono';
+  ctx.textAlign = 'left';
+  ctx.fillText(`№ ${c.number}`, 60, 170);
+  
+  ctx.textAlign = 'right';
+  ctx.fillText(`DATE: ${new Date().toLocaleDateString('ru-RU')}`, W - 60, 170);
+  
+  // Название пари
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 32px Orbitron';
+  ctx.textAlign = 'center';
+  ctx.shadowColor = '#00ff88';
+  ctx.shadowBlur = 15;
+  ctx.fillText(c.title.toUpperCase(), W / 2, 220);
+  ctx.shadowBlur = 0;
+  
+  // Участники
+  ctx.fillStyle = '#00ff88';
+  ctx.font = 'bold 18px Orbitron';
+  ctx.textAlign = 'left';
+  ctx.fillText('УЧАСТНИКИ:', 60, 270);
+  
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 24px Rajdhani';
+  ctx.fillText(`⚔ ${c.p1.toUpperCase()}`, 60, 305);
+  ctx.textAlign = 'right';
+  ctx.fillText(`${c.p2.toUpperCase()} ⚔`, W - 60, 305);
+  
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ff0080';
+  ctx.font = 'bold 30px Orbitron';
+  ctx.fillText('VS', W / 2, 305);
+  
+  // Разделитель
+  drawDivider(ctx, 50, 330, W - 100);
+  
+  // Условия
+  ctx.fillStyle = '#00ff88';
+  ctx.font = 'bold 18px Orbitron';
+  ctx.textAlign = 'left';
+  ctx.fillText('📋 УСЛОВИЯ:', 60, 370);
+  
+  ctx.fillStyle = '#fff';
+  ctx.font = '20px Rajdhani';
+  wrapText(ctx, c.condition, 60, 400, W - 120, 28);
+  
+  // Штраф
+  const penaltyY = 480;
+  ctx.fillStyle = '#ffcc00';
+  ctx.font = 'bold 18px Orbitron';
+  ctx.textAlign = 'left';
+  ctx.fillText('⚠️ ШТРАФ ПРОИГРАВШЕМУ:', 60, penaltyY);
+  
+  ctx.fillStyle = '#ff3366';
+  ctx.font = 'bold 22px Rajdhani';
+  wrapText(ctx, c.penalty, 60, penaltyY + 35, W - 120, 30);
+  
+  // Даты
+  const datesY = 580;
+  drawDivider(ctx, 50, datesY - 20, W - 100);
+  
+  ctx.fillStyle = '#00ff88';
+  ctx.font = 'bold 16px Orbitron';
+  ctx.textAlign = 'left';
+  ctx.fillText('ПЕРИОД:', 60, datesY);
+  
+  ctx.fillStyle = '#fff';
+  ctx.font = '18px Share Tech Mono';
+  ctx.fillText(`СТАРТ: ${formatDate(c.start)}`, 60, datesY + 30);
+  ctx.textAlign = 'right';
+  ctx.fillText(`ДЕДЛАЙН: ${formatDate(c.end)}`, W - 60, datesY + 30);
+  
+  // Печати
+  drawStamp(ctx, 180, 700, 'ОДОБРЕНО', '#00ff88');
+  drawStamp(ctx, W - 180, 700, 'ЗАПЕЧАТАНО', '#ff0080');
+  drawStamp(ctx, W / 2, 780, 'VALID', '#ffcc00');
+  
+  // Подписи
+  drawSignature(ctx, 150, 820, c.p1);
+  drawSignature(ctx, W - 150, 820, c.p2);
+  
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.font = '12px Share Tech Mono';
+  ctx.textAlign = 'center';
+  ctx.fillText('ПОДПИСЬ УЧАСТНИКА 1', 150, 870);
+  ctx.fillText('ПОДПИСЬ УЧАСТНИКА 2', W - 150, 870);
+  
+  // Штрих-код
+  drawBarcode(ctx, 100, 910, W - 200, 50);
+  
+  ctx.fillStyle = 'rgba(255,255,255,0.4)';
+  ctx.font = '10px Share Tech Mono';
+  ctx.textAlign = 'center';
+  ctx.fillText(c.number, W / 2, 980);
+}
+
+function drawDivider(ctx, x, y, width) {
+  ctx.strokeStyle = '#ff0080';
+  ctx.lineWidth = 2;
+  ctx.shadowColor = '#ff0080';
+  ctx.shadowBlur = 10;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + width, y);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+}
+
+function drawStamp(ctx, x, y, text, color) {
+  const radius = 55;
+  
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-0.3);
+  
+  // Внешний круг
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, 0, Math.PI * 2);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 4;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 20;
+  ctx.stroke();
+  
+  // Внутренний круг
+  ctx.beginPath();
+  ctx.arc(0, 0, radius - 8, 0, Math.PI * 2);
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  
+  // Текст по дуге
+  ctx.fillStyle = color;
+  ctx.font = 'bold 14px Orbitron';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const chars = text.split('');
+  const angleStep = (Math.PI * 1.5) / chars.length;
+  const startAngle = Math.PI * 0.75;
+  chars.forEach((ch, i) => {
+    const angle = startAngle + i * angleStep;
+    const tx = Math.cos(angle) * (radius - 20);
+    const ty = Math.sin(angle) * (radius - 20);
+    ctx.save();
+    ctx.translate(tx, ty);
+    ctx.rotate(angle + Math.PI / 2);
+    ctx.fillText(ch, 0, 0);
+    ctx.restore();
+  });
+  
+  // Звезда в центре
+  ctx.fillStyle = color;
+  drawStar(ctx, 0, 0, 5, 15, 7);
+  
+  ctx.restore();
+}
+
+function drawStar(ctx, cx, cy, spikes, outerR, innerR) {
+  let rot = Math.PI / 2 * 3;
+  const step = Math.PI / spikes;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - outerR);
+  for (let i = 0; i < spikes; i++) {
+    ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+    rot += step;
+    ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+    rot += step;
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawSignature(ctx, x, y, name) {
+  ctx.strokeStyle = '#00ccff';
+  ctx.lineWidth = 2;
+  ctx.shadowColor = '#00ccff';
+  ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.moveTo(x - 60, y);
+  // Имитация рукописной подписи
+  for (let i = 0; i < 120; i++) {
+    const px = x - 60 + i;
+    const py = y + Math.sin(i * 0.3) * 8 + Math.cos(i * 0.15) * 4;
+    ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  
+  ctx.fillStyle = '#00ccff';
+  ctx.font = 'bold 18px Permanent Marker';
+  ctx.textAlign = 'center';
+  ctx.fillText(name, x, y + 30);
+}
+
+function drawBarcode(ctx, x, y, width, height) {
+  ctx.fillStyle = '#fff';
+  let xPos = x;
+  const code = currentContract ? currentContract.number : 'BET-0000';
+  
+  // Генерируем полосы на основе номера
+  for (let i = 0; i < code.length; i++) {
+    const charCode = code.charCodeAt(i);
+    const barWidth = (charCode % 3) + 1;
+    const gap = (charCode % 2) + 1;
+    ctx.fillRect(xPos, y, barWidth * 2, height);
+    xPos += barWidth * 2 + gap * 2;
+    if (xPos > x + width - 20) break;
+  }
+  
+  // Дополнительные случайные полосы для заполнения
+  while (xPos < x + width - 10) {
+    const barWidth = Math.floor(Math.random() * 3) + 1;
+    ctx.fillRect(xPos, y, barWidth * 2, height);
+    xPos += barWidth * 2 + Math.floor(Math.random() * 4) + 2;
+  }
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = text.split(' ');
+  let line = '';
+  let currentY = y;
+  
+  for (let n = 0; n < words.length; n++) {
+    const testLine = line + words[n] + ' ';
+    const metrics = ctx.measureText(testLine);
+    if (metrics.width > maxWidth && n > 0) {
+      ctx.fillText(line, x, currentY);
+      line = words[n] + ' ';
+      currentY += lineHeight;
+    } else {
+      line = testLine;
+    }
+  }
+  ctx.fillText(line, x, currentY);
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '—';
+  const d = new Date(dateStr);
+  return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+async function savePNG() {
+  if (!currentContract) return;
+  const canvas = document.getElementById('contractCanvas');
+  const link = document.createElement('a');
+  link.download = `contract_${currentContract.number}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  showToast('💾 PNG СОХРАНЁН');
+}
+
+async function shareContract() {
+  if (!currentContract) return;
+  const canvas = document.getElementById('contractCanvas');
+  
+  try {
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    const file = new File([blob], `contract_${currentContract.number}.png`, { type: 'image/png' });
+    
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: 'Контракт на пари',
+        text: `${currentContract.p1} vs ${currentContract.p2}: ${currentContract.title}`
+      });
+      showToast('📤 ОТПРАВЛЕНО');
+    } else {
+      // Fallback: копируем в буфер
+      await navigator.clipboard.write([
+        new ClipboardItem({ 'image/png': blob })
+      ]);
+      showToast('📋 СКОПИРОВАНО В БУФЕР');
+    }
+  } catch(e) {
+    showToast('⚠️ ОШИБКА ПОДЕЛИТЬСЯ', true);
+  }
+}
+
+function saveToArchive() {
+  if (!currentContract) return;
+  contracts.unshift(currentContract);
+  saveData();
+  showToast('📁 СОХРАНЕНО В АРХИВ');
+  setTimeout(() => showScreen('archiveScreen'), 500);
+}
+
+function renderArchive() {
+  const container = document.getElementById('archiveList');
+  
+  if (contracts.length === 0) {
+    container.innerHTML = '<div style="text-align: center; padding: 40px; color: rgba(255,255,255,0.5); font-family: Share Tech Mono;">NO CONTRACTS IN ARCHIVE</div>';
+    return;
+  }
+  
+  container.innerHTML = contracts.map(c => {
+    const statusLabels = { pending: '⏳ ОЖИДАЕТ', completed: '✅ ВЫПОЛНЕНО', failed: '❌ НАРУШЕНО' };
+    return `
+      <div class="archive-item ${c.status}">
+        <div class="archive-header">
+          <div class="archive-title">${c.icon || '⚡'} ${c.title}</div>
+          <div class="archive-date">${c.number} • ${formatDate(c.createdAt)}</div>
+        </div>
+        <div class="archive-participants">⚔ ${c.p1} vs ${c.p2}</div>
+        <div class="archive-penalty">⚠️ ${c.penalty}</div>
+        <div style="font-family: Share Tech Mono; font-size: 0.85em; color: rgba(255,255,255,0.6); margin-bottom: 10px;">
+          ${statusLabels[c.status]}
+        </div>
+        <div class="archive-actions">
+          ${c.status === 'pending' ? `
+            <button class="btn btn-success" onclick="updateStatus(${c.id}, 'completed')">✅ ВЫПОЛНЕНО</button>
+            <button class="btn btn-danger" onclick="updateStatus(${c.id}, 'failed')">❌ НАРУШЕНО</button>
+          ` : ''}
+          <button class="btn btn-secondary" onclick="viewContract(${c.id})">👁️ ПРОСМОТР</button>
+          <button class="btn btn-danger" onclick="deleteContract(${c.id})">🗑️</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateStatus(id, status) {
+  const c = contracts.find(x => x.id === id);
+  if (c) {
+    c.status = status;
+    saveData();
+    renderArchive();
+    showToast(status === 'completed' ? '✅ ВЫПОЛНЕНО' : '❌ НАРУШЕНО');
+  }
+}
+
+function deleteContract(id) {
+  if (!confirm('Удалить контракт?')) return;
+  contracts = contracts.filter(c => c.id !== id);
+  saveData();
+  renderArchive();
+  showToast('🗑️ УДАЛЕНО');
+}
+
+function viewContract(id) {
+  const c = contracts.find(x => x.id === id);
+  if (c) {
+    currentContract = c;
+    drawContract(c);
+    showScreen('previewScreen');
+  }
+}
+
+function renderStats() {
+  const total = contracts.length;
+  const completed = contracts.filter(c => c.status === 'completed').length;
+  const failed = contracts.filter(c => c.status === 'failed').length;
+  const pending = contracts.filter(c => c.status === 'pending').length;
+  const winRate = total > 0 ? Math.round((completed / total) * 100) : 0;
+  
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card">
+      <div class="value">${total}</div>
+      <div class="label">Всего пари</div>
+    </div>
+    <div class="stat-card">
+      <div class="value" style="color: #00ff88;">${completed}</div>
+      <div class="label">Выполнено</div>
+    </div>
+    <div class="stat-card">
+      <div class="value" style="color: #ff3366;">${failed}</div>
+      <div class="label">Нарушено</div>
+    </div>
+    <div class="stat-card">
+      <div class="value" style="color: #ffcc00;">${pending}</div>
+      <div class="label">В процессе</div>
+    </div>
+    <div class="stat-card">
+      <div class="value" style="color: #00ff88;">${winRate}%</div>
+      <div class="label">Процент побед</div>
+    </div>
+  `;
+  
+  const recent = contracts.slice(0, 5);
+  const recentContainer = document.getElementById('recentResults');
+  if (recent.length === 0) {
+    recentContainer.innerHTML = '<div style="text-align: center; padding: 30px; color: rgba(255,255,255,0.5);">НЕТ ДАННЫХ</div>';
+  } else {
+    recentContainer.innerHTML = recent.map(c => {
+      const statusColors = { pending: '#ffcc00', completed: '#00ff88', failed: '#ff3366' };
+      const statusLabels = { pending: 'ОЖИДАЕТ', completed: 'ВЫПОЛНЕНО', failed: 'НАРУШЕНО' };
+      return `
+        <div class="archive-item ${c.status}" style="margin-bottom: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div style="font-family: Orbitron; font-weight: 700; color: #ff0080;">${c.title}</div>
+            <div style="font-family: Share Tech Mono; color: ${statusColors[c.status]};">${statusLabels[c.status]}</div>
+          </div>
+          <div style="font-family: Rajdhani; color: rgba(255,255,255,0.7); margin-top: 5px;">${c.p1} vs ${c.p2}</div>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+function showToast(text, isError = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.style.background = isError ? 'rgba(255, 51, 102, 0.95)' : 'rgba(0, 255, 136, 0.95)';
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
