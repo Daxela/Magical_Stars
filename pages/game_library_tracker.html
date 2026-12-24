@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 Трекер игровой библиотеки</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; overflow-y: auto; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(180deg, #fef9f3 0%, #f5e6d3 50%, #e8d5c4 100%);
+  color: #3d2817;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+}
+.cloud { position: fixed; background: rgba(255,255,255,0.5); border-radius: 100px; filter: blur(25px); pointer-events: none; z-index: 1; }
+.cloud::before, .cloud::after { content: ''; position: absolute; background: rgba(255,255,255,0.5); border-radius: 100px; }
+.cloud-1 { width: 220px; height: 70px; top: 8%; left: -60px; animation: drift 45s linear infinite; }
+.cloud-1::before { width: 110px; height: 110px; top: -55px; left: 35px; }
+.cloud-1::after { width: 130px; height: 90px; top: -35px; left: 90px; }
+.cloud-2 { width: 170px; height: 55px; top: 45%; right: -40px; animation: drift 55s linear infinite reverse; }
+.cloud-2::before { width: 90px; height: 90px; top: -45px; left: 25px; }
+.cloud-2::after { width: 110px; height: 75px; top: -30px; left: 70px; }
+@keyframes drift { 0% { transform: translateX(0); } 100% { transform: translateX(calc(100vw + 400px)); } }
+
+.container { position: relative; z-index: 10; max-width: 1600px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 25px; }
+.header h1 {
+  font-size: 2.4em; font-weight: 900;
+  background: linear-gradient(135deg, #d4796a 0%, #c9a87c 50%, #a87c6a 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 5px;
+}
+.header p { color: #8b6f5e; font-family: 'Caveat', cursive; font-size: 1.4em; }
+
+.main-layout { display: grid; grid-template-columns: 320px 1fr 340px; gap: 20px; align-items: start; }
+@media (max-width: 1200px) { .main-layout { grid-template-columns: 1fr; } }
+
+.panel {
+  background: white; border-radius: 24px; padding: 22px;
+  box-shadow: 0 10px 40px rgba(212, 121, 106, 0.12);
+  border: 2px solid rgba(212, 121, 106, 0.1);
+  margin-bottom: 20px;
+}
+.panel-title {
+  font-size: 1.05em; font-weight: 900; color: #d4796a;
+  margin-bottom: 15px; display: flex; align-items: center; gap: 10px;
+}
+
+/* Форма */
+.form-group { margin-bottom: 12px; }
+.form-group label {
+  display: block; font-size: 0.85em; font-weight: 700;
+  color: #8b6f5e; margin-bottom: 6px;
+}
+.form-group input, .form-group select {
+  width: 100%; padding: 10px;
+  background: rgba(212, 121, 106, 0.06);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 10px; font-family: inherit;
+  font-size: 0.95em; font-weight: 600; color: #3d2817;
+  outline: none; transition: all 0.3s;
+}
+.form-group input:focus, .form-group select:focus {
+  border-color: #d4796a; background: white;
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.btn {
+  width: 100%; padding: 12px;
+  border: none; border-radius: 12px;
+  font-weight: 700; font-size: 0.95em;
+  cursor: pointer; transition: all 0.3s;
+  font-family: inherit;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-bottom: 8px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  color: white; box-shadow: 0 8px 20px rgba(212, 121, 106, 0.4);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(212, 121, 106, 0.5); }
+.btn-secondary {
+  background: rgba(212, 121, 106, 0.1);
+  color: #d4796a; border: 2px solid rgba(212, 121, 106, 0.3);
+}
+.btn-secondary:hover { background: rgba(212, 121, 106, 0.2); }
+.btn-magic {
+  background: linear-gradient(135deg, #9b59b6, #c9a87c);
+  color: white; box-shadow: 0 8px 20px rgba(155, 89, 182, 0.4);
+}
+.btn-magic:hover { transform: translateY(-2px); }
+.btn-success {
+  background: linear-gradient(135deg, #27ae60, #2ecc71);
+  color: white;
+}
+
+/* Статистика */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+.stat-card {
+  background: rgba(212, 121, 106, 0.08);
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+}
+.stat-card .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.6em;
+  font-weight: 900;
+  color: #d4796a;
+  line-height: 1;
+}
+.stat-card .label {
+  font-size: 0.7em;
+  color: #8b6f5e;
+  margin-top: 4px;
+  font-weight: 600;
+}
+.stat-card.highlight {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, rgba(212, 121, 106, 0.15), rgba(201, 168, 124, 0.15));
+}
+.stat-card.highlight .value { font-size: 2.2em; }
+
+/* Игра дня */
+.game-of-day {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.1), rgba(201, 168, 124, 0.1));
+  border: 2px solid rgba(155, 89, 182, 0.3);
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 15px;
+}
+.game-of-day .emoji { font-size: 3em; margin-bottom: 10px; }
+.game-of-day .title {
+  font-family: 'Caveat', cursive;
+  font-size: 1.8em;
+  color: #3d2817;
+  margin-bottom: 8px;
+}
+.game-of-day .message {
+  font-size: 0.9em;
+  color: #8b6f5e;
+  line-height: 1.4;
+  margin-bottom: 12px;
+}
+.game-of-day .stats {
+  display: flex;
+  justify-content: space-around;
+  font-size: 0.8em;
+  color: #9b59b6;
+  font-weight: 700;
+}
+
+/* Список игр */
+.games-list {
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+.games-list::-webkit-scrollbar { width: 5px; }
+.games-list::-webkit-scrollbar-thumb { background: rgba(212, 121, 106, 0.3); border-radius: 3px; }
+
+.game-card {
+  background: rgba(212, 121, 106, 0.06);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 8px;
+  border-left: 4px solid #d4796a;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+.game-card:hover {
+  background: rgba(212, 121, 106, 0.12);
+  transform: translateX(3px);
+}
+.game-card.backlog { border-left-color: #f39c12; }
+.game-card.best { border-left-color: #27ae60; }
+.game-card .header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  margin-bottom: 6px;
+}
+.game-card .name {
+  font-weight: 700;
+  font-size: 0.95em;
+  color: #3d2817;
+  flex: 1;
+}
+.game-card .platform {
+  font-size: 0.7em;
+  padding: 2px 8px;
+  background: rgba(212, 121, 106, 0.15);
+  border-radius: 10px;
+  color: #d4796a;
+  font-weight: 700;
+  margin-left: 8px;
+}
+.game-card .meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75em;
+  color: #8b6f5e;
+  margin-bottom: 6px;
+}
+.game-card .meta .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  color: #d4796a;
+}
+.game-card .efficiency {
+  font-size: 0.75em;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 8px;
+  display: inline-block;
+}
+.game-card .efficiency.good { background: rgba(39, 174, 96, 0.15); color: #27ae60; }
+.game-card .efficiency.medium { background: rgba(243, 156, 18, 0.15); color: #f39c12; }
+.game-card .efficiency.bad { background: rgba(231, 76, 60, 0.15); color: #e74c3c; }
+.game-card .delete {
+  float: right;
+  width: 22px; height: 22px;
+  background: rgba(231, 76, 60, 0.1);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #e74c3c;
+  font-size: 0.8em;
+}
+.game-card .delete:hover { background: rgba(231, 76, 60, 0.25); }
+
+/* Графики */
+.charts-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+.chart-box {
+  background: rgba(212, 121, 106, 0.04);
+  border-radius: 14px;
+  padding: 15px;
+  border: 1px solid rgba(212, 121, 106, 0.15);
+}
+.chart-box .title {
+  font-size: 0.9em;
+  font-weight: 700;
+  color: #d4796a;
+  margin-bottom: 10px;
+  text-align: center;
+}
+.chart-box canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Аналитика */
+.insight-box {
+  background: linear-gradient(135deg, rgba(212, 121, 106, 0.08), rgba(201, 168, 124, 0.08));
+  border-radius: 14px;
+  padding: 16px;
+  border-left: 4px solid #d4796a;
+  margin-bottom: 10px;
+}
+.insight-box .title {
+  font-weight: 900;
+  color: #d4796a;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.95em;
+}
+.insight-box .text {
+  font-family: 'Caveat', cursive;
+  font-size: 1.2em;
+  color: #3d2817;
+  line-height: 1.4;
+}
+.insight-box .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 900;
+  color: #d4796a;
+}
+
+/* Табы */
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.tab-btn {
+  flex: 1;
+  min-width: 80px;
+  padding: 8px;
+  background: rgba(212, 121, 106, 0.08);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.8em;
+  color: #8b6f5e;
+  transition: all 0.3s;
+  text-align: center;
+}
+.tab-btn:hover { background: rgba(212, 121, 106, 0.15); }
+.tab-btn.active {
+  background: #d4796a;
+  color: white;
+  border-color: transparent;
+}
+
+.empty-list {
+  text-align: center;
+  padding: 25px;
+  color: #8b6f5e;
+  font-size: 0.85em;
+}
+.empty-list .emoji { font-size: 2.5em; margin-bottom: 8px; }
+
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: white;
+  color: #3d2817;
+  padding: 15px 30px;
+  border-radius: 50px;
+  font-weight: 700;
+  opacity: 0;
+  transition: all 0.4s ease;
+  z-index: 3000;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  border: 2px solid rgba(212, 121, 106, 0.3);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.back-link {
+  display: block;
+  text-align: center;
+  margin-top: 25px;
+  color: #8b6f5e;
+  text-decoration: none;
+  font-size: 0.9em;
+  transition: color 0.3s;
+}
+.back-link:hover { color: #d4796a; }
+
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  background: #fef9f3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  transition: opacity 0.6s;
+}
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-icon { font-size: 4em; animation: loadPulse 2s ease-in-out infinite; }
+@keyframes loadPulse { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.15) rotate(10deg); } }
+
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.8em; }
+  .charts-container { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen"><div class="loading-icon">🎮</div></div>
+<div class="cloud cloud-1"></div>
+<div class="cloud cloud-2"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>🎮 Трекер игровой библиотеки</h1>
+    <p>Осознай масштаб своей коллекции ✨</p>
+  </div>
+
+  <div class="main-layout">
+    <!-- ЛЕВАЯ: форма + список -->
+    <div>
+      <div class="panel">
+        <div class="panel-title">➕ Добавить игру</div>
+        
+        <div class="form-group">
+          <label>Название</label>
+          <input type="text" id="gameName" placeholder="Например: The Witcher 3" maxlength="50">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Платформа</label>
+            <select id="gamePlatform">
+              <option value="Steam">Steam</option>
+              <option value="Epic">Epic Games</option>
+              <option value="GOG">GOG</option>
+              <option value="Physical">Физическая</option>
+              <option value="Other">Другое</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Жанр</label>
+            <select id="gameGenre">
+              <option value="RPG">RPG</option>
+              <option value="Action">Action</option>
+              <option value="Adventure">Adventure</option>
+              <option value="Strategy">Strategy</option>
+              <option value="Shooter">Shooter</option>
+              <option value="Horror">Horror</option>
+              <option value="Puzzle">Puzzle</option>
+              <option value="Sim">Sim</option>
+              <option value="Sport">Sport</option>
+              <option value="Other">Другое</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Стоимость (₽)</label>
+            <input type="number" id="gamePrice" min="0" placeholder="1500">
+          </div>
+          <div class="form-group">
+            <label>Часы в игре</label>
+            <input type="number" id="gameHours" min="0" step="0.1" placeholder="25">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Дата покупки</label>
+          <input type="date" id="gameDate">
+        </div>
+
+        <button class="btn btn-primary" onclick="addGame()">🎮 Добавить игру</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">📚 Библиотека</div>
+        <div class="tabs">
+          <button class="tab-btn active" data-filter="all" onclick="setFilter('all')">Все</button>
+          <button class="tab-btn" data-filter="backlog" onclick="setFilter('backlog')">Бэклог</button>
+          <button class="tab-btn" data-filter="best" onclick="setFilter('best')">Выгодные</button>
+        </div>
+        <div class="games-list" id="gamesList"></div>
+      </div>
+    </div>
+
+    <!-- ЦЕНТР: статистика + графики -->
+    <div>
+      <div class="panel">
+        <div class="panel-title">📊 Общая статистика</div>
+        <div class="stats-grid">
+          <div class="stat-card highlight">
+            <div class="value" id="totalValue">0 ₽</div>
+            <div class="label">Общая стоимость библиотеки</div>
+          </div>
+          <div class="stat-card">
+            <div class="value" id="totalGames">0</div>
+            <div class="label">Всего игр</div>
+          </div>
+          <div class="stat-card">
+            <div class="value" id="totalHours">0</div>
+            <div class="label">Часов наиграно</div>
+          </div>
+          <div class="stat-card">
+            <div class="value" id="avgPerHour">0 ₽</div>
+            <div class="label">Средняя цена часа</div>
+          </div>
+          <div class="stat-card">
+            <div class="value" id="backlogCount">0</div>
+            <div class="label">В бэклоге</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="charts-container">
+          <div class="chart-box">
+            <div class="title">🎯 Распределение по жанрам</div>
+            <canvas id="pieChart" width="300" height="300"></canvas>
+          </div>
+          <div class="chart-box">
+            <div class="title">💰 Стоимость vs Часы</div>
+            <canvas id="scatterChart" width="300" height="300"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">💡 Аналитика</div>
+        <div id="insightsContainer"></div>
+      </div>
+    </div>
+
+    <!-- ПРАВАЯ: игра дня + экспорт -->
+    <div>
+      <div class="panel">
+        <div class="panel-title">🎲 Игра дня</div>
+        <div class="game-of-day" id="gameOfDay">
+          <div class="emoji">🎮</div>
+          <div class="title">—</div>
+          <div class="message">Добавь игры в библиотеку</div>
+        </div>
+        <button class="btn btn-magic" onclick="pickGameOfDay()">🎲 Выбрать другую</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">🏆 Топ выгодных покупок</div>
+        <div id="bestDeals"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">📤 Экспорт</div>
+        <button class="btn btn-secondary" onclick="exportJSON()">📥 Скачать JSON</button>
+        <button class="btn btn-secondary" onclick="exportCSV()">📊 Скачать CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <a href="../index.html" class="back-link">← Вернуться</a>
+</div>
+
+<div class="toast" id="toast">Готово! 🎮</div>
+
+<script>
+const GENRE_COLORS = {
+  RPG: '#9b59b6',
+  Action: '#e74c3c',
+  Adventure: '#3498db',
+  Strategy: '#f39c12',
+  Shooter: '#e67e22',
+  Horror: '#2c3e50',
+  Puzzle: '#1abc9c',
+  Sim: '#27ae60',
+  Sport: '#2980b9',
+  Other: '#95a5a6'
+};
+
+const PLATFORM_ICONS = {
+  Steam: '🎮',
+  Epic: '🎯',
+  GOG: '📀',
+  Physical: '💿',
+  Other: '🕹️'
+};
+
+const MOTIVATIONS = [
+  "Ты купил её {days} назад. Сыграй сегодня хотя бы 30 минут — это окупится!",
+  "Эта игра ждёт тебя уже {days} дней. Сегодня идеальный день, чтобы начать!",
+  "Ты вложил {price}₽ в эту игру. Каждый час игры снижает стоимость удовольствия!",
+  "Эта игра в твоём бэклоге уже {days} дней. Подари себе час игры сегодня!",
+  "Ты купил это {days} назад. Представь, сколько радости ты мог получить!"
+];
+
+let games = [];
+let currentFilter = 'all';
+
+// === ИНИЦИАЛИЗАЦИЯ ===
+function init() {
+  loadData();
+  if (games.length === 0) {
+    // Демо-данные
+    games = [
+      { id: 1, name: 'The Witcher 3', platform: 'Steam', genre: 'RPG', price: 1200, hours: 120, date: '2022-03-15' },
+      { id: 2, name: 'Cyberpunk 2077', platform: 'Steam', genre: 'RPG', price: 2500, hours: 80, date: '2023-01-10' },
+      { id: 3, name: 'Hades', platform: 'Steam', genre: 'Action', price: 600, hours: 45, date: '2023-06-20' },
+      { id: 4, name: 'Disco Elysium', platform: 'Steam', genre: 'RPG', price: 1500, hours: 35, date: '2023-09-05' },
+      { id: 5, name: 'Hollow Knight', platform: 'Steam', genre: 'Action', price: 400, hours: 60, date: '2022-11-12' },
+      { id: 6, name: 'Stardew Valley', platform: 'Steam', genre: 'Sim', price: 350, hours: 150, date: '2021-05-20' },
+      { id: 7, name: 'Elden Ring', platform: 'Steam', genre: 'RPG', price: 3000, hours: 0, date: '2024-02-25' },
+      { id: 8, name: 'Baldur\'s Gate 3', platform: 'Steam', genre: 'RPG', price: 2500, hours: 0, date: '2024-08-03' },
+      { id: 9, name: 'Resident Evil 4', platform: 'Steam', genre: 'Horror', price: 2000, hours: 15, date: '2024-03-24' },
+      { id: 10, name: 'Civilization VI', platform: 'Steam', genre: 'Strategy', price: 800, hours: 200, date: '2020-10-21' }
+    ];
+    saveData();
+  }
+  
+  document.getElementById('gameDate').value = new Date().toISOString().split('T')[0];
+  renderAll();
+  setTimeout(() => document.getElementById('loadingScreen').classList.add('hide'), 600);
+}
+
+function loadData() {
+  try {
+    const stored = localStorage.getItem('gameLibrary');
+    if (stored) games = JSON.parse(stored);
+  } catch(e) { games = []; }
+}
+
+function saveData() {
+  localStorage.setItem('gameLibrary', JSON.stringify(games));
+}
+
+function addGame() {
+  const name = document.getElementById('gameName').value.trim();
+  const platform = document.getElementById('gamePlatform').value;
+  const genre = document.getElementById('gameGenre').value;
+  const price = parseFloat(document.getElementById('gamePrice').value) || 0;
+  const hours = parseFloat(document.getElementById('gameHours').value) || 0;
+  const date = document.getElementById('gameDate').value;
+  
+  if (!name) { showToast('⚠️ Введи название', true); return; }
+  if (!date) { showToast('⚠️ Выбери дату', true); return; }
+  
+  games.unshift({
+    id: Date.now(),
+    name, platform, genre, price, hours, date
+  });
+  
+  saveData();
+  
+  document.getElementById('gameName').value = '';
+  document.getElementById('gamePrice').value = '';
+  document.getElementById('gameHours').value = '';
+  document.getElementById('gameDate').value = new Date().toISOString().split('T')[0];
+  
+  renderAll();
+  showToast('🎮 Игра добавлена!');
+}
+
+function deleteGame(id) {
+  if (!confirm('Удалить эту игру?')) return;
+  games = games.filter(g => g.id !== id);
+  saveData();
+  renderAll();
+  showToast('🗑️ Удалено');
+}
+
+function updateHours(id) {
+  const game = games.find(g => g.id === id);
+  if (!game) return;
+  const newHours = prompt(`Часы в "${game.name}":`, game.hours);
+  if (newHours === null) return;
+  game.hours = parseFloat(newHours) || 0;
+  saveData();
+  renderAll();
+  showToast('⏱️ Часы обновлены');
+}
+
+function setFilter(filter) {
+  currentFilter = filter;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-filter="${filter}"]`).classList.add('active');
+  renderGamesList();
+}
+
+function renderAll() {
+  renderGamesList();
+  updateStats();
+  drawPieChart();
+  drawScatterChart();
+  renderInsights();
+  renderBestDeals();
+  pickGameOfDay();
+}
+
+function renderGamesList() {
+  const list = document.getElementById('gamesList');
+  
+  let filtered = [...games];
+  if (currentFilter === 'backlog') {
+    filtered = filtered.filter(g => g.hours < 1);
+  } else if (currentFilter === 'best') {
+    filtered = filtered.filter(g => g.hours > 0).sort((a, b) => (a.price / a.hours) - (b.price / b.hours));
+  }
+  
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="empty-list"><div class="emoji">🎮</div><div>Нет игр</div></div>';
+    return;
+  }
+  
+  list.innerHTML = filtered.map(g => {
+    const efficiency = g.hours > 0 ? (g.price / g.hours) : null;
+    const effClass = efficiency === null ? '' : efficiency < 20 ? 'good' : efficiency < 50 ? 'medium' : 'bad';
+    const isBacklog = g.hours < 1;
+    const cardClass = isBacklog ? 'backlog' : (efficiency !== null && efficiency < 20 ? 'best' : '');
+    
+    return `
+      <div class="game-card ${cardClass}" onclick="updateHours(${g.id})">
+        <button class="delete" onclick="event.stopPropagation(); deleteGame(${g.id})">✕</button>
+        <div class="header">
+          <div class="name">${escapeHtml(g.name)}</div>
+          <div class="platform">${PLATFORM_ICONS[g.platform] || '🎮'} ${g.platform}</div>
+        </div>
+        <div class="meta">
+          <span>${g.genre} • ${new Date(g.date).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit' })}</span>
+          <span class="value">${g.price} ₽</span>
+        </div>
+        <div class="meta">
+          <span>⏱️ ${g.hours} ч</span>
+          ${efficiency !== null ? `<span class="efficiency ${effClass}">${efficiency.toFixed(1)} ₽/час</span>` : '<span class="efficiency bad">В бэклоге</span>'}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateStats() {
+  const totalValue = games.reduce((sum, g) => sum + g.price, 0);
+  const totalHours = games.reduce((sum, g) => sum + g.hours, 0);
+  const backlogCount = games.filter(g => g.hours < 1).length;
+  const avgPerHour = totalHours > 0 ? totalValue / totalHours : 0;
+  
+  document.getElementById('totalValue').textContent = totalValue.toLocaleString('ru-RU') + ' ₽';
+  document.getElementById('totalGames').textContent = games.length;
+  document.getElementById('totalHours').textContent = Math.round(totalHours);
+  document.getElementById('avgPerHour').textContent = Math.round(avgPerHour) + ' ₽';
+  document.getElementById('backlogCount').textContent = backlogCount;
+}
+
+// === КРУГОВАЯ ДИАГРАММА ===
+function drawPieChart() {
+  const canvas = document.getElementById('pieChart');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  const cx = W / 2;
+  const cy = H / 2;
+  const radius = Math.min(W, H) / 2 - 20;
+  
+  ctx.clearRect(0, 0, W, H);
+  
+  // Подсчёт часов по жанрам
+  const genreHours = {};
+  games.forEach(g => {
+    genreHours[g.genre] = (genreHours[g.genre] || 0) + g.hours;
+  });
+  
+  const totalHours = Object.values(genreHours).reduce((a, b) => a + b, 0);
+  
+  if (totalHours === 0) {
+    ctx.fillStyle = '#8b6f5e';
+    ctx.font = '600 14px Nunito';
+    ctx.textAlign = 'center';
+    ctx.fillText('Нет данных', cx, cy);
+    return;
+  }
+  
+  // Рисуем сектора
+  let startAngle = -Math.PI / 2;
+  const entries = Object.entries(genreHours).sort((a, b) => b[1] - a[1]);
+  
+  entries.forEach(([genre, hours]) => {
+    const sliceAngle = (hours / totalHours) * Math.PI * 2;
+    const color = GENRE_COLORS[genre] || '#95a5a6';
+    
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, radius, startAngle, startAngle + sliceAngle);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = 'white';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    
+    // Подпись
+    if (sliceAngle > 0.3) {
+      const midAngle = startAngle + sliceAngle / 2;
+      const labelX = cx + Math.cos(midAngle) * radius * 0.65;
+      const labelY = cy + Math.sin(midAngle) * radius * 0.65;
+      ctx.fillStyle = 'white';
+      ctx.font = 'bold 11px Nunito';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(genre, labelX, labelY);
+    }
+    
+    startAngle += sliceAngle;
+  });
+  
+  // Легенда
+  let legendY = 10;
+  ctx.font = '600 10px Nunito';
+  ctx.textAlign = 'left';
+  entries.forEach(([genre, hours]) => {
+    const percent = Math.round((hours / totalHours) * 100);
+    ctx.fillStyle = GENRE_COLORS[genre] || '#95a5a6';
+    ctx.fillRect(5, legendY, 10, 10);
+    ctx.fillStyle = '#3d2817';
+    ctx.fillText(`${genre} — ${percent}%`, 20, legendY + 9);
+    legendY += 16;
+  });
+}
+
+// === SCATTER PLOT ===
+function drawScatterChart() {
+  const canvas = document.getElementById('scatterChart');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  const padding = 30;
+  
+  ctx.clearRect(0, 0, W, H);
+  
+  const played = games.filter(g => g.hours > 0);
+  if (played.length === 0) {
+    ctx.fillStyle = '#8b6f5e';
+    ctx.font = '600 14px Nunito';
+    ctx.textAlign = 'center';
+    ctx.fillText('Нет данных', W / 2, H / 2);
+    return;
+  }
+  
+  const maxHours = Math.max(...played.map(g => g.hours)) * 1.1;
+  const maxPricePerHour = Math.max(...played.map(g => g.price / g.hours)) * 1.1;
+  
+  // Оси
+  ctx.strokeStyle = 'rgba(212, 121, 106, 0.3)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(padding, padding);
+  ctx.lineTo(padding, H - padding);
+  ctx.lineTo(W - padding, H - padding);
+  ctx.stroke();
+  
+  // Подписи осей
+  ctx.fillStyle = '#8b6f5e';
+  ctx.font = '600 9px Nunito';
+  ctx.textAlign = 'center';
+  ctx.fillText('Часы →', W / 2, H - 5);
+  ctx.save();
+  ctx.translate(10, H / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText('₽/час →', 0, 0);
+  ctx.restore();
+  
+  // Точки
+  played.forEach(g => {
+    const x = padding + (g.hours / maxHours) * (W - padding * 2);
+    const y = H - padding - ((g.price / g.hours) / maxPricePerHour) * (H - padding * 2);
+    const color = GENRE_COLORS[g.genre] || '#95a5a6';
+    
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'white';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    
+    // Подпись (если много места)
+    if (played.length < 15) {
+      ctx.fillStyle = '#3d2817';
+      ctx.font = '600 8px Nunito';
+      ctx.textAlign = 'left';
+      ctx.fillText(g.name.substring(0, 10), x + 8, y);
+    }
+  });
+}
+
+// === АНАЛИТИКА ===
+function renderInsights() {
+  const container = document.getElementById('insightsContainer');
+  
+  if (games.length === 0) {
+    container.innerHTML = '<div class="insight-box"><div class="title">📝 Начни добавлять игры</div></div>';
+    return;
+  }
+  
+  const insights = [];
+  
+  // Общая стоимость
+  const totalValue = games.reduce((sum, g) => sum + g.price, 0);
+  insights.push({
+    title: '💰 Общая стоимость библиотеки',
+    text: `Ты вложил <span class="value">${totalValue.toLocaleString('ru-RU')} ₽</span> в игры. Это как ${Math.round(totalValue / 3000)} походов в кино!`
+  });
+  
+  // Любимый жанр
+  const genreHours = {};
+  games.forEach(g => { genreHours[g.genre] = (genreHours[g.genre] || 0) + g.hours; });
+  const topGenre = Object.entries(genreHours).sort((a, b) => b[1] - a[1])[0];
+  if (topGenre) {
+    insights.push({
+      title: '🎯 Любимый жанр',
+      text: `Ты провел больше всего времени в жанре <span class="value">${topGenre[0]}</span> — ${Math.round(topGenre[1])} часов`
+    });
+  }
+  
+  // Бэклог
+  const backlog = games.filter(g => g.hours < 1);
+  if (backlog.length > 0) {
+    const backlogValue = backlog.reduce((sum, g) => sum + g.price, 0);
+    insights.push({
+      title: '📚 Бэклог',
+      text: `У тебя <span class="value">${backlog.length}</span> игр в бэклоге на сумму ${backlogValue.toLocaleString('ru-RU')} ₽. Пора начать играть!`
+    });
+  }
+  
+  // Средняя цена часа
+  const totalHours = games.reduce((sum, g) => sum + g.hours, 0);
+  if (totalHours > 0) {
+    const avgPerHour = totalValue / totalHours;
+    insights.push({
+      title: '⏱️ Средняя цена часа удовольствия',
+      text: `<span class="value">${Math.round(avgPerHour)} ₽/час</span> — это дешевле, чем билет в кино!`
+    });
+  }
+  
+  // Самая старая непросмотренная
+  const oldBacklog = backlog.sort((a, b) => new Date(a.date) - new Date(b.date))[0];
+  if (oldBacklog) {
+    const days = Math.floor((Date.now() - new Date(oldBacklog.date)) / 86400000);
+    insights.push({
+      title: '⏳ Долгострой',
+      text: `"${oldBacklog.name}" ждёт тебя уже <span class="value">${days} дней</span>!`
+    });
+  }
+  
+  container.innerHTML = insights.map(i => `
+    <div class="insight-box">
+      <div class="title">${i.title}</div>
+      <div class="text">${i.text}</div>
+    </div>
+  `).join('');
+}
+
+function renderBestDeals() {
+  const container = document.getElementById('bestDeals');
+  const played = games.filter(g => g.hours > 0)
+    .map(g => ({ ...g, perHour: g.price / g.hours }))
+    .sort((a, b) => a.perHour - b.perHour)
+    .slice(0, 5);
+  
+  if (played.length === 0) {
+    container.innerHTML = '<div class="empty-list">Нет данных</div>';
+    return;
+  }
+  
+  container.innerHTML = played.map((g, i) => `
+    <div class="game-card best" style="margin-bottom: 6px;">
+      <div class="header">
+        <div class="name">#${i + 1} ${escapeHtml(g.name)}</div>
+      </div>
+      <div class="meta">
+        <span>${g.hours} ч</span>
+        <span class="value" style="color: #27ae60;">${g.perHour.toFixed(1)} ₽/час</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function pickGameOfDay() {
+  const backlog = games.filter(g => g.hours < 1);
+  const container = document.getElementById('gameOfDay');
+  
+  if (backlog.length === 0) {
+    container.innerHTML = `
+      <div class="emoji">🎉</div>
+      <div class="title">Бэклога нет!</div>
+      <div class="message">Ты прошел все игры. Время купить новые!</div>
+    `;
+    return;
+  }
+  
+  const game = backlog[Math.floor(Math.random() * backlog.length)];
+  const days = Math.floor((Date.now() - new Date(game.date)) / 86400000);
+  const motivation = MOTIVATIONS[Math.floor(Math.random() * MOTIVATIONS.length)]
+    .replace('{days}', days)
+    .replace('{price}', game.price);
+  
+  container.innerHTML = `
+    <div class="emoji">${PLATFORM_ICONS[game.platform] || '🎮'}</div>
+    <div class="title">${escapeHtml(game.name)}</div>
+    <div class="message">${motivation}</div>
+    <div class="stats">
+      <span>${game.genre}</span>
+      <span>${game.price} ₽</span>
+      <span>${days} дн. назад</span>
+    </div>
+  `;
+}
+
+// === ЭКСПОРТ ===
+function exportJSON() {
+  if (games.length === 0) { showToast('⚠️ Нет игр', true); return; }
+  const data = JSON.stringify(games, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `game_library_${Date.now()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📥 JSON сохранён!');
+}
+
+function exportCSV() {
+  if (games.length === 0) { showToast('⚠️ Нет игр', true); return; }
+  const headers = ['Name', 'Platform', 'Genre', 'Price', 'Hours', 'Date', 'PricePerHour'];
+  const rows = games.map(g => [
+    `"${g.name}"`,
+    g.platform,
+    g.genre,
+    g.price,
+    g.hours,
+    g.date,
+    g.hours > 0 ? (g.price / g.hours).toFixed(2) : 'N/A'
+  ]);
+  
+  const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `game_library_${Date.now()}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📊 CSV сохранён!');
+}
+
+function escapeHtml(text) {
+  if (!text) return '';
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function showToast(text, isError = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.style.borderColor = isError ? '#e74c3c' : 'rgba(212, 121, 106, 0.3)';
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+document.getElementById('gamePrice').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') addGame();
+});
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
