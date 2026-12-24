@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎨 Трекер настроения через цвета</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; overflow-y: auto; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(180deg, #fef9f3 0%, #f5e6d3 50%, #e8d5c4 100%);
+  color: #3d2817;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+}
+.cloud { position: fixed; background: rgba(255,255,255,0.5); border-radius: 100px; filter: blur(25px); pointer-events: none; z-index: 1; }
+.cloud::before, .cloud::after { content: ''; position: absolute; background: rgba(255,255,255,0.5); border-radius: 100px; }
+.cloud-1 { width: 220px; height: 70px; top: 8%; left: -60px; animation: drift 45s linear infinite; }
+.cloud-1::before { width: 110px; height: 110px; top: -55px; left: 35px; }
+.cloud-1::after { width: 130px; height: 90px; top: -35px; left: 90px; }
+.cloud-2 { width: 170px; height: 55px; top: 45%; right: -40px; animation: drift 55s linear infinite reverse; }
+.cloud-2::before { width: 90px; height: 90px; top: -45px; left: 25px; }
+.cloud-2::after { width: 110px; height: 75px; top: -30px; left: 70px; }
+@keyframes drift { 0% { transform: translateX(0); } 100% { transform: translateX(calc(100vw + 400px)); } }
+
+.container { position: relative; z-index: 10; max-width: 1400px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 25px; }
+.header h1 {
+  font-size: 2.4em; font-weight: 900;
+  background: linear-gradient(135deg, #d4796a 0%, #c9a87c 50%, #a87c6a 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 5px;
+}
+.header p { color: #8b6f5e; font-family: 'Caveat', cursive; font-size: 1.4em; }
+
+.main-layout { display: grid; grid-template-columns: 320px 1fr 320px; gap: 20px; align-items: start; }
+@media (max-width: 1200px) { .main-layout { grid-template-columns: 1fr; } }
+
+.panel {
+  background: white; border-radius: 24px; padding: 22px;
+  box-shadow: 0 10px 40px rgba(212, 121, 106, 0.12);
+  border: 2px solid rgba(212, 121, 106, 0.1);
+  margin-bottom: 20px;
+}
+.panel-title {
+  font-size: 1.1em; font-weight: 900; color: #d4796a;
+  margin-bottom: 15px; display: flex; align-items: center; gap: 10px;
+}
+
+/* Палитра цветов */
+.color-palette {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.color-swatch {
+  aspect-ratio: 1;
+  border-radius: 10px;
+  cursor: pointer;
+  border: 3px solid transparent;
+  transition: all 0.2s;
+  position: relative;
+}
+.color-swatch:hover { transform: scale(1.1); z-index: 2; }
+.color-swatch.selected {
+  border-color: #3d2817;
+  box-shadow: 0 0 0 2px white, 0 0 0 4px #3d2817;
+  transform: scale(1.08);
+}
+.color-swatch .tooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #3d2817;
+  color: white;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.7em;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.color-swatch:hover .tooltip { opacity: 1; }
+
+.selected-color-display {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(212, 121, 106, 0.08);
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+.selected-color-box {
+  width: 50px;
+  height: 50px;
+  border-radius: 10px;
+  border: 2px solid rgba(61, 40, 23, 0.2);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  transition: background 0.3s;
+}
+.selected-color-info { flex: 1; }
+.selected-color-info .hex {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 1.1em;
+  color: #3d2817;
+}
+.selected-color-info .mood {
+  font-size: 0.8em;
+  color: #8b6f5e;
+  margin-top: 2px;
+}
+
+.custom-color-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.custom-color-row input[type="color"] {
+  width: 45px;
+  height: 40px;
+  border: 2px solid rgba(212, 121, 106, 0.3);
+  border-radius: 8px;
+  cursor: pointer;
+  background: none;
+  padding: 2px;
+}
+.custom-color-row input[type="text"] {
+  flex: 1;
+  padding: 8px 10px;
+  background: rgba(212, 121, 106, 0.06);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85em;
+  font-weight: 600;
+  color: #3d2817;
+  outline: none;
+}
+.custom-color-row input[type="text"]:focus { border-color: #d4796a; }
+
+.form-group { margin-bottom: 12px; }
+.form-group label {
+  display: block; font-size: 0.85em; font-weight: 700;
+  color: #8b6f5e; margin-bottom: 6px;
+}
+.form-group input, .form-group textarea {
+  width: 100%; padding: 10px 12px;
+  background: rgba(212, 121, 106, 0.06);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 10px; font-family: inherit;
+  font-size: 0.95em; font-weight: 600; color: #3d2817;
+  outline: none; transition: all 0.3s;
+}
+.form-group input:focus, .form-group textarea:focus { border-color: #d4796a; background: white; }
+.form-group textarea { resize: none; min-height: 50px; font-family: 'Caveat', cursive; font-size: 1.1em; }
+
+.btn-save {
+  width: 100%; padding: 14px;
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  color: white; border: none; border-radius: 14px;
+  font-weight: 900; font-size: 1em; cursor: pointer;
+  transition: all 0.3s; font-family: inherit;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 8px 20px rgba(212, 121, 106, 0.4);
+}
+.btn-save:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(212, 121, 106, 0.5); }
+.btn-save:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* Палитра месяца */
+.month-selector {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 15px;
+  align-items: center;
+  justify-content: space-between;
+}
+.month-nav {
+  width: 36px; height: 36px;
+  background: rgba(212, 121, 106, 0.1);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 1.2em;
+  color: #d4796a;
+  transition: all 0.2s;
+}
+.month-nav:hover { background: rgba(212, 121, 106, 0.2); }
+.month-nav:disabled { opacity: 0.3; cursor: not-allowed; }
+.month-label {
+  font-family: 'Caveat', cursive;
+  font-size: 1.6em;
+  font-weight: 700;
+  color: #3d2817;
+}
+
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-bottom: 15px;
+  padding: 15px;
+  background: rgba(212, 121, 106, 0.04);
+  border-radius: 14px;
+}
+.palette-cell {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  border: 2px solid rgba(61, 40, 23, 0.1);
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 3px;
+}
+.palette-cell:hover { transform: scale(1.1); z-index: 2; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+.palette-cell.empty {
+  background: rgba(212, 121, 106, 0.08);
+  border-style: dashed;
+}
+.palette-cell.today {
+  border-color: #d4796a;
+  border-width: 3px;
+  box-shadow: 0 0 0 2px rgba(212, 121, 106, 0.3);
+}
+.palette-cell .day-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65em;
+  font-weight: 700;
+  color: rgba(255,255,255,0.9);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+.palette-cell.empty .day-num { color: rgba(61, 40, 23, 0.3); }
+
+.day-headers {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-bottom: 6px;
+  padding: 0 15px;
+}
+.day-header {
+  text-align: center;
+  font-size: 0.75em;
+  font-weight: 700;
+  color: #8b6f5e;
+  text-transform: uppercase;
+}
+
+/* Анализ */
+.analysis-box {
+  background: linear-gradient(135deg, rgba(212, 121, 106, 0.08), rgba(201, 168, 124, 0.08));
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 15px;
+  border-left: 4px solid #d4796a;
+}
+.analysis-box .poem {
+  font-family: 'Caveat', cursive;
+  font-size: 1.3em;
+  color: #3d2817;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+.analysis-box .stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.stat-chip {
+  padding: 5px 10px;
+  background: white;
+  border-radius: 20px;
+  font-size: 0.8em;
+  font-weight: 600;
+  color: #8b6f5e;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.stat-chip .dot {
+  width: 12px; height: 12px; border-radius: 50%;
+}
+
+/* Список месяцев */
+.months-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+.months-list::-webkit-scrollbar { width: 5px; }
+.months-list::-webkit-scrollbar-thumb { background: rgba(212, 121, 106, 0.3); border-radius: 3px; }
+
+.month-item {
+  padding: 10px;
+  background: rgba(212, 121, 106, 0.06);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-left: 4px solid transparent;
+}
+.month-item:hover { background: rgba(212, 121, 106, 0.12); transform: translateX(3px); }
+.month-item.active { border-left-color: #d4796a; background: rgba(212, 121, 106, 0.12); }
+.month-item .name { font-weight: 700; font-size: 0.9em; margin-bottom: 4px; }
+.month-item .mini-palette {
+  display: flex;
+  gap: 2px;
+  height: 16px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.month-item .mini-palette div { flex: 1; }
+.month-item .count {
+  font-size: 0.75em;
+  color: #8b6f5e;
+  margin-top: 4px;
+}
+
+/* Модалка дня */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+}
+.modal-overlay.show { display: flex; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal {
+  background: white;
+  border-radius: 24px;
+  padding: 25px;
+  max-width: 400px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+.modal h3 {
+  color: #d4796a;
+  margin-bottom: 15px;
+  font-size: 1.3em;
+}
+.modal .date-display {
+  font-family: 'Caveat', cursive;
+  font-size: 1.2em;
+  color: #8b6f5e;
+  margin-bottom: 15px;
+}
+.modal .color-preview {
+  width: 100%;
+  height: 80px;
+  border-radius: 12px;
+  margin-bottom: 15px;
+  border: 2px solid rgba(61, 40, 23, 0.1);
+}
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+.modal-actions button {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+.modal-actions .delete { background: rgba(231, 76, 60, 0.15); color: #e74c3c; }
+.modal-actions .close { background: rgba(149, 165, 166, 0.15); color: #7f8c8d; }
+
+.toast {
+  position: fixed; bottom: 30px; left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: white; color: #3d2817;
+  padding: 15px 30px; border-radius: 50px;
+  font-weight: 700; opacity: 0; transition: all 0.4s ease;
+  z-index: 3000; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  border: 2px solid rgba(212, 121, 106, 0.3);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.back-link {
+  display: block; text-align: center; margin-top: 25px;
+  color: #8b6f5e; text-decoration: none; font-size: 0.9em; transition: color 0.3s;
+}
+.back-link:hover { color: #d4796a; }
+
+.loading-screen {
+  position: fixed; inset: 0; background: #fef9f3;
+  display: flex; justify-content: center; align-items: center;
+  z-index: 1000; transition: opacity 0.6s;
+}
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-icon { font-size: 4em; animation: loadPulse 2s ease-in-out infinite; }
+@keyframes loadPulse { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.15) rotate(10deg); } }
+
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.8em; }
+  .palette-grid { grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 10px; }
+  .color-palette { grid-template-columns: repeat(5, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen"><div class="loading-icon">🎨</div></div>
+<div class="cloud cloud-1"></div>
+<div class="cloud cloud-2"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>🎨 Трекер настроения</h1>
+    <p>Вырази день одним цветом ✨</p>
+  </div>
+
+  <div class="main-layout">
+    <!-- ЛЕВАЯ: выбор цвета на сегодня -->
+    <div>
+      <div class="panel">
+        <div class="panel-title"><span>🎨</span><span>Цвет сегодня</span></div>
+        
+        <div class="selected-color-display">
+          <div class="selected-color-box" id="selectedColorBox" style="background: #d4796a;"></div>
+          <div class="selected-color-info">
+            <div class="hex" id="selectedHex">#D4796A</div>
+            <div class="mood" id="selectedMood">Терракота</div>
+          </div>
+        </div>
+
+        <div class="color-palette" id="colorPalette"></div>
+
+        <div class="custom-color-row">
+          <input type="color" id="customColorPicker" value="#d4796a">
+          <input type="text" id="customColorHex" placeholder="#HEX" maxlength="7">
+        </div>
+
+        <div class="form-group">
+          <label>💭 Одно слово о дне (необязательно)</label>
+          <textarea id="dayComment" placeholder="Тихий, радостный, усталый..." maxlength="30"></textarea>
+        </div>
+
+        <button class="btn-save" id="btnSave" onclick="saveToday()">
+          💾 Сохранить цвет дня
+        </button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>📊</span><span>Статистика</span></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div style="background: rgba(212, 121, 106, 0.08); padding: 12px; border-radius: 10px; text-align: center;">
+            <div style="font-family: 'JetBrains Mono'; font-size: 1.8em; font-weight: 900; color: #d4796a;" id="statTotalDays">0</div>
+            <div style="font-size: 0.75em; color: #8b6f5e; font-weight: 600;">Дней записано</div>
+          </div>
+          <div style="background: rgba(212, 121, 106, 0.08); padding: 12px; border-radius: 10px; text-align: center;">
+            <div style="font-family: 'JetBrains Mono'; font-size: 1.8em; font-weight: 900; color: #d4796a;" id="statStreak">0</div>
+            <div style="font-size: 0.75em; color: #8b6f5e; font-weight: 600;">Дней подряд</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ЦЕНТР: палитра месяца -->
+    <div>
+      <div class="panel">
+        <div class="month-selector">
+          <button class="month-nav" id="prevMonth" onclick="changeMonth(-1)">‹</button>
+          <div class="month-label" id="monthLabel">—</div>
+          <button class="month-nav" id="nextMonth" onclick="changeMonth(1)">›</button>
+        </div>
+
+        <div class="day-headers">
+          <div class="day-header">Пн</div>
+          <div class="day-header">Вт</div>
+          <div class="day-header">Ср</div>
+          <div class="day-header">Чт</div>
+          <div class="day-header">Пт</div>
+          <div class="day-header">Сб</div>
+          <div class="day-header">Вс</div>
+        </div>
+        <div class="palette-grid" id="paletteGrid"></div>
+
+        <div class="analysis-box">
+          <div class="poem" id="analysisPoem">Выбери цвет для сегодняшнего дня, чтобы начать историю ✨</div>
+          <div class="stats" id="analysisStats"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ПРАВАЯ: список месяцев -->
+    <div>
+      <div class="panel">
+        <div class="panel-title"><span>📅</span><span>Месяцы</span></div>
+        <div class="months-list" id="monthsList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>💡</span><span>О приложении</span></div>
+        <div style="font-size: 0.9em; line-height: 1.6; color: #4a5568;">
+          <p style="margin-bottom: 10px;">Каждый день выбирай один цвет, который отражает твоё настроение.</p>
+          <p style="margin-bottom: 10px;">К концу месяца получится уникальное <strong>полотно эмоций</strong>.</p>
+          <p>Не нужно слов — только цвет. Но если хочешь, добавь одно слово-подпись.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <a href="../index.html" class="back-link">← Вернуться</a>
+</div>
+
+<!-- Модалка дня -->
+<div class="modal-overlay" id="dayModal">
+  <div class="modal">
+    <h3 id="modalTitle">День</h3>
+    <div class="date-display" id="modalDate"></div>
+    <div class="color-preview" id="modalColor"></div>
+    <div id="modalComment" style="font-family: 'Caveat', cursive; font-size: 1.2em; color: #3d2817; margin-bottom: 10px;"></div>
+    <div class="modal-actions">
+      <button class="delete" onclick="deleteDay()">🗑️ Удалить</button>
+      <button class="close" onclick="closeModal()">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Готово! 🎨</div>
+
+<script>
+// === ПАЛИТРА ЦВЕТОВ С НАЗВАНИЯМИ НАСТРОЕНИЙ ===
+const COLOR_PALETTE = [
+  // Тёплые — радость, энергия
+  { hex: '#FF6B6B', name: 'Коралл', mood: 'радость' },
+  { hex: '#FF8E53', name: 'Огонёк', mood: 'энергия' },
+  { hex: '#FFA500', name: 'Апельсин', mood: 'вдохновение' },
+  { hex: '#FFD93D', name: 'Солнце', mood: 'счастье' },
+  { hex: '#FFE66D', name: 'Лимон', mood: 'лёгкость' },
+  { hex: '#F4A261', name: 'Песок', mood: 'тепло' },
+  { hex: '#E76F51', name: 'Терракота', mood: 'страсть' },
+  { hex: '#D4796A', name: 'Розовый закат', mood: 'нежность' },
+  
+  // Розовые — любовь, мечтательность
+  { hex: '#FFB3BA', name: 'Зефир', mood: 'мечтательность' },
+  { hex: '#FF9AA2', name: 'Роза', mood: 'любовь' },
+  { hex: '#FFB7B2', name: 'Персик', mood: 'романтика' },
+  { hex: '#FFDAC1', name: 'Абрикос', mood: 'уют' },
+  { hex: '#E8A0BF', name: 'Пион', mood: 'влюблённость' },
+  { hex: '#D4798A', name: 'Малина', mood: 'игривость' },
+  { hex: '#C9184A', name: 'Вишня', mood: 'сила' },
+  { hex: '#A4133C', name: 'Бордо', mood: 'глубина' },
+  
+  // Природные — спокойствие, гармония
+  { hex: '#A8D8A8', name: 'Мята', mood: 'свежесть' },
+  { hex: '#88D498', name: 'Весна', mood: 'надежда' },
+  { hex: '#6BCB77', name: 'Трава', mood: 'рост' },
+  { hex: '#4D9078', name: 'Мох', mood: 'спокойствие' },
+  { hex: '#2D6A4F', name: 'Лес', mood: 'умиротворение' },
+  { hex: '#B7E4C7', name: 'Фисташка', mood: 'лёгкость' },
+  { hex: '#95D5B2', name: 'Шалфей', mood: 'гармония' },
+  { hex: '#74C69D', name: 'Изумруд', mood: 'баланс' },
+  
+  // Холодные — грусть, задумчивость
+  { hex: '#A8DADC', name: 'Лёд', mood: 'прохлада' },
+  { hex: '#90E0EF', name: 'Небо', mood: 'свобода' },
+  { hex: '#48CAE4', name: 'Бирюза', mood: 'ясность' },
+  { hex: '#00B4D8', name: 'Океан', mood: 'глубина' },
+  { hex: '#0077B6', name: 'Сапфир', mood: 'мудрость' },
+  { hex: '#023E8A', name: 'Ночь', mood: 'тишина' },
+  { hex: '#BDE0FE', name: 'Василёк', mood: 'мечта' },
+  { hex: '#A2D2FF', name: 'Голубика', mood: 'нежность' },
+  
+  // Фиолетовые — творчество, магия
+  { hex: '#CDB4DB', name: 'Лаванда', mood: 'мечтательность' },
+  { hex: '#B8A9C9', name: 'Сирень', mood: 'творчество' },
+  { hex: '#9D8EC4', name: 'Аметист', mood: 'вдохновение' },
+  { hex: '#7B68AE', name: 'Ирис', mood: 'магия' },
+  { hex: '#5E548E', name: 'Сумерки', mood: 'задумчивость' },
+  { hex: '#3D348B', name: 'Индиго', mood: 'тайна' },
+  
+  // Нейтральные — усталость, пустота, покой
+  { hex: '#F5E6D3', name: 'Крем', mood: 'покой' },
+  { hex: '#E8D5C4', name: 'Пудра', mood: 'тишина' },
+  { hex: '#D4B896', name: 'Карамель', mood: 'уют' },
+  { hex: '#C9A87C', name: 'Песок', mood: 'тепло' },
+  { hex: '#A89078', name: 'Кофе', mood: 'усталость' },
+  { hex: '#8B7355', name: 'Шоколад', mood: 'грусть' },
+  { hex: '#6B5B4F', name: 'Туман', mood: 'меланхолия' },
+  { hex: '#4A4A4A', name: 'Графит', mood: 'пустота' }
+];
+
+const MONTH_NAMES = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const MONTH_NAMES_GENITIVE = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+
+let entries = {}; // { "YYYY-MM-DD": { color, comment } }
+let selectedColor = '#D4796A';
+let currentYear, currentMonth;
+
+function init() {
+  loadData();
+  const today = new Date();
+  currentYear = today.getFullYear();
+  currentMonth = today.getMonth();
+  renderPalette();
+  renderMonth();
+  updateStats();
+  
+  setTimeout(() => document.getElementById('loadingScreen').classList.add('hide'), 600);
+}
+
+function loadData() {
+  try {
+    const stored = localStorage.getItem('moodColors');
+    if (stored) entries = JSON.parse(stored);
+  } catch(e) { entries = {}; }
+}
+
+function saveData() {
+  localStorage.setItem('moodColors', JSON.stringify(entries));
+}
+
+function dateKey(year, month, day) {
+  return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+function renderPalette() {
+  const container = document.getElementById('colorPalette');
+  container.innerHTML = COLOR_PALETTE.map(c => `
+    <div class="color-swatch ${c.hex.toLowerCase() === selectedColor.toLowerCase() ? 'selected' : ''}" 
+         style="background: ${c.hex}" 
+         onclick="selectColor('${c.hex}', '${c.name}', '${c.mood}')">
+      <div class="tooltip">${c.name}</div>
+    </div>
+  `).join('');
+}
+
+function selectColor(hex, name, mood) {
+  selectedColor = hex.toUpperCase();
+  document.getElementById('selectedColorBox').style.background = hex;
+  document.getElementById('selectedHex').textContent = hex.toUpperCase();
+  document.getElementById('selectedMood').textContent = `${name} — ${mood}`;
+  document.getElementById('customColorPicker').value = hex;
+  document.getElementById('customColorHex').value = hex.toUpperCase();
+  renderPalette();
+}
+
+document.getElementById('customColorPicker').addEventListener('input', (e) => {
+  selectColor(e.target.value, 'Свой цвет', 'уникальное');
+});
+
+document.getElementById('customColorHex').addEventListener('change', (e) => {
+  let val = e.target.value.trim();
+  if (!val.startsWith('#')) val = '#' + val;
+  if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+    selectColor(val, 'Свой цвет', 'уникальное');
+  }
+});
+
+function saveToday() {
+  const today = new Date();
+  const key = dateKey(today.getFullYear(), today.getMonth(), today.getDate());
+  const comment = document.getElementById('dayComment').value.trim();
+  
+  entries[key] = {
+    color: selectedColor,
+    comment: comment || null,
+    timestamp: Date.now()
+  };
+  
+  saveData();
+  renderMonth();
+  updateStats();
+  renderMonthsList();
+  
+  document.getElementById('dayComment').value = '';
+  showToast('🎨 Цвет дня сохранён!');
+}
+
+function changeMonth(delta) {
+  currentMonth += delta;
+  if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+  if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+  renderMonth();
+}
+
+function renderMonth() {
+  document.getElementById('monthLabel').textContent = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
+  
+  const grid = document.getElementById('paletteGrid');
+  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+  // Понедельник = 0
+  const startOffset = firstDay === 0 ? 6 : firstDay - 1;
+  
+  const today = new Date();
+  const todayKey = dateKey(today.getFullYear(), today.getMonth(), today.getDate());
+  
+  let html = '';
+  
+  // Пустые ячейки до начала месяца
+  for (let i = 0; i < startOffset; i++) {
+    html += `<div class="palette-cell empty"></div>`;
+  }
+  
+  // Дни месяца
+  for (let day = 1; day <= daysInMonth; day++) {
+    const key = dateKey(currentYear, currentMonth, day);
+    const entry = entries[key];
+    const isToday = key === todayKey;
+    
+    if (entry) {
+      html += `
+        <div class="palette-cell ${isToday ? 'today' : ''}" 
+             style="background: ${entry.color}" 
+             onclick="openDayModal('${key}')"
+             title="${entry.comment || ''}">
+          <span class="day-num">${day}</span>
+        </div>
+      `;
+    } else {
+      html += `
+        <div class="palette-cell empty ${isToday ? 'today' : ''}" 
+             onclick="openEmptyDayModal(${day})">
+          <span class="day-num">${day}</span>
+        </div>
+      `;
+    }
+  }
+  
+  grid.innerHTML = html;
+  
+  document.getElementById('prevMonth').disabled = (currentYear === today.getFullYear() && currentMonth === today.getMonth());
+  
+  updateAnalysis();
+  renderMonthsList();
+}
+
+function openDayModal(key) {
+  const entry = entries[key];
+  if (!entry) return;
+  
+  const [year, month, day] = key.split('-').map(Number);
+  const dateStr = `${day} ${MONTH_NAMES_GENITIVE[month - 1]} ${year}`;
+  
+  document.getElementById('modalTitle').textContent = 'День';
+  document.getElementById('modalDate').textContent = dateStr;
+  document.getElementById('modalColor').style.background = entry.color;
+  document.getElementById('modalComment').textContent = entry.comment ? `"${entry.comment}"` : '';
+  document.getElementById('dayModal').dataset.currentKey = key;
+  document.getElementById('dayModal').classList.add('show');
+}
+
+function openEmptyDayModal(day) {
+  const dateStr = `${day} ${MONTH_NAMES_GENITIVE[currentMonth]} ${currentYear}`;
+  document.getElementById('modalTitle').textContent = 'Пустой день';
+  document.getElementById('modalDate').textContent = dateStr;
+  document.getElementById('modalColor').style.background = 'rgba(212, 121, 106, 0.1)';
+  document.getElementById('modalComment').textContent = 'Цвет не выбран';
+  document.getElementById('dayModal').dataset.currentKey = '';
+  document.getElementById('dayModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('dayModal').classList.remove('show');
+}
+
+function deleteDay() {
+  const key = document.getElementById('dayModal').dataset.currentKey;
+  if (!key) { closeModal(); return; }
+  if (!confirm('Удалить запись за этот день?')) return;
+  delete entries[key];
+  saveData();
+  renderMonth();
+  updateStats();
+  closeModal();
+  showToast('🗑️ Запись удалена');
+}
+
+document.getElementById('dayModal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeModal();
+});
+
+// === АНАЛИЗ ===
+function hexToHsl(hex) {
+  hex = hex.replace('#', '');
+  const r = parseInt(hex.substr(0, 2), 16) / 255;
+  const g = parseInt(hex.substr(2, 2), 16) / 255;
+  const b = parseInt(hex.substr(4, 2), 16) / 255;
+  
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  let h, s, l = (max + min) / 2;
+  
+  if (max === min) {
+    h = s = 0;
+  } else {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+      case g: h = ((b - r) / d + 2) / 6; break;
+      case b: h = ((r - g) / d + 4) / 6; break;
+    }
+  }
+  return { h: h * 360, s: s * 100, l: l * 100 };
+}
+
+function getMonthEntries(year, month) {
+  const result = [];
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  for (let day = 1; day <= daysInMonth; day++) {
+    const key = dateKey(year, month, day);
+    if (entries[key]) result.push({ day, ...entries[key] });
+  }
+  return result;
+}
+
+function analyzeMonth(year, month) {
+  const monthEntries = getMonthEntries(year, month);
+  if (monthEntries.length === 0) return null;
+  
+  // Группировка по оттенкам (hue)
+  const hueGroups = { warm: 0, cool: 0, neutral: 0, nature: 0 };
+  const lightGroups = { light: 0, medium: 0, dark: 0 };
+  const saturationGroups = { vivid: 0, muted: 0, gray: 0 };
+  
+  const colors = [];
+  
+  monthEntries.forEach(e => {
+    const hsl = hexToHsl(e.color);
+    colors.push({ ...e, hsl });
+    
+    // Температура
+    if ((hsl.h >= 0 && hsl.h < 60) || hsl.h >= 330) hueGroups.warm++;
+    else if (hsl.h >= 180 && hsl.h < 270) hueGroups.cool++;
+    else if (hsl.h >= 90 && hsl.h < 180) hueGroups.nature++;
+    else hueGroups.neutral++;
+    
+    // Светлота
+    if (hsl.l > 70) lightGroups.light++;
+    else if (hsl.l > 40) lightGroups.medium++;
+    else lightGroups.dark++;
+    
+    // Насыщенность
+    if (hsl.s > 60) saturationGroups.vivid++;
+    else if (hsl.s > 25) saturationGroups.muted++;
+    else saturationGroups.gray++;
+  });
+  
+  // Доминирующий цвет (по частоте близких оттенков)
+  const hueBuckets = {};
+  colors.forEach(c => {
+    const bucket = Math.round(c.hsl.h / 30) * 30;
+    hueBuckets[bucket] = (hueBuckets[bucket] || 0) + 1;
+  });
+  const dominantHue = Object.entries(hueBuckets).sort((a, b) => b[1] - a[1])[0];
+  
+  // Средняя светлота и насыщенность
+  const avgLight = colors.reduce((s, c) => s + c.hsl.l, 0) / colors.length;
+  const avgSat = colors.reduce((s, c) => s + c.hsl.s, 0) / colors.length;
+  
+  // Топ комментарии
+  const comments = monthEntries.filter(e => e.comment).map(e => e.comment);
+  
+  return {
+    total: monthEntries.length,
+    hueGroups, lightGroups, saturationGroups,
+    dominantHue: dominantHue ? parseInt(dominantHue[0]) : null,
+    avgLight, avgSat,
+    comments,
+    colors
+  };
+}
+
+function getHueName(hue) {
+  if (hue === null) return 'смешанный';
+  if (hue >= 330 || hue < 15) return 'красный';
+  if (hue < 45) return 'оранжевый';
+  if (hue < 75) return 'жёлтый';
+  if (hue < 105) return 'жёлто-зелёный';
+  if (hue < 165) return 'зелёный';
+  if (hue < 210) return 'бирюзовый';
+  if (hue < 255) return 'синий';
+  if (hue < 285) return 'фиолетовый';
+  if (hue < 330) return 'розовый';
+  return 'красный';
+}
+
+function generatePoem(analysis, monthName) {
+  if (!analysis) return `В ${monthName} ещё нет записей. Начни выбирать цвета!`;
+  
+  const { total, hueGroups, lightGroups, saturationGroups, dominantHue, avgLight, avgSat, comments } = analysis;
+  const pct = (n) => Math.round(n / total * 100);
+  
+  let temperature = '';
+  if (hueGroups.warm > hueGroups.cool && hueGroups.warm > hueGroups.nature) {
+    temperature = 'тёплым';
+  } else if (hueGroups.cool > hueGroups.warm && hueGroups.cool > hueGroups.nature) {
+    temperature = 'прохладным';
+  } else if (hueGroups.nature > hueGroups.warm && hueGroups.nature > hueGroups.cool) {
+    temperature = 'природным, живым';
+  } else {
+    temperature = 'разнообразным';
+  }
+  
+  let mood = '';
+  if (avgLight > 70 && avgSat > 40) mood = 'светлым и радостным';
+  else if (avgLight > 70 && avgSat <= 40) mood = 'нежным и воздушным';
+  else if (avgLight > 40 && avgSat > 50) mood = 'насыщенным и ярким';
+  else if (avgLight > 40 && avgSat <= 50) mood = 'спокойным и умиротворённым';
+  else if (avgLight <= 40 && avgSat > 40) mood = 'глубоким и интенсивным';
+  else mood = 'приглушённым и задумчивым';
+  
+  const dominantName = getHueName(dominantHue);
+  
+  let metaphor = '';
+  if (temperature === 'тёплым' && mood.includes('радостным')) {
+    metaphor = 'похоже на летний полдень в саду';
+  } else if (temperature === 'тёплым' && mood.includes('насыщенным')) {
+    metaphor = 'напоминает осенний лес в октябре';
+  } else if (temperature === 'прохладным' && mood.includes('светлым')) {
+    metaphor = 'как зимнее утро с инеем на окнах';
+  } else if (temperature === 'прохладным' && mood.includes('глубоким')) {
+    metaphor = 'как ночное небо над городом';
+  } else if (temperature === 'природным') {
+    metaphor = 'как весенний лес после дождя';
+  } else if (mood.includes('нежным')) {
+    metaphor = 'как акварельный этюд на рассвете';
+  } else if (mood.includes('спокойным')) {
+    metaphor = 'как тихий вечер у моря';
+  } else if (mood.includes('приглушённым')) {
+    metaphor = 'как старый фотографический снимок';
+  } else {
+    metaphor = 'как мозаика из разных моментов';
+  }
+  
+  let poem = `Твой ${monthName.toLowerCase()} был ${temperature} — ${mood}. `;
+  poem += `Много ${dominantName === 'смешанный' ? 'разных оттенков' : dominantName + 'ых тонов'}. `;
+  poem += `Это ${metaphor}.`;
+  
+  if (comments.length > 0) {
+    const topComments = comments.slice(0, 3).join(', ');
+    poem += ` Слова, которыми ты подписала дни: ${topComments}.`;
+  }
+  
+  return poem;
+}
+
+function updateAnalysis() {
+  const analysis = analyzeMonth(currentYear, currentMonth);
+  const monthName = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
+  const poem = generatePoem(analysis, monthName);
+  
+  document.getElementById('analysisPoem').textContent = poem;
+  
+  const statsContainer = document.getElementById('analysisStats');
+  if (!analysis) {
+    statsContainer.innerHTML = '';
+    return;
+  }
+  
+  const chips = [];
+  chips.push(`<div class="stat-chip"><span class="dot" style="background: #d4796a;"></span>${analysis.total} дней</div>`);
+  
+  if (analysis.dominantHue !== null) {
+    const hueColor = `hsl(${analysis.dominantHue}, 60%, 60%)`;
+    chips.push(`<div class="stat-chip"><span class="dot" style="background: ${hueColor};"></span>${getHueName(analysis.dominantHue)}</div>`);
+  }
+  
+  const tempLabel = analysis.hueGroups.warm > analysis.hueGroups.cool ? 'тёплый' : 
+                    analysis.hueGroups.cool > analysis.hueGroups.warm ? 'прохладный' : 'смешанный';
+  chips.push(`<div class="stat-chip">🌡️ ${tempLabel}</div>`);
+  
+  const lightLabel = analysis.avgLight > 65 ? 'светлый' : analysis.avgLight > 40 ? 'средний' : 'тёмный';
+  chips.push(`<div class="stat-chip">☀️ ${lightLabel}</div>`);
+  
+  statsContainer.innerHTML = chips.join('');
+}
+
+function renderMonthsList() {
+  const container = document.getElementById('monthsList');
+  
+  // Собираем все месяцы с записями
+  const monthsSet = new Set();
+  Object.keys(entries).forEach(key => {
+    const [y, m] = key.split('-').map(Number);
+    monthsSet.add(`${y}-${m}`);
+  });
+  
+  // Добавляем текущий месяц
+  monthsSet.add(`${currentYear}-${currentMonth}`);
+  
+  const months = [...monthsSet].sort().reverse();
+  
+  if (months.length === 0) {
+    container.innerHTML = '<div class="empty-list" style="padding: 20px; text-align: center; color: #8b6f5e;">Пока нет записей</div>';
+    return;
+  }
+  
+  container.innerHTML = months.map(mKey => {
+    const [y, m] = mKey.split('-').map(Number);
+    const monthEntries = getMonthEntries(y, m);
+    const isActive = y === currentYear && m === currentMonth;
+    
+    // Мини-палитра — первые 7 цветов
+    const miniColors = monthEntries.slice(0, 7).map(e => e.color).join('');
+    const miniPalette = monthEntries.length > 0 
+      ? `<div class="mini-palette">${monthEntries.map(e => `<div style="background: ${e.color}"></div>`).join('')}</div>`
+      : '';
+    
+    return `
+      <div class="month-item ${isActive ? 'active' : ''}" onclick="goToMonth(${y}, ${m})">
+        <div class="name">${MONTH_NAMES[m]} ${y}</div>
+        ${miniPalette}
+        <div class="count">${monthEntries.length} дней</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function goToMonth(year, month) {
+  currentYear = year;
+  currentMonth = month;
+  renderMonth();
+}
+
+function updateStats() {
+  const totalDays = Object.keys(entries).length;
+  document.getElementById('statTotalDays').textContent = totalDays;
+  
+  // Считаем серию подряд идущих дней
+  let streak = 0;
+  const today = new Date();
+  let checkDate = new Date(today);
+  
+  while (true) {
+    const key = dateKey(checkDate.getFullYear(), checkDate.getMonth(), checkDate.getDate());
+    if (entries[key]) {
+      streak++;
+      checkDate.setDate(checkDate.getDate() - 1);
+    } else {
+      break;
+    }
+    if (streak > 365) break; // защита
+  }
+  
+  document.getElementById('statStreak').textContent = streak;
+}
+
+function showToast(text) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
