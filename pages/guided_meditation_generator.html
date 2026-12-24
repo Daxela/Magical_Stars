@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧘 Генератор медитаций</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; overflow-y: auto; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(180deg, #fef9f3 0%, #f5e6d3 50%, #e8d5c4 100%);
+  color: #3d2817;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+}
+.cloud { position: fixed; background: rgba(255,255,255,0.5); border-radius: 100px; filter: blur(25px); pointer-events: none; z-index: 1; }
+.cloud::before, .cloud::after { content: ''; position: absolute; background: rgba(255,255,255,0.5); border-radius: 100px; }
+.cloud-1 { width: 220px; height: 70px; top: 8%; left: -60px; animation: drift 45s linear infinite; }
+.cloud-1::before { width: 110px; height: 110px; top: -55px; left: 35px; }
+.cloud-1::after { width: 130px; height: 90px; top: -35px; left: 90px; }
+.cloud-2 { width: 170px; height: 55px; top: 45%; right: -40px; animation: drift 55s linear infinite reverse; }
+.cloud-2::before { width: 90px; height: 90px; top: -45px; left: 25px; }
+.cloud-2::after { width: 110px; height: 75px; top: -30px; left: 70px; }
+@keyframes drift { 0% { transform: translateX(0); } 100% { transform: translateX(calc(100vw + 400px)); } }
+
+.container { position: relative; z-index: 10; max-width: 1600px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 25px; }
+.header h1 {
+  font-size: 2.4em; font-weight: 900;
+  background: linear-gradient(135deg, #d4796a 0%, #c9a87c 50%, #a87c6a 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 5px;
+}
+.header p { color: #8b6f5e; font-family: 'Caveat', cursive; font-size: 1.4em; }
+
+.main-layout { display: grid; grid-template-columns: 300px 1fr 320px; gap: 20px; align-items: start; }
+@media (max-width: 1200px) { .main-layout { grid-template-columns: 1fr; } }
+
+.panel {
+  background: white; border-radius: 24px; padding: 22px;
+  box-shadow: 0 10px 40px rgba(212, 121, 106, 0.12);
+  border: 2px solid rgba(212, 121, 106, 0.1);
+  margin-bottom: 20px;
+}
+.panel-title {
+  font-size: 1.05em; font-weight: 900; color: #d4796a;
+  margin-bottom: 15px; display: flex; align-items: center; gap: 10px;
+}
+
+/* Темы */
+.topic-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  margin-bottom: 15px;
+}
+.topic-btn {
+  padding: 14px 10px; background: rgba(212, 121, 106, 0.08);
+  border: 2px solid rgba(212, 121, 106, 0.2); border-radius: 12px;
+  cursor: pointer; font-family: inherit; font-weight: 700;
+  font-size: 0.85em; color: #3d2817; transition: all 0.3s;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.topic-btn:hover { background: rgba(212, 121, 106, 0.15); transform: translateY(-2px); }
+.topic-btn.active {
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  color: white; border-color: transparent;
+  box-shadow: 0 5px 15px rgba(212, 121, 106, 0.4);
+}
+.topic-btn .icon { font-size: 1.8em; }
+
+/* Таймер */
+.timer-options {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  margin-bottom: 15px;
+}
+.timer-btn {
+  padding: 10px; background: rgba(212, 121, 106, 0.08);
+  border: 2px solid rgba(212, 121, 106, 0.2); border-radius: 10px;
+  cursor: pointer; font-family: inherit; font-weight: 700;
+  font-size: 0.85em; color: #3d2817; transition: all 0.3s; text-align: center;
+}
+.timer-btn:hover { background: rgba(212, 121, 106, 0.15); }
+.timer-btn.active {
+  background: linear-gradient(135deg, #9b59b6, #c9a87c);
+  color: white; border-color: transparent;
+}
+
+/* Звуки */
+.sound-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  margin-bottom: 10px;
+}
+.sound-btn {
+  padding: 10px 8px; background: rgba(212, 121, 106, 0.08);
+  border: 2px solid rgba(212, 121, 106, 0.2); border-radius: 10px;
+  cursor: pointer; font-family: inherit; font-weight: 700;
+  font-size: 0.8em; color: #3d2817; transition: all 0.3s;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+}
+.sound-btn:hover { background: rgba(212, 121, 106, 0.15); }
+.sound-btn.active {
+  background: linear-gradient(135deg, #27ae60, #2ecc71);
+  color: white; border-color: transparent;
+}
+.sound-btn .icon { font-size: 1.4em; }
+
+.volume-slider {
+  width: 100%; margin-top: 8px;
+  -webkit-appearance: none; height: 6px;
+  background: rgba(212, 121, 106, 0.2); border-radius: 3px;
+  outline: none;
+}
+.volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 18px;
+  border-radius: 50%; background: #d4796a; cursor: pointer;
+}
+
+/* Настройки */
+.setting-group { margin-bottom: 12px; }
+.setting-group label {
+  display: flex; justify-content: space-between;
+  font-size: 0.85em; font-weight: 700; color: #8b6f5e;
+  margin-bottom: 6px;
+}
+.setting-group label .value {
+  font-family: 'JetBrains Mono', monospace;
+  color: #d4796a; font-weight: 700;
+}
+.setting-group input[type="range"] {
+  width: 100%; height: 6px;
+  background: rgba(212, 121, 106, 0.15);
+  border-radius: 3px; outline: none;
+  -webkit-appearance: none;
+}
+.setting-group input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 18px;
+  border-radius: 50%; background: linear-gradient(135deg, #d4796a, #e8a87c);
+  cursor: pointer;
+}
+
+.toggle-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px; background: rgba(212, 121, 106, 0.06);
+  border-radius: 10px; margin-bottom: 8px;
+  cursor: pointer; transition: all 0.3s;
+}
+.toggle-row:hover { background: rgba(212, 121, 106, 0.12); }
+.toggle-row.active { background: rgba(39, 174, 96, 0.1); border: 2px solid rgba(39, 174, 96, 0.3); }
+.toggle-switch {
+  width: 44px; height: 24px; background: rgba(149, 165, 166, 0.3);
+  border-radius: 12px; position: relative; transition: all 0.3s;
+  flex-shrink: 0;
+}
+.toggle-switch::after {
+  content: ''; position: absolute; top: 3px; left: 3px;
+  width: 18px; height: 18px; background: white;
+  border-radius: 50%; transition: all 0.3s;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+.toggle-row.active .toggle-switch { background: #27ae60; }
+.toggle-row.active .toggle-switch::after { left: 23px; }
+.toggle-label { flex: 1; font-weight: 700; font-size: 0.9em; }
+
+.btn {
+  width: 100%; padding: 14px;
+  border: none; border-radius: 12px;
+  font-weight: 900; font-size: 1em;
+  cursor: pointer; transition: all 0.3s;
+  font-family: inherit;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-bottom: 8px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  color: white; box-shadow: 0 8px 20px rgba(212, 121, 106, 0.4);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(212, 121, 106, 0.5); }
+.btn-success {
+  background: linear-gradient(135deg, #27ae60, #2ecc71);
+  color: white; box-shadow: 0 8px 20px rgba(39, 174, 96, 0.4);
+}
+.btn-success:hover { transform: translateY(-2px); }
+.btn-warning {
+  background: linear-gradient(135deg, #f39c12, #f1c40f);
+  color: white; box-shadow: 0 8px 20px rgba(243, 156, 18, 0.4);
+}
+.btn-warning:hover { transform: translateY(-2px); }
+.btn-secondary {
+  background: rgba(212, 121, 106, 0.1);
+  color: #d4796a; border: 2px solid rgba(212, 121, 106, 0.3);
+}
+.btn-secondary:hover { background: rgba(212, 121, 106, 0.2); }
+.btn-danger {
+  background: rgba(231, 76, 60, 0.15);
+  color: #e74c3c; border: 2px solid rgba(231, 76, 60, 0.3);
+}
+.btn-danger:hover { background: rgba(231, 76, 60, 0.25); }
+
+/* Центр: медитация */
+.meditation-display {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.08), rgba(201, 168, 124, 0.08));
+  border-radius: 20px; padding: 30px;
+  min-height: 300px; display: flex;
+  flex-direction: column; align-items: center;
+  justify-content: center; text-align: center;
+  border: 2px solid rgba(155, 89, 182, 0.2);
+  position: relative; overflow: hidden;
+}
+
+.breathing-circle {
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(212, 121, 106, 0.3), rgba(155, 89, 182, 0.2));
+  border: 3px solid rgba(212, 121, 106, 0.5);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 20px;
+  transition: all 4s ease-in-out;
+}
+.breathing-circle.inhale {
+  transform: scale(1.3);
+  background: radial-gradient(circle, rgba(39, 174, 96, 0.3), rgba(46, 204, 113, 0.2));
+  border-color: rgba(39, 174, 96, 0.5);
+}
+.breathing-circle.hold {
+  transform: scale(1.3);
+  background: radial-gradient(circle, rgba(243, 156, 18, 0.3), rgba(241, 196, 15, 0.2));
+  border-color: rgba(243, 156, 18, 0.5);
+}
+.breathing-circle.exhale {
+  transform: scale(0.8);
+  background: radial-gradient(circle, rgba(52, 152, 219, 0.3), rgba(155, 89, 182, 0.2));
+  border-color: rgba(52, 152, 219, 0.5);
+}
+.breathing-circle .text {
+  font-family: 'Caveat', cursive;
+  font-size: 1.8em; font-weight: 700;
+  color: #3d2817;
+}
+
+.meditation-text {
+  font-family: 'Caveat', cursive;
+  font-size: 1.6em; color: #3d2817;
+  line-height: 1.5; max-width: 600px;
+  animation: fadeInText 1s ease;
+}
+@keyframes fadeInText {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.meditation-timer {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 2.5em; font-weight: 900;
+  color: #d4796a; margin: 15px 0;
+}
+
+.meditation-controls {
+  display: flex; gap: 10px; margin-top: 20px;
+  flex-wrap: wrap; justify-content: center;
+}
+.meditation-controls .btn {
+  width: auto; min-width: 120px; margin-bottom: 0;
+}
+
+/* Запись голоса */
+.recording-indicator {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px; background: rgba(231, 76, 60, 0.1);
+  border-radius: 10px; margin-top: 10px;
+}
+.recording-indicator .dot {
+  width: 12px; height: 12px; background: #e74c3c;
+  border-radius: 50%; animation: recordPulse 1s ease-in-out infinite;
+}
+@keyframes recordPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.2); }
+}
+.recording-indicator .time {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700; color: #e74c3c;
+}
+
+.recordings-list {
+  max-height: 200px; overflow-y: auto;
+  padding-right: 5px; margin-top: 10px;
+}
+.recordings-list::-webkit-scrollbar { width: 5px; }
+.recordings-list::-webkit-scrollbar-thumb { background: rgba(212, 121, 106, 0.3); border-radius: 3px; }
+
+.recording-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px; background: rgba(212, 121, 106, 0.08);
+  border-radius: 8px; margin-bottom: 6px;
+}
+.recording-item audio { flex: 1; height: 32px; }
+.recording-item .delete {
+  width: 24px; height: 24px; background: rgba(231, 76, 60, 0.1);
+  border: none; border-radius: 6px; cursor: pointer;
+  color: #e74c3c; font-size: 0.85em;
+}
+
+.toast {
+  position: fixed; bottom: 30px; left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: white; color: #3d2817;
+  padding: 15px 30px; border-radius: 50px;
+  font-weight: 700; opacity: 0; transition: all 0.4s ease;
+  z-index: 3000; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  border: 2px solid rgba(212, 121, 106, 0.3);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.back-link {
+  display: block; text-align: center; margin-top: 25px;
+  color: #8b6f5e; text-decoration: none; font-size: 0.9em; transition: color 0.3s;
+}
+.back-link:hover { color: #d4796a; }
+
+.loading-screen {
+  position: fixed; inset: 0; background: #fef9f3;
+  display: flex; justify-content: center; align-items: center;
+  z-index: 1000; transition: opacity 0.6s;
+}
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-icon { font-size: 4em; animation: loadPulse 2s ease-in-out infinite; }
+@keyframes loadPulse { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.15) rotate(10deg); } }
+
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.8em; }
+  .topic-grid { grid-template-columns: 1fr 1fr; }
+  .timer-options { grid-template-columns: repeat(2, 1fr); }
+  .breathing-circle { width: 150px; height: 150px; }
+  .meditation-text { font-size: 1.3em; }
+}
+</style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen"><div class="loading-icon">🧘</div></div>
+<div class="cloud cloud-1"></div>
+<div class="cloud cloud-2"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>🧘 Генератор медитаций</h1>
+    <p>Найди свой момент покоя и вдохновения ✨</p>
+  </div>
+
+  <div class="main-layout">
+    <!-- ЛЕВАЯ: темы и настройки -->
+    <div>
+      <div class="panel">
+        <div class="panel-title">🎯 Тема медитации</div>
+        <div class="topic-grid" id="topicGrid"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">⏱️ Длительность</div>
+        <div class="timer-options">
+          <button class="timer-btn" data-time="5" onclick="setDuration(5)">5 мин</button>
+          <button class="timer-btn active" data-time="10" onclick="setDuration(10)">10 мин</button>
+          <button class="timer-btn" data-time="15" onclick="setDuration(15)">15 мин</button>
+          <button class="timer-btn" data-time="20" onclick="setDuration(20)">20 мин</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">⚙️ Настройки</div>
+        
+        <div class="setting-group">
+          <label>Скорость чтения <span class="value" id="speedValue">Средняя</span></label>
+          <input type="range" id="readingSpeed" min="1" max="5" value="3" oninput="updateSpeed()">
+        </div>
+
+        <div class="setting-group">
+          <label>Пауза между фразами <span class="value" id="pauseValue">3 сек</span></label>
+          <input type="range" id="pauseDuration" min="1" max="10" value="3" oninput="updatePause()">
+        </div>
+
+        <div class="toggle-row" id="silentToggle" onclick="toggleSilentMode()">
+          <div class="toggle-switch"></div>
+          <div class="toggle-label">🤫 Тихая медитация</div>
+        </div>
+        <div style="font-size: 0.75em; color: #8b6f5e; margin-top: -5px; margin-bottom: 10px;">
+          Только звуки природы, без голоса
+        </div>
+
+        <div class="toggle-row" id="breathingToggle" onclick="toggleBreathing()">
+          <div class="toggle-switch active"></div>
+          <div class="toggle-label">🌬️ Дыхательный круг</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ЦЕНТР: медитация -->
+    <div>
+      <div class="panel">
+        <div class="meditation-display" id="meditationDisplay">
+          <div class="breathing-circle" id="breathingCircle" style="display: none;">
+            <div class="text" id="breathingText">Вдох</div>
+          </div>
+          <div class="meditation-text" id="meditationText">
+            Выбери тему и нажми "Начать медитацию" 🧘‍♀️
+          </div>
+          <div class="meditation-timer" id="meditationTimer" style="display: none;">10:00</div>
+        </div>
+
+        <div class="meditation-controls">
+          <button class="btn btn-primary" id="startBtn" onclick="startMeditation()">▶️ Начать</button>
+          <button class="btn btn-warning" id="pauseBtn" onclick="pauseMeditation()" style="display: none;">⏸️ Пауза</button>
+          <button class="btn btn-danger" id="stopBtn" onclick="stopMeditation()" style="display: none;">⏹️ Стоп</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">📝 Текущая медитация</div>
+        <div id="currentMeditation" style="font-size: 0.9em; color: #8b6f5e; line-height: 1.6;">
+          Выбери тему, чтобы увидеть описание медитации
+        </div>
+      </div>
+    </div>
+
+    <!-- ПРАВАЯ: звуки и запись -->
+    <div>
+      <div class="panel">
+        <div class="panel-title">🎵 Фоновые звуки</div>
+        <div class="sound-grid" id="soundGrid"></div>
+        <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="50" oninput="updateVolume()">
+        <div style="font-size: 0.75em; color: #8b6f5e; text-align: center; margin-top: 5px;">
+          Громкость: <span id="volumeValue">50</span>%
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">🎤 Запись голоса</div>
+        <div style="font-size: 0.85em; color: #8b6f5e; margin-bottom: 10px;">
+          Запиши свой голос для медитации
+        </div>
+        <button class="btn btn-success" id="recordBtn" onclick="toggleRecording()">🔴 Начать запись</button>
+        <div class="recording-indicator" id="recordingIndicator" style="display: none;">
+          <div class="dot"></div>
+          <div class="time" id="recordingTime">0:00</div>
+        </div>
+        <div class="recordings-list" id="recordingsList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">💡 Совет</div>
+        <div id="dailyTip" style="font-family: 'Caveat', cursive; font-size: 1.2em; color: #3d2817; line-height: 1.4;">
+          Загрузка...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <a href="../index.html" class="back-link">← Вернуться</a>
+</div>
+
+<div class="toast" id="toast">Готово! 🧘</div>
+
+<script>
+// === МЕДИТАЦИИ ===
+const MEDITATIONS = {
+  relaxation: [
+    {
+      title: 'Сканирование тела',
+      description: 'Постепенное расслабление каждой части тела от макушки до стоп',
+      steps: [
+        'Закрой глаза и сделай глубокий вдох... выдох...',
+        'Направь внимание на макушку головы... почувствуй тепло...',
+        'Расслабь лоб... разгладь морщинки...',
+        'Отпусти напряжение в глазах... пусть они станут тяжёлыми...',
+        'Расслабь челюсть... разожми зубы...',
+        'Опусти плечи... пусть они опустятся вниз...',
+        'Расслабь руки... от плеч до кончиков пальцев...',
+        'Почувствуй грудь... пусть дыхание станет глубже...',
+        'Расслабь живот... пусть он станет мягким...',
+        'Отпусти напряжение в бёдрах... ногах... стопах...',
+        'Почувствуй всё тело целиком... расслабленное... спокойное...',
+        'Оставайся в этом состоянии несколько минут...'
+      ]
+    },
+    {
+      title: 'Дыхание 4-7-8',
+      description: 'Техника глубокого дыхания для мгновенного расслабления',
+      steps: [
+        'Сядь удобно или ляг... закрой глаза...',
+        'Сделай глубокий вдох через нос на 4 счёта...',
+        'Задержи дыхание на 7 счетов...',
+        'Медленно выдохни через рот на 8 счетов...',
+        'Повтори ещё раз... вдох на 4...',
+        'Задержка на 7...',
+        'Выдох на 8...',
+        'Почувствуй, как тело расслабляется...',
+        'Продолжай дышать в своём ритме...',
+        'Каждый выдох уносит напряжение...',
+        'Каждый вдох приносит спокойствие...',
+        'Оставайся здесь... в этом моменте покоя...'
+      ]
+    },
+    {
+      title: 'Прогрессивная релаксация',
+      description: 'Напряжение и расслабление групп мышц для глубокого покоя',
+      steps: [
+        'Начнём с рук... сожми кулаки сильно...',
+        'Держи напряжение 5 секунд...',
+        'Теперь отпусти... почувствуй расслабление...',
+        'Напряги плечи... подними их к ушам...',
+        'Держи... и отпусти...',
+        'Напряги лицо... сожми все мышцы...',
+        'Отпусти... пусть лицо станет мягким...',
+        'Напряги живот... втяни его...',
+        'Отпусти... расслабь полностью...',
+        'Напряги ноги... вытяни их...',
+        'Отпусти... почувствуй тяжесть...',
+        'Всё тело расслаблено... ты в покое...'
+      ]
+    }
+  ],
+  confidence: [
+    {
+      title: 'Визуализация успеха',
+      description: 'Создание яркого образа достижения цели',
+      steps: [
+        'Закрой глаза и представь место, где ты чувствуешь себя уверенно...',
+        'Увидь себя в этой ситуации... как ты выглядишь?...',
+        'Что ты делаешь? Как двигаешься?...',
+        'Почувствуй уверенность в теле... где она находится?...',
+        'Какого она цвета? Какой формы?...',
+        'Услышь свой голос... он звучит твердо и ясно...',
+        'Почувствуй поддержку вокруг себя...',
+        'Вдохни эту уверенность глубже...',
+        'Запомни это ощущение...',
+        'Ты можешь вернуться сюда в любой момент...',
+        'Ты достойна успеха...',
+        'Открой глаза, сохраняя это чувство...'
+      ]
+    },
+    {
+      title: 'Работа с внутренним критиком',
+      description: 'Трансформация негативного внутреннего диалога',
+      steps: [
+        'Прислушайся к своему внутреннему голосу...',
+        'Что он говорит тебе сейчас?...',
+        'Представь этого критика... как он выглядит?...',
+        'Поговори с ним... спроси, чего он хочет...',
+        'Поблагодари его за заботу...',
+        'Скажи: "Я слышу тебя, но я выбираю доброту к себе"...',
+        'Представь, как критик превращается в друга...',
+        'Что он говорит теперь?...',
+        'Вдохни эти поддерживающие слова...',
+        'Ты достойна любви... особенно от себя...',
+        'Запомни это новое ощущение...',
+        'Носи его с собой весь день...'
+      ]
+    },
+    {
+      title: 'Сила намерения',
+      description: 'Установка позитивного намерения на день',
+      steps: [
+        'Сделай три глубоких вдоха...',
+        'Подумай о том, каким ты хочешь быть сегодня...',
+        'Выбери одно качество: уверенность, спокойствие, радость...',
+        'Повтори про себя: "Сегодня я..."',
+        'Почувствуй эти слова в теле...',
+        'Где они отзываются?...',
+        'Увидь себя воплощающим это качество...',
+        'Как ты двигаешься? Как говоришь?...',
+        'Вдохни этот образ глубже...',
+        'Запомни это состояние...',
+        'Ты можешь возвращаться к нему весь день...',
+        'Ты готова...'
+      ]
+    }
+  ],
+  gratitude: [
+    {
+      title: 'Сад благодарности',
+      description: 'Визуализация внутреннего сада, где растёт благодарность',
+      steps: [
+        'Представь красивый сад... твой внутренний сад...',
+        'Посмотри вокруг... что ты видишь?...',
+        'Каждый цветок — это что-то, за что ты благодарна...',
+        'Вспомни три вещи из сегодняшнего дня...',
+        'Посади их как семена в этом саду...',
+        'Увидь, как они прорастают...',
+        'Вспомни трёх людей, которые важны для тебя...',
+        'Посади их как деревья...',
+        'Вспомни свои достижения... даже маленькие...',
+        'Они цветут яркими цветами...',
+        'Побудь в этом саду несколько минут...',
+        'Ты можешь возвращаться сюда всегда...'
+      ]
+    },
+    {
+      title: '10 вещей',
+      description: 'Быстрая практика благодарности для поднятия настроения',
+      steps: [
+        'Возьми бумагу или просто считай в уме...',
+        'Назови первую вещь, за которую ты благодарна...',
+        'Вторую... пусть это будет что-то простое...',
+        'Третью... может быть, человек?',
+        'Четвёртую... возможно, момент?',
+        'Пятую... что-то из природы?',
+        'Шестую... твоё качество?',
+        'Седьмую... воспоминание?',
+        'Восьмую... возможность?',
+        'Девятую... урок?',
+        'Десятую... что приходит первым?',
+        'Побудь с этим списком... почувствуй благодарность...'
+      ]
+    },
+    {
+      title: 'Благодарность телу',
+      description: 'Признание и благодарность своему телу',
+      steps: [
+        'Направь внимание на своё тело...',
+        'Поблагодари ноги... они носят тебя весь день...',
+        'Поблагодари руки... они создают и обнимают...',
+        'Поблагодари глаза... они видят красоту...',
+        'Поблагодари уши... они слышат музыку...',
+        'Поблагодари сердце... оно бьётся для тебя...',
+        'Поблагодари лёгкие... они дышат за тебя...',
+        'Поблагодари мозг... он думает и решает...',
+        'Поблагодари кожу... она защищает тебя...',
+        'Скажи телу: "Спасибо, что ты у меня есть"...',
+        'Почувствуй любовь к себе...',
+        'Твоё тело — твой дом... береги его...'
+      ]
+    }
+  ],
+  sleep: [
+    {
+      title: 'Тёплое одеяло',
+      description: 'Мягкая визуализация для глубокого расслабления перед сном',
+      steps: [
+        'Ляг удобно... устройся подушкой...',
+        'Представь тёплое мягкое одеяло...',
+        'Оно накрывает твои ноги... тепло разливается...',
+        'Одеяло поднимается выше... к бёдрам...',
+        'Тепло достигает живота... ты расслабляешься...',
+        'Одеяло накрывает грудь... дыхание замедляется...',
+        'Тепло доходит до плеч... они опускаются...',
+        'Одеяло укрывает руки... они становятся тяжёлыми...',
+        'Тепло достигает шеи... челюсть расслабляется...',
+        'Одеяло накрывает голову... мысли успокаиваются...',
+        'Ты вся укрыта теплом... в безопасности...',
+        'Засыпай... сладких снов...'
+      ]
+    },
+    {
+      title: 'Облако сна',
+      description: 'Путешествие на мягком облаке в страну снов',
+      steps: [
+        'Закрой глаза... представь мягкое белое облако...',
+        'Оно опускается рядом с тобой...',
+        'Ты ложишься на него... оно такое мягкое...',
+        'Облако поднимается... ты паришь...',
+        'Внизу остаются все заботы дня...',
+        'Ты поднимаешься выше... к звёздам...',
+        'Вокруг тишина... покой...',
+        'Облако качает тебя... как колыбель...',
+        'Твои глаза становятся тяжёлыми...',
+        'Дыхание ровное... спокойное...',
+        'Ты готова ко сну...',
+        'Облако несёт тебя в страну снов...'
+      ]
+    },
+    {
+      title: 'Счёт до сна',
+      description: 'Простая техника для быстрого засыпания',
+      steps: [
+        'Устройся поудобнее... закрой глаза...',
+        'Начнём считать от 20 до 1...',
+        '20... вдох... выдох...',
+        '19... тело расслабляется...',
+        '18... мысли замедляются...',
+        '17... тяжелее веки...',
+        '16... глубже дыхание...',
+        '15... мягче тело...',
+        '14... тише ум...',
+        '13... спокойнее сердце...',
+        '12... ближе сон...',
+        '11... 10... 9... 8... 7... 6... 5... 4... 3... 2... 1...',
+        'Сон...'
+      ]
+    }
+  ],
+  boundaries: [
+    {
+      title: 'Защитный кокон',
+      description: 'Создание энергетической защиты от негатива',
+      steps: [
+        'Сядь удобно... закрой глаза...',
+        'Представь свет вокруг себя... тёплый, золотой...',
+        'Этот свет начинает формировать кокон...',
+        'Он окружает тебя полностью...',
+        'Кокон прозрачный... ты видишь мир...',
+        'Но ничто негативное не может проникнуть...',
+        'Только любовь и добро проходят сквозь...',
+        'Почувствуй себя в безопасности...',
+        'Этот кокон всегда с тобой...',
+        'Ты можешь усиливать его по желанию...',
+        'Ты защищена... ты в порядке...',
+        'Носи этот кокон с собой весь день...'
+      ]
+    },
+    {
+      title: 'Крепость границ',
+      description: 'Визуализация личных границ как крепости',
+      steps: [
+        'Представь себя в центре красивой крепости...',
+        'Стены крепости — твои границы...',
+        'Они прочные... но не холодные...',
+        'У крепости есть ворота... ты решаешь, кого впускать...',
+        'Посмотри вокруг... как красиво внутри...',
+        'Это твоё пространство... твои правила...',
+        'Ты имеешь право говорить "нет"...',
+        'Ты имеешь право защищать свой покой...',
+        'Стены крепости гибкие... они растут с тобой...',
+        'Ты хозяйка этой крепости...',
+        'Твои границы — это любовь к себе...',
+        'Ты в безопасности... ты сильная...'
+      ]
+    },
+    {
+      title: 'Свет и тень',
+      description: 'Отпускание чужих эмоций и возврат к себе',
+      steps: [
+        'Подумай о ситуации, где ты почувствовала чужое влияние...',
+        'Увидь это как тёмное облако рядом с тобой...',
+        'Теперь представь яркий свет внутри себя...',
+        'Этот свет начинает расти...',
+        'Он освещает тёмное облако...',
+        'Облако растворяется... исчезает...',
+        'Ты возвращаешься к себе...',
+        'Почувствуй своё тело... свои эмоции...',
+        'Это твоё... только твоё...',
+        'Ты отпускаешь чужое с любовью...',
+        'Ты возвращаешься в свой центр...',
+        'Ты целая... ты собой...'
+      ]
+    }
+  ]
+};
+
+const TOPICS = [
+  { id: 'relaxation', icon: '🌊', name: 'Расслабление' },
+  { id: 'confidence', icon: '💪', name: 'Уверенность' },
+  { id: 'gratitude', icon: '🙏', name: 'Благодарность' },
+  { id: 'sleep', icon: '🌙', name: 'Сон' },
+  { id: 'boundaries', icon: '🛡️', name: 'Границы' }
+];
+
+const SOUNDS = [
+  { id: 'rain', icon: '🌧️', name: 'Дождь' },
+  { id: 'forest', icon: '🌲', name: 'Лес' },
+  { id: 'ocean', icon: '🌊', name: 'Океан' },
+  { id: 'drone', icon: '🎵', name: 'Дрон' },
+  { id: 'binaural', icon: '🧠', name: 'Бинауральные' },
+  { id: 'none', icon: '🔇', name: 'Без звука' }
+];
+
+const TIPS = [
+  "Найди тихое место, где тебя не потревожат",
+  "Сядь удобно, спина прямая, но не напряжённая",
+  "Не бойся, если ум блуждает — просто мягко возвращай внимание",
+  "Медитация — это не про идеальность, а про практику",
+  "Даже 5 минут в день меняют жизнь",
+  "Дыши естественно, не форсируй дыхание",
+  "Будь добра к себе во время практики",
+  "После медитации посиди спокойно минуту перед тем, как встать"
+];
+
+// === СОСТОЯНИЕ ===
+let currentTopic = 'relaxation';
+let currentDuration = 10;
+let currentSound = 'none';
+let currentMeditation = null;
+let currentStep = 0;
+let isPlaying = false;
+let isPaused = false;
+let timerInterval = null;
+let timeLeft = 0;
+let stepInterval = null;
+let silentMode = false;
+let showBreathing = true;
+let readingSpeed = 3;
+let pauseDuration = 3;
+let volume = 0.5;
+let recordings = [];
+let mediaRecorder = null;
+let audioChunks = [];
+let isRecording = false;
+let recordingInterval = null;
+let recordingTime = 0;
+
+let audioCtx = null;
+let activeOscillators = [];
+let activeNoise = null;
+
+// === ИНИЦИАЛИЗАЦИЯ ===
+function init() {
+  loadRecordings();
+  renderTopics();
+  renderSounds();
+  document.getElementById('dailyTip').textContent = TIPS[Math.floor(Math.random() * TIPS.length)];
+  updateMeditationDescription();
+  setTimeout(() => document.getElementById('loadingScreen').classList.add('hide'), 600);
+}
+
+function renderTopics() {
+  const grid = document.getElementById('topicGrid');
+  grid.innerHTML = TOPICS.map(t => `
+    <button class="topic-btn ${t.id === currentTopic ? 'active' : ''}" onclick="setTopic('${t.id}')">
+      <span class="icon">${t.icon}</span>
+      <span>${t.name}</span>
+    </button>
+  `).join('');
+}
+
+function renderSounds() {
+  const grid = document.getElementById('soundGrid');
+  grid.innerHTML = SOUNDS.map(s => `
+    <button class="sound-btn ${s.id === currentSound ? 'active' : ''}" onclick="setSound('${s.id}')">
+      <span class="icon">${s.icon}</span>
+      <span>${s.name}</span>
+    </button>
+  `).join('');
+}
+
+function setTopic(topic) {
+  currentTopic = topic;
+  renderTopics();
+  updateMeditationDescription();
+  if (isPlaying) stopMeditation();
+}
+
+function setDuration(minutes) {
+  currentDuration = minutes;
+  document.querySelectorAll('.timer-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-time="${minutes}"]`).classList.add('active');
+}
+
+function setSound(sound) {
+  currentSound = sound;
+  renderSounds();
+  if (isPlaying) {
+    stopSounds();
+    if (sound !== 'none') playBackgroundSound();
+  }
+}
+
+function updateMeditationDescription() {
+  const meditations = MEDITATIONS[currentTopic];
+  const random = meditations[Math.floor(Math.random() * meditations.length)];
+  const topic = TOPICS.find(t => t.id === currentTopic);
+  
+  document.getElementById('currentMeditation').innerHTML = `
+    <strong style="color: #d4796a;">${topic.icon} ${random.title}</strong><br>
+    <span style="margin-top: 5px; display: block;">${random.description}</span>
+    <span style="margin-top: 10px; display: block; font-size: 0.85em;">
+      📝 ${random.steps.length} шагов • ⏱️ ~${currentDuration} минут
+    </span>
+  `;
+}
+
+function updateSpeed() {
+  const val = parseInt(document.getElementById('readingSpeed').value);
+  const labels = ['Очень медленно', 'Медленно', 'Средняя', 'Быстро', 'Очень быстро'];
+  document.getElementById('speedValue').textContent = labels[val - 1];
+  readingSpeed = val;
+}
+
+function updatePause() {
+  const val = parseInt(document.getElementById('pauseDuration').value);
+  document.getElementById('pauseValue').textContent = val + ' сек';
+  pauseDuration = val;
+}
+
+function updateVolume() {
+  volume = parseInt(document.getElementById('volumeSlider').value) / 100;
+  document.getElementById('volumeValue').textContent = document.getElementById('volumeSlider').value;
+  if (activeOscillators.length > 0 || activeNoise) {
+    updateSoundVolume();
+  }
+}
+
+function toggleSilentMode() {
+  silentMode = !silentMode;
+  document.getElementById('silentToggle').classList.toggle('active', silentMode);
+}
+
+function toggleBreathing() {
+  showBreathing = !showBreathing;
+  document.getElementById('breathingToggle').classList.toggle('active', showBreathing);
+  if (!showBreathing && isPlaying) {
+    document.getElementById('breathingCircle').style.display = 'none';
+  }
+}
+
+// === МЕДИТАЦИЯ ===
+function startMeditation() {
+  const meditations = MEDITATIONS[currentTopic];
+  currentMeditation = meditations[Math.floor(Math.random() * meditations.length)];
+  currentStep = 0;
+  timeLeft = currentDuration * 60;
+  isPlaying = true;
+  isPaused = false;
+  
+  document.getElementById('startBtn').style.display = 'none';
+  document.getElementById('pauseBtn').style.display = 'flex';
+  document.getElementById('stopBtn').style.display = 'flex';
+  document.getElementById('meditationTimer').style.display = 'block';
+  
+  if (showBreathing) {
+    document.getElementById('breathingCircle').style.display = 'flex';
+  }
+  
+  // Запуск таймера
+  timerInterval = setInterval(() => {
+    if (!isPaused) {
+      timeLeft--;
+      updateTimerDisplay();
+      if (timeLeft <= 0) {
+        finishMeditation();
+      }
+    }
+  }, 1000);
+  
+  // Запуск шагов
+  if (!silentMode) {
+    showNextStep();
+  }
+  
+  // Запуск звуков
+  if (currentSound !== 'none') {
+    playBackgroundSound();
+  }
+  
+  // Запуск дыхания
+  if (showBreathing) {
+    startBreathing();
+  }
+}
+
+function pauseMeditation() {
+  isPaused = !isPaused;
+  document.getElementById('pauseBtn').innerHTML = isPaused ? '▶️ Продолжить' : '⏸️ Пауза';
+  
+  if (isPaused) {
+    stopBreathing();
+  } else {
+    if (showBreathing) startBreathing();
+  }
+}
+
+function stopMeditation() {
+  isPlaying = false;
+  isPaused = false;
+  
+  clearInterval(timerInterval);
+  clearInterval(stepInterval);
+  stopBreathing();
+  stopSounds();
+  
+  document.getElementById('startBtn').style.display = 'flex';
+  document.getElementById('pauseBtn').style.display = 'none';
+  document.getElementById('stopBtn').style.display = 'none';
+  document.getElementById('meditationTimer').style.display = 'none';
+  document.getElementById('breathingCircle').style.display = 'none';
+  document.getElementById('meditationText').textContent = 'Медитация завершена. Выбери новую тему или начни снова 🧘‍♀️';
+  document.getElementById('pauseBtn').innerHTML = '⏸️ Пауза';
+  
+  updateMeditationDescription();
+}
+
+function finishMeditation() {
+  stopMeditation();
+  showToast('🧘 Медитация завершена. Намасте 🙏');
+  playFinishSound();
+}
+
+function showNextStep() {
+  if (!currentMeditation || currentStep >= currentMeditation.steps.length) {
+    // Повторяем последний шаг или завершаем
+    if (currentStep >= currentMeditation.steps.length) {
+      currentStep = 0;
+    }
+  }
+  
+  const text = currentMeditation.steps[currentStep];
+  const textEl = document.getElementById('meditationText');
+  textEl.style.animation = 'none';
+  void textEl.offsetWidth;
+  textEl.style.animation = 'fadeInText 1s ease';
+  textEl.textContent = text;
+  
+  currentStep++;
+  
+  // Расчёт времени показа шага
+  const wordsPerMinute = [80, 100, 130, 160, 200][readingSpeed - 1];
+  const words = text.split(' ').length;
+  const readingTime = (words / wordsPerMinute) * 60;
+  const pauseTime = pauseDuration * 1000;
+  const totalStepTime = (readingTime * 1000) + pauseTime;
+  
+  stepInterval = setTimeout(() => {
+    if (isPlaying && !isPaused) {
+      showNextStep();
+    }
+  }, totalStepTime);
+}
+
+function updateTimerDisplay() {
+  const mins = Math.floor(timeLeft / 60);
+  const secs = timeLeft % 60;
+  document.getElementById('meditationTimer').textContent = 
+    `${mins}:${String(secs).padStart(2, '0')}`;
+}
+
+// === ДЫХАНИЕ ===
+function startBreathing() {
+  const circle = document.getElementById('breathingCircle');
+  const text = document.getElementById('breathingText');
+  
+  let phase = 0; // 0: inhale, 1: hold, 2: exhale
+  
+  const breathe = () => {
+    if (!isPlaying || isPaused) return;
+    
+    circle.className = 'breathing-circle';
+    void circle.offsetWidth;
+    
+    if (phase === 0) {
+      circle.classList.add('inhale');
+      text.textContent = 'Вдох';
+      phase = 1;
+      setTimeout(breathe, 4000);
+    } else if (phase === 1) {
+      circle.classList.add('hold');
+      text.textContent = 'Задержка';
+      phase = 2;
+      setTimeout(breathe, 7000);
+    } else {
+      circle.classList.add('exhale');
+      text.textContent = 'Выдох';
+      phase = 0;
+      setTimeout(breathe, 8000);
+    }
+  };
+  
+  breathe();
+}
+
+function stopBreathing() {
+  const circle = document.getElementById('breathingCircle');
+  circle.className = 'breathing-circle';
+}
+
+// === ЗВУКИ ===
+function initAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+}
+
+function playBackgroundSound() {
+  initAudio();
+  stopSounds();
+  
+  switch(currentSound) {
+    case 'rain': playRain(); break;
+    case 'forest': playForest(); break;
+    case 'ocean': playOcean(); break;
+    case 'drone': playDrone(); break;
+    case 'binaural': playBinaural(); break;
+  }
+}
+
+function playRain() {
+  const bufferSize = 2 * audioCtx.sampleRate;
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  
+  for (let i = 0; i < bufferSize; i++) {
+    data[i] = (Math.random() * 2 - 1) * 0.3;
+  }
+  
+  const noise = audioCtx.createBufferSource();
+  noise.buffer = buffer;
+  noise.loop = true;
+  
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 1000;
+  
+  const gain = audioCtx.createGain();
+  gain.gain.value = volume * 0.3;
+  
+  noise.connect(filter);
+  filter.connect(gain);
+  gain.connect(audioCtx.destination);
+  noise.start();
+  
+  activeNoise = { noise, gain };
+}
+
+function playForest() {
+  // Птицы + ветер
+  playDrone();
+  
+  // Периодические "птицы"
+  const birdInterval = setInterval(() => {
+    if (!isPlaying) {
+      clearInterval(birdInterval);
+      return;
+    }
+    playBird();
+  }, 3000 + Math.random() * 5000);
+  
+  activeOscillators.push({ type: 'interval', interval: birdInterval });
+}
+
+function playBird() {
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  
+  osc.type = 'sine';
+  const baseFreq = 2000 + Math.random() * 2000;
+  osc.frequency.setValueAtTime(baseFreq, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.5, audioCtx.currentTime + 0.1);
+  osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.8, audioCtx.currentTime + 0.2);
+  
+  gain.gain.setValueAtTime(0, audioCtx.currentTime);
+  gain.gain.linearRampToValueAtTime(volume * 0.1, audioCtx.currentTime + 0.05);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+  
+  osc.start(audioCtx.currentTime);
+  osc.stop(audioCtx.currentTime + 0.3);
+}
+
+function playOcean() {
+  const bufferSize = 2 * audioCtx.sampleRate;
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  
+  for (let i = 0; i < bufferSize; i++) {
+    data[i] = (Math.random() * 2 - 1);
+  }
+  
+  const noise = audioCtx.createBufferSource();
+  noise.buffer = buffer;
+  noise.loop = true;
+  
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 400;
+  
+  const gain = audioCtx.createGain();
+  gain.gain.value = 0;
+  
+  // Модуляция громкости для эффекта волн
+  const lfo = audioCtx.createOscillator();
+  const lfoGain = audioCtx.createGain();
+  lfo.frequency.value = 0.1;
+  lfoGain.gain.value = volume * 0.3;
+  lfo.connect(lfoGain);
+  lfoGain.connect(gain.gain);
+  
+  noise.connect(filter);
+  filter.connect(gain);
+  gain.connect(audioCtx.destination);
+  noise.start();
+  lfo.start();
+  
+  activeNoise = { noise, gain, lfo };
+}
+
+function playDrone() {
+  const freqs = [130.81, 196.00, 261.63]; // C3, G3, C4
+  
+  freqs.forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.value = volume * 0.1;
+    
+    osc.start();
+    activeOscillators.push({ osc, gain });
+  });
+}
+
+function playBinaural() {
+  const baseFreq = 200;
+  const beatFreq = 10; // Альфа-волны для расслабления
+  
+  const osc1 = audioCtx.createOscillator();
+  const osc2 = audioCtx.createOscillator();
+  const gain1 = audioCtx.createGain();
+  const gain2 = audioCtx.createGain();
+  const merger = audioCtx.createChannelMerger(2);
+  
+  osc1.connect(gain1);
+  osc2.connect(gain2);
+  gain1.connect(merger, 0, 0);
+  gain2.connect(merger, 0, 1);
+  merger.connect(audioCtx.destination);
+  
+  osc1.type = 'sine';
+  osc2.type = 'sine';
+  osc1.frequency.value = baseFreq;
+  osc2.frequency.value = baseFreq + beatFreq;
+  
+  gain1.gain.value = volume * 0.2;
+  gain2.gain.value = volume * 0.2;
+  
+  osc1.start();
+  osc2.start();
+  
+  activeOscillators.push({ osc: osc1, gain: gain1 });
+  activeOscillators.push({ osc: osc2, gain: gain2 });
+}
+
+function stopSounds() {
+  activeOscillators.forEach(item => {
+    if (item.type === 'interval') {
+      clearInterval(item.interval);
+    } else {
+      try { item.osc.stop(); } catch(e) {}
+      try { item.gain.disconnect(); } catch(e) {}
+    }
+  });
+  activeOscillators = [];
+  
+  if (activeNoise) {
+    try { activeNoise.noise.stop(); } catch(e) {}
+    try { activeNoise.gain.disconnect(); } catch(e) {}
+    if (activeNoise.lfo) {
+      try { activeNoise.lfo.stop(); } catch(e) {}
+    }
+    activeNoise = null;
+  }
+}
+
+function updateSoundVolume() {
+  activeOscillators.forEach(item => {
+    if (item.gain) {
+      item.gain.gain.value = volume * 0.2;
+    }
+  });
+  if (activeNoise && activeNoise.gain) {
+    activeNoise.gain.gain.value = volume * 0.3;
+  }
+}
+
+function playFinishSound() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = 'sine'; osc.frequency.value = freq;
+      const t = ctx.currentTime + i * 0.2;
+      gain.gain.setValueAtTime(0.2, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 1);
+      osc.start(t); osc.stop(t + 1);
+    });
+  } catch(e) {}
+}
+
+// === ЗАПИСЬ ГОЛОСА ===
+async function toggleRecording() {
+  if (isRecording) {
+    stopRecording();
+  } else {
+    await startRecording();
+  }
+}
+
+async function startRecording() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    mediaRecorder = new MediaRecorder(stream);
+    audioChunks = [];
+    
+    mediaRecorder.ondataavailable = (e) => {
+      audioChunks.push(e.data);
+    };
+    
+    mediaRecorder.onstop = () => {
+      const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+      const audioUrl = URL.createObjectURL(audioBlob);
+      
+      recordings.push({
+        id: Date.now(),
+        url: audioUrl,
+        date: new Date().toLocaleString('ru-RU'),
+        duration: recordingTime
+      });
+      
+      saveRecordings();
+      renderRecordings();
+      showToast('🎤 Запись сохранена!');
+    };
+    
+    mediaRecorder.start();
+    isRecording = true;
+    recordingTime = 0;
+    
+    document.getElementById('recordBtn').innerHTML = '⏹️ Остановить';
+    document.getElementById('recordBtn').classList.remove('btn-success');
+    document.getElementById('recordBtn').classList.add('btn-danger');
+    document.getElementById('recordingIndicator').style.display = 'flex';
+    
+    recordingInterval = setInterval(() => {
+      recordingTime++;
+      const mins = Math.floor(recordingTime / 60);
+      const secs = recordingTime % 60;
+      document.getElementById('recordingTime').textContent = 
+        `${mins}:${String(secs).padStart(2, '0')}`;
+    }, 1000);
+    
+  } catch(e) {
+    showToast('⚠️ Нет доступа к микрофону', true);
+  }
+}
+
+function stopRecording() {
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    mediaRecorder.stop();
+    mediaRecorder.stream.getTracks().forEach(track => track.stop());
+  }
+  
+  isRecording = false;
+  clearInterval(recordingInterval);
+  
+  document.getElementById('recordBtn').innerHTML = '🔴 Начать запись';
+  document.getElementById('recordBtn').classList.remove('btn-danger');
+  document.getElementById('recordBtn').classList.add('btn-success');
+  document.getElementById('recordingIndicator').style.display = 'none';
+}
+
+function renderRecordings() {
+  const list = document.getElementById('recordingsList');
+  if (recordings.length === 0) {
+    list.innerHTML = '<div style="text-align: center; padding: 10px; color: #8b6f5e; font-size: 0.85em;">Нет записей</div>';
+    return;
+  }
+  
+  list.innerHTML = recordings.map(r => {
+    const mins = Math.floor(r.duration / 60);
+    const secs = r.duration % 60;
+    return `
+      <div class="recording-item">
+        <audio controls src="${r.url}"></audio>
+        <button class="delete" onclick="deleteRecording(${r.id})">✕</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function deleteRecording(id) {
+  if (!confirm('Удалить запись?')) return;
+  recordings = recordings.filter(r => r.id !== id);
+  saveRecordings();
+  renderRecordings();
+  showToast('🗑️ Удалено');
+}
+
+function saveRecordings() {
+  try {
+    // Сохраняем только метаданные, не blob
+    const metadata = recordings.map(r => ({
+      id: r.id,
+      date: r.date,
+      duration: r.duration
+    }));
+    localStorage.setItem('meditationRecordings', JSON.stringify(metadata));
+  } catch(e) {}
+}
+
+function loadRecordings() {
+  try {
+    const stored = localStorage.getItem('meditationRecordings');
+    if (stored) {
+      const metadata = JSON.parse(stored);
+      // Восстанавливаем только метаданные, аудио теряется между сессиями
+      recordings = metadata;
+    }
+  } catch(e) {}
+}
+
+function showToast(text, isError = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.style.borderColor = isError ? '#e74c3c' : 'rgba(212, 121, 106, 0.3)';
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
