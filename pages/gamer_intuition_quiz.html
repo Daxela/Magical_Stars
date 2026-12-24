@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 Квиз: Угадай игру</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; overflow-y: auto; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(180deg, #fef9f3 0%, #f5e6d3 50%, #e8d5c4 100%);
+  color: #3d2817;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+}
+.cloud { position: fixed; background: rgba(255,255,255,0.5); border-radius: 100px; filter: blur(25px); pointer-events: none; z-index: 1; }
+.cloud::before, .cloud::after { content: ''; position: absolute; background: rgba(255,255,255,0.5); border-radius: 100px; }
+.cloud-1 { width: 220px; height: 70px; top: 8%; left: -60px; animation: drift 45s linear infinite; }
+.cloud-1::before { width: 110px; height: 110px; top: -55px; left: 35px; }
+.cloud-1::after { width: 130px; height: 90px; top: -35px; left: 90px; }
+.cloud-2 { width: 170px; height: 55px; top: 45%; right: -40px; animation: drift 55s linear infinite reverse; }
+.cloud-2::before { width: 90px; height: 90px; top: -45px; left: 25px; }
+.cloud-2::after { width: 110px; height: 75px; top: -30px; left: 70px; }
+@keyframes drift { 0% { transform: translateX(0); } 100% { transform: translateX(calc(100vw + 400px)); } }
+
+.container { position: relative; z-index: 10; max-width: 1000px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 25px; }
+.header h1 {
+  font-size: 2.4em; font-weight: 900;
+  background: linear-gradient(135deg, #d4796a 0%, #c9a87c 50%, #a87c6a 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 5px;
+}
+.header p { color: #8b6f5e; font-family: 'Caveat', cursive; font-size: 1.4em; }
+
+.panel {
+  background: white; border-radius: 24px; padding: 25px;
+  box-shadow: 0 10px 40px rgba(212, 121, 106, 0.12);
+  border: 2px solid rgba(212, 121, 106, 0.1);
+  margin-bottom: 20px;
+}
+.panel-title {
+  font-size: 1.1em; font-weight: 900; color: #d4796a;
+  margin-bottom: 15px; display: flex; align-items: center; gap: 10px;
+}
+
+.screen { display: none; animation: fadeIn 0.4s ease; }
+.screen.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+.mode-card {
+  background: rgba(212, 121, 106, 0.08);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 16px;
+  padding: 25px 20px;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-align: center;
+}
+.mode-card:hover {
+  transform: translateY(-5px);
+  background: rgba(212, 121, 106, 0.15);
+  box-shadow: 0 15px 40px rgba(212, 121, 106, 0.2);
+}
+.mode-card .icon { font-size: 3em; margin-bottom: 10px; display: block; }
+.mode-card .name { font-weight: 900; font-size: 1.1em; color: #3d2817; margin-bottom: 5px; }
+.mode-card .desc { font-size: 0.8em; color: #8b6f5e; }
+
+.difficulty-selector {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.diff-btn {
+  padding: 12px;
+  background: rgba(212, 121, 106, 0.06);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.9em;
+  color: #3d2817;
+  transition: all 0.3s;
+  text-align: center;
+}
+.diff-btn:hover { background: rgba(212, 121, 106, 0.12); }
+.diff-btn.active.easy { background: #27ae60; color: white; border-color: #27ae60; }
+.diff-btn.active.medium { background: #f39c12; color: white; border-color: #f39c12; }
+.diff-btn.active.hard { background: #e74c3c; color: white; border-color: #e74c3c; }
+
+.quiz-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.quiz-progress {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  color: #d4796a;
+}
+.quiz-streak {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(241, 196, 15, 0.15);
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-weight: 700;
+  color: #b7950b;
+}
+.quiz-streak .fire { font-size: 1.2em; }
+
+.question-container {
+  background: linear-gradient(135deg, rgba(212, 121, 106, 0.08), rgba(201, 168, 124, 0.08));
+  border-radius: 20px;
+  padding: 30px;
+  margin-bottom: 20px;
+  text-align: center;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.question-category {
+  font-size: 0.85em;
+  font-weight: 700;
+  color: #d4796a;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 15px;
+}
+.question-text {
+  font-family: 'Caveat', cursive;
+  font-size: 2em;
+  color: #3d2817;
+  line-height: 1.3;
+  margin-bottom: 20px;
+}
+
+.audio-player {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin: 20px 0;
+}
+.play-btn {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  border: none;
+  cursor: pointer;
+  font-size: 2em;
+  color: white;
+  transition: all 0.3s;
+  box-shadow: 0 8px 25px rgba(212, 121, 106, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.play-btn:hover { transform: scale(1.1); box-shadow: 0 12px 35px rgba(212, 121, 106, 0.5); }
+.play-btn.playing { animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+.texture-canvas {
+  max-width: 100%;
+  border-radius: 12px;
+  border: 3px solid rgba(212, 121, 106, 0.3);
+  transition: all 0.3s;
+  background: white;
+}
+
+.answers-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.answer-btn {
+  padding: 15px;
+  background: rgba(212, 121, 106, 0.08);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.95em;
+  color: #3d2817;
+  transition: all 0.3s;
+  text-align: center;
+}
+.answer-btn:hover:not(:disabled) {
+  background: rgba(212, 121, 106, 0.15);
+  transform: translateY(-2px);
+}
+.answer-btn.correct {
+  background: rgba(39, 174, 96, 0.2);
+  border-color: #27ae60;
+  color: #27ae60;
+  animation: correctPulse 0.5s ease;
+}
+.answer-btn.wrong {
+  background: rgba(231, 76, 60, 0.2);
+  border-color: #e74c3c;
+  color: #e74c3c;
+  animation: shake 0.4s ease;
+}
+@keyframes correctPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+
+.results-container {
+  text-align: center;
+  padding: 30px;
+}
+.results-emoji { font-size: 5em; margin-bottom: 15px; }
+.results-title {
+  font-family: 'Caveat', cursive;
+  font-size: 2.5em;
+  color: #d4796a;
+  margin-bottom: 10px;
+}
+.results-score {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 3em;
+  font-weight: 900;
+  color: #3d2817;
+  margin-bottom: 20px;
+}
+.results-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-bottom: 25px;
+}
+.results-stat {
+  background: rgba(212, 121, 106, 0.08);
+  border-radius: 12px;
+  padding: 15px;
+}
+.results-stat .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.8em;
+  font-weight: 900;
+  color: #d4796a;
+}
+.results-stat .label {
+  font-size: 0.8em;
+  color: #8b6f5e;
+  margin-top: 5px;
+  font-weight: 600;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.action-buttons .btn {
+  flex: 1;
+  min-width: 150px;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 1em;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  color: white;
+  box-shadow: 0 8px 20px rgba(212, 121, 106, 0.4);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(212, 121, 106, 0.5); }
+.btn-secondary {
+  background: rgba(212, 121, 106, 0.1);
+  color: #d4796a;
+  border: 2px solid rgba(212, 121, 106, 0.3);
+}
+.btn-secondary:hover { background: rgba(212, 121, 106, 0.2); }
+
+.daily-badge {
+  background: linear-gradient(135deg, #f1c40f, #f39c12);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 0.85em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 15px;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.stat-box {
+  background: rgba(212, 121, 106, 0.08);
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+}
+.stat-box .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.5em;
+  font-weight: 900;
+  color: #d4796a;
+}
+.stat-box .label {
+  font-size: 0.7em;
+  color: #8b6f5e;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: white;
+  color: #3d2817;
+  padding: 15px 30px;
+  border-radius: 50px;
+  font-weight: 700;
+  opacity: 0;
+  transition: all 0.4s ease;
+  z-index: 3000;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  border: 2px solid rgba(212, 121, 106, 0.3);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.victory {
+  background: linear-gradient(135deg, #f1c40f, #f39c12);
+  color: white;
+  border-color: #f1c40f;
+}
+
+.back-link {
+  display: block;
+  text-align: center;
+  margin-top: 25px;
+  color: #8b6f5e;
+  text-decoration: none;
+  font-size: 0.9em;
+  transition: color 0.3s;
+}
+.back-link:hover { color: #d4796a; }
+
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  background: #fef9f3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  transition: opacity 0.6s;
+}
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-icon { font-size: 4em; animation: loadPulse 2s ease-in-out infinite; }
+@keyframes loadPulse { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.15) rotate(10deg); } }
+
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.8em; }
+  .answers-grid { grid-template-columns: 1fr; }
+  .results-stats { grid-template-columns: 1fr; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .question-text { font-size: 1.5em; }
+}
+</style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen"><div class="loading-icon">🎮</div></div>
+<div class="cloud cloud-1"></div>
+<div class="cloud cloud-2"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>🎮 Угадай игру</h1>
+    <p>Проверь свою геймерскую эрудицию ✨</p>
+  </div>
+
+  <div class="screen active" id="menuScreen">
+    <div class="panel">
+      <div class="panel-title">🎯 Выбери режим</div>
+      <div class="mode-grid">
+        <div class="mode-card" onclick="startQuiz('sound')">
+          <span class="icon">🔊</span>
+          <div class="name">По звуку</div>
+          <div class="desc">Угадай игру по аудио</div>
+        </div>
+        <div class="mode-card" onclick="startQuiz('texture')">
+          <span class="icon">🖼️</span>
+          <div class="name">По текстуре</div>
+          <div class="desc">Фрагмент из игры</div>
+        </div>
+        <div class="mode-card" onclick="startQuiz('quote')">
+          <span class="icon">💬</span>
+          <div class="name">По цитате</div>
+          <div class="desc">Знаменитая фраза</div>
+        </div>
+        <div class="mode-card" onclick="startQuiz('description')">
+          <span class="icon">📖</span>
+          <div class="name">По описанию</div>
+          <div class="desc">Сюжет без названий</div>
+        </div>
+      </div>
+
+      <div class="panel-title">⚡ Сложность</div>
+      <div class="difficulty-selector">
+        <button class="diff-btn easy active" data-diff="easy" onclick="setDifficulty('easy')">🌱 Легко</button>
+        <button class="diff-btn medium" data-diff="medium" onclick="setDifficulty('medium')">⭐ Средне</button>
+        <button class="diff-btn hard" data-diff="hard" onclick="setDifficulty('hard')">🔥 Хардкор</button>
+      </div>
+
+      <div class="panel-title">🎲 Специальные режимы</div>
+      <div class="mode-grid">
+        <div class="mode-card" onclick="startDailyQuiz()">
+          <span class="icon">📅</span>
+          <div class="name">Ежедневный квиз</div>
+          <div class="desc">5 вопросов + ачивка</div>
+        </div>
+        <div class="mode-card" onclick="startMixedQuiz()">
+          <span class="icon">🎰</span>
+          <div class="name">Микс всего</div>
+          <div class="desc">Все типы вопросов</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">📊 Твоя статистика</div>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="value" id="statTotal">0</div>
+          <div class="label">Всего квизов</div>
+        </div>
+        <div class="stat-box">
+          <div class="value" id="statCorrect">0</div>
+          <div class="label">Правильных</div>
+        </div>
+        <div class="stat-box">
+          <div class="value" id="statStreak">0</div>
+          <div class="label">Лучший streak</div>
+        </div>
+        <div class="stat-box">
+          <div class="value" id="statDaily">0</div>
+          <div class="label">Дней подряд</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="quizScreen">
+    <div class="panel">
+      <div class="quiz-header">
+        <div class="quiz-progress" id="quizProgress">Вопрос 1 из 15</div>
+        <div class="quiz-streak">
+          <span class="fire">🔥</span>
+          <span id="streakCount">0</span>
+        </div>
+      </div>
+
+      <div class="question-container" id="questionContainer">
+        <div class="question-category" id="questionCategory">—</div>
+        <div id="questionContent"></div>
+        <div class="question-text" id="questionText">—</div>
+      </div>
+
+      <div class="answers-grid" id="answersGrid"></div>
+    </div>
+  </div>
+
+  <div class="screen" id="resultsScreen">
+    <div class="panel">
+      <div class="results-container">
+        <div class="results-emoji" id="resultsEmoji">🏆</div>
+        <div class="results-title" id="resultsTitle">Отлично!</div>
+        <div class="results-score" id="resultsScore">8/10</div>
+
+        <div class="results-stats">
+          <div class="results-stat">
+            <div class="value" id="resultCorrect">0</div>
+            <div class="label">Правильных</div>
+          </div>
+          <div class="results-stat">
+            <div class="value" id="resultStreak">0</div>
+            <div class="label">Макс. streak</div>
+          </div>
+          <div class="results-stat">
+            <div class="value" id="resultAccuracy">0%</div>
+            <div class="label">Точность</div>
+          </div>
+        </div>
+
+        <div id="dailyReward" style="display: none; margin-bottom: 20px;">
+          <div class="daily-badge">🏆 ЕЖЕДНЕВНАЯ АЧИВКА ПОЛУЧЕНА!</div>
+        </div>
+
+        <div class="action-buttons">
+          <button class="btn btn-primary" onclick="playAgain()">🔄 Ещё раз</button>
+          <button class="btn btn-secondary" onclick="backToMenu()">🏠 Меню</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <a href="../index.html" class="back-link">← Вернуться</a>
+</div>
+
+<div class="toast" id="toast">Готово! 🎮</div>
+
+<script>
+// === РАСШИРЕННАЯ БАЗА ВОПРОСОВ ===
+const QUESTIONS = {
+  easy: {
+    sound: [
+      { answer: 'The Witcher 3', options: ['The Witcher 3', 'Skyrim', 'Dark Souls', 'Dragon Age'], sound: 'melody_medieval' },
+      { answer: 'Skyrim', options: ['Skyrim', 'The Witcher 3', 'Fallout 4', 'Oblivion'], sound: 'melody_epic' },
+      { answer: 'GTA V', options: ['GTA V', 'Cyberpunk 2077', 'Watch Dogs', 'Saints Row'], sound: 'shotgun' },
+      { answer: 'Minecraft', options: ['Minecraft', 'Terraria', 'Roblox', 'Fortnite'], sound: 'block_place' },
+      { answer: 'Super Mario', options: ['Super Mario', 'Sonic', 'Crash Bandicoot', 'Rayman'], sound: 'coin' },
+      { answer: 'Tetris', options: ['Tetris', 'Pac-Man', 'Space Invaders', 'Pong'], sound: 'melody_retro' },
+      { answer: 'Counter-Strike', options: ['Counter-Strike', 'Call of Duty', 'Valorant', 'Overwatch'], sound: 'awp_shot' },
+      { answer: 'Pac-Man', options: ['Pac-Man', 'Space Invaders', 'Donkey Kong', 'Galaga'], sound: 'waka' },
+      { answer: 'Sonic', options: ['Sonic', 'Super Mario', 'Crash Bandicoot', 'Rayman'], sound: 'melody_speed' },
+      { answer: 'Doom', options: ['Doom', 'Quake', 'Wolfenstein', 'Duke Nukem'], sound: 'melody_metal' },
+      { answer: 'Zelda', options: ['Zelda', 'Mario', 'Metroid', 'Kirby'], sound: 'melody_fantasy' },
+      { answer: 'Final Fantasy', options: ['Final Fantasy', 'Dragon Quest', 'Kingdom Hearts', 'Tales'], sound: 'melody_orchestral' },
+      { answer: 'Resident Evil', options: ['Resident Evil', 'Silent Hill', 'Dead Space', 'Outlast'], sound: 'ambient_horror' },
+      { answer: 'Halo', options: ['Halo', 'Gears of War', 'Destiny', 'Mass Effect'], sound: 'melody_heroic' },
+      { answer: 'Assassin\'s Creed', options: ['Assassin\'s Creed', 'Prince of Persia', 'Tomb Raider', 'Uncharted'], sound: 'melody_middleeast' }
+    ],
+    texture: [
+      { answer: 'Minecraft', options: ['Minecraft', 'Terraria', 'Fortnite', 'Roblox'], texture: 'grass_pixel' },
+      { answer: 'The Witcher 3', options: ['The Witcher 3', 'Skyrim', 'Dragon Age', 'Kingdom Come'], texture: 'stone_medieval' },
+      { answer: 'GTA V', options: ['GTA V', 'Cyberpunk 2077', 'Saints Row', 'Watch Dogs'], texture: 'asphalt' },
+      { answer: 'Skyrim', options: ['Skyrim', 'The Witcher 3', 'Dark Souls', 'Elden Ring'], texture: 'snow' },
+      { answer: 'CS2', options: ['CS2', 'Valorant', 'Call of Duty', 'Overwatch'], texture: 'dust_wall' },
+      { answer: 'Among Us', options: ['Among Us', 'Fall Guys', 'Fortnite', 'Minecraft'], texture: 'metal_ship' },
+      { answer: 'Fortnite', options: ['Fortnite', 'PUBG', 'Apex Legends', 'Warzone'], texture: 'cartoon_sky' },
+      { answer: 'Pokémon', options: ['Pokémon', 'Digimon', 'Yo-kai Watch', 'Temtem'], texture: 'grass_field' },
+      { answer: 'Animal Crossing', options: ['Animal Crossing', 'Stardew Valley', 'Harvest Moon', 'The Sims'], texture: 'wood_floor' },
+      { answer: 'Tetris', options: ['Tetris', 'Puyo Puyo', 'Columns', 'Dr. Mario'], texture: 'blocks_color' },
+      { answer: 'Sonic', options: ['Sonic', 'Mario', 'Crash', 'Rayman'], texture: 'checkered_green' },
+      { answer: 'Doom', options: ['Doom', 'Quake', 'Wolfenstein', 'Duke Nukem'], texture: 'hell_brick' },
+      { answer: 'Zelda', options: ['Zelda', 'Mario', 'Metroid', 'Kirby'], texture: 'grass_hyrule' },
+      { answer: 'Portal', options: ['Portal', 'Half-Life', 'Mirror\'s Edge', 'Prey'], texture: 'panel_white' },
+      { answer: 'Halo', options: ['Halo', 'Gears of War', 'Destiny', 'Mass Effect'], texture: 'metal_forerunner' }
+    ],
+    quote: [
+      { answer: 'The Witcher 3', options: ['The Witcher 3', 'Skyrim', 'Dragon Age', 'Dark Souls'], quote: 'Evil is evil. Lesser, greater, middling... Makes no difference.' },
+      { answer: 'Skyrim', options: ['Skyrim', 'The Witcher 3', 'Dark Souls', 'Elder Scrolls Online'], quote: 'Fus Ro Dah!' },
+      { answer: 'GTA V', options: ['GTA V', 'Mafia 3', 'Saints Row', 'Sleeping Dogs'], quote: 'Welcome to Los Santos. Please enjoy your stay.' },
+      { answer: 'Portal 2', options: ['Portal 2', 'Half-Life 2', 'Bioshock', 'Prey'], quote: 'The cake is a lie.' },
+      { answer: 'Dark Souls', options: ['Dark Souls', 'Bloodborne', 'Elden Ring', 'Demon\'s Souls'], quote: 'Praise the Sun!' },
+      { answer: 'Fallout', options: ['Fallout', 'Metro 2033', 'S.T.A.L.K.E.R.', 'Borderlands'], quote: 'War. War never changes.' },
+      { answer: 'Half-Life', options: ['Half-Life', 'Portal', 'Bioshock', 'Prey'], quote: 'Rise and shine, Mr. Freeman.' },
+      { answer: 'Red Dead Redemption 2', options: ['Red Dead Redemption 2', 'GTA V', 'The Witcher 3', 'Cyberpunk 2077'], quote: 'I have a plan, Arthur.' },
+      { answer: 'The Last of Us', options: ['The Last of Us', 'Uncharted', 'God of War', 'Horizon'], quote: 'Endure and survive.' },
+      { answer: 'God of War', options: ['God of War', 'The Last of Us', 'Uncharted', 'Horizon'], quote: 'Boy!' },
+      { answer: 'Mass Effect', options: ['Mass Effect', 'Halo', 'Destiny', 'Starfield'], quote: 'I should go.' },
+      { answer: 'Dragon Age', options: ['Dragon Age', 'The Witcher 3', 'Skyrim', 'Baldur\'s Gate'], quote: 'Andraste, light their way.' },
+      { answer: 'World of Warcraft', options: ['World of Warcraft', 'Final Fantasy XIV', 'Guild Wars', 'Elder Scrolls Online'], quote: 'Lok\'tar Ogar!' },
+      { answer: 'StarCraft', options: ['StarCraft', 'Warcraft', 'Age of Empires', 'Command & Conquer'], quote: 'My life for Aiur!' },
+      { answer: 'Diablo', options: ['Diablo', 'Path of Exile', 'Grim Dawn', 'Torchlight'], quote: 'Stay a while and listen.' }
+    ],
+    description: [
+      { answer: 'The Witcher 3', options: ['The Witcher 3', 'Skyrim', 'Dragon Age', 'Kingdom Come'], desc: 'Беловолосый наёмник ищет свою приёмную дочь в мире, полном монстров и интриг.' },
+      { answer: 'Skyrim', options: ['Skyrim', 'The Witcher 3', 'Dark Souls', 'Oblivion'], desc: 'Драконорождённый должен остановить возвращение древнего зла в заснеженной провинции.' },
+      { answer: 'GTA V', options: ['GTA V', 'Saints Row', 'Watch Dogs', 'Cyberpunk 2077'], desc: 'Трое преступников проворачивают дерзкие ограбления в солнечном Лос-Сантосе.' },
+      { answer: 'Portal 2', options: ['Portal 2', 'Half-Life 2', 'Bioshock', 'The Talos Principle'], desc: 'Девушка с портальной пушкой решает головоломки под насмешки безумного ИИ.' },
+      { answer: 'Dark Souls', options: ['Dark Souls', 'Bloodborne', 'Elden Ring', 'Demon\'s Souls'], desc: 'Нежить бродит по мрачному замку, умирает и воскрешает снова у костра.' },
+      { answer: 'Minecraft', options: ['Minecraft', 'Terraria', 'Fortnite', 'Roblox'], desc: 'В мире из блоков можно построить всё — от хижины до работающего компьютера.' },
+      { answer: 'Red Dead Redemption 2', options: ['Red Dead Redemption 2', 'GTA V', 'The Witcher 3', 'Cyberpunk 2077'], desc: 'Бандит на закате эпохи Дикого Запада ищет искупление.' },
+      { answer: 'Hollow Knight', options: ['Hollow Knight', 'Ori', 'Celeste', 'Cuphead'], desc: 'Маленький рыцарь исследует заброшенное подземное королевство насекомых.' },
+      { answer: 'The Last of Us', options: ['The Last of Us', 'Uncharted', 'God of War', 'Horizon'], desc: 'Контрабандист сопровождает девочку-подростка через постапокалиптическую Америку.' },
+      { answer: 'God of War', options: ['God of War', 'The Last of Us', 'Uncharted', 'Horizon'], desc: 'Бывший бог войны воспитывает сына в мире скандинавской мифологии.' },
+      { answer: 'Mass Effect', options: ['Mass Effect', 'Halo', 'Destiny', 'Starfield'], desc: 'Капитан корабля собирает команду для спасения галактики от древней угрозы.' },
+      { answer: 'Zelda', options: ['Zelda', 'Mario', 'Metroid', 'Kirby'], desc: 'Юный герой в зелёном спасает принцессу от злодея в мире Хайрула.' },
+      { answer: 'Doom', options: ['Doom', 'Quake', 'Wolfenstein', 'Duke Nukem'], desc: 'Космический десантник в красной броне истребляет демонов ада.' },
+      { answer: 'Resident Evil', options: ['Resident Evil', 'Silent Hill', 'Dead Space', 'Outlast'], desc: 'Выжившие в особняке сталкиваются с зомби и биооружием.' },
+      { answer: 'Final Fantasy VII', options: ['Final Fantasy VII', 'Final Fantasy X', 'Kingdom Hearts', 'Dragon Quest'], desc: 'Наёмник с огромным мечом сражается против корпорации, высасывающей жизнь планеты.' }
+    ]
+  },
+  medium: {
+    sound: [
+      { answer: 'Disco Elysium', options: ['Disco Elysium', 'Baldur\'s Gate 3', 'Divinity: Original Sin', 'Pillars of Eternity'], sound: 'melody_jazz' },
+      { answer: 'Hollow Knight', options: ['Hollow Knight', 'Ori', 'Celeste', 'Dead Cells'], sound: 'melody_melancholy' },
+      { answer: 'Celeste', options: ['Celeste', 'Hollow Knight', 'Ori', 'Cuphead'], sound: 'melody_8bit' },
+      { answer: 'Undertale', options: ['Undertale', 'Deltarune', 'Omori', 'Lisa'], sound: 'melody_chiptune' },
+      { answer: 'Hades', options: ['Hades', 'Dead Cells', 'Hollow Knight', 'Cuphead'], sound: 'melody_rock' },
+      { answer: 'Cuphead', options: ['Cuphead', 'Hades', 'Dead Cells', 'Hollow Knight'], sound: 'melody_jazz_old' },
+      { answer: 'Stardew Valley', options: ['Stardew Valley', 'Animal Crossing', 'Harvest Moon', 'Terraria'], sound: 'melody_farm' },
+      { answer: 'Dead Cells', options: ['Dead Cells', 'Hades', 'Hollow Knight', 'Celeste'], sound: 'synth_action' },
+      { answer: 'Ori', options: ['Ori', 'Hollow Knight', 'Celeste', 'Cuphead'], sound: 'melody_orchestral_soft' },
+      { answer: 'Katana ZERO', options: ['Katana ZERO', 'Hotline Miami', 'My Friend Pedro', 'Mark of the Ninja'], sound: 'synth_fast' },
+      { answer: 'Hotline Miami', options: ['Hotline Miami', 'Katana ZERO', 'My Friend Pedro', 'Mark of the Ninja'], sound: 'synth_retro_80s' },
+      { answer: 'Limbo', options: ['Limbo', 'Inside', 'Little Nightmares', 'Braid'], sound: 'ambient_dark' },
+      { answer: 'Fez', options: ['Fez', 'Braid', 'Limbo', 'Inside'], sound: 'melody_ambient' },
+      { answer: 'Braid', options: ['Braid', 'Limbo', 'Inside', 'Fez'], sound: 'melody_piano' },
+      { answer: 'Inside', options: ['Inside', 'Limbo', 'Little Nightmares', 'Braid'], sound: 'ambient_industrial' }
+    ],
+    texture: [
+      { answer: 'Disco Elysium', options: ['Disco Elysium', 'Baldur\'s Gate 3', 'Divinity: Original Sin', 'Pillars of Eternity'], texture: 'paint_oil' },
+      { answer: 'Hollow Knight', options: ['Hollow Knight', 'Ori', 'Dead Cells', 'Celeste'], texture: 'chitin_dark' },
+      { answer: 'Cuphead', options: ['Cuphead', 'Hades', 'Hollow Knight', 'Dead Cells'], texture: 'cartoon_1930' },
+      { answer: 'Dead Cells', options: ['Dead Cells', 'Hades', 'Hollow Knight', 'Celeste'], texture: 'pixel_dungeon' },
+      { answer: 'Outer Wilds', options: ['Outer Wilds', 'No Man\'s Sky', 'Subnautica', 'Starfield'], texture: 'space_wood' },
+      { answer: 'Stardew Valley', options: ['Stardew Valley', 'Terraria', 'Animal Crossing', 'Harvest Moon'], texture: 'pixel_farm' },
+      { answer: 'Hades', options: ['Hades', 'Dead Cells', 'Hollow Knight', 'Cuphead'], texture: 'greek_marble' },
+      { answer: 'Celeste', options: ['Celeste', 'Hollow Knight', 'Ori', 'Cuphead'], texture: 'pixel_mountain' },
+      { answer: 'Undertale', options: ['Undertale', 'Deltarune', 'Omori', 'Lisa'], texture: 'pixel_rpg' },
+      { answer: 'Katana ZERO', options: ['Katana ZERO', 'Hotline Miami', 'My Friend Pedro', 'Mark of the Ninja'], texture: 'neon_city' },
+      { answer: 'Hotline Miami', options: ['Hotline Miami', 'Katana ZERO', 'My Friend Pedro', 'Mark of the Ninja'], texture: 'retro_80s' },
+      { answer: 'Limbo', options: ['Limbo', 'Inside', 'Little Nightmares', 'Braid'], texture: 'silhouette_fog' },
+      { answer: 'Fez', options: ['Fez', 'Braid', 'Limbo', 'Inside'], texture: 'pixel_3d' },
+      { answer: 'Braid', options: ['Braid', 'Limbo', 'Inside', 'Fez'], texture: 'paint_watercolor' },
+      { answer: 'Inside', options: ['Inside', 'Limbo', 'Little Nightmares', 'Braid'], texture: 'dystopia_gray' }
+    ],
+    quote: [
+      { answer: 'Disco Elysium', options: ['Disco Elysium', 'Baldur\'s Gate 3', 'Divinity: Original Sin', 'Pillars of Eternity'], quote: 'You\'re a fucking superstar.' },
+      { answer: 'Hollow Knight', options: ['Hollow Knight', 'Ori', 'Dead Cells', 'Celeste'], quote: 'No cost too great.' },
+      { answer: 'Undertale', options: ['Undertale', 'Deltarune', 'Omori', 'Lisa'], quote: 'But it filled you with determination.' },
+      { answer: 'Hades', options: ['Hades', 'Dead Cells', 'Hollow Knight', 'Cuphead'], quote: 'Oh, you\'re back. Wonderful.' },
+      { answer: 'Outer Wilds', options: ['Outer Wilds', 'No Man\'s Sky', 'Subnautica', 'Starfield'], quote: 'The universe is under no obligation to make sense to you.' },
+      { answer: 'NieR: Automata', options: ['NieR: Automata', 'NieR Replicant', 'Drakengard', 'Final Fantasy'], quote: 'Glory to mankind.' },
+      { answer: 'Bloodborne', options: ['Bloodborne', 'Dark Souls', 'Elden Ring', 'Demon\'s Souls'], quote: 'Fear the old blood.' },
+      { answer: 'Metal Gear Solid', options: ['Metal Gear Solid', 'Splinter Cell', 'Hitman', 'Deus Ex'], quote: 'Kept you waiting, huh?' },
+      { answer: 'BioShock', options: ['BioShock', 'BioShock Infinite', 'Prey', 'System Shock'], quote: 'Would you kindly?' },
+      { answer: 'Silent Hill 2', options: ['Silent Hill 2', 'Resident Evil', 'Dead Space', 'Amnesia'], quote: 'In my restless dreams, I see that town.' },
+      { answer: 'Star Wars: KOTOR', options: ['Star Wars: KOTOR', 'Mass Effect', 'Jedi: Fallen Order', 'Knights of the Old Republic II'], quote: 'I am the Senate.' },
+      { answer: 'Deus Ex', options: ['Deus Ex', 'System Shock', 'Prey', 'Dishonored'], quote: 'The man who sold the world.' },
+      { answer: 'Planescape: Torment', options: ['Planescape: Torment', 'Baldur\'s Gate', 'Icewind Dale', 'Neverwinter Nights'], quote: 'What can change the nature of a man?' },
+      { answer: 'Psychonauts', options: ['Psychonauts', 'Psychonauts 2', 'Double Fine', 'Brütal Legend'], quote: 'I\'m going inside your mind!' },
+      { answer: 'Grim Fandango', options: ['Grim Fandango', 'Monkey Island', 'Day of the Tentacle', 'Full Throttle'], quote: 'Four years of bad luck in one day.' }
+    ],
+    description: [
+      { answer: 'Disco Elysium', options: ['Disco Elysium', 'Baldur\'s Gate 3', 'Divinity: Original Sin', 'Pillars of Eternity'], desc: 'Алкоголик-детектив с амнезией расследует убийство в вымышленном городе.' },
+      { answer: 'Hollow Knight', options: ['Hollow Knight', 'Ori', 'Dead Cells', 'Celeste'], desc: 'Маленький воин спускается в забытое королевство насекомых под землёй.' },
+      { answer: 'Undertale', options: ['Undertale', 'Deltarune', 'Omori', 'Lisa'], desc: 'Ребёнок падает в подземный мир монстров, но может пройти игру без убийств.' },
+      { answer: 'Outer Wilds', options: ['Outer Wilds', 'No Man\'s Sky', 'Subnautica', 'Starfield'], desc: 'Космонавт застрял во временной петле и должен разгадать тайну умирающей солнечной системы.' },
+      { answer: 'Hades', options: ['Hades', 'Dead Cells', 'Hollow Knight', 'Cuphead'], desc: 'Сын Аида пытается сбежать из подземного мира, умирая и возрождаясь снова.' },
+      { answer: 'NieR: Automata', options: ['NieR: Automata', 'NieR Replicant', 'Drakengard', 'Final Fantasy'], desc: 'Андроиды воюют с машинами в постапокалиптическом мире, задаваясь вопросом о смысле существования.' },
+      { answer: 'Bloodborne', options: ['Bloodborne', 'Dark Souls', 'Elden Ring', 'Demon\'s Souls'], desc: 'Охотник исследует готический город, охваченный чумой и космическим ужасом.' },
+      { answer: 'Celeste', options: ['Celeste', 'Hollow Knight', 'Ori', 'Cuphead'], desc: 'Девушка с тревожным расстройством взбирается на гору, сражаясь с собой.' },
+      { answer: 'BioShock', options: ['BioShock', 'BioShock Infinite', 'Prey', 'System Shock'], desc: 'Выживший в авиакатастрофе попадает в подводный город-утопию, сошедший с ума.' },
+      { answer: 'Silent Hill 2', options: ['Silent Hill 2', 'Resident Evil', 'Dead Space', 'Amnesia'], desc: 'Мужчина получает письмо от мертвой жены и едет в туманный город, где его преследуют кошмары.' },
+      { answer: 'Metal Gear Solid', options: ['Metal Gear Solid', 'Splinter Cell', 'Hitman', 'Deus Ex'], desc: 'Солдат-клон проникает на ядерную базу, чтобы остановить своего "отца".' },
+      { answer: 'Deus Ex', options: ['Deus Ex', 'System Shock', 'Prey', 'Dishonored'], desc: 'Агент с кибер-имплантами раскрывает заговор в мире будущего.' },
+      { answer: 'Planescape: Torment', options: ['Planescape: Torment', 'Baldur\'s Gate', 'Icewind Dale', 'Neverwinter Nights'], desc: 'Бессмертный человек без памяти ищет ответы о своих прошлых жизнях.' },
+      { answer: 'Psychonauts', options: ['Psychonauts', 'Psychonauts 2', 'Double Fine', 'Brütal Legend'], desc: 'Мальчик-телепат поступает в лагерь для таких же как он и исследует чужие умы.' },
+      { answer: 'Grim Fandango', options: ['Grim Fandango', 'Monkey Island', 'Day of the Tentacle', 'Full Throttle'], desc: 'Агент загробного мира помогает душам добраться до места вечного покоя.' }
+    ]
+  },
+  hard: {
+    sound: [
+      { answer: 'Katana ZERO', options: ['Katana ZERO', 'Hotline Miami', 'My Friend Pedro', 'Mark of the Ninja'], sound: 'synth_fast' },
+      { answer: 'Fez', options: ['Fez', 'Braid', 'Limbo', 'Inside'], sound: 'melody_ambient' },
+      { answer: 'Hyper Light Drifter', options: ['Hyper Light Drifter', 'Katana ZERO', 'Hotline Miami', 'Mark of the Ninja'], sound: 'synth_retro' },
+      { answer: 'Return of the Obra Dinn', options: ['Return of the Obra Dinn', 'Outer Wilds', 'Subnautica', 'What Remains of Edith Finch'], sound: 'melody_monotone' },
+      { answer: 'Limbo', options: ['Limbo', 'Inside', 'Little Nightmares', 'Braid'], sound: 'ambient_dark' },
+      { answer: 'Baba Is You', options: ['Baba Is You', 'The Witness', 'Fez', 'Braid'], sound: 'chiptune_minimal' },
+      { answer: 'The Witness', options: ['The Witness', 'Baba Is You', 'Fez', 'Braid'], sound: 'ambient_nature' },
+      { answer: 'What Remains of Edith Finch', options: ['What Remains of Edith Finch', 'Gone Home', 'Firewatch', 'The Stanley Parable'], sound: 'melody_melancholy_piano' },
+      { answer: 'Gone Home', options: ['Gone Home', 'What Remains of Edith Finch', 'Firewatch', 'The Stanley Parable'], sound: 'ambient_house' },
+      { answer: 'Firewatch', options: ['Firewatch', 'Gone Home', 'What Remains of Edith Finch', 'The Stanley Parable'], sound: 'ambient_forest' },
+      { answer: 'The Stanley Parable', options: ['The Stanley Parable', 'Gone Home', 'Firewatch', 'What Remains of Edith Finch'], sound: 'ambient_office' },
+      { answer: 'Subnautica', options: ['Subnautica', 'Outer Wilds', 'No Man\'s Sky', 'Starfield'], sound: 'ambient_underwater' },
+      { answer: 'No Man\'s Sky', options: ['No Man\'s Sky', 'Subnautica', 'Outer Wilds', 'Starfield'], sound: 'synth_space' },
+      { answer: 'Journey', options: ['Journey', 'Abzû', 'Flower', 'Sky'], sound: 'melody_orchestral_epic' },
+      { answer: 'Abzû', options: ['Abzû', 'Journey', 'Flower', 'Sky'], sound: 'ambient_ocean' }
+    ],
+    texture: [
+      { answer: 'Return of the Obra Dinn', options: ['Return of the Obra Dinn', 'Outer Wilds', 'Subnautica', 'What Remains of Edith Finch'], texture: 'mono_1bit' },
+      { answer: 'Limbo', options: ['Limbo', 'Inside', 'Little Nightmares', 'Braid'], texture: 'silhouette_fog' },
+      { answer: 'Fez', options: ['Fez', 'Braid', 'Limbo', 'Inside'], texture: 'pixel_3d' },
+      { answer: 'Braid', options: ['Braid', 'Limbo', 'Inside', 'Fez'], texture: 'paint_watercolor' },
+      { answer: 'Inside', options: ['Inside', 'Limbo', 'Little Nightmares', 'Braid'], texture: 'dystopia_gray' },
+      { answer: 'Hyper Light Drifter', options: ['Hyper Light Drifter', 'Katana ZERO', 'Hotline Miami', 'Mark of the Ninja'], texture: 'pixel_neon' },
+      { answer: 'The Witness', options: ['The Witness', 'Baba Is You', 'Fez', 'Braid'], texture: 'island_green' },
+      { answer: 'What Remains of Edith Finch', options: ['What Remains of Edith Finch', 'Gone Home', 'Firewatch', 'The Stanley Parable'], texture: 'house_wood' },
+      { answer: 'Gone Home', options: ['Gone Home', 'What Remains of Edith Finch', 'Firewatch', 'The Stanley Parable'], texture: 'house_90s' },
+      { answer: 'Firewatch', options: ['Firewatch', 'Gone Home', 'What Remains of Edith Finch', 'The Stanley Parable'], texture: 'forest_sunset' },
+      { answer: 'The Stanley Parable', options: ['The Stanley Parable', 'Gone Home', 'Firewatch', 'What Remains of Edith Finch'], texture: 'office_gray' },
+      { answer: 'Subnautica', options: ['Subnautica', 'Outer Wilds', 'No Man\'s Sky', 'Starfield'], texture: 'ocean_deep' },
+      { answer: 'No Man\'s Sky', options: ['No Man\'s Sky', 'Subnautica', 'Outer Wilds', 'Starfield'], texture: 'alien_planet' },
+      { answer: 'Journey', options: ['Journey', 'Abzû', 'Flower', 'Sky'], texture: 'desert_sand' },
+      { answer: 'Abzû', options: ['Abzû', 'Journey', 'Flower', 'Sky'], texture: 'ocean_light' }
+    ],
+    quote: [
+      { answer: 'Outer Wilds', options: ['Outer Wilds', 'No Man\'s Sky', 'Subnautica', 'Starfield'], quote: 'The eye of the universe is inside you.' },
+      { answer: 'NieR: Automata', options: ['NieR: Automata', 'NieR Replicant', 'Drakengard', 'Final Fantasy'], quote: 'Everything that lives is designed to end.' },
+      { answer: 'Disco Elysium', options: ['Disco Elysium', 'Baldur\'s Gate 3', 'Divinity: Original Sin', 'Pillars of Eternity'], quote: 'The world is a nightmare, and you are the dreamer.' },
+      { answer: 'Hollow Knight', options: ['Hollow Knight', 'Ori', 'Dead Cells', 'Celeste'], quote: 'Shade. You are but a shade.' },
+      { answer: 'Undertale', options: ['Undertale', 'Deltarune', 'Omori', 'Lisa'], quote: 'You are filled with determination.' },
+      { answer: 'Bioshock', options: ['Bioshock', 'Bioshock Infinite', 'Prey', 'System Shock'], quote: 'Would you kindly?' },
+      { answer: 'Silent Hill 2', options: ['Silent Hill 2', 'Resident Evil', 'Dead Space', 'Amnesia'], quote: 'In my restless dreams, I see that town.' },
+      { answer: 'Metal Gear Solid 3', options: ['Metal Gear Solid 3', 'Metal Gear Solid', 'Splinter Cell', 'Hitman'], quote: 'The Boss... I finally understand.' },
+      { answer: 'Planescape: Torment', options: ['Planescape: Torment', 'Baldur\'s Gate', 'Icewind Dale', 'Neverwinter Nights'], quote: 'What can change the nature of a man?' },
+      { answer: 'Psychonauts', options: ['Psychonauts', 'Psychonauts 2', 'Double Fine', 'Brütal Legend'], quote: 'I\'m going inside your mind!' },
+      { answer: 'Grim Fandango', options: ['Grim Fandango', 'Monkey Island', 'Day of the Tentacle', 'Full Throttle'], quote: 'Four years of bad luck in one day.' },
+      { answer: 'The Witness', options: ['The Witness', 'Baba Is You', 'Fez', 'Braid'], quote: 'The puzzles are the story.' },
+      { answer: 'Baba Is You', options: ['Baba Is You', 'The Witness', 'Fez', 'Braid'], quote: 'Baba is you.' },
+      { answer: 'Return of the Obra Dinn', options: ['Return of the Obra Dinn', 'Outer Wilds', 'Subnautica', 'What Remains of Edith Finch'], quote: 'The fates of all 60 souls must be determined.' },
+      { answer: 'Hyper Light Drifter', options: ['Hyper Light Drifter', 'Katana ZERO', 'Hotline Miami', 'Mark of the Ninja'], quote: 'The Drifter seeks a cure.' }
+    ],
+    description: [
+      { answer: 'Return of the Obra Dinn', options: ['Return of the Obra Dinn', 'Outer Wilds', 'Subnautica', 'What Remains of Edith Finch'], desc: 'Страховой агент расследует судьбу экипажа корабля-призрака с помощью магических часов.' },
+      { answer: 'Outer Wilds', options: ['Outer Wilds', 'No Man\'s Sky', 'Subnautica', 'Starfield'], desc: 'Космонавт застрял в 22-минутной временной петле и должен разгадать тайну древней цивилизации.' },
+      { answer: 'Disco Elysium', options: ['Disco Elysium', 'Baldur\'s Gate 3', 'Divinity: Original Sin', 'Pillars of Eternity'], desc: 'Алкоголик-детектив с амнезией и 24 внутренними голосами расследует убийство в вымышленном городе.' },
+      { answer: 'Hollow Knight', options: ['Hollow Knight', 'Ori', 'Dead Cells', 'Celeste'], desc: 'Маленький молчаливый воин спускается в забытое подземное королевство насекомых.' },
+      { answer: 'NieR: Automata', options: ['NieR: Automata', 'NieR Replicant', 'Drakengard', 'Final Fantasy'], desc: 'Андроиды 2B и 9S воюют с машинами в постапокалиптическом мире, задаваясь вопросом о смысле существования.' },
+      { answer: 'Silent Hill 2', options: ['Silent Hill 2', 'Resident Evil', 'Dead Space', 'Amnesia'], desc: 'Мужчина получает письмо от мертвой жены и едет в туманный город, где его преследуют кошмары.' },
+      { answer: 'Braid', options: ['Braid', 'Limbo', 'Inside', 'Fez'], desc: 'Мужчина манипулирует временем, чтобы спасти принцессу, но правда оказывается мрачнее.' },
+      { answer: 'Inside', options: ['Inside', 'Limbo', 'Little Nightmares', 'Braid'], desc: 'Мальчик бежит через дистопический мир, полный экспериментов над разумом.' },
+      { answer: 'The Witness', options: ['The Witness', 'Baba Is You', 'Fez', 'Braid'], desc: 'Игрок исследует остров, полный головоломок с линиями, и постепенно понимает язык мира.' },
+      { answer: 'Baba Is You', options: ['Baba Is You', 'The Witness', 'Fez', 'Braid'], desc: 'Игрок меняет правила игры, переставляя слова-блоки на уровне.' },
+      { answer: 'Hyper Light Drifter', options: ['Hyper Light Drifter', 'Katana ZERO', 'Hotline Miami', 'Mark of the Ninja'], desc: 'Воин с болезнью сердца исследует постапокалиптический мир в поисках лечения.' },
+      { answer: 'Katana ZERO', options: ['Katana ZERO', 'Hotline Miami', 'My Friend Pedro', 'Mark of the Ninja'], desc: 'Самурай-наёмник с способностью замедлять время раскрывает заговор правительства.' },
+      { answer: 'Hotline Miami', options: ['Hotline Miami', 'Katana ZERO', 'My Friend Pedro', 'Mark of the Ninja'], desc: 'Анонимные звонки отправляют человека на кровавые расправы в Майами 80-х.' },
+      { answer: 'Journey', options: ['Journey', 'Abzû', 'Flower', 'Sky'], desc: 'Путник в красном плаще идёт к горе через пустыню, встречая других путешественников.' },
+      { answer: 'Abzû', options: ['Abzû', 'Journey', 'Flower', 'Sky'], desc: 'Водолаз исследует океан, восстанавливая жизнь в подводном мире.' }
+    ]
+  }
+};
+
+const DAILY_QUESTIONS = [
+  { type: 'quote', question: '"The cake is a lie."', answer: 'Portal', options: ['Portal', 'Half-Life', 'Bioshock', 'Prey'], difficulty: 'easy' },
+  { type: 'quote', question: '"Fus Ro Dah!"', answer: 'Skyrim', options: ['Skyrim', 'The Witcher 3', 'Dark Souls', 'Dragon Age'], difficulty: 'easy' },
+  { type: 'description', question: 'Беловолосый наёмник ищет свою приёмную дочь.', answer: 'The Witcher 3', options: ['The Witcher 3', 'Skyrim', 'Dragon Age', 'Dark Souls'], difficulty: 'easy' },
+  { type: 'quote', question: '"War. War never changes."', answer: 'Fallout', options: ['Fallout', 'Metro 2033', 'S.T.A.L.K.E.R.', 'Borderlands'], difficulty: 'easy' },
+  { type: 'description', question: 'Трое преступников проворачивают ограбления в Лос-Сантосе.', answer: 'GTA V', options: ['GTA V', 'Saints Row', 'Watch Dogs', 'Cyberpunk 2077'], difficulty: 'easy' }
+];
+
+// === СОСТОЯНИЕ ===
+let currentMode = null;
+let currentDifficulty = 'easy';
+let currentQuestions = [];
+let currentQuestionIndex = 0;
+let correctAnswers = 0;
+let currentStreak = 0;
+let maxStreak = 0;
+let stats = { total: 0, correct: 0, bestStreak: 0, dailyStreak: 0, lastDaily: null };
+let audioCtx = null;
+
+// === ИНИЦИАЛИЗАЦИЯ ===
+function init() {
+  // ВАЖНО: добавляем поле type ко всем вопросам в базе
+  initQuestions();
+  loadStats();
+  updateStatsDisplay();
+  setTimeout(() => document.getElementById('loadingScreen').classList.add('hide'), 600);
+}
+
+function initQuestions() {
+  ['easy', 'medium', 'hard'].forEach(diff => {
+    ['sound', 'texture', 'quote', 'description'].forEach(type => {
+      if (QUESTIONS[diff][type]) {
+        QUESTIONS[diff][type].forEach(q => {
+          q.type = type;
+        });
+      }
+    });
+  });
+}
+
+function loadStats() {
+  try {
+    const stored = localStorage.getItem('gamerQuizStats');
+    if (stored) stats = JSON.parse(stored);
+  } catch(e) {}
+}
+
+function saveStats() {
+  localStorage.setItem('gamerQuizStats', JSON.stringify(stats));
+}
+
+function updateStatsDisplay() {
+  document.getElementById('statTotal').textContent = stats.total;
+  document.getElementById('statCorrect').textContent = stats.correct;
+  document.getElementById('statStreak').textContent = stats.bestStreak;
+  document.getElementById('statDaily').textContent = stats.dailyStreak;
+}
+
+function setDifficulty(diff) {
+  currentDifficulty = diff;
+  document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-diff="${diff}"]`).classList.add('active');
+}
+
+// === НАВИГАЦИЯ ===
+function showScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+}
+
+function backToMenu() {
+  showScreen('menuScreen');
+  updateStatsDisplay();
+}
+
+// === ЗАПУСК КВИЗА ===
+function startQuiz(mode, isDaily = false) {
+  currentMode = mode;
+  currentQuestionIndex = 0;
+  correctAnswers = 0;
+  currentStreak = 0;
+  maxStreak = 0;
+  
+  if (isDaily) {
+    currentQuestions = shuffleArray([...DAILY_QUESTIONS]);
+  } else {
+    const pool = QUESTIONS[currentDifficulty][mode];
+    currentQuestions = shuffleArray([...pool]).slice(0, 15);
+  }
+  
+  showScreen('quizScreen');
+  renderQuestion();
+}
+
+function startDailyQuiz() {
+  const today = new Date().toDateString();
+  if (stats.lastDaily === today) {
+    if (!confirm('Ты уже проходил ежедневный квиз сегодня. Пройти ещё раз?')) return;
+  }
+  startQuiz('mixed', true);
+}
+
+function startMixedQuiz() {
+  currentMode = 'mixed';
+  currentQuestionIndex = 0;
+  correctAnswers = 0;
+  currentStreak = 0;
+  maxStreak = 0;
+  
+  const allQuestions = [];
+  ['sound', 'texture', 'quote', 'description'].forEach(mode => {
+    QUESTIONS[currentDifficulty][mode].forEach(q => {
+      allQuestions.push({ ...q, type: mode });
+    });
+  });
+  
+  currentQuestions = shuffleArray(allQuestions).slice(0, 15);
+  showScreen('quizScreen');
+  renderQuestion();
+}
+
+// === РЕНДЕРИНГ ВОПРОСА ===
+function renderQuestion() {
+  if (currentQuestionIndex >= currentQuestions.length) {
+    finishQuiz();
+    return;
+  }
+  
+  const q = currentQuestions[currentQuestionIndex];
+  const total = currentQuestions.length;
+  const questionType = q.type;
+  
+  document.getElementById('quizProgress').textContent = `Вопрос ${currentQuestionIndex + 1} из ${total}`;
+  document.getElementById('streakCount').textContent = currentStreak;
+  
+  const categoryLabels = {
+    sound: '🔊 По звуку',
+    texture: '🖼️ По текстуре',
+    quote: '💬 По цитате',
+    description: '📖 По описанию'
+  };
+  
+  document.getElementById('questionCategory').textContent = categoryLabels[questionType] || '🎮 Вопрос';
+  
+  const contentEl = document.getElementById('questionContent');
+  const textEl = document.getElementById('questionText');
+  
+  if (questionType === 'sound') {
+    contentEl.innerHTML = `
+      <div class="audio-player">
+        <button class="play-btn" id="playBtn" onclick="playQuestionSound()">▶️</button>
+      </div>
+    `;
+    textEl.textContent = 'Послушай звук и угадай игру';
+    // Автозапуск звука
+    setTimeout(() => {
+      try { playQuestionSound(); } catch(e) {}
+    }, 400);
+  } else if (questionType === 'texture') {
+    contentEl.innerHTML = `<canvas id="textureCanvas" class="texture-canvas" width="300" height="300"></canvas>`;
+    textEl.textContent = 'Что это за текстура/скриншот?';
+    // ВАЖНО: ждём появления canvas в DOM
+    setTimeout(() => {
+      const canvas = document.getElementById('textureCanvas');
+      if (canvas && q.texture) {
+        drawTexture(q.texture);
+      }
+    }, 50);
+  } else if (questionType === 'quote') {
+    contentEl.innerHTML = '';
+    textEl.innerHTML = `"${q.question}"`;
+  } else if (questionType === 'description') {
+    contentEl.innerHTML = '';
+    textEl.textContent = q.question;
+  }
+  
+  const shuffledOptions = shuffleArray([...q.options]);
+  const grid = document.getElementById('answersGrid');
+  grid.innerHTML = shuffledOptions.map(opt => `
+    <button class="answer-btn" onclick="selectAnswer('${escapeHtml(opt)}', '${escapeHtml(q.answer)}', this)">
+      ${escapeHtml(opt)}
+    </button>
+  `).join('');
+}
+
+function selectAnswer(selected, correct, btnEl) {
+  const buttons = document.querySelectorAll('.answer-btn');
+  buttons.forEach(b => b.disabled = true);
+  
+  const isCorrect = selected === correct;
+  
+  if (isCorrect) {
+    btnEl.classList.add('correct');
+    correctAnswers++;
+    currentStreak++;
+    if (currentStreak > maxStreak) maxStreak = currentStreak;
+    playCorrectSound();
+  } else {
+    btnEl.classList.add('wrong');
+    currentStreak = 0;
+    buttons.forEach(b => {
+      if (b.textContent.trim() === correct) b.classList.add('correct');
+    });
+    playWrongSound();
+  }
+  
+  setTimeout(() => {
+    currentQuestionIndex++;
+    renderQuestion();
+  }, 1500);
+}
+
+// === ЗВУКИ ===
+function initAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playQuestionSound() {
+  const q = currentQuestions[currentQuestionIndex];
+  if (q.type !== 'sound') return;
+  
+  initAudio();
+  const btn = document.getElementById('playBtn');
+  if (btn) {
+    btn.classList.add('playing');
+    setTimeout(() => btn.classList.remove('playing'), 1000);
+  }
+  
+  playGameSound(q.sound);
+}
+
+function playGameSound(type) {
+  if (!audioCtx) return;
+  
+  switch(type) {
+    case 'shotgun':
+      playNoise(0.15, 0.5);
+      break;
+    case 'awp_shot':
+      playTone(150, 0.3, 0.4, 'square');
+      playNoise(0.1, 0.3);
+      break;
+    case 'coin':
+      playTone(988, 0.1, 0.3);
+      setTimeout(() => playTone(1319, 0.2, 0.3), 100);
+      break;
+    case 'block_place':
+      playTone(200, 0.05, 0.3, 'square');
+      setTimeout(() => playTone(150, 0.05, 0.3, 'square'), 80);
+      break;
+    case 'waka':
+      for (let i = 0; i < 4; i++) {
+        setTimeout(() => playTone(400 + (i % 2) * 200, 0.1, 0.2, 'square'), i * 150);
+      }
+      break;
+    case 'melody_medieval':
+      [262, 294, 330, 349, 392, 349, 330, 294].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.3, 0.2), i * 300);
+      });
+      break;
+    case 'melody_epic':
+      [220, 277, 330, 440, 330, 277, 220].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.4, 0.25), i * 400);
+      });
+      break;
+    case 'melody_retro':
+      [659, 494, 523, 587, 523, 494, 440, 440].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.15, 0.2, 'square'), i * 180);
+      });
+      break;
+    case 'melody_jazz':
+      [262, 330, 392, 523, 392, 330].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.4, 0.2, 'triangle'), i * 350);
+      });
+      break;
+    case 'melody_melancholy':
+      [330, 294, 262, 220, 196, 220, 262].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.5, 0.2, 'sine'), i * 500);
+      });
+      break;
+    case 'melody_8bit':
+      [523, 659, 784, 1046, 784, 659, 523].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.15, 0.25, 'square'), i * 200);
+      });
+      break;
+    case 'melody_chiptune':
+      [440, 554, 659, 880, 659, 554, 440, 554].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.2, 0.2, 'square'), i * 250);
+      });
+      break;
+    case 'melody_rock':
+      [165, 196, 220, 247, 220, 196, 165].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.3, 0.3, 'sawtooth'), i * 300);
+      });
+      break;
+    case 'melody_jazz_old':
+      [262, 330, 392, 523, 659, 523, 392, 330].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.3, 0.2, 'triangle'), i * 280);
+      });
+      break;
+    case 'synth_fast':
+      for (let i = 0; i < 16; i++) {
+        setTimeout(() => playTone(200 + Math.random() * 600, 0.05, 0.15, 'sawtooth'), i * 80);
+      }
+      break;
+    case 'melody_ambient':
+      [220, 277, 330, 440].forEach((f, i) => {
+        setTimeout(() => playTone(f, 1.5, 0.15, 'sine'), i * 800);
+      });
+      break;
+    case 'synth_retro':
+      [330, 392, 440, 523, 440, 392, 330].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.25, 0.25, 'sawtooth'), i * 280);
+      });
+      break;
+    case 'melody_monotone':
+      [220, 220, 220, 262, 220, 220].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.6, 0.2, 'sine'), i * 700);
+      });
+      break;
+    case 'ambient_dark':
+      [110, 131, 147, 165, 147, 131, 110].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.8, 0.15, 'sine'), i * 600);
+      });
+      break;
+    case 'chiptune_minimal':
+      [523, 659, 784, 1046].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.3, 0.2, 'square'), i * 400);
+      });
+      break;
+    case 'melody_speed':
+      [523, 659, 784, 1046, 784, 659, 523].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.15, 0.25, 'square'), i * 150);
+      });
+      break;
+    case 'melody_metal':
+      [110, 110, 147, 147, 110, 110, 98, 98].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.2, 0.3, 'sawtooth'), i * 200);
+      });
+      break;
+    case 'melody_fantasy':
+      [392, 440, 494, 523, 587, 523, 494, 440].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.3, 0.2, 'triangle'), i * 300);
+      });
+      break;
+    case 'melody_orchestral':
+      [262, 330, 392, 523, 659, 523, 392, 330].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.4, 0.2, 'sine'), i * 350);
+      });
+      break;
+    case 'ambient_horror':
+      [110, 117, 123, 131, 123, 117, 110].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.8, 0.15, 'sine'), i * 500);
+      });
+      break;
+    case 'melody_heroic':
+      [262, 330, 392, 523, 659, 784, 659, 523].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.3, 0.25, 'triangle'), i * 300);
+      });
+      break;
+    case 'melody_middleeast':
+      [294, 330, 370, 392, 440, 392, 370, 330].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.3, 0.2, 'sine'), i * 350);
+      });
+      break;
+    case 'melody_farm':
+      [392, 440, 494, 523, 494, 440, 392, 330].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.3, 0.2, 'triangle'), i * 400);
+      });
+      break;
+    case 'synth_action':
+      [220, 262, 330, 392, 330, 262, 220].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.2, 0.25, 'sawtooth'), i * 250);
+      });
+      break;
+    case 'melody_orchestral_soft':
+      [330, 392, 440, 523, 440, 392, 330].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.5, 0.2, 'sine'), i * 450);
+      });
+      break;
+    case 'synth_retro_80s':
+      [220, 277, 330, 440, 330, 277, 220].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.25, 0.25, 'sawtooth'), i * 280);
+      });
+      break;
+    case 'melody_piano':
+      [262, 330, 392, 523, 392, 330, 262].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.5, 0.2, 'sine'), i * 500);
+      });
+      break;
+    case 'ambient_industrial':
+      [80, 90, 100, 110, 100, 90, 80].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.8, 0.15, 'sawtooth'), i * 600);
+      });
+      break;
+    case 'ambient_nature':
+      [220, 277, 330, 392, 330, 277, 220].forEach((f, i) => {
+        setTimeout(() => playTone(f, 1.0, 0.15, 'sine'), i * 700);
+      });
+      break;
+    case 'ambient_house':
+      [262, 330, 392, 330, 262, 220, 262].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.6, 0.15, 'sine'), i * 500);
+      });
+      break;
+    case 'ambient_forest':
+      [220, 262, 330, 392, 330, 262, 220].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.8, 0.15, 'sine'), i * 600);
+      });
+      break;
+    case 'ambient_office':
+      [196, 220, 247, 262, 247, 220, 196].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.5, 0.1, 'sine'), i * 400);
+      });
+      break;
+    case 'ambient_underwater':
+      [165, 196, 220, 262, 220, 196, 165].forEach((f, i) => {
+        setTimeout(() => playTone(f, 1.0, 0.15, 'sine'), i * 700);
+      });
+      break;
+    case 'synth_space':
+      [220, 277, 330, 440, 554, 440, 330, 277].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.6, 0.2, 'sawtooth'), i * 500);
+      });
+      break;
+    case 'melody_orchestral_epic':
+      [262, 330, 392, 523, 659, 784, 1046, 784].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.5, 0.25, 'triangle'), i * 400);
+      });
+      break;
+    case 'ambient_ocean':
+      [196, 247, 294, 349, 294, 247, 196].forEach((f, i) => {
+        setTimeout(() => playTone(f, 1.2, 0.15, 'sine'), i * 800);
+      });
+      break;
+    case 'melody_melancholy_piano':
+      [262, 294, 330, 349, 330, 294, 262].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.6, 0.2, 'sine'), i * 500);
+      });
+      break;
+  }
+}
+
+function playTone(freq, duration, volume, type = 'sine') {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.type = type;
+  osc.frequency.value = freq;
+  const now = audioCtx.currentTime;
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(volume, now + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+  osc.start(now);
+  osc.stop(now + duration);
+}
+
+function playNoise(duration, volume) {
+  if (!audioCtx) return;
+  const bufferSize = audioCtx.sampleRate * duration;
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) {
+    data[i] = (Math.random() * 2 - 1) * volume;
+  }
+  const noise = audioCtx.createBufferSource();
+  noise.buffer = buffer;
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  noise.connect(gain);
+  gain.connect(audioCtx.destination);
+  noise.start();
+}
+
+function playCorrectSound() {
+  initAudio();
+  [523, 659, 784].forEach((f, i) => {
+    setTimeout(() => playTone(f, 0.2, 0.2), i * 100);
+  });
+}
+
+function playWrongSound() {
+  initAudio();
+  playTone(200, 0.3, 0.2, 'square');
+  setTimeout(() => playTone(150, 0.4, 0.2, 'square'), 200);
+}
+
+// === ТЕКСТУРЫ ===
+function drawTexture(type) {
+  const canvas = document.getElementById('textureCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  
+  ctx.clearRect(0, 0, W, H);
+  
+  switch(type) {
+    case 'grass_pixel':
+      for (let y = 0; y < H; y += 8) {
+        for (let x = 0; x < W; x += 8) {
+          ctx.fillStyle = `rgb(${50 + Math.random() * 50}, ${120 + Math.random() * 60}, ${40 + Math.random() * 40})`;
+          ctx.fillRect(x, y, 8, 8);
+        }
+      }
+      break;
+    case 'stone_medieval':
+      for (let y = 0; y < H; y += 20) {
+        for (let x = 0; x < W; x += 30) {
+          const offset = (y / 20) % 2 === 0 ? 0 : 15;
+          ctx.fillStyle = `rgb(${100 + Math.random() * 40}, ${95 + Math.random() * 40}, ${90 + Math.random() * 40})`;
+          ctx.fillRect(x + offset, y, 28, 18);
+          ctx.strokeStyle = '#555';
+          ctx.strokeRect(x + offset, y, 28, 18);
+        }
+      }
+      break;
+    case 'asphalt':
+      ctx.fillStyle = '#333';
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 200; i++) {
+        ctx.fillStyle = `rgba(${Math.random() > 0.5 ? 255 : 0}, ${Math.random() > 0.5 ? 255 : 0}, ${Math.random() > 0.5 ? 255 : 0}, 0.1)`;
+        ctx.fillRect(Math.random() * W, Math.random() * H, 2, 2);
+      }
+      ctx.fillStyle = '#ffeb3b';
+      for (let x = 0; x < W; x += 40) {
+        ctx.fillRect(x, H / 2 - 3, 20, 6);
+      }
+      break;
+    case 'snow':
+      ctx.fillStyle = '#e8f0f8';
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 100; i++) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.5 + Math.random() * 0.5})`;
+        ctx.beginPath();
+        ctx.arc(Math.random() * W, Math.random() * H, Math.random() * 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+    case 'dust_wall':
+      ctx.fillStyle = '#c4a882';
+      ctx.fillRect(0, 0, W, H);
+      for (let y = 0; y < H; y += 15) {
+        for (let x = 0; x < W; x += 25) {
+          ctx.fillStyle = `rgb(${180 + Math.random() * 30}, ${150 + Math.random() * 30}, ${110 + Math.random() * 30})`;
+          ctx.fillRect(x, y, 23, 13);
+        }
+      }
+      break;
+    case 'metal_ship':
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, '#4a5568');
+      grad.addColorStop(1, '#718096');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 50; i++) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+        ctx.fillRect(Math.random() * W, Math.random() * H, Math.random() * 20, 2);
+      }
+      break;
+    case 'paint_oil':
+      for (let i = 0; i < 30; i++) {
+        ctx.fillStyle = `hsl(${Math.random() * 360}, 60%, ${30 + Math.random() * 30}%)`;
+        ctx.beginPath();
+        ctx.arc(Math.random() * W, Math.random() * H, 20 + Math.random() * 40, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+    case 'chitin_dark':
+      ctx.fillStyle = '#1a1a2e';
+      ctx.fillRect(0, 0, W, H);
+      for (let y = 0; y < H; y += 12) {
+        for (let x = 0; x < W; x += 12) {
+          ctx.fillStyle = `rgb(${30 + Math.random() * 20}, ${30 + Math.random() * 20}, ${40 + Math.random() * 20})`;
+          ctx.beginPath();
+          ctx.arc(x + 6, y + 6, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      break;
+    case 'cartoon_1930':
+      ctx.fillStyle = '#f4e4c1';
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 20; i++) {
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(Math.random() * W, Math.random() * H, 10 + Math.random() * 20, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      break;
+    case 'pixel_dungeon':
+      for (let y = 0; y < H; y += 4) {
+        for (let x = 0; x < W; x += 4) {
+          ctx.fillStyle = `rgb(${40 + Math.random() * 40}, ${30 + Math.random() * 30}, ${50 + Math.random() * 40})`;
+          ctx.fillRect(x, y, 4, 4);
+        }
+      }
+      break;
+    case 'space_wood':
+      ctx.fillStyle = '#2d1b4e';
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 100; i++) {
+        ctx.fillStyle = 'white';
+        ctx.fillRect(Math.random() * W, Math.random() * H, 1, 1);
+      }
+      ctx.fillStyle = '#8b6f5e';
+      ctx.fillRect(0, H - 50, W, 50);
+      break;
+    case 'pixel_farm':
+      for (let y = 0; y < H; y += 6) {
+        for (let x = 0; x < W; x += 6) {
+          const isPlant = Math.random() > 0.3;
+          ctx.fillStyle = isPlant ? `rgb(${80 + Math.random() * 40}, ${140 + Math.random() * 40}, ${60})` : '#8b6f5e';
+          ctx.fillRect(x, y, 6, 6);
+        }
+      }
+      break;
+    case 'mono_1bit':
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'black';
+      for (let y = 0; y < H; y += 4) {
+        for (let x = 0; x < W; x += 4) {
+          if (Math.random() > 0.5) ctx.fillRect(x, y, 4, 4);
+        }
+      }
+      break;
+    case 'silhouette_fog':
+      const fogGrad = ctx.createLinearGradient(0, 0, 0, H);
+      fogGrad.addColorStop(0, '#888');
+      fogGrad.addColorStop(1, '#222');
+      ctx.fillStyle = fogGrad;
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#000';
+      ctx.fillRect(W * 0.3, H * 0.4, 20, H * 0.6);
+      ctx.fillRect(W * 0.6, H * 0.5, 15, H * 0.5);
+      break;
+    case 'pixel_3d':
+      for (let y = 0; y < H; y += 8) {
+        for (let x = 0; x < W; x += 8) {
+          const shade = ((x + y) % 16 === 0) ? 0.7 : 1;
+          ctx.fillStyle = `rgb(${100 * shade}, ${150 * shade}, ${200 * shade})`;
+          ctx.fillRect(x, y, 8, 8);
+        }
+      }
+      break;
+    case 'paint_watercolor':
+      for (let i = 0; i < 15; i++) {
+        ctx.fillStyle = `hsla(${Math.random() * 60 + 180}, 50%, 70%, 0.3)`;
+        ctx.beginPath();
+        ctx.arc(Math.random() * W, Math.random() * H, 30 + Math.random() * 50, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+    case 'dystopia_gray':
+      ctx.fillStyle = '#4a4a4a';
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 10; i++) {
+        ctx.fillStyle = '#2a2a2a';
+        ctx.fillRect(Math.random() * W, H * 0.3 + Math.random() * H * 0.7, 30 + Math.random() * 50, H * 0.7);
+      }
+      break;
+    case 'pixel_neon':
+      ctx.fillStyle = '#0a0a1e';
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 30; i++) {
+        ctx.fillStyle = `hsl(${Math.random() * 360}, 100%, 60%)`;
+        ctx.fillRect(Math.random() * W, Math.random() * H, 4, 4);
+      }
+      break;
+    case 'cartoon_sky':
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+      skyGrad.addColorStop(0, '#87ceeb');
+      skyGrad.addColorStop(1, '#98d8e8');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'white';
+      for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        ctx.arc(Math.random() * W, Math.random() * H * 0.5, 20 + Math.random() * 30, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+    case 'grass_field':
+      ctx.fillStyle = '#7cb342';
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 50; i++) {
+        ctx.fillStyle = `rgb(${100 + Math.random() * 50}, ${180 + Math.random() * 40}, ${50 + Math.random() * 30})`;
+        ctx.fillRect(Math.random() * W, Math.random() * H, 3, 8);
+      }
+      break;
+    case 'wood_floor':
+      ctx.fillStyle = '#8b6f5e';
+      ctx.fillRect(0, 0, W, H);
+      for (let y = 0; y < H; y += 20) {
+        ctx.strokeStyle = '#6b4f3e';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+      }
+      break;
+    case 'blocks_color':
+      const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+      for (let y = 0; y < H; y += 30) {
+        for (let x = 0; x < W; x += 30) {
+          ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];
+          ctx.fillRect(x, y, 28, 28);
+        }
+      }
+      break;
+    case 'checkered_green':
+      for (let y = 0; y < H; y += 20) {
+        for (let x = 0; x < W; x += 20) {
+          ctx.fillStyle = ((x / 20 + y / 20) % 2 === 0) ? '#4caf50' : '#8bc34a';
+          ctx.fillRect(x, y, 20, 20);
+        }
+      }
+      break;
+    case 'hell_brick':
+      ctx.fillStyle = '#4a0000';
+      ctx.fillRect(0, 0, W, H);
+      for (let y = 0; y < H; y += 25) {
+        for (let x = 0; x < W; x += 40) {
+          const offset = (y / 25) % 2 === 0 ? 0 : 20;
+          ctx.fillStyle = `rgb(${80 + Math.random() * 40}, ${20 + Math.random() * 20}, ${20 + Math.random() * 20})`;
+          ctx.fillRect(x + offset, y, 38, 23);
+        }
+      }
+      break;
+    case 'grass_hyrule':
+      ctx.fillStyle = '#66bb6a';
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 30; i++) {
+        ctx.fillStyle = '#81c784';
+        ctx.beginPath();
+        ctx.arc(Math.random() * W, Math.random() * H, 5 + Math.random() * 10, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+    case 'panel_white':
+      ctx.fillStyle = '#f5f5f5';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#ddd';
+      ctx.lineWidth = 2;
+      for (let y = 0; y < H; y += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+      }
+      for (let x = 0; x < W; x += 40) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, H);
+        ctx.stroke();
+      }
+      break;
+    case 'metal_forerunner':
+      ctx.fillStyle = '#5a6a7a';
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 20; i++) {
+        ctx.fillStyle = '#7a8a9a';
+        ctx.fillRect(Math.random() * W, Math.random() * H, 40, 5);
+      }
+      break;
+    case 'greek_marble':
+      ctx.fillStyle = '#f5f5dc';
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 10; i++) {
+        ctx.strokeStyle = 'rgba(200, 180, 160, 0.3)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(Math.random() * W, 0);
+        ctx.lineTo(Math.random() * W, H);
+        ctx.stroke();
+      }
+      break;
+    case 'pixel_mountain':
+      ctx.fillStyle = '#87ceeb';
+      ctx.fillRect(0, 0, W, H / 2);
+      ctx.fillStyle = '#8b7355';
+      ctx.fillRect(0, H / 2, W, H / 2);
+      ctx.fillStyle = 'white';
+      ctx.beginPath();
+      ctx.moveTo(W / 2, H / 4);
+      ctx.lineTo(W / 2 - 50, H / 2);
+      ctx.lineTo(W / 2 + 50, H / 2);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    case 'pixel_rpg':
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, W, H);
+      for (let y = 0; y < H; y += 16) {
+        for (let x = 0; x < W; x += 16) {
+          ctx.fillStyle = Math.random() > 0.5 ? '#fff' : '#000';
+          ctx.fillRect(x, y, 16, 16);
+        }
+      }
+      break;
+    case 'neon_city':
+      ctx.fillStyle = '#0a0a1e';
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 20; i++) {
+        ctx.fillStyle = `hsl(${Math.random() * 360}, 100%, 50%)`;
+        ctx.fillRect(Math.random() * W, Math.random() * H, 3, 20 + Math.random() * 50);
+      }
+      break;
+    case 'retro_80s':
+      ctx.fillStyle = '#ff00ff';
+      ctx.fillRect(0, 0, W, H / 2);
+      ctx.fillStyle = '#00ffff';
+      ctx.fillRect(0, H / 2, W, H / 2);
+      for (let i = 0; i < 10; i++) {
+        ctx.fillStyle = 'white';
+        ctx.fillRect(0, H / 2 + i * 15, W, 2);
+      }
+      break;
+    case 'island_green':
+      ctx.fillStyle = '#4caf50';
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 30; i++) {
+        ctx.fillStyle = '#388e3c';
+        ctx.beginPath();
+        ctx.arc(Math.random() * W, Math.random() * H, 10 + Math.random() * 20, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+    case 'house_wood':
+      ctx.fillStyle = '#8b6f5e';
+      ctx.fillRect(0, 0, W, H);
+      for (let y = 0; y < H; y += 15) {
+        ctx.strokeStyle = '#6b4f3e';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+      }
+      break;
+    case 'house_90s':
+      ctx.fillStyle = '#d4a574';
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 10; i++) {
+        ctx.fillStyle = '#c49564';
+        ctx.fillRect(Math.random() * W, Math.random() * H, 50, 30);
+      }
+      break;
+    case 'forest_sunset':
+      const forestGrad = ctx.createLinearGradient(0, 0, 0, H);
+      forestGrad.addColorStop(0, '#ff6b6b');
+      forestGrad.addColorStop(0.5, '#feca57');
+      forestGrad.addColorStop(1, '#48dbfb');
+      ctx.fillStyle = forestGrad;
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#2d3436';
+      for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * 70, H);
+        ctx.lineTo(i * 70 + 30, H - 100 - Math.random() * 50);
+        ctx.lineTo(i * 70 + 60, H);
+        ctx.closePath();
+        ctx.fill();
+      }
+      break;
+    case 'office_gray':
+      ctx.fillStyle = '#b0b0b0';
+      ctx.fillRect(0, 0, W, H);
+      for (let y = 0; y < H; y += 40) {
+        for (let x = 0; x < W; x += 60) {
+          ctx.fillStyle = '#909090';
+          ctx.fillRect(x + 5, y + 5, 50, 30);
+        }
+      }
+      break;
+    case 'ocean_deep':
+      const oceanGrad = ctx.createLinearGradient(0, 0, 0, H);
+      oceanGrad.addColorStop(0, '#0077b6');
+      oceanGrad.addColorStop(1, '#023e8a');
+      ctx.fillStyle = oceanGrad;
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 20; i++) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+        ctx.beginPath();
+        ctx.arc(Math.random() * W, Math.random() * H, 2 + Math.random() * 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+    case 'alien_planet':
+      ctx.fillStyle = '#ff6b9d';
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 30; i++) {
+        ctx.fillStyle = `hsl(${Math.random() * 360}, 70%, 50%)`;
+        ctx.beginPath();
+        ctx.arc(Math.random() * W, Math.random() * H, 10 + Math.random() * 30, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+    case 'desert_sand':
+      ctx.fillStyle = '#f4e4c1';
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 50; i++) {
+        ctx.fillStyle = `rgba(210, 180, 140, ${0.3 + Math.random() * 0.3})`;
+        ctx.beginPath();
+        ctx.arc(Math.random() * W, Math.random() * H, 5 + Math.random() * 15, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+    case 'ocean_light':
+      const oceanLightGrad = ctx.createLinearGradient(0, 0, 0, H);
+      oceanLightGrad.addColorStop(0, '#90e0ef');
+      oceanLightGrad.addColorStop(1, '#0077b6');
+      ctx.fillStyle = oceanLightGrad;
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 30; i++) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+        ctx.beginPath();
+        ctx.arc(Math.random() * W, Math.random() * H, 3 + Math.random() * 8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+  }
+}
+
+// === ЗАВЕРШЕНИЕ ===
+function finishQuiz() {
+  stats.total++;
+  stats.correct += correctAnswers;
+  if (maxStreak > stats.bestStreak) stats.bestStreak = maxStreak;
+  saveStats();
+  
+  const total = currentQuestions.length;
+  const accuracy = Math.round((correctAnswers / total) * 100);
+  
+  document.getElementById('resultCorrect').textContent = `${correctAnswers}/${total}`;
+  document.getElementById('resultStreak').textContent = maxStreak;
+  document.getElementById('resultAccuracy').textContent = accuracy + '%';
+  document.getElementById('resultsScore').textContent = `${correctAnswers}/${total}`;
+  
+  let emoji, title;
+  if (accuracy >= 90) { emoji = '🏆'; title = 'Легенда!'; }
+  else if (accuracy >= 70) { emoji = '🌟'; title = 'Отлично!'; }
+  else if (accuracy >= 50) { emoji = '👍'; title = 'Неплохо!'; }
+  else { emoji = '💪'; title = 'Попробуй ещё!'; }
+  
+  document.getElementById('resultsEmoji').textContent = emoji;
+  document.getElementById('resultsTitle').textContent = title;
+  
+  const dailyReward = document.getElementById('dailyReward');
+  if (currentQuestions.length === 5 && accuracy === 100) {
+    dailyReward.style.display = 'block';
+    const today = new Date().toDateString();
+    if (stats.lastDaily !== today) {
+      stats.dailyStreak++;
+      stats.lastDaily = today;
+      saveStats();
+    }
+    showToast('🏆 ЕЖЕДНЕВНАЯ АЧИВКА ПОЛУЧЕНА!', true);
+  } else {
+    dailyReward.style.display = 'none';
+  }
+  
+  showScreen('resultsScreen');
+}
+
+function playAgain() {
+  if (currentMode === 'mixed') {
+    startMixedQuiz();
+  } else {
+    startQuiz(currentMode);
+  }
+}
+
+// === УТИЛИТЫ ===
+function shuffleArray(arr) {
+  const result = [...arr];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+function escapeHtml(text) {
+  if (!text) return '';
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function showToast(text, isVictory = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.classList.toggle('victory', isVictory);
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
