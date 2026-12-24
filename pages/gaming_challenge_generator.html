@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 Генератор игровых челленджей</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; overflow-y: auto; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(180deg, #fef9f3 0%, #f5e6d3 50%, #e8d5c4 100%);
+  color: #3d2817;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+}
+.cloud { position: fixed; background: rgba(255,255,255,0.5); border-radius: 100px; filter: blur(25px); pointer-events: none; z-index: 1; }
+.cloud::before, .cloud::after { content: ''; position: absolute; background: rgba(255,255,255,0.5); border-radius: 100px; }
+.cloud-1 { width: 220px; height: 70px; top: 8%; left: -60px; animation: drift 45s linear infinite; }
+.cloud-1::before { width: 110px; height: 110px; top: -55px; left: 35px; }
+.cloud-1::after { width: 130px; height: 90px; top: -35px; left: 90px; }
+.cloud-2 { width: 170px; height: 55px; top: 45%; right: -40px; animation: drift 55s linear infinite reverse; }
+.cloud-2::before { width: 90px; height: 90px; top: -45px; left: 25px; }
+.cloud-2::after { width: 110px; height: 75px; top: -30px; left: 70px; }
+@keyframes drift { 0% { transform: translateX(0); } 100% { transform: translateX(calc(100vw + 400px)); } }
+
+.container { position: relative; z-index: 10; max-width: 1500px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 25px; }
+.header h1 {
+  font-size: 2.4em; font-weight: 900;
+  background: linear-gradient(135deg, #d4796a 0%, #c9a87c 50%, #a87c6a 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 5px;
+}
+.header p { color: #8b6f5e; font-family: 'Caveat', cursive; font-size: 1.4em; }
+
+.main-layout { display: grid; grid-template-columns: 320px 1fr 320px; gap: 20px; align-items: start; }
+@media (max-width: 1200px) { .main-layout { grid-template-columns: 1fr; } }
+
+.panel {
+  background: white; border-radius: 24px; padding: 22px;
+  box-shadow: 0 10px 40px rgba(212, 121, 106, 0.12);
+  border: 2px solid rgba(212, 121, 106, 0.1);
+  margin-bottom: 20px;
+}
+.panel-title {
+  font-size: 1.1em; font-weight: 900; color: #d4796a;
+  margin-bottom: 15px; display: flex; align-items: center; gap: 10px;
+}
+
+.genre-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-bottom: 15px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+.genre-grid::-webkit-scrollbar { width: 5px; }
+.genre-grid::-webkit-scrollbar-thumb { background: rgba(212, 121, 106, 0.3); border-radius: 3px; }
+
+.genre-btn {
+  padding: 10px 8px;
+  background: rgba(212, 121, 106, 0.08);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.78em;
+  color: #3d2817;
+  transition: all 0.3s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  text-align: center;
+}
+.genre-btn:hover { background: rgba(212, 121, 106, 0.15); transform: translateY(-2px); }
+.genre-btn.active {
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  color: white; border-color: transparent;
+  box-shadow: 0 5px 15px rgba(212, 121, 106, 0.4);
+}
+.genre-btn .icon { font-size: 1.6em; }
+
+.difficulty-selector {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 15px;
+}
+.diff-btn {
+  padding: 10px 4px;
+  background: rgba(212, 121, 106, 0.06);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.7em;
+  color: #8b6f5e;
+  transition: all 0.3s;
+  text-align: center;
+}
+.diff-btn:hover { background: rgba(212, 121, 106, 0.12); }
+.diff-btn.active.easy { background: #27ae60; color: white; border-color: #27ae60; }
+.diff-btn.active.medium { background: #f39c12; color: white; border-color: #f39c12; }
+.diff-btn.active.hard { background: #e74c3c; color: white; border-color: #e74c3c; }
+.diff-btn.active.insane { background: #8e44ad; color: white; border-color: #8e44ad; }
+
+.btn-generate {
+  width: 100%; padding: 16px;
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  color: white; border: none; border-radius: 14px;
+  font-weight: 900; font-size: 1.1em; cursor: pointer;
+  transition: all 0.3s; font-family: inherit;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 8px 20px rgba(212, 121, 106, 0.4);
+  margin-bottom: 10px;
+}
+.btn-generate:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(212, 121, 106, 0.5); }
+.btn-skip {
+  width: 100%; padding: 12px;
+  background: rgba(149, 165, 166, 0.15);
+  color: #7f8c8d; border: 2px solid rgba(149, 165, 166, 0.3);
+  border-radius: 12px; font-weight: 700; font-size: 0.95em;
+  cursor: pointer; transition: all 0.3s; font-family: inherit;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn-skip:hover { background: rgba(149, 165, 166, 0.25); }
+
+.challenge-card {
+  background: linear-gradient(135deg, rgba(212, 121, 106, 0.08), rgba(201, 168, 124, 0.08));
+  border: 3px solid rgba(212, 121, 106, 0.3);
+  border-radius: 20px;
+  padding: 30px;
+  text-align: center;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.challenge-card.appearing { animation: challengeAppear 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes challengeAppear {
+  0% { opacity: 0; transform: scale(0.8) rotateY(90deg); }
+  100% { opacity: 1; transform: scale(1) rotateY(0); }
+}
+.challenge-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0;
+  height: 5px; background: linear-gradient(90deg, #d4796a, #e8a87c, #c9a87c);
+}
+.challenge-difficulty {
+  display: inline-block; padding: 6px 16px; border-radius: 20px;
+  font-size: 0.8em; font-weight: 900; text-transform: uppercase;
+  letter-spacing: 1px; margin-bottom: 15px;
+}
+.challenge-difficulty.easy { background: #27ae60; color: white; }
+.challenge-difficulty.medium { background: #f39c12; color: white; }
+.challenge-difficulty.hard { background: #e74c3c; color: white; }
+.challenge-difficulty.insane { background: #8e44ad; color: white; }
+.challenge-genre { font-size: 0.85em; color: #8b6f5e; font-weight: 600; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+.challenge-title { font-size: 1.8em; font-weight: 900; color: #3d2817; margin-bottom: 15px; line-height: 1.3; }
+.challenge-desc { font-size: 1em; color: #8b6f5e; line-height: 1.6; margin-bottom: 20px; }
+.challenge-rewards { display: flex; justify-content: center; gap: 20px; font-size: 0.9em; font-weight: 700; }
+.challenge-rewards .xp { color: #d4796a; font-family: 'JetBrains Mono', monospace; }
+.challenge-rewards .gold { color: #f1c40f; font-family: 'JetBrains Mono', monospace; }
+.challenge-actions { display: flex; gap: 10px; margin-top: 20px; }
+.challenge-actions button {
+  flex: 1; padding: 12px; border: none; border-radius: 12px;
+  font-weight: 700; cursor: pointer; font-family: inherit;
+  font-size: 0.95em; transition: all 0.3s;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn-complete { background: linear-gradient(135deg, #27ae60, #2ecc71); color: white; }
+.btn-complete:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(39, 174, 96, 0.4); }
+
+.screenshot-upload {
+  margin-top: 15px; padding: 15px;
+  background: rgba(212, 121, 106, 0.06);
+  border: 2px dashed rgba(212, 121, 106, 0.3);
+  border-radius: 12px; text-align: center; cursor: pointer;
+  transition: all 0.3s;
+}
+.screenshot-upload:hover { background: rgba(212, 121, 106, 0.12); border-color: #d4796a; }
+.screenshot-upload input { display: none; }
+.screenshot-upload .icon { font-size: 2em; margin-bottom: 5px; }
+.screenshot-upload .text { font-size: 0.85em; color: #8b6f5e; font-weight: 600; }
+.screenshot-preview { max-width: 100%; max-height: 200px; border-radius: 10px; margin-top: 10px; }
+
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+.stat-card { background: rgba(212, 121, 106, 0.08); border-radius: 12px; padding: 12px; text-align: center; }
+.stat-card .value { font-family: 'JetBrains Mono', monospace; font-size: 1.8em; font-weight: 900; color: #d4796a; line-height: 1; }
+.stat-card .label { font-size: 0.7em; color: #8b6f5e; margin-top: 4px; font-weight: 600; }
+.stat-card.highlight { background: linear-gradient(135deg, rgba(212, 121, 106, 0.15), rgba(201, 168, 124, 0.15)); grid-column: 1 / -1; }
+.stat-card.highlight .value { font-size: 2.2em; }
+
+.completed-list { max-height: 400px; overflow-y: auto; padding-right: 5px; }
+.completed-list::-webkit-scrollbar { width: 5px; }
+.completed-list::-webkit-scrollbar-thumb { background: rgba(212, 121, 106, 0.3); border-radius: 3px; }
+.completed-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px;
+  background: rgba(39, 174, 96, 0.08); border-radius: 10px;
+  margin-bottom: 8px; border-left: 4px solid #27ae60;
+  cursor: pointer; transition: all 0.2s;
+}
+.completed-item:hover { transform: translateX(3px); background: rgba(39, 174, 96, 0.12); }
+.completed-item .icon { font-size: 1.5em; }
+.completed-item .info { flex: 1; min-width: 0; }
+.completed-item .title { font-weight: 700; font-size: 0.85em; color: #3d2817; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.completed-item .meta { font-size: 0.7em; color: #8b6f5e; margin-top: 2px; }
+.completed-item .game-tag {
+  font-size: 0.7em;
+  background: rgba(212, 121, 106, 0.15);
+  color: #d4796a;
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-top: 3px;
+  display: inline-block;
+  font-weight: 600;
+}
+.completed-item .difficulty { padding: 3px 8px; border-radius: 6px; font-size: 0.7em; font-weight: 700; color: white; }
+.completed-item .difficulty.easy { background: #27ae60; }
+.completed-item .difficulty.medium { background: #f39c12; }
+.completed-item .difficulty.hard { background: #e74c3c; }
+.completed-item .difficulty.insane { background: #8e44ad; }
+
+.empty-list { text-align: center; padding: 30px 20px; color: #8b6f5e; }
+.empty-list .emoji { font-size: 3em; margin-bottom: 10px; }
+
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(8px); display: none;
+  align-items: center; justify-content: center;
+  z-index: 100; padding: 20px;
+}
+.modal-overlay.show { display: flex; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+  background: white; border-radius: 24px; padding: 30px;
+  max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3); animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal h3 { color: #d4796a; margin-bottom: 15px; font-size: 1.5em; }
+.modal .challenge-detail { background: rgba(212, 121, 106, 0.08); border-radius: 12px; padding: 15px; margin-bottom: 15px; }
+.modal .challenge-detail .title { font-weight: 900; font-size: 1.2em; margin-bottom: 8px; }
+.modal .challenge-detail .desc { font-size: 0.9em; color: #8b6f5e; line-height: 1.5; }
+.modal .screenshot { width: 100%; border-radius: 12px; margin-top: 10px; max-height: 300px; object-fit: cover; }
+.modal-actions { display: flex; gap: 10px; margin-top: 15px; }
+.modal-actions button { flex: 1; padding: 12px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-family: inherit; }
+.modal-actions .close { background: rgba(149, 165, 166, 0.15); color: #7f8c8d; }
+.modal-actions .delete { background: rgba(231, 76, 60, 0.15); color: #e74c3c; }
+
+/* Модалка ввода игры */
+.game-input-modal .modal {
+  max-width: 450px;
+}
+.game-input-group {
+  margin-bottom: 15px;
+}
+.game-input-group label {
+  display: block;
+  font-size: 0.9em;
+  font-weight: 700;
+  color: #8b6f5e;
+  margin-bottom: 6px;
+}
+.game-input-group input {
+  width: 100%;
+  padding: 12px;
+  background: rgba(212, 121, 106, 0.06);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 1em;
+  font-weight: 600;
+  color: #3d2817;
+  outline: none;
+  transition: all 0.3s;
+}
+.game-input-group input:focus {
+  border-color: #d4796a;
+  background: white;
+}
+.game-input-group input::placeholder {
+  color: rgba(139, 111, 94, 0.5);
+}
+.game-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.game-suggestion {
+  padding: 6px 12px;
+  background: rgba(212, 121, 106, 0.1);
+  border: 1px solid rgba(212, 121, 106, 0.2);
+  border-radius: 15px;
+  font-size: 0.8em;
+  font-weight: 600;
+  color: #d4796a;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.game-suggestion:hover {
+  background: rgba(212, 121, 106, 0.2);
+  transform: translateY(-1px);
+}
+.modal-actions .confirm {
+  background: linear-gradient(135deg, #27ae60, #2ecc71);
+  color: white;
+}
+.modal-actions .confirm:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(39, 174, 96, 0.4);
+}
+
+/* Фильтр по играм */
+.game-filter {
+  margin-bottom: 15px;
+}
+.game-filter select {
+  width: 100%;
+  padding: 10px;
+  background: rgba(212, 121, 106, 0.06);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.9em;
+  font-weight: 600;
+  color: #3d2817;
+  outline: none;
+  cursor: pointer;
+}
+.game-filter select:focus {
+  border-color: #d4796a;
+}
+
+/* Группы игр */
+.game-group {
+  margin-bottom: 15px;
+}
+.game-group-title {
+  font-size: 0.9em;
+  font-weight: 900;
+  color: #d4796a;
+  margin-bottom: 8px;
+  padding-bottom: 5px;
+  border-bottom: 2px solid rgba(212, 121, 106, 0.2);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.game-group-title .count {
+  font-size: 0.8em;
+  color: #8b6f5e;
+  font-weight: 600;
+  margin-left: auto;
+}
+
+.toast {
+  position: fixed; bottom: 30px; left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: white; color: #3d2817; padding: 15px 30px;
+  border-radius: 50px; font-weight: 700; opacity: 0;
+  transition: all 0.4s ease; z-index: 3000;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  border: 2px solid rgba(212, 121, 106, 0.3);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.victory { background: linear-gradient(135deg, #27ae60, #2ecc71); color: white; border-color: #27ae60; }
+
+.back-link { display: block; text-align: center; margin-top: 25px; color: #8b6f5e; text-decoration: none; font-size: 0.9em; transition: color 0.3s; }
+.back-link:hover { color: #d4796a; }
+
+.loading-screen { position: fixed; inset: 0; background: #fef9f3; display: flex; justify-content: center; align-items: center; z-index: 1000; transition: opacity 0.6s; }
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-icon { font-size: 4em; animation: loadPulse 2s ease-in-out infinite; }
+@keyframes loadPulse { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.15) rotate(10deg); } }
+
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.8em; }
+  .difficulty-selector { grid-template-columns: repeat(2, 1fr); }
+  .challenge-title { font-size: 1.4em; }
+  .genre-grid { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen"><div class="loading-icon">🎮</div></div>
+<div class="cloud cloud-1"></div>
+<div class="cloud cloud-2"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>🎮 Генератор челленджей</h1>
+    <p>Добавь новый геймплей в любимые игры!</p>
+  </div>
+
+  <div class="main-layout">
+    <div>
+      <div class="panel">
+        <div class="panel-title"><span>🎯</span><span>Жанр игры</span></div>
+        <div class="genre-grid" id="genreGrid"></div>
+        <div class="panel-title" style="margin-top: 18px;"><span>⚡</span><span>Сложность</span></div>
+        <div class="difficulty-selector">
+          <button class="diff-btn easy active" data-diff="easy" onclick="selectDifficulty('easy')">Лёгкий</button>
+          <button class="diff-btn medium" data-diff="medium" onclick="selectDifficulty('medium')">Средний</button>
+          <button class="diff-btn hard" data-diff="hard" onclick="selectDifficulty('hard')">Хардкор</button>
+          <button class="diff-btn insane" data-diff="insane" onclick="selectDifficulty('insane')">Безумный</button>
+        </div>
+        <button class="btn-generate" onclick="generateChallenge()">🎲 Сгенерировать челлендж</button>
+        <button class="btn-skip" onclick="generateChallenge()">🔄 Другой челлендж</button>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><span>💡</span><span>Как играть</span></div>
+        <div style="font-size: 0.85em; line-height: 1.6; color: #4a5568;">
+          <ul style="list-style: none; padding: 0;">
+            <li style="padding: 5px 0 5px 22px; position: relative;"><span style="position: absolute; left: 0;">🎯</span> Выбери жанр и сложность</li>
+            <li style="padding: 5px 0 5px 22px; position: relative;"><span style="position: absolute; left: 0;">🎲</span> Сгенерируй случайный челлендж</li>
+            <li style="padding: 5px 0 5px 22px; position: relative;"><span style="position: absolute; left: 0;">✅</span> Выполни и отметь галочкой</li>
+            <li style="padding: 5px 0 5px 22px; position: relative;"><span style="position: absolute; left: 0;">🎮</span> Укажи в какой игре выполнил</li>
+            <li style="padding: 5px 0 5px 22px; position: relative;"><span style="position: absolute; left: 0;">📸</span> Загрузи скриншот-доказательство</li>
+            <li style="padding: 5px 0 5px 22px; position: relative;"><span style="position: absolute; left: 0;">🏆</span> Смотри статистику по играм</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <div class="panel-title"><span>⚔️</span><span>Текущий челлендж</span></div>
+        <div id="challengeContainer">
+          <div class="empty-list"><div class="emoji">🎮</div><div>Нажми "Сгенерировать челлендж" чтобы начать!</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <div class="panel-title"><span>📊</span><span>Статистика</span></div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="value" id="statCompleted">0</div><div class="label">Выполнено</div></div>
+          <div class="stat-card"><div class="value" id="statGames">0</div><div class="label">Игр</div></div>
+          <div class="stat-card highlight"><div class="value" id="statHardest">—</div><div class="label">Самый сложный</div></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><span>🏆</span><span>Выполненные</span></div>
+        <div class="game-filter">
+          <select id="gameFilter" onchange="renderCompletedList()">
+            <option value="all">Все игры</option>
+          </select>
+        </div>
+        <div class="completed-list" id="completedList">
+          <div class="empty-list"><div class="emoji">📭</div><div>Пока нет выполненных челленджей</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <a href="../index.html" class="back-link">← Вернуться</a>
+</div>
+
+<!-- Модалка ввода игры -->
+<div class="modal-overlay game-input-modal" id="gameInputModal">
+  <div class="modal">
+    <h3>🎮 В какой игре выполнен челлендж?</h3>
+    <div class="game-input-group">
+      <label>Название игры</label>
+      <input type="text" id="gameNameInput" placeholder="Например: Elden Ring, Cyberpunk 2077..." maxlength="50">
+      <div class="game-suggestions" id="gameSuggestions"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="close" onclick="closeGameInputModal()">Отмена</button>
+      <button class="confirm" onclick="confirmGame()">✅ Подтвердить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка деталей -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <h3 id="modalTitle">Детали челленджа</h3>
+    <div id="modalContent"></div>
+    <div class="modal-actions">
+      <button class="close" onclick="closeModal()">Закрыть</button>
+      <button class="delete" onclick="deleteCompleted()">🗑️ Удалить</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Готово! 🎮</div>
+
+<script>
+const GENRES = [
+  { id: 'rpg', icon: '⚔️', name: 'RPG' },
+  { id: 'shooter', icon: '🔫', name: 'Шутер' },
+  { id: 'strategy', icon: '♟️', name: 'Стратегия' },
+  { id: 'indie', icon: '🎨', name: 'Инди' },
+  { id: 'platformer', icon: '🏃', name: 'Платформер' },
+  { id: 'horror', icon: '👻', name: 'Хоррор' },
+  { id: 'racing', icon: '🏎️', name: 'Гонки' },
+  { id: 'sports', icon: '⚽', name: 'Спорт' },
+  { id: 'fighting', icon: '🥊', name: 'Файтинг' },
+  { id: 'puzzle', icon: '🧩', name: 'Пазл' },
+  { id: 'roguelike', icon: '🎲', name: 'Roguelike' },
+  { id: 'survival', icon: '🏕️', name: 'Выживание' },
+  { id: 'mmorpg', icon: '🌐', name: 'MMORPG' },
+  { id: 'simulation', icon: '🎭', name: 'Симулятор' },
+  { id: 'action', icon: '💥', name: 'Action' },
+  { id: 'any', icon: '🎲', name: 'Любая' }
+];
+
+const CHALLENGES = {
+  rpg: {
+    easy: [
+      { title: 'Только ближний бой', desc: 'Используй только melee-оружие, никакого магического или дальнего боя', xp: 50, gold: 25 },
+      { title: 'Мирный путь', desc: 'Не убивай никого, кто не атакует первым', xp: 60, gold: 30 },
+      { title: 'Коллекционер', desc: 'Собери все предметы в первой локации', xp: 50, gold: 25 },
+      { title: 'Диалогоман', desc: 'Поговори со всеми NPC, прежде чем двигаться дальше', xp: 40, gold: 20 },
+      { title: 'Без зелий', desc: 'Не используй зелья здоровья в обычных боях', xp: 60, gold: 30 },
+      { title: 'Исследователь', desc: 'Открой все точки на карте первого региона', xp: 50, gold: 25 },
+      { title: 'Торговец', desc: 'Заработай 1000 золота только торговлей', xp: 60, gold: 30 },
+      { title: 'Рыболов', desc: 'Поймай 10 разных видов рыбы', xp: 40, gold: 20 }
+    ],
+    medium: [
+      { title: 'Минимальный уровень', desc: 'Пройди игру, не поднимаясь выше 10 уровня', xp: 100, gold: 50 },
+      { title: 'Одно оружие', desc: 'Используй только один тип оружия всю игру', xp: 120, gold: 60 },
+      { title: 'Без сохранения', desc: 'Не сохраняйся ни разу (или только автосейвы)', xp: 150, gold: 75 },
+      { title: 'Pacifist Run', desc: 'Не убивай никого, кто не является боссом', xp: 130, gold: 65 },
+      { title: 'Только магия', desc: 'Используй только заклинания, никакого физического урона', xp: 110, gold: 55 },
+      { title: 'Без брони', desc: 'Не надевай броню, только украшения', xp: 120, gold: 60 },
+      { title: 'Альтруист', desc: 'Выполни все побочные квесты перед основным', xp: 140, gold: 70 },
+      { title: 'Бедняк', desc: 'Не потрать ни одной монеты на протяжении игры', xp: 130, gold: 65 }
+    ],
+    hard: [
+      { title: 'Уровень 1', desc: 'Пройди игру, не повышая уровень персонажа', xp: 200, gold: 100 },
+      { title: 'Без экипировки', desc: 'Не надевай броню и оружие (только базовые статы)', xp: 250, gold: 125 },
+      { title: 'Speedrun', desc: 'Пройди игру за минимальное время (запиши таймер)', xp: 220, gold: 110 },
+      { title: 'Хардкор', desc: 'Одна смерть = конец прохождения', xp: 300, gold: 150 },
+      { title: 'Без прокачки', desc: 'Не вкладывай очки в характеристики', xp: 240, gold: 120 },
+      { title: 'Без магии', desc: 'Используй только физические атаки', xp: 230, gold: 115 },
+      { title: 'Одиночка', desc: 'Пройди без напарников и призыва', xp: 250, gold: 125 }
+    ],
+    insane: [
+      { title: 'Nuzlocke RPG', desc: 'Одна смерть персонажа = удаление сохранения', xp: 500, gold: 250 },
+      { title: 'Blind Run', desc: 'Пройди игру, не глядя в гайды и вики', xp: 450, gold: 225 },
+      { title: 'Только кулаки', desc: 'Наноси урон только голыми руками', xp: 600, gold: 300 },
+      { title: 'Инверсия', desc: 'Играй с инвертированным управлением', xp: 550, gold: 275 },
+      { title: 'No Hit Bosses', desc: 'Пройди всех боссов без получения урона', xp: 700, gold: 350 },
+      { title: 'No Loot', desc: 'Не подбирай ничего с врагов', xp: 650, gold: 325 },
+      { title: 'Только стартовое', desc: 'Используй только стартовое снаряжение', xp: 600, gold: 300 }
+    ]
+  },
+  shooter: {
+    easy: [
+      { title: 'Только хедшоты', desc: 'Убивай врагов только выстрелами в голову', xp: 60, gold: 30 },
+      { title: 'Одно оружие', desc: 'Используй только один тип оружия весь уровень', xp: 50, gold: 25 },
+      { title: 'Без прицела', desc: 'Не используй прицеливание (ADS)', xp: 70, gold: 35 },
+      { title: 'Нож-ран', desc: 'Убивай только в ближнем бою', xp: 80, gold: 40 },
+      { title: 'Без укрытий', desc: 'Не прячься за объектами', xp: 60, gold: 30 },
+      { title: 'Только пистолет', desc: 'Используй только стартовое оружие', xp: 70, gold: 35 },
+      { title: 'Без спринта', desc: 'Не используй бег', xp: 50, gold: 25 },
+      { title: 'Точный стрелок', desc: 'Попади 80% выстрелов в цель', xp: 60, gold: 30 }
+    ],
+    medium: [
+      { title: 'Без урона', desc: 'Пройди уровень, не получив ни единицы урона', xp: 120, gold: 60 },
+      { title: 'Без перезарядки', desc: 'Не перезаряжайся (пока не закончатся патроны)', xp: 140, gold: 70 },
+      { title: 'Снайпер', desc: 'Убивай только с дальней дистанции', xp: 110, gold: 55 },
+      { title: 'Без аптечек', desc: 'Не используй лечение', xp: 125, gold: 62 },
+      { title: 'Только гранаты', desc: 'Убивай только взрывчаткой', xp: 130, gold: 65 },
+      { title: 'Стелс', desc: 'Не будь замеченным ни разу', xp: 140, gold: 70 },
+      { title: 'Без брони', desc: 'Играй без бронежилета', xp: 120, gold: 60 }
+    ],
+    hard: [
+      { title: 'One Shot One Kill', desc: 'Каждый выстрел должен быть смертельным', xp: 200, gold: 100 },
+      { title: 'No Scope', desc: 'Убивай только без прицеливания', xp: 220, gold: 110 },
+      { title: 'Pacifist Shooter', desc: 'Пройди уровень, не убив никого (стелс)', xp: 250, gold: 125 },
+      { title: 'Броня 0', desc: 'Играй без брони и щитов', xp: 210, gold: 105 },
+      { title: 'Только нож', desc: 'Убивай всех только в ближнем бою', xp: 230, gold: 115 },
+      { title: 'Без HUD', desc: 'Играй с отключённым интерфейсом', xp: 220, gold: 110 }
+    ],
+    insane: [
+      { title: 'No Damage Run', desc: 'Пройди всю игру без единого попадания', xp: 500, gold: 250 },
+      { title: 'One Bullet', desc: 'Один патрон на весь уровень (перезарядка запрещена)', xp: 700, gold: 350 },
+      { title: 'Инверсия + No HUD', desc: 'Инвертированное управление без интерфейса', xp: 650, gold: 325 },
+      { title: 'Blind Shooter', desc: 'Играй с минимальным FOV', xp: 550, gold: 275 },
+      { title: 'Melee Only', desc: 'Убивай всех только в ближнем бою', xp: 600, gold: 300 },
+      { title: 'No Reload', desc: 'Никогда не перезаряжайся', xp: 650, gold: 325 }
+    ]
+  },
+  strategy: {
+    easy: [
+      { title: 'Без армии', desc: 'Победи только экономическим путём', xp: 60, gold: 30 },
+      { title: 'Мирная победа', desc: 'Не атакуй первым', xp: 70, gold: 35 },
+      { title: 'Один юнит', desc: 'Используй только один тип войск', xp: 80, gold: 40 },
+      { title: 'Без улучшений', desc: 'Не исследуй технологии', xp: 60, gold: 30 },
+      { title: 'Фаст-ран', desc: 'Победи за минимальное время', xp: 70, gold: 35 },
+      { title: 'Минимальная армия', desc: 'Держи армию не более 10 юнитов', xp: 60, gold: 30 },
+      { title: 'Только оборона', desc: 'Не атакуй, только защищайся', xp: 70, gold: 35 }
+    ],
+    medium: [
+      { title: 'Без ресурсов', desc: 'Не собирай дополнительные ресурсы', xp: 120, gold: 60 },
+      { title: 'Один город', desc: 'Не расширяй территорию', xp: 130, gold: 65 },
+      { title: 'Дипломатия', desc: 'Победи только через союзы и торговлю', xp: 140, gold: 70 },
+      { title: 'Без магии', desc: 'Не используй заклинания и способности', xp: 110, gold: 55 },
+      { title: 'Экономист', desc: 'Накопи 10000 золота перед победой', xp: 130, gold: 65 },
+      { title: 'Без разведки', desc: 'Не исследуй карту', xp: 120, gold: 60 }
+    ],
+    hard: [
+      { title: 'No Build', desc: 'Не строй ничего, кроме стартовых зданий', xp: 200, gold: 100 },
+      { title: 'One Unit Army', desc: 'Победи, имея только одного юнита', xp: 250, gold: 125 },
+      { title: 'Speedrun Strategy', desc: 'Победи за 10 минут игрового времени', xp: 220, gold: 110 },
+      { title: 'Хардкор экономика', desc: 'Не торгуй и не получай доход', xp: 240, gold: 120 },
+      { title: 'Без союзников', desc: 'Победи в одиночку против всех', xp: 230, gold: 115 }
+    ],
+    insane: [
+      { title: 'No Army Victory', desc: 'Победи без единого юнита в армии', xp: 500, gold: 250 },
+      { title: 'One City Challenge', desc: 'Победи, контролируя только стартовый город', xp: 600, gold: 300 },
+      { title: 'Blind Strategy', desc: 'Играй без карты и разведки', xp: 550, gold: 275 },
+      { title: 'No Tech', desc: 'Победи без исследований', xp: 650, gold: 325 },
+      { title: 'Diplomatic Only', desc: 'Победи только через дипломатию', xp: 700, gold: 350 },
+      { title: 'No Resources', desc: 'Победи без сбора ресурсов', xp: 600, gold: 300 }
+    ]
+  },
+  indie: {
+    easy: [
+      { title: 'Без смертей', desc: 'Пройди уровень без единой смерти', xp: 60, gold: 30 },
+      { title: '100% коллекция', desc: 'Собери все предметы в уровне', xp: 70, gold: 35 },
+      { title: 'Без подсказок', desc: 'Не используй туториалы и подсказки', xp: 50, gold: 25 },
+      { title: 'Только прыжки', desc: 'Не используй атаки, только платформинг', xp: 80, gold: 40 },
+      { title: 'Speedrun Lite', desc: 'Пройди уровень на время', xp: 60, gold: 30 },
+      { title: 'Без урона', desc: 'Не получай урон в уровне', xp: 70, gold: 35 },
+      { title: 'Минималист', desc: 'Не собирай бонусы и улучшения', xp: 50, gold: 25 }
+    ],
+    medium: [
+      { title: 'No Death Run', desc: 'Пройди всю игру без смертей', xp: 120, gold: 60 },
+      { title: 'One Life', desc: 'Одна жизнь на всё прохождение', xp: 140, gold: 70 },
+      { title: 'No Abilities', desc: 'Не используй специальные способности', xp: 110, gold: 55 },
+      { title: 'Backwards', desc: 'Пройди уровень задом наперёд', xp: 125, gold: 62 },
+      { title: 'Blind Playthrough', desc: 'Играй без гайдов и прохождений', xp: 130, gold: 65 },
+      { title: 'No HUD', desc: 'Играй с отключённым интерфейсом', xp: 120, gold: 60 }
+    ],
+    hard: [
+      { title: 'Perfect Run', desc: 'Пройди без смертей и с 100% коллекцией', xp: 200, gold: 100 },
+      { title: 'Speedrun', desc: 'Пройди игру за рекордное время', xp: 220, gold: 110 },
+      { title: 'No Upgrades', desc: 'Не улучшай персонажа', xp: 230, gold: 115 },
+      { title: 'Hardcore Mode', desc: 'Включи максимальную сложность', xp: 250, gold: 125 },
+      { title: 'Ironman', desc: 'Одно сохранение, без откатов', xp: 240, gold: 120 }
+    ],
+    insane: [
+      { title: 'No Hit Run', desc: 'Пройди без единого получения урона', xp: 500, gold: 250 },
+      { title: 'One Button', desc: 'Управляй только одной кнопкой', xp: 550, gold: 275 },
+      { title: 'Inverted Controls', desc: 'Инвертированное управление', xp: 650, gold: 325 },
+      { title: 'No Tutorial', desc: 'Пройди без обучения, разбираясь сам', xp: 700, gold: 350 },
+      { title: 'Blindfolded', desc: 'Играй с закрытым экраном (по звуку)', xp: 600, gold: 300 }
+    ]
+  },
+  platformer: {
+    easy: [
+      { title: 'Без смертей', desc: 'Пройди уровень без единой смерти', xp: 60, gold: 30 },
+      { title: 'Собери всё', desc: 'Найди все бонусы в уровне', xp: 70, gold: 35 },
+      { title: 'Без бега', desc: 'Не используй спринт', xp: 50, gold: 25 },
+      { title: 'Только прыжки', desc: 'Не атакуй врагов', xp: 80, gold: 40 },
+      { title: 'Speedrun Lite', desc: 'Пройди уровень на время', xp: 60, gold: 30 },
+      { title: 'Без падений', desc: 'Не падай в пропасти', xp: 70, gold: 35 },
+      { title: 'Тихий шаг', desc: 'Не активируй ловушки', xp: 60, gold: 30 }
+    ],
+    medium: [
+      { title: 'No Death Run', desc: 'Пройди всю игру без смертей', xp: 120, gold: 60 },
+      { title: 'Minimalist', desc: 'Не собирай улучшения', xp: 130, gold: 65 },
+      { title: 'One Life', desc: 'Одна жизнь на всё прохождение', xp: 140, gold: 70 },
+      { title: 'No Abilities', desc: 'Не используй специальные способности', xp: 110, gold: 55 },
+      { title: 'Backwards', desc: 'Пройди уровень задом наперёд', xp: 125, gold: 62 },
+      { title: 'No Coins', desc: 'Не собирай монеты', xp: 120, gold: 60 }
+    ],
+    hard: [
+      { title: 'Perfect Run', desc: 'Пройди без смертей и с 100% коллекцией', xp: 200, gold: 100 },
+      { title: 'Speedrun', desc: 'Пройди игру за рекордное время', xp: 220, gold: 110 },
+      { title: 'No Upgrades', desc: 'Не улучшай персонажа', xp: 230, gold: 115 },
+      { title: 'Hardcore Mode', desc: 'Включи максимальную сложность', xp: 250, gold: 125 },
+      { title: 'Ironman', desc: 'Одно сохранение, без откатов', xp: 240, gold: 120 }
+    ],
+    insane: [
+      { title: 'No Hit Run', desc: 'Пройди без единого получения урона', xp: 500, gold: 250 },
+      { title: 'One Button', desc: 'Управляй только одной кнопкой', xp: 550, gold: 275 },
+      { title: 'Inverted Controls', desc: 'Инвертированное управление', xp: 650, gold: 325 },
+      { title: 'No Tutorial', desc: 'Пройди без обучения', xp: 700, gold: 350 },
+      { title: 'Blind Platformer', desc: 'Играй с минимальной видимостью', xp: 600, gold: 300 }
+    ]
+  },
+  horror: {
+    easy: [
+      { title: 'Без фонарика', desc: 'Играй без источника света', xp: 60, gold: 30 },
+      { title: 'Тихий шаг', desc: 'Не беги, только ходи', xp: 50, gold: 25 },
+      { title: 'Без оружия', desc: 'Не используй оружие, только прячься', xp: 70, gold: 35 },
+      { title: 'Один взгляд', desc: 'Смотри на монстра не более 3 секунд', xp: 80, gold: 40 },
+      { title: 'Без музыки', desc: 'Играй без звукового сопровождения', xp: 60, gold: 30 },
+      { title: 'Темнота', desc: 'Играй с минимальной яркостью', xp: 70, gold: 35 },
+      { title: 'Без сохранения', desc: 'Не сохраняйся в опасных зонах', xp: 60, gold: 30 }
+    ],
+    medium: [
+      { title: 'No Run', desc: 'Никогда не беги от монстров', xp: 120, gold: 60 },
+      { title: 'One Life', desc: 'Одна жизнь на всё прохождение', xp: 130, gold: 65 },
+      { title: 'No Hiding', desc: 'Не прячься в шкафчиках', xp: 140, gold: 70 },
+      { title: 'Blind Horror', desc: 'Играй без гайдов', xp: 110, gold: 55 },
+      { title: 'No Items', desc: 'Не используй предметы', xp: 125, gold: 62 },
+      { title: 'Solo', desc: 'Не используй напарников', xp: 120, gold: 60 }
+    ],
+    hard: [
+      { title: 'No Damage', desc: 'Пройди без единого получения урона', xp: 200, gold: 100 },
+      { title: 'Speedrun Horror', desc: 'Пройди игру за минимальное время', xp: 220, gold: 110 },
+      { title: 'No Saves', desc: 'Не сохраняйся ни разу', xp: 230, gold: 115 },
+      { title: 'Hardcore Horror', desc: 'Максимальная сложность', xp: 250, gold: 125 },
+      { title: 'Ironman', desc: 'Одно сохранение, без откатов', xp: 240, gold: 120 }
+    ],
+    insane: [
+      { title: 'No Hit Horror', desc: 'Пройди без единого урона', xp: 500, gold: 250 },
+      { title: 'Blindfolded', desc: 'Играй с закрытым экраном', xp: 600, gold: 300 },
+      { title: 'One Button Horror', desc: 'Управляй только одной кнопкой', xp: 550, gold: 275 },
+      { title: 'Inverted Horror', desc: 'Инвертированное управление', xp: 650, gold: 325 },
+      { title: 'No Light Run', desc: 'Пройди без любого источника света', xp: 700, gold: 350 }
+    ]
+  },
+  racing: {
+    easy: [
+      { title: 'Без столкновений', desc: 'Пройди гонку без единого столкновения', xp: 60, gold: 30 },
+      { title: 'Только первая передача', desc: 'Не переключайся выше первой', xp: 70, gold: 35 },
+      { title: 'Без ускорения', desc: 'Не используй нитро', xp: 50, gold: 25 },
+      { title: 'Чистая трасса', desc: 'Не выезжай за пределы трассы', xp: 80, gold: 40 },
+      { title: 'Speedrun Lite', desc: 'Пройди трассу на время', xp: 60, gold: 30 },
+      { title: 'Без повреждений', desc: 'Не повреди машину', xp: 70, gold: 35 },
+      { title: 'Тихая езда', desc: 'Не превышай лимит скорости', xp: 60, gold: 30 }
+    ],
+    medium: [
+      { title: 'No Crash Run', desc: 'Пройди чемпионат без аварий', xp: 120, gold: 60 },
+      { title: 'One Car', desc: 'Используй только одну машину', xp: 130, gold: 65 },
+      { title: 'No Upgrades', desc: 'Не улучшай машину', xp: 140, gold: 70 },
+      { title: 'Blind Racing', desc: 'Играй без карты трассы', xp: 110, gold: 55 },
+      { title: 'Reverse', desc: 'Пройди трассу задом наперёд', xp: 125, gold: 62 },
+      { title: 'No HUD', desc: 'Играй без интерфейса', xp: 120, gold: 60 }
+    ],
+    hard: [
+      { title: 'Perfect Lap', desc: 'Пройди круг без единой ошибки', xp: 200, gold: 100 },
+      { title: 'Speedrun Racing', desc: 'Пройди чемпионат за рекордное время', xp: 220, gold: 110 },
+      { title: 'No Brakes', desc: 'Не используй тормоза', xp: 230, gold: 115 },
+      { title: 'Hardcore Racing', desc: 'Максимальная сложность', xp: 250, gold: 125 },
+      { title: 'Ironman', desc: 'Одна машина на весь чемпионат', xp: 240, gold: 120 }
+    ],
+    insane: [
+      { title: 'No Damage Run', desc: 'Пройди без единого повреждения', xp: 500, gold: 250 },
+      { title: 'One Button Racing', desc: 'Управляй только одной кнопкой', xp: 550, gold: 275 },
+      { title: 'Inverted Racing', desc: 'Инвертированное управление', xp: 650, gold: 325 },
+      { title: 'Blindfolded Racing', desc: 'Играй с закрытым экраном', xp: 600, gold: 300 },
+      { title: 'No Steering', desc: 'Пройди без управления поворотами', xp: 700, gold: 350 }
+    ]
+  },
+  sports: {
+    easy: [
+      { title: 'Без фолов', desc: 'Играй без нарушений правил', xp: 60, gold: 30 },
+      { title: 'Только пас', desc: 'Не бей по воротам, только пасуй', xp: 70, gold: 35 },
+      { title: 'Без замен', desc: 'Не меняй игроков', xp: 50, gold: 25 },
+      { title: 'Чистая игра', desc: 'Не получай карточек', xp: 80, gold: 40 },
+      { title: 'Speedrun Lite', desc: 'Выиграй матч за минимальное время', xp: 60, gold: 30 },
+      { title: 'Без тренера', desc: 'Не используй подсказки тренера', xp: 70, gold: 35 },
+      { title: 'Один игрок', desc: 'Управляй только одним игроком', xp: 60, gold: 30 }
+    ],
+    medium: [
+      { title: 'No Loss Run', desc: 'Выиграй турнир без поражений', xp: 120, gold: 60 },
+      { title: 'One Team', desc: 'Используй только одну команду', xp: 130, gold: 65 },
+      { title: 'No Upgrades', desc: 'Не улучшай игроков', xp: 140, gold: 70 },
+      { title: 'Blind Sports', desc: 'Играй без тактических подсказок', xp: 110, gold: 55 },
+      { title: 'Reverse', desc: 'Играй за слабую команду', xp: 125, gold: 62 },
+      { title: 'No HUD', desc: 'Играй без интерфейса', xp: 120, gold: 60 }
+    ],
+    hard: [
+      { title: 'Perfect Season', desc: 'Выиграй сезон без единого поражения', xp: 200, gold: 100 },
+      { title: 'Speedrun Sports', desc: 'Выиграй турнир за минимальное время', xp: 220, gold: 110 },
+      { title: 'No Fouls', desc: 'Играй без единого фола', xp: 230, gold: 115 },
+      { title: 'Hardcore Sports', desc: 'Максимальная сложность', xp: 250, gold: 125 },
+      { title: 'Ironman', desc: 'Один игрок на весь сезон', xp: 240, gold: 120 }
+    ],
+    insane: [
+      { title: 'No Loss Run', desc: 'Выиграй без единого поражения', xp: 500, gold: 250 },
+      { title: 'One Button Sports', desc: 'Управляй только одной кнопкой', xp: 550, gold: 275 },
+      { title: 'Inverted Sports', desc: 'Инвертированное управление', xp: 650, gold: 325 },
+      { title: 'Blindfolded Sports', desc: 'Играй с закрытым экраном', xp: 600, gold: 300 },
+      { title: 'No Coach', desc: 'Пройди без тренера и подсказок', xp: 700, gold: 350 }
+    ]
+  },
+  fighting: {
+    easy: [
+      { title: 'Без комбо', desc: 'Используй только одиночные удары', xp: 60, gold: 30 },
+      { title: 'Только один персонаж', desc: 'Не меняй бойца', xp: 70, gold: 35 },
+      { title: 'Без блоков', desc: 'Не блокируй удары', xp: 50, gold: 25 },
+      { title: 'Чистый бой', desc: 'Не используй специальные приёмы', xp: 80, gold: 40 },
+      { title: 'Speedrun Lite', desc: 'Победи за минимальное время', xp: 60, gold: 30 },
+      { title: 'Без уклонений', desc: 'Не уклоняйся от ударов', xp: 70, gold: 35 },
+      { title: 'Один удар', desc: 'Победи одним ударом', xp: 60, gold: 30 }
+    ],
+    medium: [
+      { title: 'No Loss Run', desc: 'Победи всех без поражений', xp: 120, gold: 60 },
+      { title: 'One Character', desc: 'Используй только одного бойца', xp: 130, gold: 65 },
+      { title: 'No Specials', desc: 'Не используй специальные приёмы', xp: 140, gold: 70 },
+      { title: 'Blind Fighting', desc: 'Играй без гайдов по комбо', xp: 110, gold: 55 },
+      { title: 'Reverse', desc: 'Играй за слабого персонажа', xp: 125, gold: 62 },
+      { title: 'No HUD', desc: 'Играй без интерфейса', xp: 120, gold: 60 }
+    ],
+    hard: [
+      { title: 'Perfect Fight', desc: 'Победи без единого полученного удара', xp: 200, gold: 100 },
+      { title: 'Speedrun Fighting', desc: 'Победи всех за минимальное время', xp: 220, gold: 110 },
+      { title: 'No Blocks', desc: 'Не блокируй ни разу', xp: 230, gold: 115 },
+      { title: 'Hardcore Fighting', desc: 'Максимальная сложность', xp: 250, gold: 125 },
+      { title: 'Ironman', desc: 'Один боец на весь турнир', xp: 240, gold: 120 }
+    ],
+    insane: [
+      { title: 'No Hit Run', desc: 'Победи без единого полученного удара', xp: 500, gold: 250 },
+      { title: 'One Button Fighting', desc: 'Управляй только одной кнопкой', xp: 550, gold: 275 },
+      { title: 'Inverted Fighting', desc: 'Инвертированное управление', xp: 650, gold: 325 },
+      { title: 'Blindfolded Fighting', desc: 'Играй с закрытым экраном', xp: 600, gold: 300 },
+      { title: 'No Specials Run', desc: 'Победи без специальных приёмов', xp: 700, gold: 350 }
+    ]
+  },
+  puzzle: {
+    easy: [
+      { title: 'Без подсказок', desc: 'Решай без использования подсказок', xp: 60, gold: 30 },
+      { title: 'Только один тип', desc: 'Используй только один тип фигур', xp: 70, gold: 35 },
+      { title: 'Без таймера', desc: 'Решай без ограничения времени', xp: 50, gold: 25 },
+      { title: 'Чистое решение', desc: 'Решай без ошибок', xp: 80, gold: 40 },
+      { title: 'Speedrun Lite', desc: 'Реши за минимальное время', xp: 60, gold: 30 },
+      { title: 'Без ходов назад', desc: 'Не отменяй ходы', xp: 70, gold: 35 },
+      { title: 'Минимум ходов', desc: 'Реши за минимальное количество ходов', xp: 60, gold: 30 }
+    ],
+    medium: [
+      { title: 'No Hint Run', desc: 'Реши все уровни без подсказок', xp: 120, gold: 60 },
+      { title: 'One Type', desc: 'Используй только один тип решения', xp: 130, gold: 65 },
+      { title: 'No Undo', desc: 'Не отменяй ни одного хода', xp: 140, gold: 70 },
+      { title: 'Blind Puzzle', desc: 'Решай без гайдов', xp: 110, gold: 55 },
+      { title: 'Reverse', desc: 'Реши уровни в обратном порядке', xp: 125, gold: 62 },
+      { title: 'No HUD', desc: 'Решай без интерфейса', xp: 120, gold: 60 }
+    ],
+    hard: [
+      { title: 'Perfect Solve', desc: 'Реши все уровни без единой ошибки', xp: 200, gold: 100 },
+      { title: 'Speedrun Puzzle', desc: 'Реши все уровни за минимальное время', xp: 220, gold: 110 },
+      { title: 'No Hints', desc: 'Не используй подсказки ни разу', xp: 230, gold: 115 },
+      { title: 'Hardcore Puzzle', desc: 'Максимальная сложность', xp: 250, gold: 125 },
+      { title: 'Ironman', desc: 'Одно решение на весь уровень', xp: 240, gold: 120 }
+    ],
+    insane: [
+      { title: 'No Error Run', desc: 'Реши без единой ошибки', xp: 500, gold: 250 },
+      { title: 'One Button Puzzle', desc: 'Решай только одной кнопкой', xp: 550, gold: 275 },
+      { title: 'Inverted Puzzle', desc: 'Инвертированное управление', xp: 650, gold: 325 },
+      { title: 'Blindfolded Puzzle', desc: 'Решай с закрытым экраном', xp: 600, gold: 300 },
+      { title: 'No Hints Ultimate', desc: 'Реши все уровни без подсказок', xp: 700, gold: 350 }
+    ]
+  },
+  roguelike: {
+    easy: [
+      { title: 'Без смертей', desc: 'Пройди забег без единой смерти', xp: 60, gold: 30 },
+      { title: 'Только один предмет', desc: 'Используй только один тип предметов', xp: 70, gold: 35 },
+      { title: 'Без улучшений', desc: 'Не улучшай персонажа', xp: 50, gold: 25 },
+      { title: 'Чистый забег', desc: 'Пройди без получения урона', xp: 80, gold: 40 },
+      { title: 'Speedrun Lite', desc: 'Пройди забег на время', xp: 60, gold: 30 },
+      { title: 'Без золота', desc: 'Не собирай золото', xp: 70, gold: 35 },
+      { title: 'Минимум предметов', desc: 'Собери минимальное количество предметов', xp: 60, gold: 30 }
+    ],
+    medium: [
+      { title: 'No Death Run', desc: 'Пройди всю игру без смертей', xp: 120, gold: 60 },
+      { title: 'One Item', desc: 'Используй только один предмет', xp: 130, gold: 65 },
+      { title: 'No Upgrades', desc: 'Не улучшай персонажа', xp: 140, gold: 70 },
+      { title: 'Blind Roguelike', desc: 'Играй без гайдов', xp: 110, gold: 55 },
+      { title: 'Reverse', desc: 'Пройди уровни в обратном порядке', xp: 125, gold: 62 },
+      { title: 'No HUD', desc: 'Играй без интерфейса', xp: 120, gold: 60 }
+    ],
+    hard: [
+      { title: 'Perfect Run', desc: 'Пройди без смертей и с 100% коллекцией', xp: 200, gold: 100 },
+      { title: 'Speedrun Roguelike', desc: 'Пройди игру за рекордное время', xp: 220, gold: 110 },
+      { title: 'No Items', desc: 'Не используй предметы', xp: 230, gold: 115 },
+      { title: 'Hardcore Roguelike', desc: 'Максимальная сложность', xp: 250, gold: 125 },
+      { title: 'Ironman', desc: 'Одно сохранение, без откатов', xp: 240, gold: 120 }
+    ],
+    insane: [
+      { title: 'No Hit Run', desc: 'Пройди без единого получения урона', xp: 500, gold: 250 },
+      { title: 'One Button Roguelike', desc: 'Управляй только одной кнопкой', xp: 550, gold: 275 },
+      { title: 'Inverted Roguelike', desc: 'Инвертированное управление', xp: 650, gold: 325 },
+      { title: 'Blindfolded Roguelike', desc: 'Играй с закрытым экраном', xp: 600, gold: 300 },
+      { title: 'No Items Ultimate', desc: 'Пройди без единого предмета', xp: 700, gold: 350 }
+    ]
+  },
+  survival: {
+    easy: [
+      { title: 'Без смертей', desc: 'Выживи без единой смерти', xp: 60, gold: 30 },
+      { title: 'Только один ресурс', desc: 'Используй только один тип ресурсов', xp: 70, gold: 35 },
+      { title: 'Без крафта', desc: 'Не создавай предметы', xp: 50, gold: 25 },
+      { title: 'Чистое выживание', desc: 'Выживи без получения урона', xp: 80, gold: 40 },
+      { title: 'Speedrun Lite', desc: 'Выживи за минимальное время', xp: 60, gold: 30 },
+      { title: 'Без еды', desc: 'Не ешь пищу', xp: 70, gold: 35 },
+      { title: 'Минимум ресурсов', desc: 'Собери минимальное количество ресурсов', xp: 60, gold: 30 }
+    ],
+    medium: [
+      { title: 'No Death Run', desc: 'Выживи всю игру без смертей', xp: 120, gold: 60 },
+      { title: 'One Resource', desc: 'Используй только один ресурс', xp: 130, gold: 65 },
+      { title: 'No Crafting', desc: 'Не создавай предметы', xp: 140, gold: 70 },
+      { title: 'Blind Survival', desc: 'Играй без гайдов', xp: 110, gold: 55 },
+      { title: 'Reverse', desc: 'Выживи в обратном порядке', xp: 125, gold: 62 },
+      { title: 'No HUD', desc: 'Играй без интерфейса', xp: 120, gold: 60 }
+    ],
+    hard: [
+      { title: 'Perfect Survival', desc: 'Выживи без смертей и с 100% коллекцией', xp: 200, gold: 100 },
+      { title: 'Speedrun Survival', desc: 'Выживи за рекордное время', xp: 220, gold: 110 },
+      { title: 'No Resources', desc: 'Не собирай ресурсы', xp: 230, gold: 115 },
+      { title: 'Hardcore Survival', desc: 'Максимальная сложность', xp: 250, gold: 125 },
+      { title: 'Ironman', desc: 'Одно сохранение, без откатов', xp: 240, gold: 120 }
+    ],
+    insane: [
+      { title: 'No Hit Run', desc: 'Выживи без единого получения урона', xp: 500, gold: 250 },
+      { title: 'One Button Survival', desc: 'Управляй только одной кнопкой', xp: 550, gold: 275 },
+      { title: 'Inverted Survival', desc: 'Инвертированное управление', xp: 650, gold: 325 },
+      { title: 'Blindfolded Survival', desc: 'Играй с закрытым экраном', xp: 600, gold: 300 },
+      { title: 'No Resources Ultimate', desc: 'Выживи без единого ресурса', xp: 700, gold: 350 }
+    ]
+  },
+  mmorpg: {
+    easy: [
+      { title: 'Без смертей', desc: 'Пройди данж без единой смерти', xp: 60, gold: 30 },
+      { title: 'Только один класс', desc: 'Используй только один класс персонажа', xp: 70, gold: 35 },
+      { title: 'Без гильдии', desc: 'Не вступай в гильдию', xp: 50, gold: 25 },
+      { title: 'Чистый забег', desc: 'Пройди без получения урона', xp: 80, gold: 40 },
+      { title: 'Speedrun Lite', desc: 'Пройди данж на время', xp: 60, gold: 30 },
+      { title: 'Без золота', desc: 'Не собирай золото', xp: 70, gold: 35 },
+      { title: 'Минимум предметов', desc: 'Собери минимальное количество предметов', xp: 60, gold: 30 }
+    ],
+    medium: [
+      { title: 'No Death Run', desc: 'Пройди всю игру без смертей', xp: 120, gold: 60 },
+      { title: 'One Class', desc: 'Используй только один класс', xp: 130, gold: 65 },
+      { title: 'No Guild', desc: 'Не вступай в гильдию', xp: 140, gold: 70 },
+      { title: 'Blind MMORPG', desc: 'Играй без гайдов', xp: 110, gold: 55 },
+      { title: 'Reverse', desc: 'Пройди уровни в обратном порядке', xp: 125, gold: 62 },
+      { title: 'No HUD', desc: 'Играй без интерфейса', xp: 120, gold: 60 }
+    ],
+    hard: [
+      { title: 'Perfect Run', desc: 'Пройди без смертей и с 100% коллекцией', xp: 200, gold: 100 },
+      { title: 'Speedrun MMORPG', desc: 'Пройди игру за рекордное время', xp: 220, gold: 110 },
+      { title: 'No Items', desc: 'Не используй предметы', xp: 230, gold: 115 },
+      { title: 'Hardcore MMORPG', desc: 'Максимальная сложность', xp: 250, gold: 125 },
+      { title: 'Ironman', desc: 'Одно сохранение, без откатов', xp: 240, gold: 120 }
+    ],
+    insane: [
+      { title: 'No Hit Run', desc: 'Пройди без единого получения урона', xp: 500, gold: 250 },
+      { title: 'One Button MMORPG', desc: 'Управляй только одной кнопкой', xp: 550, gold: 275 },
+      { title: 'Inverted MMORPG', desc: 'Инвертированное управление', xp: 650, gold: 325 },
+      { title: 'Blindfolded MMORPG', desc: 'Играй с закрытым экраном', xp: 600, gold: 300 },
+      { title: 'No Items Ultimate', desc: 'Пройди без единого предмета', xp: 700, gold: 350 }
+    ]
+  },
+  simulation: {
+    easy: [
+      { title: 'Без ошибок', desc: 'Пройди симуляцию без единой ошибки', xp: 60, gold: 30 },
+      { title: 'Только один инструмент', desc: 'Используй только один тип инструментов', xp: 70, gold: 35 },
+      { title: 'Без улучшений', desc: 'Не улучшай объекты', xp: 50, gold: 25 },
+      { title: 'Чистая симуляция', desc: 'Пройди без получения урона', xp: 80, gold: 40 },
+      { title: 'Speedrun Lite', desc: 'Пройди симуляцию на время', xp: 60, gold: 30 },
+      { title: 'Без денег', desc: 'Не зарабатывай деньги', xp: 70, gold: 35 },
+      { title: 'Минимум объектов', desc: 'Создай минимальное количество объектов', xp: 60, gold: 30 }
+    ],
+    medium: [
+      { title: 'No Error Run', desc: 'Пройди всю игру без ошибок', xp: 120, gold: 60 },
+      { title: 'One Tool', desc: 'Используй только один инструмент', xp: 130, gold: 65 },
+      { title: 'No Upgrades', desc: 'Не улучшай объекты', xp: 140, gold: 70 },
+      { title: 'Blind Simulation', desc: 'Играй без гайдов', xp: 110, gold: 55 },
+      { title: 'Reverse', desc: 'Пройди уровни в обратном порядке', xp: 125, gold: 62 },
+      { title: 'No HUD', desc: 'Играй без интерфейса', xp: 120, gold: 60 }
+    ],
+    hard: [
+      { title: 'Perfect Simulation', desc: 'Пройди без ошибок и с 100% коллекцией', xp: 200, gold: 100 },
+      { title: 'Speedrun Simulation', desc: 'Пройди игру за рекордное время', xp: 220, gold: 110 },
+      { title: 'No Items', desc: 'Не используй предметы', xp: 230, gold: 115 },
+      { title: 'Hardcore Simulation', desc: 'Максимальная сложность', xp: 250, gold: 125 },
+      { title: 'Ironman', desc: 'Одно сохранение, без откатов', xp: 240, gold: 120 }
+    ],
+    insane: [
+      { title: 'No Error Run', desc: 'Пройди без единой ошибки', xp: 500, gold: 250 },
+      { title: 'One Button Simulation', desc: 'Управляй только одной кнопкой', xp: 550, gold: 275 },
+      { title: 'Inverted Simulation', desc: 'Инвертированное управление', xp: 650, gold: 325 },
+      { title: 'Blindfolded Simulation', desc: 'Играй с закрытым экраном', xp: 600, gold: 300 },
+      { title: 'No Items Ultimate', desc: 'Пройди без единого предмета', xp: 700, gold: 350 }
+    ]
+  },
+  action: {
+    easy: [
+      { title: 'Без смертей', desc: 'Пройди уровень без единой смерти', xp: 60, gold: 30 },
+      { title: 'Только один тип атаки', desc: 'Используй только один тип атаки', xp: 70, gold: 35 },
+      { title: 'Без уклонений', desc: 'Не уклоняйся от ударов', xp: 50, gold: 25 },
+      { title: 'Чистый бой', desc: 'Пройди без получения урона', xp: 80, gold: 40 },
+      { title: 'Speedrun Lite', desc: 'Пройди уровень на время', xp: 60, gold: 30 },
+      { title: 'Без блоков', desc: 'Не блокируй удары', xp: 70, gold: 35 },
+      { title: 'Минимум предметов', desc: 'Собери минимальное количество предметов', xp: 60, gold: 30 }
+    ],
+    medium: [
+      { title: 'No Death Run', desc: 'Пройди всю игру без смертей', xp: 120, gold: 60 },
+      { title: 'One Attack', desc: 'Используй только один тип атаки', xp: 130, gold: 65 },
+      { title: 'No Dodges', desc: 'Не уклоняйся от ударов', xp: 140, gold: 70 },
+      { title: 'Blind Action', desc: 'Играй без гайдов', xp: 110, gold: 55 },
+      { title: 'Reverse', desc: 'Пройди уровни в обратном порядке', xp: 125, gold: 62 },
+      { title: 'No HUD', desc: 'Играй без интерфейса', xp: 120, gold: 60 }
+    ],
+    hard: [
+      { title: 'Perfect Run', desc: 'Пройди без смертей и с 100% коллекцией', xp: 200, gold: 100 },
+      { title: 'Speedrun Action', desc: 'Пройди игру за рекордное время', xp: 220, gold: 110 },
+      { title: 'No Items', desc: 'Не используй предметы', xp: 230, gold: 115 },
+      { title: 'Hardcore Action', desc: 'Максимальная сложность', xp: 250, gold: 125 },
+      { title: 'Ironman', desc: 'Одно сохранение, без откатов', xp: 240, gold: 120 }
+    ],
+    insane: [
+      { title: 'No Hit Run', desc: 'Пройди без единого получения урона', xp: 500, gold: 250 },
+      { title: 'One Button Action', desc: 'Управляй только одной кнопкой', xp: 550, gold: 275 },
+      { title: 'Inverted Action', desc: 'Инвертированное управление', xp: 650, gold: 325 },
+      { title: 'Blindfolded Action', desc: 'Играй с закрытым экраном', xp: 600, gold: 300 },
+      { title: 'No Items Ultimate', desc: 'Пройди без единого предмета', xp: 700, gold: 350 }
+    ]
+  },
+  any: {
+    easy: [
+      { title: 'Без гайдов', desc: 'Не смотри прохождения и советы', xp: 50, gold: 25 },
+      { title: 'Ограниченное время', desc: 'Играй не более 1 часа в день', xp: 60, gold: 30 },
+      { title: 'Новый персонаж', desc: 'Создай персонажа с необычными параметрами', xp: 50, gold: 25 },
+      { title: 'Без музыки', desc: 'Играй без звукового сопровождения', xp: 40, gold: 20 },
+      { title: 'Стрим', desc: 'Запиши прохождение на видео', xp: 70, gold: 35 },
+      { title: 'Без сохранений', desc: 'Не сохраняйся ни разу', xp: 60, gold: 30 },
+      { title: 'Минимум ресурсов', desc: 'Используй минимальное количество ресурсов', xp: 50, gold: 25 }
+    ],
+    medium: [
+      { title: 'Challenge Mode', desc: 'Включи максимальную сложность', xp: 120, gold: 60 },
+      { title: 'No Saves', desc: 'Не сохраняйся (только автосейвы)', xp: 130, gold: 65 },
+      { title: 'Blind Run', desc: 'Играй без знания механик', xp: 140, gold: 70 },
+      { title: 'Speedrun Attempt', desc: 'Попробуй пройти на время', xp: 110, gold: 55 },
+      { title: 'Minimal HUD', desc: 'Отключи интерфейс', xp: 125, gold: 62 },
+      { title: 'No Upgrades', desc: 'Не улучшай ничего', xp: 120, gold: 60 }
+    ],
+    hard: [
+      { title: 'Ironman', desc: 'Одно сохранение, без откатов', xp: 200, gold: 100 },
+      { title: 'Permadeath', desc: 'Одна смерть = конец', xp: 250, gold: 125 },
+      { title: 'No Upgrades', desc: 'Не улучшай ничего', xp: 220, gold: 110 },
+      { title: 'Blindfolded', desc: 'Играй без карты и подсказок', xp: 230, gold: 115 },
+      { title: 'One Life', desc: 'Одна жизнь на всё', xp: 240, gold: 120 }
+    ],
+    insane: [
+      { title: 'No Hit Run', desc: 'Пройди без единого урона', xp: 500, gold: 250 },
+      { title: 'Speedrun WR', desc: 'Побей рекорд скорости', xp: 600, gold: 300 },
+      { title: 'Inverted Everything', desc: 'Инвертируй все настройки', xp: 550, gold: 275 },
+      { title: 'No Tutorial Blind', desc: 'Пройди без обучения и гайдов', xp: 650, gold: 325 },
+      { title: 'Ultimate Challenge', desc: 'Комбинируй 3 ограничения', xp: 700, gold: 350 }
+    ]
+  }
+};
+
+let currentGenre = 'rpg';
+let currentDifficulty = 'easy';
+let currentChallenge = null;
+let completedChallenges = [];
+let currentStreak = 0;
+let currentScreenshot = null;
+
+function init() {
+  renderGenres();
+  loadData();
+  updateStats();
+  renderCompletedList();
+  setTimeout(() => document.getElementById('loadingScreen').classList.add('hide'), 600);
+}
+
+function renderGenres() {
+  const grid = document.getElementById('genreGrid');
+  grid.innerHTML = GENRES.map(g => `
+    <button class="genre-btn ${g.id === currentGenre ? 'active' : ''}" data-genre="${g.id}" onclick="selectGenre('${g.id}')">
+      <span class="icon">${g.icon}</span>
+      <span>${g.name}</span>
+    </button>
+  `).join('');
+}
+
+function loadData() {
+  try {
+    const stored = localStorage.getItem('gamingChallenges');
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      completedChallenges = parsed.completed || [];
+      currentStreak = parsed.streak || 0;
+    }
+  } catch(e) {}
+}
+
+function saveData() {
+  localStorage.setItem('gamingChallenges', JSON.stringify({
+    completed: completedChallenges,
+    streak: currentStreak
+  }));
+}
+
+function selectGenre(genre) {
+  currentGenre = genre;
+  document.querySelectorAll('.genre-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-genre="${genre}"]`).classList.add('active');
+}
+
+function selectDifficulty(diff) {
+  currentDifficulty = diff;
+  document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-diff="${diff}"]`).classList.add('active');
+}
+
+function generateChallenge() {
+  const genreChallenges = CHALLENGES[currentGenre];
+  const difficultyChallenges = genreChallenges[currentDifficulty];
+  const challenge = difficultyChallenges[Math.floor(Math.random() * difficultyChallenges.length)];
+  
+  currentChallenge = {
+    ...challenge,
+    genre: currentGenre,
+    difficulty: currentDifficulty,
+    id: Date.now(),
+    timestamp: new Date().toISOString()
+  };
+  
+  renderChallenge();
+}
+
+function renderChallenge() {
+  if (!currentChallenge) return;
+  
+  const container = document.getElementById('challengeContainer');
+  const diffLabels = { easy: 'Лёгкий', medium: 'Средний', hard: 'Хардкор', insane: 'Безумный' };
+  const genreLabels = {};
+  GENRES.forEach(g => { genreLabels[g.id] = g.name; });
+  
+  container.innerHTML = `
+    <div class="challenge-card appearing">
+      <div class="challenge-difficulty ${currentChallenge.difficulty}">${diffLabels[currentChallenge.difficulty]}</div>
+      <div class="challenge-genre">${genreLabels[currentChallenge.genre]}</div>
+      <div class="challenge-title">${escapeHtml(currentChallenge.title)}</div>
+      <div class="challenge-desc">${escapeHtml(currentChallenge.desc)}</div>
+      <div class="challenge-rewards">
+        <span class="xp">+${currentChallenge.xp} XP</span>
+        <span class="gold">+${currentChallenge.gold} 💰</span>
+      </div>
+      <div class="challenge-actions">
+        <button class="btn-complete" onclick="openGameInputModal()">✅ Выполнено!</button>
+      </div>
+      <div class="screenshot-upload" onclick="document.getElementById('screenshotInput').click()">
+        <input type="file" id="screenshotInput" accept="image/*" onchange="handleScreenshot(event)" style="display: none;">
+        <div class="icon">📸</div>
+        <div class="text">Загрузи скриншот-доказательство</div>
+        <img id="screenshotPreview" class="screenshot-preview" style="display: none;">
+      </div>
+    </div>
+  `;
+}
+
+function handleScreenshot(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) {
+    showToast('⚠️ Файл слишком большой (макс. 2MB)', true);
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    currentScreenshot = e.target.result;
+    const preview = document.getElementById('screenshotPreview');
+    preview.src = currentScreenshot;
+    preview.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function openGameInputModal() {
+  if (!currentChallenge) return;
+  
+  document.getElementById('gameNameInput').value = '';
+  renderGameSuggestions();
+  document.getElementById('gameInputModal').classList.add('show');
+  setTimeout(() => document.getElementById('gameNameInput').focus(), 100);
+}
+
+function closeGameInputModal() {
+  document.getElementById('gameInputModal').classList.remove('show');
+}
+
+function renderGameSuggestions() {
+  const suggestions = document.getElementById('gameSuggestions');
+  const existingGames = [...new Set(completedChallenges.map(c => c.game).filter(g => g))];
+  
+  if (existingGames.length === 0) {
+    suggestions.innerHTML = '';
+    return;
+  }
+  
+  suggestions.innerHTML = '<div style="width: 100%; font-size: 0.75em; color: #8b6f5e; margin-top: 8px;">Или выбери из списка:</div>' +
+    existingGames.slice(0, 6).map(game => `
+      <div class="game-suggestion" onclick="selectGameSuggestion('${escapeHtml(game)}')">${escapeHtml(game)}</div>
+    `).join('');
+}
+
+function selectGameSuggestion(game) {
+  document.getElementById('gameNameInput').value = game;
+}
+
+function confirmGame() {
+  const gameName = document.getElementById('gameNameInput').value.trim();
+  
+  if (!gameName) {
+    showToast('⚠️ Введи название игры', true);
+    return;
+  }
+  
+  if (!currentChallenge) return;
+  
+  completedChallenges.unshift({
+    ...currentChallenge,
+    game: gameName,
+    screenshot: currentScreenshot,
+    completedAt: new Date().toISOString()
+  });
+  
+  currentStreak++;
+  saveData();
+  updateStats();
+  renderCompletedList();
+  closeGameInputModal();
+  
+  showToast(`🏆 ${gameName}: челлендж выполнен! +${currentChallenge.xp} XP`, true);
+  
+  currentChallenge = null;
+  currentScreenshot = null;
+  document.getElementById('challengeContainer').innerHTML = `
+    <div class="empty-list"><div class="emoji">🎮</div><div>Отлично! Сгенерируй новый челлендж!</div></div>
+  `;
+}
+
+function renderCompletedList() {
+  const list = document.getElementById('completedList');
+  const filterValue = document.getElementById('gameFilter').value;
+  
+  // Обновляем фильтр
+  updateGameFilter();
+  
+  let filtered = completedChallenges;
+  if (filterValue !== 'all') {
+    filtered = completedChallenges.filter(c => c.game === filterValue);
+  }
+  
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="empty-list"><div class="emoji">📭</div><div>Пока нет выполненных челленджей</div></div>';
+    return;
+  }
+  
+  const diffLabels = { easy: 'Лёгкий', medium: 'Средний', hard: 'Хардкор', insane: 'Безумный' };
+  
+  if (filterValue === 'all') {
+    // Группируем по играм
+    const grouped = {};
+    filtered.forEach(c => {
+      const game = c.game || 'Без названия';
+      if (!grouped[game]) grouped[game] = [];
+      grouped[game].push(c);
+    });
+    
+    list.innerHTML = Object.entries(grouped).map(([game, challenges]) => `
+      <div class="game-group">
+        <div class="game-group-title">
+          🎮 ${escapeHtml(game)}
+          <span class="count">${challenges.length} челленджей</span>
+        </div>
+        ${challenges.map((c, idx) => {
+          const originalIdx = completedChallenges.indexOf(c);
+          const date = new Date(c.completedAt).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+          return `
+            <div class="completed-item" onclick="openDetail(${originalIdx})">
+              <div class="icon">🎮</div>
+              <div class="info">
+                <div class="title">${escapeHtml(c.title)}</div>
+                <div class="meta">${date} • +${c.xp} XP</div>
+              </div>
+              <div class="difficulty ${c.difficulty}">${diffLabels[c.difficulty]}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `).join('');
+  } else {
+    // Показываем без группировки
+    list.innerHTML = filtered.map((c, idx) => {
+      const originalIdx = completedChallenges.indexOf(c);
+      const date = new Date(c.completedAt).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+      return `
+        <div class="completed-item" onclick="openDetail(${originalIdx})">
+          <div class="icon">🎮</div>
+          <div class="info">
+            <div class="title">${escapeHtml(c.title)}</div>
+            <div class="meta">${date} • +${c.xp} XP</div>
+            <div class="game-tag">${escapeHtml(c.game)}</div>
+          </div>
+          <div class="difficulty ${c.difficulty}">${diffLabels[c.difficulty]}</div>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+function updateGameFilter() {
+  const filter = document.getElementById('gameFilter');
+  const games = [...new Set(completedChallenges.map(c => c.game).filter(g => g))].sort();
+  
+  const currentValue = filter.value;
+  filter.innerHTML = '<option value="all">Все игры</option>' +
+    games.map(game => `<option value="${escapeHtml(game)}">${escapeHtml(game)}</option>`).join('');
+  filter.value = currentValue;
+}
+
+function openDetail(idx) {
+  const challenge = completedChallenges[idx];
+  if (!challenge) return;
+  
+  const diffLabels = { easy: 'Лёгкий', medium: 'Средний', hard: 'Хардкор', insane: 'Безумный' };
+  const genreLabels = {};
+  GENRES.forEach(g => { genreLabels[g.id] = g.name; });
+  
+  document.getElementById('modalTitle').textContent = challenge.title;
+  document.getElementById('modalContent').innerHTML = `
+    <div class="challenge-detail">
+      <div class="title">${escapeHtml(challenge.title)}</div>
+      <div class="desc">${escapeHtml(challenge.desc)}</div>
+      <div style="margin-top: 10px; font-size: 0.85em; color: #8b6f5e;">
+        <div>🎮 Игра: <strong>${escapeHtml(challenge.game)}</strong></div>
+        <div>Жанр: ${genreLabels[challenge.genre]}</div>
+        <div>Сложность: ${diffLabels[challenge.difficulty]}</div>
+        <div>Награда: +${challenge.xp} XP, +${challenge.gold} 💰</div>
+        <div>Выполнено: ${new Date(challenge.completedAt).toLocaleString('ru-RU')}</div>
+      </div>
+    </div>
+    ${challenge.screenshot ? `<img src="${challenge.screenshot}" class="screenshot" alt="Скриншот">` : ''}
+  `;
+  
+  document.getElementById('detailModal').dataset.currentIdx = idx;
+  document.getElementById('detailModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('detailModal').classList.remove('show');
+}
+
+function deleteCompleted() {
+  const idx = parseInt(document.getElementById('detailModal').dataset.currentIdx);
+  if (isNaN(idx)) return;
+  if (!confirm('Удалить этот челлендж из истории?')) return;
+  
+  completedChallenges.splice(idx, 1);
+  saveData();
+  updateStats();
+  renderCompletedList();
+  closeModal();
+  showToast('🗑️ Удалено');
+}
+
+function updateStats() {
+  document.getElementById('statCompleted').textContent = completedChallenges.length;
+  
+  const uniqueGames = new Set(completedChallenges.map(c => c.game).filter(g => g));
+  document.getElementById('statGames').textContent = uniqueGames.size;
+  
+  if (completedChallenges.length > 0) {
+    const hardest = completedChallenges.reduce((max, c) => {
+      const diffOrder = { easy: 1, medium: 2, hard: 3, insane: 4 };
+      return diffOrder[c.difficulty] > diffOrder[max.difficulty] ? c : max;
+    });
+    document.getElementById('statHardest').textContent = hardest.title;
+  } else {
+    document.getElementById('statHardest').textContent = '—';
+  }
+}
+
+function escapeHtml(text) {
+  if (!text) return '';
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function showToast(text, isVictory = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.classList.toggle('victory', isVictory);
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+document.getElementById('gameInputModal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeGameInputModal();
+});
+
+document.getElementById('detailModal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeModal();
+});
+
+document.getElementById('gameNameInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') confirmGame();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeGameInputModal();
+    closeModal();
+  }
+});
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
