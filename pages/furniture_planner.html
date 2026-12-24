@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏠 Планировщик мебели</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; overflow-y: auto; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(180deg, #fef9f3 0%, #f5e6d3 50%, #e8d5c4 100%);
+  color: #3d2817;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+}
+.cloud { position: fixed; background: rgba(255,255,255,0.5); border-radius: 100px; filter: blur(25px); pointer-events: none; z-index: 1; }
+.cloud::before, .cloud::after { content: ''; position: absolute; background: rgba(255,255,255,0.5); border-radius: 100px; }
+.cloud-1 { width: 220px; height: 70px; top: 8%; left: -60px; animation: drift 45s linear infinite; }
+.cloud-1::before { width: 110px; height: 110px; top: -55px; left: 35px; }
+.cloud-1::after { width: 130px; height: 90px; top: -35px; left: 90px; }
+.cloud-2 { width: 170px; height: 55px; top: 45%; right: -40px; animation: drift 55s linear infinite reverse; }
+.cloud-2::before { width: 90px; height: 90px; top: -45px; left: 25px; }
+.cloud-2::after { width: 110px; height: 75px; top: -30px; left: 70px; }
+@keyframes drift { 0% { transform: translateX(0); } 100% { transform: translateX(calc(100vw + 400px)); } }
+
+.container { position: relative; z-index: 10; max-width: 1600px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 25px; }
+.header h1 {
+  font-size: 2.4em; font-weight: 900;
+  background: linear-gradient(135deg, #d4796a 0%, #c9a87c 50%, #a87c6a 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 5px;
+}
+.header p { color: #8b6f5e; font-family: 'Caveat', cursive; font-size: 1.4em; }
+
+.main-layout { display: grid; grid-template-columns: 280px 1fr 300px; gap: 20px; align-items: start; }
+@media (max-width: 1200px) { .main-layout { grid-template-columns: 1fr; } }
+
+.panel {
+  background: white; border-radius: 24px; padding: 22px;
+  box-shadow: 0 10px 40px rgba(212, 121, 106, 0.12);
+  border: 2px solid rgba(212, 121, 106, 0.1);
+  margin-bottom: 20px;
+}
+.panel-title {
+  font-size: 1.1em; font-weight: 900; color: #d4796a;
+  margin-bottom: 15px; display: flex; align-items: center; gap: 10px;
+}
+
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; font-size: 0.85em; font-weight: 700; color: #8b6f5e; margin-bottom: 6px; }
+.form-group input, .form-group select {
+  width: 100%; padding: 10px;
+  background: rgba(212, 121, 106, 0.06);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 10px; font-family: inherit;
+  font-size: 0.95em; font-weight: 600; color: #3d2817;
+  outline: none; transition: all 0.3s;
+}
+.form-group input:focus, .form-group select:focus { border-color: #d4796a; background: white; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.btn {
+  width: 100%; padding: 12px;
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  color: white; border: none; border-radius: 12px;
+  font-weight: 700; font-size: 0.95em; cursor: pointer;
+  transition: all 0.3s; font-family: inherit;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-bottom: 8px;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(212, 121, 106, 0.4); }
+.btn-secondary { background: rgba(212, 121, 106, 0.1); color: #d4796a; border: 2px solid rgba(212, 121, 106, 0.3); }
+.btn-secondary:hover { background: rgba(212, 121, 106, 0.2); }
+.btn-success { background: linear-gradient(135deg, #27ae60, #2ecc71); }
+.btn-danger { background: rgba(231, 76, 60, 0.15); color: #e74c3c; border: 2px solid rgba(231, 76, 60, 0.3); }
+.btn-custom { background: linear-gradient(135deg, #9b59b6, #c9a87c); }
+
+/* Библиотека мебели */
+.furniture-library {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  max-height: 450px; overflow-y: auto;
+  padding-right: 5px;
+}
+.furniture-library::-webkit-scrollbar { width: 5px; }
+.furniture-library::-webkit-scrollbar-thumb { background: rgba(212, 121, 106, 0.3); border-radius: 3px; }
+
+.furniture-item {
+  padding: 10px; background: rgba(212, 121, 106, 0.08);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 10px; cursor: grab;
+  transition: all 0.3s; text-align: center;
+  position: relative;
+}
+.furniture-item:hover { background: rgba(212, 121, 106, 0.15); transform: translateY(-2px); }
+.furniture-item:active { cursor: grabbing; }
+.furniture-item.custom {
+  background: rgba(155, 89, 182, 0.1);
+  border-color: rgba(155, 89, 182, 0.3);
+}
+.furniture-item .icon { font-size: 2em; margin-bottom: 4px; }
+.furniture-item .name { font-size: 0.8em; font-weight: 700; color: #3d2817; }
+.furniture-item .size { font-size: 0.7em; color: #8b6f5e; font-family: 'JetBrains Mono', monospace; }
+.furniture-item .custom-badge {
+  position: absolute; top: 4px; right: 4px;
+  font-size: 0.6em; background: #9b59b6; color: white;
+  padding: 2px 5px; border-radius: 6px; font-weight: 700;
+}
+.furniture-item .delete-custom {
+  position: absolute; bottom: 4px; right: 4px;
+  width: 20px; height: 20px;
+  background: rgba(231, 76, 60, 0.9);
+  border: none; border-radius: 50%;
+  cursor: pointer; color: white;
+  font-size: 0.7em; display: none;
+  align-items: center; justify-content: center;
+}
+.furniture-item.custom:hover .delete-custom { display: flex; }
+
+.section-label {
+  font-size: 0.8em; font-weight: 700; color: #8b6f5e;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  margin: 10px 0 6px; padding-bottom: 4px;
+  border-bottom: 1px solid rgba(212, 121, 106, 0.2);
+}
+
+/* Canvas панель */
+.canvas-container {
+  background: rgba(212, 121, 106, 0.05);
+  border-radius: 16px; padding: 15px;
+  border: 2px dashed rgba(212, 121, 106, 0.3);
+  position: relative;
+}
+#roomCanvas {
+  display: block; width: 100%; height: auto;
+  border-radius: 10px; background: white;
+  cursor: crosshair;
+}
+.canvas-controls {
+  display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;
+}
+.canvas-controls button {
+  flex: 1; min-width: 80px; padding: 8px;
+  background: rgba(212, 121, 106, 0.1);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 8px; cursor: pointer;
+  font-family: inherit; font-weight: 700;
+  font-size: 0.8em; color: #d4796a;
+  transition: all 0.2s;
+}
+.canvas-controls button:hover { background: rgba(212, 121, 106, 0.2); }
+.canvas-controls button.active { background: #d4796a; color: white; }
+
+.info-box {
+  background: rgba(212, 121, 106, 0.08);
+  border-radius: 12px; padding: 12px;
+  margin-bottom: 12px; font-size: 0.85em;
+}
+.info-box .label { color: #8b6f5e; font-weight: 600; margin-bottom: 4px; }
+.info-box .value { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #d4796a; }
+.info-box.warning { background: rgba(255, 193, 7, 0.15); border-left: 3px solid #ffc107; }
+.info-box.error { background: rgba(231, 76, 60, 0.15); border-left: 3px solid #e74c3c; }
+.info-box.success { background: rgba(39, 174, 96, 0.15); border-left: 3px solid #27ae60; }
+
+.variant-item {
+  padding: 10px; background: rgba(212, 121, 106, 0.08);
+  border-radius: 10px; margin-bottom: 8px;
+  cursor: pointer; transition: all 0.2s;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.variant-item:hover { background: rgba(212, 121, 106, 0.15); }
+.variant-item.active { border: 2px solid #d4796a; }
+.variant-item .name { font-weight: 700; font-size: 0.9em; }
+.variant-item .count { font-size: 0.75em; color: #8b6f5e; font-family: 'JetBrains Mono', monospace; }
+.variant-item .delete {
+  width: 24px; height: 24px; background: rgba(231, 76, 60, 0.1);
+  border: none; border-radius: 6px; cursor: pointer;
+  color: #e74c3c; font-size: 0.85em;
+}
+
+/* Модалка создания мебели */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center; justify-content: center;
+  z-index: 100; padding: 20px;
+}
+.modal-overlay.show { display: flex; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal {
+  background: white; border-radius: 24px; padding: 30px;
+  max-width: 450px; width: 100%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+.modal h3 {
+  color: #d4796a; margin-bottom: 20px;
+  font-size: 1.4em; display: flex; align-items: center; gap: 10px;
+}
+
+.emoji-picker {
+  display: grid; grid-template-columns: repeat(8, 1fr);
+  gap: 6px; margin-top: 8px;
+  max-height: 150px; overflow-y: auto;
+  padding: 8px; background: rgba(212, 121, 106, 0.04);
+  border-radius: 10px;
+}
+.emoji-picker::-webkit-scrollbar { width: 5px; }
+.emoji-picker::-webkit-scrollbar-thumb { background: rgba(212, 121, 106, 0.3); border-radius: 3px; }
+
+.emoji-option {
+  width: 100%; aspect-ratio: 1;
+  background: rgba(212, 121, 106, 0.08);
+  border: 2px solid transparent;
+  border-radius: 8px; cursor: pointer;
+  font-size: 1.4em;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.emoji-option:hover { background: rgba(212, 121, 106, 0.15); transform: scale(1.1); }
+.emoji-option.selected {
+  background: rgba(212, 121, 106, 0.2);
+  border-color: #d4796a;
+  transform: scale(1.1);
+}
+
+.color-picker-row {
+  display: flex; gap: 8px; align-items: center;
+}
+.color-picker-row input[type="color"] {
+  width: 50px; height: 40px;
+  border: 2px solid rgba(212, 121, 106, 0.3);
+  border-radius: 8px; cursor: pointer;
+  background: none; padding: 2px;
+}
+.color-presets {
+  display: flex; gap: 6px; flex-wrap: wrap;
+  margin-top: 8px;
+}
+.color-preset {
+  width: 30px; height: 30px;
+  border-radius: 50%; cursor: pointer;
+  border: 2px solid white;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  transition: all 0.2s;
+}
+.color-preset:hover { transform: scale(1.15); }
+.color-preset.selected {
+  border-color: #3d2817;
+  box-shadow: 0 0 0 2px #3d2817;
+}
+
+.modal-actions {
+  display: flex; gap: 10px; margin-top: 20px;
+}
+.modal-actions button {
+  flex: 1; padding: 12px;
+  border: none; border-radius: 10px;
+  font-weight: 700; cursor: pointer;
+  font-family: inherit; font-size: 0.95em;
+}
+.modal-actions .cancel { background: rgba(149, 165, 166, 0.15); color: #7f8c8d; }
+.modal-actions .save { background: linear-gradient(135deg, #9b59b6, #c9a87c); color: white; }
+.modal-actions .save:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(155, 89, 182, 0.4); }
+
+.toast {
+  position: fixed; bottom: 30px; left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: white; color: #3d2817;
+  padding: 15px 30px; border-radius: 50px;
+  font-weight: 700; opacity: 0; transition: all 0.4s ease;
+  z-index: 3000; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  border: 2px solid rgba(212, 121, 106, 0.3);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.back-link {
+  display: block; text-align: center; margin-top: 25px;
+  color: #8b6f5e; text-decoration: none; font-size: 0.9em; transition: color 0.3s;
+}
+.back-link:hover { color: #d4796a; }
+
+.loading-screen {
+  position: fixed; inset: 0; background: #fef9f3;
+  display: flex; justify-content: center; align-items: center;
+  z-index: 1000; transition: opacity 0.6s;
+}
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-icon { font-size: 4em; animation: loadPulse 2s ease-in-out infinite; }
+@keyframes loadPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.8em; }
+  .furniture-library { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen"><div class="loading-icon">🏠</div></div>
+<div class="cloud cloud-1"></div>
+<div class="cloud cloud-2"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>🏠 Планировщик мебели</h1>
+    <p>Спланируй идеальную расстановку мебели</p>
+  </div>
+
+  <div class="main-layout">
+    <div>
+      <div class="panel">
+        <div class="panel-title">📐 Параметры комнаты</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Длина (м)</label>
+            <input type="number" id="roomLength" value="5" min="1" max="20" step="0.1" onchange="updateRoom()">
+          </div>
+          <div class="form-group">
+            <label>Ширина (м)</label>
+            <input type="number" id="roomWidth" value="4" min="1" max="20" step="0.1" onchange="updateRoom()">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Окна</label>
+          <div class="form-row">
+            <input type="number" id="windowX" placeholder="X (м)" step="0.1">
+            <input type="number" id="windowY" placeholder="Ширина (м)" step="0.1">
+          </div>
+          <button class="btn btn-secondary" onclick="addWindow()" style="margin-top: 8px;">➕ Добавить окно</button>
+        </div>
+        <div class="form-group">
+          <label>Двери</label>
+          <div class="form-row">
+            <input type="number" id="doorX" placeholder="X (м)" step="0.1">
+            <input type="number" id="doorY" placeholder="Ширина (м)" step="0.1">
+          </div>
+          <button class="btn btn-secondary" onclick="addDoor()" style="margin-top: 8px;">➕ Добавить дверь</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">🛋️ Библиотека мебели</div>
+        <div class="furniture-library" id="furnitureLibrary"></div>
+        <button class="btn btn-custom" onclick="openCustomFurnitureModal()" style="margin-top: 12px;">
+          ✨ Создать свою мебель
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <div class="panel-title">🗺️ План комнаты</div>
+        <div class="canvas-container">
+          <canvas id="roomCanvas" width="800" height="600"></canvas>
+        </div>
+        <div class="canvas-controls">
+          <button id="gridBtn" onclick="toggleGrid()" class="active">📏 Сетка</button>
+          <button id="snapBtn" onclick="toggleSnap()" class="active">🧲 Привязка</button>
+          <button onclick="rotateSelected()">🔄 Поворот</button>
+          <button onclick="deleteSelected()">🗑️ Удалить</button>
+          <button onclick="clearRoom()">🧹 Очистить</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">ℹ️ Информация</div>
+        <div id="infoContainer"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <div class="panel-title">💾 Варианты расстановки</div>
+        <div id="variantsList"></div>
+        <button class="btn" onclick="saveVariant()">💾 Сохранить вариант</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">📤 Экспорт</div>
+        <button class="btn btn-success" onclick="exportPNG()">📥 Скачать PNG</button>
+        <button class="btn btn-secondary" onclick="printPlan()">🖨️ Печать</button>
+      </div>
+    </div>
+  </div>
+
+  <a href="../index.html" class="back-link">← Вернуться</a>
+</div>
+
+<!-- Модалка создания своей мебели -->
+<div class="modal-overlay" id="customFurnitureModal">
+  <div class="modal">
+    <h3>✨ Создать свою мебель</h3>
+    
+    <div class="form-group">
+      <label>Название</label>
+      <input type="text" id="customName" placeholder="Например: Пианино" maxlength="30">
+    </div>
+
+    <div class="form-group">
+      <label>Иконка (эмодзи)</label>
+      <div class="form-row">
+        <input type="text" id="customEmoji" placeholder="🎹" maxlength="2" style="text-align: center; font-size: 1.5em;">
+        <input type="text" id="customEmojiSearch" placeholder="Поиск эмодзи..." oninput="filterEmojis()">
+      </div>
+      <div class="emoji-picker" id="emojiPicker"></div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Ширина (м)</label>
+        <input type="number" id="customWidth" min="0.1" max="5" step="0.1" placeholder="1.5">
+      </div>
+      <div class="form-group">
+        <label>Глубина (м)</label>
+        <input type="number" id="customDepth" min="0.1" max="5" step="0.1" placeholder="0.8">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Цвет</label>
+      <div class="color-picker-row">
+        <input type="color" id="customColor" value="#9b59b6">
+        <input type="text" id="customColorHex" value="#9b59b6" maxlength="7" style="flex: 1;">
+      </div>
+      <div class="color-presets" id="colorPresets"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="cancel" onclick="closeCustomFurnitureModal()">Отмена</button>
+      <button class="save" onclick="saveCustomFurniture()">✨ Создать</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Готово! 🏠</div>
+
+<script>
+// === ДАННЫЕ ===
+const FURNITURE_TYPES = [
+  { id: 'sofa', name: 'Диван', icon: '🛋️', width: 2.2, depth: 0.9, color: '#8b6f5e' },
+  { id: 'bed', name: 'Кровать', icon: '🛏️', width: 2.0, depth: 1.6, color: '#d4796a' },
+  { id: 'table', name: 'Стол', icon: '🍽️', width: 1.4, depth: 0.8, color: '#c9a87c' },
+  { id: 'wardrobe', name: 'Шкаф', icon: '🚪', width: 2.0, depth: 0.6, color: '#a87c6a' },
+  { id: 'chair', name: 'Кресло', icon: '💺', width: 0.8, depth: 0.8, color: '#e8a87c' },
+  { id: 'nightstand', name: 'Тумба', icon: '🗄️', width: 0.5, depth: 0.4, color: '#6b4423' },
+  { id: 'desk', name: 'Письменный стол', icon: '🖥️', width: 1.2, depth: 0.6, color: '#8b7355' },
+  { id: 'bookshelf', name: 'Книжный шкаф', icon: '📚', width: 1.0, depth: 0.3, color: '#6b5b4f' }
+];
+
+const EMOJI_LIST = [
+  '🎹','🎸','🎺','🎷','🥁','🎻','🎤','🎧',
+  '📺','🖥️','💻','🖨️','⌨️','🖱️','📱','📷',
+  '🛁','🚿','🚽','🪥','🧴','🧽','🪣','🧺',
+  '🍳','🍽️','🥘','🍲','☕','🫖','🍷','🍺',
+  '🌱','🌵','🌴','🌸','🌺','🌻','🌼','🌷',
+  '🧸','🎮','🎯','🎲','🎨','🖼️','🪞','🕯️',
+  '💡','🔦','🕰️','⏰','📦','🧳','👜','👟',
+  '🏋️','🧘','🚴','⛹️','🎪','🎭','🎠','🎡'
+];
+
+const COLOR_PRESETS = [
+  '#8b6f5e', '#d4796a', '#c9a87c', '#a87c6a', '#e8a87c',
+  '#6b4423', '#8b7355', '#6b5b4f', '#9b59b6', '#3498db',
+  '#27ae60', '#e74c3c', '#f39c12', '#1abc9c', '#34495e',
+  '#ecf0f1', '#95a5a6', '#7f8c8d'
+];
+
+let room = { length: 5, width: 4, windows: [], doors: [] };
+let furniture = [];
+let selectedFurniture = null;
+let isDragging = false;
+let dragOffset = { x: 0, y: 0 };
+let showGrid = true;
+let snapToGrid = true;
+let variants = [];
+let currentVariant = null;
+let customFurniture = [];
+let selectedEmoji = '🎹';
+let selectedColor = '#9b59b6';
+
+const canvas = document.getElementById('roomCanvas');
+const ctx = canvas.getContext('2d');
+const SCALE = 100;
+const GRID_SIZE = 10;
+
+// === ИНИЦИАЛИЗАЦИЯ ===
+function init() {
+  loadVariants();
+  loadCustomFurniture();
+  renderEmojiPicker();
+  renderColorPresets();
+  renderFurnitureLibrary();
+  renderVariants();
+  updateRoom();
+  drawRoom();
+  setupCanvasEvents();
+  setTimeout(() => document.getElementById('loadingScreen').classList.add('hide'), 600);
+}
+
+function updateRoom() {
+  room.length = parseFloat(document.getElementById('roomLength').value) || 5;
+  room.width = parseFloat(document.getElementById('roomWidth').value) || 4;
+  drawRoom();
+  updateInfo();
+}
+
+function addWindow() {
+  const x = parseFloat(document.getElementById('windowX').value);
+  const width = parseFloat(document.getElementById('windowY').value);
+  if (!x || !width) { showToast('⚠️ Введи координаты', true); return; }
+  room.windows.push({ x, width });
+  document.getElementById('windowX').value = '';
+  document.getElementById('windowY').value = '';
+  drawRoom();
+  showToast('🪟 Окно добавлено');
+}
+
+function addDoor() {
+  const x = parseFloat(document.getElementById('doorX').value);
+  const width = parseFloat(document.getElementById('doorY').value);
+  if (!x || !width) { showToast('⚠️ Введи координаты', true); return; }
+  room.doors.push({ x, width });
+  document.getElementById('doorX').value = '';
+  document.getElementById('doorY').value = '';
+  drawRoom();
+  showToast('🚪 Дверь добавлена');
+}
+
+// === РИСОВАНИЕ ===
+function drawRoom() {
+  const roomWidthPx = room.length * SCALE;
+  const roomHeightPx = room.width * SCALE;
+  const offsetX = (canvas.width - roomWidthPx) / 2;
+  const offsetY = (canvas.height - roomHeightPx) / 2;
+  
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#fef9f3';
+  ctx.fillRect(offsetX, offsetY, roomWidthPx, roomHeightPx);
+  
+  if (showGrid) {
+    ctx.strokeStyle = 'rgba(212, 121, 106, 0.1)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= room.length * 10; x++) {
+      const px = offsetX + x * GRID_SIZE;
+      ctx.beginPath();
+      ctx.moveTo(px, offsetY);
+      ctx.lineTo(px, offsetY + roomHeightPx);
+      ctx.stroke();
+    }
+    for (let y = 0; y <= room.width * 10; y++) {
+      const py = offsetY + y * GRID_SIZE;
+      ctx.beginPath();
+      ctx.moveTo(offsetX, py);
+      ctx.lineTo(offsetX + roomWidthPx, py);
+      ctx.stroke();
+    }
+  }
+  
+  ctx.strokeStyle = '#3d2817';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(offsetX, offsetY, roomWidthPx, roomHeightPx);
+  
+  room.windows.forEach(w => {
+    const wx = offsetX + w.x * SCALE;
+    ctx.fillStyle = '#87ceeb';
+    ctx.fillRect(wx, offsetY - 10, w.width * SCALE, 20);
+    ctx.strokeStyle = '#3d2817';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(wx, offsetY - 10, w.width * SCALE, 20);
+  });
+  
+  room.doors.forEach(d => {
+    const dx = offsetX + d.x * SCALE;
+    ctx.fillStyle = '#d4796a';
+    ctx.fillRect(dx, offsetY - 5, d.width * SCALE, 10);
+    ctx.strokeStyle = '#3d2817';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(dx, offsetY - 5, d.width * SCALE, 10);
+  });
+  
+  furniture.forEach(f => drawFurniture(f, offsetX, offsetY));
+  
+  if (selectedFurniture) {
+    const f = selectedFurniture;
+    const fx = offsetX + f.x * SCALE;
+    const fy = offsetY + f.y * SCALE;
+    ctx.strokeStyle = '#ff00ff';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([5, 5]);
+    ctx.strokeRect(fx, fy, f.width * SCALE, f.depth * SCALE);
+    ctx.setLineDash([]);
+  }
+}
+
+function drawFurniture(f, offsetX, offsetY) {
+  const fx = offsetX + f.x * SCALE;
+  const fy = offsetY + f.y * SCALE;
+  const fw = f.width * SCALE;
+  const fh = f.depth * SCALE;
+  
+  ctx.fillStyle = 'rgba(0,0,0,0.1)';
+  ctx.fillRect(fx + 3, fy + 3, fw, fh);
+  
+  ctx.fillStyle = f.color;
+  ctx.fillRect(fx, fy, fw, fh);
+  
+  ctx.strokeStyle = '#3d2817';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(fx, fy, fw, fh);
+  
+  ctx.fillStyle = 'white';
+  ctx.font = 'bold 24px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(f.icon, fx + fw / 2, fy + fh / 2 - 10);
+  
+  ctx.font = 'bold 12px Nunito';
+  ctx.fillText(f.name, fx + fw / 2, fy + fh / 2 + 15);
+  
+  ctx.font = '10px JetBrains Mono';
+  ctx.fillText(`${f.width}×${f.depth}м`, fx + fw / 2, fy + fh / 2 + 30);
+}
+
+// === ВЗАИМОДЕЙСТВИЕ ===
+function setupCanvasEvents() {
+  canvas.addEventListener('mousedown', handleMouseDown);
+  canvas.addEventListener('mousemove', handleMouseMove);
+  canvas.addEventListener('mouseup', handleMouseUp);
+  canvas.addEventListener('mouseleave', handleMouseUp);
+  canvas.addEventListener('touchstart', handleTouchStart, { passive: false });
+  canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
+  canvas.addEventListener('touchend', handleMouseUp);
+  canvas.addEventListener('wheel', handleWheel);
+}
+
+function getCanvasPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  return {
+    x: (e.clientX - rect.left) * scaleX,
+    y: (e.clientY - rect.top) * scaleY
+  };
+}
+
+function handleMouseDown(e) {
+  const pos = getCanvasPos(e);
+  const offsetX = (canvas.width - room.length * SCALE) / 2;
+  const offsetY = (canvas.height - room.width * SCALE) / 2;
+  
+  for (let i = furniture.length - 1; i >= 0; i--) {
+    const f = furniture[i];
+    const fx = offsetX + f.x * SCALE;
+    const fy = offsetY + f.y * SCALE;
+    const fw = f.width * SCALE;
+    const fh = f.depth * SCALE;
+    
+    if (pos.x >= fx && pos.x <= fx + fw && pos.y >= fy && pos.y <= fy + fh) {
+      selectedFurniture = f;
+      isDragging = true;
+      dragOffset.x = pos.x - fx;
+      dragOffset.y = pos.y - fy;
+      drawRoom();
+      updateInfo();
+      return;
+    }
+  }
+  
+  selectedFurniture = null;
+  drawRoom();
+  updateInfo();
+}
+
+function handleMouseMove(e) {
+  if (!isDragging || !selectedFurniture) return;
+  
+  const pos = getCanvasPos(e);
+  const offsetX = (canvas.width - room.length * SCALE) / 2;
+  const offsetY = (canvas.height - room.width * SCALE) / 2;
+  
+  let newX = (pos.x - dragOffset.x - offsetX) / SCALE;
+  let newY = (pos.y - dragOffset.y - offsetY) / SCALE;
+  
+  if (snapToGrid) {
+    newX = Math.round(newX * 10) / 10;
+    newY = Math.round(newY * 10) / 10;
+  }
+  
+  newX = Math.max(0, Math.min(newX, room.length - selectedFurniture.width));
+  newY = Math.max(0, Math.min(newY, room.width - selectedFurniture.depth));
+  
+  selectedFurniture.x = newX;
+  selectedFurniture.y = newY;
+  
+  drawRoom();
+  updateInfo();
+}
+
+function handleMouseUp() { isDragging = false; }
+
+function handleTouchStart(e) {
+  e.preventDefault();
+  const touch = e.touches[0];
+  handleMouseDown({ clientX: touch.clientX, clientY: touch.clientY });
+}
+
+function handleTouchMove(e) {
+  e.preventDefault();
+  const touch = e.touches[0];
+  handleMouseMove({ clientX: touch.clientX, clientY: touch.clientY });
+}
+
+function handleWheel(e) {
+  e.preventDefault();
+  if (selectedFurniture) rotateSelected();
+}
+
+// === УПРАВЛЕНИЕ ===
+function toggleGrid() {
+  showGrid = !showGrid;
+  document.getElementById('gridBtn').classList.toggle('active', showGrid);
+  drawRoom();
+}
+
+function toggleSnap() {
+  snapToGrid = !snapToGrid;
+  document.getElementById('snapBtn').classList.toggle('active', snapToGrid);
+}
+
+function rotateSelected() {
+  if (!selectedFurniture) { showToast('⚠️ Выбери мебель', true); return; }
+  const temp = selectedFurniture.width;
+  selectedFurniture.width = selectedFurniture.depth;
+  selectedFurniture.depth = temp;
+  drawRoom();
+  updateInfo();
+  showToast('🔄 Повернуто');
+}
+
+function deleteSelected() {
+  if (!selectedFurniture) { showToast('⚠️ Выбери мебель', true); return; }
+  furniture = furniture.filter(f => f !== selectedFurniture);
+  selectedFurniture = null;
+  drawRoom();
+  updateInfo();
+  showToast('🗑️ Удалено');
+}
+
+function clearRoom() {
+  if (!confirm('Очистить всю мебель?')) return;
+  furniture = [];
+  selectedFurniture = null;
+  drawRoom();
+  updateInfo();
+  showToast('🧹 Комната очищена');
+}
+
+// === БИБЛИОТЕКА ===
+function getAllFurniture() {
+  return [...FURNITURE_TYPES, ...customFurniture];
+}
+
+function renderFurnitureLibrary() {
+  const library = document.getElementById('furnitureLibrary');
+  let html = '<div class="section-label">📦 Стандартная</div>';
+  
+  FURNITURE_TYPES.forEach(type => {
+    html += `
+      <div class="furniture-item" draggable="true" ondragstart="dragStart(event, '${type.id}', false)">
+        <div class="icon">${type.icon}</div>
+        <div class="name">${type.name}</div>
+        <div class="size">${type.width}×${type.depth}м</div>
+      </div>
+    `;
+  });
+  
+  if (customFurniture.length > 0) {
+    html += '<div class="section-label">✨ Моя мебель</div>';
+    customFurniture.forEach(type => {
+      html += `
+        <div class="furniture-item custom" draggable="true" ondragstart="dragStart(event, '${type.id}', true)">
+          <span class="custom-badge">МОЯ</span>
+          <div class="icon">${type.icon}</div>
+          <div class="name">${type.name}</div>
+          <div class="size">${type.width}×${type.depth}м</div>
+          <button class="delete-custom" onclick="deleteCustomFurniture('${type.id}', event)">✕</button>
+        </div>
+      `;
+    });
+  }
+  
+  library.innerHTML = html;
+}
+
+function deleteCustomFurniture(id, event) {
+  event.stopPropagation();
+  const item = customFurniture.find(f => f.id === id);
+  if (!item) return;
+  if (!confirm(`Удалить "${item.name}" из библиотеки?`)) return;
+  
+  customFurniture = customFurniture.filter(f => f.id !== id);
+  localStorage.setItem('customFurniture', JSON.stringify(customFurniture));
+  renderFurnitureLibrary();
+  showToast('🗑️ Удалено из библиотеки');
+}
+
+function dragStart(e, typeId, isCustom) {
+  e.dataTransfer.setData('furnitureType', typeId);
+  e.dataTransfer.setData('isCustom', isCustom ? '1' : '0');
+}
+
+canvas.addEventListener('dragover', (e) => e.preventDefault());
+
+canvas.addEventListener('drop', (e) => {
+  e.preventDefault();
+  const typeId = e.dataTransfer.getData('furnitureType');
+  const isCustom = e.dataTransfer.getData('isCustom') === '1';
+  const source = isCustom ? customFurniture : FURNITURE_TYPES;
+  const type = source.find(t => t.id === typeId);
+  if (!type) return;
+  
+  const pos = getCanvasPos(e);
+  const offsetX = (canvas.width - room.length * SCALE) / 2;
+  const offsetY = (canvas.height - room.width * SCALE) / 2;
+  
+  let x = (pos.x - offsetX) / SCALE;
+  let y = (pos.y - offsetY) / SCALE;
+  
+  if (snapToGrid) {
+    x = Math.round(x * 10) / 10;
+    y = Math.round(y * 10) / 10;
+  }
+  
+  x = Math.max(0, Math.min(x, room.length - type.width));
+  y = Math.max(0, Math.min(y, room.width - type.depth));
+  
+  furniture.push({
+    ...type,
+    x, y,
+    rotation: 0,
+    isCustom
+  });
+  
+  drawRoom();
+  updateInfo();
+  showToast(`➕ ${type.name} добавлен`);
+});
+
+// === СОЗДАНИЕ СВОЕЙ МЕБЕЛИ ===
+function openCustomFurnitureModal() {
+  document.getElementById('customName').value = '';
+  document.getElementById('customEmoji').value = '🎹';
+  document.getElementById('customWidth').value = '';
+  document.getElementById('customDepth').value = '';
+  document.getElementById('customColor').value = '#9b59b6';
+  document.getElementById('customColorHex').value = '#9b59b6';
+  selectedEmoji = '🎹';
+  selectedColor = '#9b59b6';
+  renderEmojiPicker();
+  renderColorPresets();
+  document.getElementById('customFurnitureModal').classList.add('show');
+  setTimeout(() => document.getElementById('customName').focus(), 100);
+}
+
+function closeCustomFurnitureModal() {
+  document.getElementById('customFurnitureModal').classList.remove('show');
+}
+
+function renderEmojiPicker(filter = '') {
+  const picker = document.getElementById('emojiPicker');
+  const filtered = filter ? EMOJI_LIST.filter(e => e.includes(filter)) : EMOJI_LIST;
+  picker.innerHTML = filtered.map(emoji => `
+    <div class="emoji-option ${emoji === selectedEmoji ? 'selected' : ''}" 
+         onclick="selectEmoji('${emoji}')">${emoji}</div>
+  `).join('');
+}
+
+function selectEmoji(emoji) {
+  selectedEmoji = emoji;
+  document.getElementById('customEmoji').value = emoji;
+  renderEmojiPicker(document.getElementById('customEmojiSearch').value);
+}
+
+function filterEmojis() {
+  const search = document.getElementById('customEmojiSearch').value;
+  renderEmojiPicker(search);
+}
+
+function renderColorPresets() {
+  const container = document.getElementById('colorPresets');
+  container.innerHTML = COLOR_PRESETS.map(color => `
+    <div class="color-preset ${color === selectedColor ? 'selected' : ''}" 
+         style="background: ${color}"
+         onclick="selectColor('${color}')"></div>
+  `).join('');
+}
+
+function selectColor(color) {
+  selectedColor = color;
+  document.getElementById('customColor').value = color;
+  document.getElementById('customColorHex').value = color.toUpperCase();
+  renderColorPresets();
+}
+
+document.getElementById('customEmoji').addEventListener('input', (e) => {
+  selectedEmoji = e.target.value || '📦';
+  renderEmojiPicker();
+});
+
+document.getElementById('customColor').addEventListener('input', (e) => {
+  selectedColor = e.target.value;
+  document.getElementById('customColorHex').value = e.target.value.toUpperCase();
+  renderColorPresets();
+});
+
+document.getElementById('customColorHex').addEventListener('change', (e) => {
+  let val = e.target.value.trim();
+  if (!val.startsWith('#')) val = '#' + val;
+  if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+    selectedColor = val;
+    document.getElementById('customColor').value = val;
+    renderColorPresets();
+  }
+});
+
+function saveCustomFurniture() {
+  const name = document.getElementById('customName').value.trim();
+  const emoji = document.getElementById('customEmoji').value.trim() || '📦';
+  const width = parseFloat(document.getElementById('customWidth').value);
+  const depth = parseFloat(document.getElementById('customDepth').value);
+  const color = document.getElementById('customColor').value;
+  
+  if (!name) { showToast('⚠️ Введи название', true); return; }
+  if (!width || width <= 0 || width > 5) { showToast('⚠️ Ширина 0.1-5м', true); return; }
+  if (!depth || depth <= 0 || depth > 5) { showToast('⚠️ Глубина 0.1-5м', true); return; }
+  
+  const newFurniture = {
+    id: 'custom_' + Date.now(),
+    name,
+    icon: emoji,
+    width,
+    depth,
+    color,
+    isCustom: true
+  };
+  
+  customFurniture.push(newFurniture);
+  localStorage.setItem('customFurniture', JSON.stringify(customFurniture));
+  renderFurnitureLibrary();
+  closeCustomFurnitureModal();
+  showToast(`✨ "${name}" добавлен в библиотеку!`);
+}
+
+function loadCustomFurniture() {
+  try {
+    const stored = localStorage.getItem('customFurniture');
+    if (stored) customFurniture = JSON.parse(stored);
+  } catch(e) { customFurniture = []; }
+}
+
+// === ПРОВЕРКИ ===
+function checkCollisions() {
+  const collisions = [];
+  const minPassage = 0.6;
+  
+  for (let i = 0; i < furniture.length; i++) {
+    for (let j = i + 1; j < furniture.length; j++) {
+      const a = furniture[i];
+      const b = furniture[j];
+      
+      if (a.x < b.x + b.width && a.x + a.width > b.x &&
+          a.y < b.y + b.depth && a.y + a.depth > b.y) {
+        collisions.push({ type: 'overlap', items: [a, b] });
+      }
+      
+      const distX = Math.max(0, Math.max(a.x, b.x) - Math.min(a.x + a.width, b.x + b.width));
+      const distY = Math.max(0, Math.max(a.y, b.y) - Math.min(a.y + a.depth, b.y + b.depth));
+      const distance = Math.sqrt(distX * distX + distY * distY);
+      
+      if (distance < minPassage && distance > 0) {
+        collisions.push({ type: 'passage', distance, items: [a, b] });
+      }
+    }
+  }
+  
+  return collisions;
+}
+
+function updateInfo() {
+  const container = document.getElementById('infoContainer');
+  const collisions = checkCollisions();
+  
+  let html = `
+    <div class="info-box">
+      <div class="label">📐 Площадь комнаты</div>
+      <div class="value">${(room.length * room.width).toFixed(1)} м²</div>
+    </div>
+    <div class="info-box">
+      <div class="label">🛋️ Предметов мебели</div>
+      <div class="value">${furniture.length}</div>
+    </div>
+  `;
+  
+  if (collisions.length > 0) {
+    const overlaps = collisions.filter(c => c.type === 'overlap').length;
+    const passages = collisions.filter(c => c.type === 'passage').length;
+    
+    if (overlaps > 0) {
+      html += `<div class="info-box error"><div class="label">⚠️ Пересечений</div><div class="value">${overlaps}</div></div>`;
+    }
+    if (passages > 0) {
+      html += `<div class="info-box warning"><div class="label">⚠️ Узких проходов</div><div class="value">${passages}</div></div>`;
+    }
+  } else if (furniture.length > 0) {
+    html += `<div class="info-box success"><div class="label">✅ Коллизий нет</div><div class="value">Всё отлично!</div></div>`;
+  }
+  
+  container.innerHTML = html;
+}
+
+// === ВАРИАНТЫ ===
+function saveVariant() {
+  if (furniture.length === 0) { showToast('⚠️ Добавь мебель', true); return; }
+  const name = prompt('Название варианта:', `Вариант ${variants.length + 1}`);
+  if (!name) return;
+  
+  variants.push({
+    id: Date.now(),
+    name,
+    furniture: JSON.parse(JSON.stringify(furniture)),
+    date: new Date().toISOString()
+  });
+  
+  localStorage.setItem('furnitureVariants', JSON.stringify(variants));
+  renderVariants();
+  showToast('💾 Вариант сохранён');
+}
+
+function loadVariant(id) {
+  const variant = variants.find(v => v.id === id);
+  if (!variant) return;
+  furniture = JSON.parse(JSON.stringify(variant.furniture));
+  currentVariant = id;
+  selectedFurniture = null;
+  drawRoom();
+  updateInfo();
+  renderVariants();
+  showToast(`📂 Загружен: ${variant.name}`);
+}
+
+function deleteVariant(id, event) {
+  event.stopPropagation();
+  if (!confirm('Удалить вариант?')) return;
+  variants = variants.filter(v => v.id !== id);
+  localStorage.setItem('furnitureVariants', JSON.stringify(variants));
+  renderVariants();
+  showToast('🗑️ Удалено');
+}
+
+function loadVariants() {
+  try {
+    const stored = localStorage.getItem('furnitureVariants');
+    if (stored) variants = JSON.parse(stored);
+  } catch(e) {}
+}
+
+function renderVariants() {
+  const container = document.getElementById('variantsList');
+  if (variants.length === 0) {
+    container.innerHTML = '<div style="text-align: center; padding: 20px; color: #8b6f5e; font-size: 0.85em;">Нет сохранённых вариантов</div>';
+    return;
+  }
+  container.innerHTML = variants.map(v => `
+    <div class="variant-item ${v.id === currentVariant ? 'active' : ''}" onclick="loadVariant(${v.id})">
+      <div>
+        <div class="name">${v.name}</div>
+        <div class="count">${v.furniture.length} предметов</div>
+      </div>
+      <button class="delete" onclick="deleteVariant(${v.id}, event)">✕</button>
+    </div>
+  `).join('');
+}
+
+// === ЭКСПОРТ ===
+function exportPNG() {
+  const link = document.createElement('a');
+  link.download = `room_plan_${Date.now()}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  showToast('📥 PNG сохранён!');
+}
+
+function printPlan() {
+  const printWindow = window.open('', '_blank');
+  printWindow.document.write(`
+    <html>
+      <head><title>План комнаты</title></head>
+      <body style="margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh;">
+        <img src="${canvas.toDataURL('image/png')}" style="max-width: 100%; height: auto;">
+      </body>
+    </html>
+  `);
+  printWindow.document.close();
+  printWindow.print();
+}
+
+function showToast(text, isError = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.style.borderColor = isError ? '#e74c3c' : 'rgba(212, 121, 106, 0.3)';
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+document.getElementById('customFurnitureModal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeCustomFurnitureModal();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeCustomFurnitureModal();
+  if (e.key === 'Delete' && selectedFurniture) deleteSelected();
+  if (e.key === 'r' || e.key === 'R' || e.key === 'к' || e.key === 'К') {
+    if (document.activeElement.tagName !== 'INPUT') rotateSelected();
+  }
+});
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
