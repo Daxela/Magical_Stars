@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎨 Anime Character Creator</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=JetBrains+Mono:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; overflow-y: auto; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(135deg, #1a0b2e 0%, #2d1b4e 50%, #1a0b2e 100%);
+  color: #e0e8f0;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+}
+.stars {
+  position: fixed; inset: 0; pointer-events: none; z-index: 1;
+}
+.star {
+  position: absolute; background: white; border-radius: 50%;
+  animation: twinkle var(--dur) ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 1; }
+}
+.container { position: relative; z-index: 10; max-width: 1500px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 25px; }
+.header h1 {
+  font-size: 2.6em; font-weight: 900;
+  background: linear-gradient(135deg, #ff00ff 0%, #00d4ff 50%, #ff00ff 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 5px;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: -1px;
+}
+.header p { color: rgba(224, 232, 240, 0.7); font-size: 1.1em; }
+
+.main-layout { display: grid; grid-template-columns: 320px 1fr 320px; gap: 20px; align-items: start; }
+@media (max-width: 1200px) { .main-layout { grid-template-columns: 1fr; } }
+
+.panel {
+  background: rgba(20, 10, 40, 0.7);
+  backdrop-filter: blur(20px);
+  border-radius: 20px; padding: 22px;
+  border: 1px solid rgba(255, 0, 255, 0.2);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  margin-bottom: 20px;
+}
+.panel-title {
+  font-size: 0.95em; font-weight: 700; margin-bottom: 14px;
+  color: #ff00ff; display: flex; align-items: center; gap: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  text-transform: uppercase; letter-spacing: 1px;
+}
+
+.param-group { margin-bottom: 16px; }
+.param-group label {
+  display: block; font-size: 0.8em; font-weight: 700;
+  color: rgba(224, 232, 240, 0.7); margin-bottom: 8px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+
+.option-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.option-btn {
+  padding: 8px 4px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.75em;
+  color: #e0e8f0;
+  transition: all 0.2s;
+  text-align: center;
+}
+.option-btn:hover { background: rgba(255, 255, 255, 0.1); transform: translateY(-1px); }
+.option-btn.active {
+  background: linear-gradient(135deg, #ff00ff, #00d4ff);
+  color: #020810; border-color: transparent;
+  box-shadow: 0 0 15px rgba(255, 0, 255, 0.4);
+}
+.option-btn .icon { font-size: 1.4em; display: block; margin-bottom: 2px; }
+
+.color-row {
+  display: flex; gap: 6px; align-items: center;
+}
+.color-row input[type="color"] {
+  width: 45px; height: 38px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px; cursor: pointer;
+  background: none; padding: 2px;
+}
+.color-row input[type="text"] {
+  flex: 1; padding: 8px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px; color: #00d4ff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85em; font-weight: 600;
+  outline: none;
+}
+.color-row input[type="text"]:focus { border-color: #ff00ff; }
+
+/* Canvas панель */
+.canvas-panel {
+  text-align: center;
+  padding: 25px;
+}
+.canvas-container {
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 16px; padding: 15px;
+  border: 1px solid rgba(255, 0, 255, 0.2);
+  box-shadow: 0 0 40px rgba(255, 0, 255, 0.15);
+  margin-bottom: 15px;
+  display: inline-block;
+}
+#characterCanvas {
+  display: block;
+  border-radius: 10px;
+  max-width: 100%;
+  height: auto;
+  background: linear-gradient(135deg, #2d1b4e, #1a0b2e);
+}
+
+.char-name-input {
+  width: 100%; padding: 10px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px; color: #e0e8f0;
+  font-family: inherit; font-size: 1em;
+  font-weight: 600; outline: none;
+  margin-bottom: 12px; text-align: center;
+}
+.char-name-input:focus { border-color: #ff00ff; }
+
+.action-buttons {
+  display: flex; flex-direction: column; gap: 8px;
+}
+.action-btn {
+  padding: 12px; border: none; border-radius: 10px;
+  font-weight: 700; font-size: 0.95em;
+  cursor: pointer; transition: all 0.3s;
+  font-family: inherit;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-random { background: linear-gradient(135deg, #ff00ff, #ff6b3d); color: white; }
+.btn-random:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(255, 0, 255, 0.4); }
+.btn-save { background: linear-gradient(135deg, #00d4ff, #00ff88); color: #020810; }
+.btn-save:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 212, 255, 0.4); }
+.btn-clear { background: rgba(255, 61, 61, 0.15); color: #ff3d3d; border: 1px solid rgba(255, 61, 61, 0.3); }
+.btn-clear:hover { background: rgba(255, 61, 61, 0.25); }
+
+/* Пресеты */
+.preset-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.preset-btn {
+  padding: 12px 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.8em;
+  color: #e0e8f0;
+  transition: all 0.3s;
+  text-align: center;
+}
+.preset-btn:hover { background: rgba(255, 255, 255, 0.1); transform: translateY(-2px); }
+.preset-btn .emoji { font-size: 1.8em; display: block; margin-bottom: 4px; }
+
+/* Галерея */
+.gallery-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  max-height: 500px; overflow-y: auto;
+  padding-right: 5px;
+}
+.gallery-grid::-webkit-scrollbar { width: 5px; }
+.gallery-grid::-webkit-scrollbar-thumb { background: rgba(255, 0, 255, 0.3); border-radius: 3px; }
+
+.gallery-item {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px; overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer; transition: all 0.3s;
+  position: relative;
+}
+.gallery-item:hover { transform: translateY(-3px); border-color: #ff00ff; }
+.gallery-item img {
+  width: 100%; aspect-ratio: 1;
+  object-fit: cover; display: block;
+}
+.gallery-item .name {
+  padding: 6px; font-size: 0.75em;
+  font-weight: 700; text-align: center;
+  white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gallery-item .delete-btn {
+  position: absolute; top: 5px; right: 5px;
+  width: 24px; height: 24px;
+  background: rgba(255, 61, 61, 0.9);
+  border: none; border-radius: 50%;
+  cursor: pointer; color: white;
+  font-size: 0.8em; display: none;
+  align-items: center; justify-content: center;
+}
+.gallery-item:hover .delete-btn { display: flex; }
+
+.empty-gallery {
+  text-align: center; padding: 30px 20px;
+  color: rgba(224, 232, 240, 0.5);
+  grid-column: 1 / -1;
+}
+.empty-gallery .emoji { font-size: 3em; margin-bottom: 10px; }
+
+.toast {
+  position: fixed; bottom: 30px; left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: linear-gradient(135deg, #ff00ff, #00d4ff);
+  color: #020810; padding: 14px 28px;
+  border-radius: 50px; font-weight: 700;
+  opacity: 0; transition: all 0.4s ease;
+  z-index: 3000; box-shadow: 0 10px 30px rgba(255, 0, 255, 0.5);
+  font-family: 'JetBrains Mono', monospace;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.back-link {
+  display: block; text-align: center; margin-top: 25px;
+  color: rgba(224, 232, 240, 0.5); text-decoration: none;
+  font-size: 0.9em; transition: color 0.3s;
+  font-family: 'JetBrains Mono', monospace;
+}
+.back-link:hover { color: #ff00ff; }
+
+.loading-screen {
+  position: fixed; inset: 0; background: #1a0b2e;
+  display: flex; justify-content: center; align-items: center;
+  z-index: 1000; transition: opacity 0.6s;
+}
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-icon { font-size: 4em; animation: loadPulse 1.5s ease-in-out infinite; }
+@keyframes loadPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.8em; }
+  .option-grid { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen"><div class="loading-icon">🎨</div></div>
+<div class="stars" id="stars"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>🎨 ANIME CHARACTER CREATOR</h1>
+    <p>Создай своего уникального аниме-персонажа</p>
+  </div>
+
+  <div class="main-layout">
+    <!-- ЛЕВАЯ: параметры -->
+    <div>
+      <div class="panel">
+        <div class="panel-title">👤 Волосы</div>
+        <div class="param-group">
+          <label>Стиль</label>
+          <div class="option-grid" id="hairStyleGrid"></div>
+        </div>
+        <div class="param-group">
+          <label>Цвет волос</label>
+          <div class="color-row">
+            <input type="color" id="hairColor" value="#ff6b9d">
+            <input type="text" id="hairColorHex" value="#ff6b9d" maxlength="7">
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">👁️ Лицо</div>
+        <div class="param-group">
+          <label>Цвет кожи</label>
+          <div class="color-row">
+            <input type="color" id="skinColor" value="#ffe0bd">
+            <input type="text" id="skinColorHex" value="#ffe0bd" maxlength="7">
+          </div>
+        </div>
+        <div class="param-group">
+          <label>Стиль глаз</label>
+          <div class="option-grid" id="eyeStyleGrid"></div>
+        </div>
+        <div class="param-group">
+          <label>Цвет глаз</label>
+          <div class="color-row">
+            <input type="color" id="eyeColor" value="#00d4ff">
+            <input type="text" id="eyeColorHex" value="#00d4ff" maxlength="7">
+          </div>
+        </div>
+        <div class="param-group">
+          <label>Выражение</label>
+          <div class="option-grid" id="expressionGrid"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">👕 Одежда</div>
+        <div class="param-group">
+          <label>Тип</label>
+          <div class="option-grid" id="clothesGrid"></div>
+        </div>
+        <div class="param-group">
+          <label>Цвет одежды</label>
+          <div class="color-row">
+            <input type="color" id="clothesColor" value="#3498db">
+            <input type="text" id="clothesColorHex" value="#3498db" maxlength="7">
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">✨ Аксессуары</div>
+        <div class="param-group">
+          <label>Тип</label>
+          <div class="option-grid" id="accessoryGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ЦЕНТР: Canvas -->
+    <div class="panel canvas-panel">
+      <div class="panel-title" style="justify-content: center;">🎨 Твой персонаж</div>
+      <div class="canvas-container">
+        <canvas id="characterCanvas" width="500" height="600"></canvas>
+      </div>
+      <input type="text" class="char-name-input" id="charName" placeholder="Имя персонажа..." maxlength="30">
+      <div class="action-buttons">
+        <button class="action-btn btn-random" onclick="randomize()">🎲 Случайный персонаж</button>
+        <button class="action-btn btn-save" onclick="saveToGallery()">💾 Сохранить в галерею</button>
+        <button class="action-btn btn-clear" onclick="downloadPNG()">📥 Скачать PNG</button>
+      </div>
+    </div>
+
+    <!-- ПРАВАЯ: пресеты и галерея -->
+    <div>
+      <div class="panel">
+        <div class="panel-title">🎭 Пресеты</div>
+        <div class="preset-grid">
+          <button class="preset-btn" onclick="applyPreset('shonen')">
+            <span class="emoji">⚔️</span>
+            <span>Герой сёнэна</span>
+          </button>
+          <button class="preset-btn" onclick="applyPreset('villain')">
+            <span class="emoji">😈</span>
+            <span>Антагонист</span>
+          </button>
+          <button class="preset-btn" onclick="applyPreset('school')">
+            <span class="emoji">🎒</span>
+            <span>Школьник</span>
+          </button>
+          <button class="preset-btn" onclick="applyPreset('mage')">
+            <span class="emoji">🔮</span>
+            <span>Маг</span>
+          </button>
+          <button class="preset-btn" onclick="applyPreset('ninja')">
+            <span class="emoji">🥷</span>
+            <span>Ниндзя</span>
+          </button>
+          <button class="preset-btn" onclick="applyPreset('idol')">
+            <span class="emoji">🎤</span>
+            <span>Айдол</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">🖼️ Галерея</div>
+        <div class="gallery-grid" id="galleryGrid">
+          <div class="empty-gallery">
+            <div class="emoji">🎨</div>
+            <div>Галерея пуста</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <a href="../index.html" class="back-link">&lt;-- Вернуться</a>
+</div>
+
+<div class="toast" id="toast">Готово! 🎨</div>
+
+<script>
+// === ДАННЫЕ ===
+const HAIR_STYLES = [
+  { id: 'short', icon: '💇', name: 'Короткие' },
+  { id: 'long', icon: '💇‍♀️', name: 'Длинные' },
+  { id: 'spiky', icon: '⚡', name: 'Торчащие' },
+  { id: 'ponytail', icon: '🎀', name: 'Хвостик' },
+  { id: 'bob', icon: '✂️', name: 'Каре' },
+  { id: 'twin', icon: '👧', name: 'Хвостики' }
+];
+
+const EYE_STYLES = [
+  { id: 'big', icon: '👁️', name: 'Большие' },
+  { id: 'narrow', icon: '😑', name: 'Узкие' },
+  { id: 'sleepy', icon: '😴', name: 'Сонные' },
+  { id: 'sharp', icon: '🔪', name: 'Острые' },
+  { id: 'round', icon: '⭕', name: 'Круглые' },
+  { id: 'cat', icon: '🐱', name: 'Кошачьи' }
+];
+
+const EXPRESSIONS = [
+  { id: 'smile', icon: '😊', name: 'Улыбка' },
+  { id: 'serious', icon: '😐', name: 'Серьёзный' },
+  { id: 'surprised', icon: '😮', name: 'Удивлён' },
+  { id: 'angry', icon: '😠', name: 'Злой' },
+  { id: 'wink', icon: '😉', name: 'Подмигивает' },
+  { id: 'sad', icon: '😢', name: 'Грустный' }
+];
+
+const CLOTHES = [
+  { id: 'hoodie', icon: '🧥', name: 'Худи' },
+  { id: 'uniform', icon: '👔', name: 'Форма' },
+  { id: 'armor', icon: '🛡️', name: 'Броня' },
+  { id: 'kimono', icon: '👘', name: 'Кимоно' },
+  { id: 'tshirt', icon: '👕', name: 'Футболка' },
+  { id: 'dress', icon: '👗', name: 'Платье' }
+];
+
+const ACCESSORIES = [
+  { id: 'none', icon: '❌', name: 'Нет' },
+  { id: 'glasses', icon: '👓', name: 'Очки' },
+  { id: 'hat', icon: '🎩', name: 'Шляпа' },
+  { id: 'katana', icon: '⚔️', name: 'Катана' },
+  { id: 'headphones', icon: '🎧', name: 'Наушники' },
+  { id: 'scarf', icon: '🧣', name: 'Шарф' }
+];
+
+const PRESETS = {
+  shonen: { hairStyle: 'spiky', hairColor: '#ff6b3d', skinColor: '#ffe0bd', eyeStyle: 'big', eyeColor: '#3498db', expression: 'smile', clothes: 'hoodie', clothesColor: '#e74c3c', accessory: 'none', name: 'Герой сёнэна' },
+  villain: { hairStyle: 'long', hairColor: '#2c3e50', skinColor: '#f5d0b0', eyeStyle: 'narrow', eyeColor: '#e74c3c', expression: 'serious', clothes: 'armor', clothesColor: '#1a1a2e', accessory: 'katana', name: 'Антагонист' },
+  school: { hairStyle: 'bob', hairColor: '#8b4513', skinColor: '#ffe0bd', eyeStyle: 'big', eyeColor: '#27ae60', expression: 'smile', clothes: 'uniform', clothesColor: '#2c3e50', accessory: 'none', name: 'Школьник' },
+  mage: { hairStyle: 'long', hairColor: '#9b59b6', skinColor: '#ffe0bd', eyeStyle: 'big', eyeColor: '#00d4ff', expression: 'surprised', clothes: 'kimono', clothesColor: '#8e44ad', accessory: 'none', name: 'Маг' },
+  ninja: { hairStyle: 'short', hairColor: '#2c3e50', skinColor: '#f5d0b0', eyeStyle: 'sharp', eyeColor: '#e74c3c', expression: 'serious', clothes: 'tshirt', clothesColor: '#1a1a1a', accessory: 'katana', name: 'Ниндзя' },
+  idol: { hairStyle: 'twin', hairColor: '#ff69b4', skinColor: '#ffe0bd', eyeStyle: 'big', eyeColor: '#ff69b4', expression: 'wink', clothes: 'dress', clothesColor: '#ff69b4', accessory: 'headphones', name: 'Айдол' }
+};
+
+// === СОСТОЯНИЕ ===
+let character = {
+  hairStyle: 'spiky',
+  hairColor: '#ff6b9d',
+  skinColor: '#ffe0bd',
+  eyeStyle: 'big',
+  eyeColor: '#00d4ff',
+  expression: 'smile',
+  clothes: 'hoodie',
+  clothesColor: '#3498db',
+  accessory: 'none',
+  name: ''
+};
+
+let gallery = [];
+
+// === ИНИЦИАЛИЗАЦИЯ ===
+function init() {
+  createStars();
+  renderOptionGrids();
+  setupColorInputs();
+  loadGallery();
+  renderGallery();
+  drawCharacter();
+  setTimeout(() => document.getElementById('loadingScreen').classList.add('hide'), 600);
+}
+
+function createStars() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 50; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    const size = Math.random() * 2 + 1;
+    star.style.width = size + 'px';
+    star.style.height = size + 'px';
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 100 + '%';
+    star.style.setProperty('--dur', (Math.random() * 3 + 2) + 's');
+    star.style.animationDelay = Math.random() * 3 + 's';
+    container.appendChild(star);
+  }
+}
+
+function renderOptionGrids() {
+  renderGrid('hairStyleGrid', HAIR_STYLES, 'hairStyle');
+  renderGrid('eyeStyleGrid', EYE_STYLES, 'eyeStyle');
+  renderGrid('expressionGrid', EXPRESSIONS, 'expression');
+  renderGrid('clothesGrid', CLOTHES, 'clothes');
+  renderGrid('accessoryGrid', ACCESSORIES, 'accessory');
+}
+
+function renderGrid(containerId, options, paramKey) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = options.map(opt => `
+    <button class="option-btn ${character[paramKey] === opt.id ? 'active' : ''}" 
+            onclick="setParameter('${paramKey}', '${opt.id}')">
+      <span class="icon">${opt.icon}</span>
+      <span>${opt.name}</span>
+    </button>
+  `).join('');
+}
+
+function setParameter(key, value) {
+  character[key] = value;
+  renderOptionGrids();
+  drawCharacter();
+}
+
+function setupColorInputs() {
+  const colorParams = ['hairColor', 'skinColor', 'eyeColor', 'clothesColor'];
+  colorParams.forEach(param => {
+    const colorInput = document.getElementById(param);
+    const hexInput = document.getElementById(param + 'Hex');
+    
+    colorInput.addEventListener('input', (e) => {
+      character[param] = e.target.value;
+      hexInput.value = e.target.value.toUpperCase();
+      drawCharacter();
+    });
+    
+    hexInput.addEventListener('change', (e) => {
+      let val = e.target.value.trim();
+      if (!val.startsWith('#')) val = '#' + val;
+      if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+        character[param] = val;
+        colorInput.value = val;
+        drawCharacter();
+      }
+    });
+  });
+  
+  document.getElementById('charName').addEventListener('input', (e) => {
+    character.name = e.target.value.trim();
+  });
+}
+
+// === РИСОВАНИЕ ПЕРСОНАЖА ===
+function drawCharacter() {
+  const canvas = document.getElementById('characterCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  
+  // Фон
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#2d1b4e');
+  bg.addColorStop(1, '#1a0b2e');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+  
+  // Звёзды на фоне
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+  for (let i = 0; i < 30; i++) {
+    const x = (i * 73) % W;
+    const y = (i * 137) % H;
+    ctx.beginPath();
+    ctx.arc(x, y, 1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  
+  const cx = W / 2;
+  const bodyTop = 200;
+  const headCenterY = 180;
+  const headRadius = 85;
+  
+  // Тело (шея и плечи)
+  drawBody(ctx, cx, bodyTop, headCenterY + headRadius);
+  
+  // Одежда
+  drawClothes(ctx, cx, bodyTop, headCenterY + headRadius);
+  
+  // Аксессуары тела (катана, шарф)
+  if (character.accessory === 'katana') drawKatana(ctx, cx, bodyTop);
+  if (character.accessory === 'scarf') drawScarf(ctx, cx, bodyTop);
+  
+  // Задние волосы
+  drawHairBack(ctx, cx, headCenterY, headRadius);
+  
+  // Лицо
+  drawFace(ctx, cx, headCenterY, headRadius);
+  
+  // Глаза
+  drawEyes(ctx, cx, headCenterY, headRadius);
+  
+  // Нос
+  drawNose(ctx, cx, headCenterY, headRadius);
+  
+  // Рот
+  drawMouth(ctx, cx, headCenterY, headRadius);
+  
+  // Передние волосы (чёлка)
+  drawHairFront(ctx, cx, headCenterY, headRadius);
+  
+  // Аксессуары головы
+  if (character.accessory === 'glasses') drawGlasses(ctx, cx, headCenterY, headRadius);
+  if (character.accessory === 'hat') drawHat(ctx, cx, headCenterY, headRadius);
+  if (character.accessory === 'headphones') drawHeadphones(ctx, cx, headCenterY, headRadius);
+}
+
+function drawBody(ctx, cx, bodyTop, neckBottom) {
+  // Шея
+  ctx.fillStyle = character.skinColor;
+  ctx.fillRect(cx - 20, neckBottom - 30, 40, 40);
+  
+  // Плечи
+  ctx.beginPath();
+  ctx.ellipse(cx, bodyTop + 40, 120, 60, 0, 0, Math.PI * 2);
+  ctx.fillStyle = character.skinColor;
+  ctx.fill();
+}
+
+function drawClothes(ctx, cx, bodyTop, neckBottom) {
+  const color = character.clothesColor;
+  const darkerColor = shadeColor(color, -30);
+  
+  ctx.fillStyle = color;
+  
+  switch(character.clothes) {
+    case 'hoodie':
+      // Тело худи
+      ctx.beginPath();
+      ctx.moveTo(cx - 120, bodyTop + 30);
+      ctx.lineTo(cx + 120, bodyTop + 30);
+      ctx.lineTo(cx + 140, 600);
+      ctx.lineTo(cx - 140, 600);
+      ctx.closePath();
+      ctx.fill();
+      // Капюшон
+      ctx.fillStyle = darkerColor;
+      ctx.beginPath();
+      ctx.ellipse(cx, neckBottom - 10, 50, 30, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Карман
+      ctx.fillStyle = darkerColor;
+      ctx.fillRect(cx - 60, bodyTop + 150, 120, 60);
+      break;
+      
+    case 'uniform':
+      // Пиджак
+      ctx.beginPath();
+      ctx.moveTo(cx - 120, bodyTop + 30);
+      ctx.lineTo(cx + 120, bodyTop + 30);
+      ctx.lineTo(cx + 140, 600);
+      ctx.lineTo(cx - 140, 600);
+      ctx.closePath();
+      ctx.fill();
+      // Воротник
+      ctx.fillStyle = 'white';
+      ctx.beginPath();
+      ctx.moveTo(cx - 30, neckBottom);
+      ctx.lineTo(cx, neckBottom + 40);
+      ctx.lineTo(cx + 30, neckBottom);
+      ctx.closePath();
+      ctx.fill();
+      // Галстук/бант
+      ctx.fillStyle = '#e74c3c';
+      ctx.beginPath();
+      ctx.moveTo(cx, neckBottom + 10);
+      ctx.lineTo(cx - 15, neckBottom + 50);
+      ctx.lineTo(cx + 15, neckBottom + 50);
+      ctx.closePath();
+      ctx.fill();
+      break;
+      
+    case 'armor':
+      // Нагрудник
+      ctx.beginPath();
+      ctx.moveTo(cx - 130, bodyTop + 30);
+      ctx.lineTo(cx + 130, bodyTop + 30);
+      ctx.lineTo(cx + 150, 600);
+      ctx.lineTo(cx - 150, 600);
+      ctx.closePath();
+      ctx.fill();
+      // Наплечники
+      ctx.fillStyle = darkerColor;
+      ctx.beginPath();
+      ctx.arc(cx - 110, bodyTop + 50, 35, 0, Math.PI * 2);
+      ctx.arc(cx + 110, bodyTop + 50, 35, 0, Math.PI * 2);
+      ctx.fill();
+      // Детали
+      ctx.strokeStyle = '#ffd700';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx, bodyTop + 50);
+      ctx.lineTo(cx, 600);
+      ctx.stroke();
+      break;
+      
+    case 'kimono':
+      // Кимоно
+      ctx.beginPath();
+      ctx.moveTo(cx - 130, bodyTop + 30);
+      ctx.lineTo(cx + 130, bodyTop + 30);
+      ctx.lineTo(cx + 160, 600);
+      ctx.lineTo(cx - 160, 600);
+      ctx.closePath();
+      ctx.fill();
+      // Пояс
+      ctx.fillStyle = darkerColor;
+      ctx.fillRect(cx - 140, bodyTop + 180, 280, 40);
+      // Воротник
+      ctx.fillStyle = 'white';
+      ctx.beginPath();
+      ctx.moveTo(cx - 40, neckBottom);
+      ctx.lineTo(cx, neckBottom + 60);
+      ctx.lineTo(cx + 40, neckBottom);
+      ctx.closePath();
+      ctx.fill();
+      break;
+      
+    case 'tshirt':
+      // Футболка
+      ctx.beginPath();
+      ctx.moveTo(cx - 120, bodyTop + 30);
+      ctx.lineTo(cx + 120, bodyTop + 30);
+      ctx.lineTo(cx + 140, 600);
+      ctx.lineTo(cx - 140, 600);
+      ctx.closePath();
+      ctx.fill();
+      // Ворот
+      ctx.fillStyle = darkerColor;
+      ctx.beginPath();
+      ctx.ellipse(cx, neckBottom, 35, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+      
+    case 'dress':
+      // Платье
+      ctx.beginPath();
+      ctx.moveTo(cx - 100, bodyTop + 30);
+      ctx.lineTo(cx + 100, bodyTop + 30);
+      ctx.lineTo(cx + 180, 600);
+      ctx.lineTo(cx - 180, 600);
+      ctx.closePath();
+      ctx.fill();
+      // Пояс
+      ctx.fillStyle = darkerColor;
+      ctx.fillRect(cx - 110, bodyTop + 150, 220, 20);
+      // Бант
+      ctx.fillStyle = darkerColor;
+      ctx.beginPath();
+      ctx.ellipse(cx, bodyTop + 160, 30, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+  }
+}
+
+function drawKatana(ctx, cx, bodyTop) {
+  // Рукоять
+  ctx.strokeStyle = '#8b4513';
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.moveTo(cx + 100, bodyTop + 50);
+  ctx.lineTo(cx + 180, bodyTop + 200);
+  ctx.stroke();
+  // Лезвие
+  ctx.strokeStyle = '#c0c0c0';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(cx + 180, bodyTop + 200);
+  ctx.lineTo(cx + 220, bodyTop + 400);
+  ctx.stroke();
+  // Гарда
+  ctx.fillStyle = '#ffd700';
+  ctx.fillRect(cx + 170, bodyTop + 195, 20, 10);
+}
+
+function drawScarf(ctx, cx, bodyTop) {
+  ctx.fillStyle = '#e74c3c';
+  ctx.beginPath();
+  ctx.ellipse(cx, bodyTop + 20, 80, 20, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Свисающая часть
+  ctx.fillRect(cx - 15, bodyTop + 30, 30, 80);
+  ctx.fillRect(cx + 20, bodyTop + 30, 25, 60);
+}
+
+function drawFace(ctx, cx, cy, radius) {
+  // Овал лица (аниме-стиль: заострённый подбородок)
+  ctx.fillStyle = character.skinColor;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy - 10, radius, radius * 1.1, 0, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // Подбородок (заострённый)
+  ctx.beginPath();
+  ctx.moveTo(cx - radius * 0.7, cy + 20);
+  ctx.quadraticCurveTo(cx, cy + radius * 1.3, cx + radius * 0.7, cy + 20);
+  ctx.lineTo(cx + radius * 0.7, cy + 20);
+  ctx.fill();
+  
+  // Уши
+  ctx.fillStyle = shadeColor(character.skinColor, -15);
+  ctx.beginPath();
+  ctx.ellipse(cx - radius + 5, cy, 12, 18, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx + radius - 5, cy, 12, 18, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawEyes(ctx, cx, cy, radius) {
+  const eyeY = cy - 5;
+  const eyeSpacing = 30;
+  const leftX = cx - eyeSpacing;
+  const rightX = cx + eyeSpacing;
+  
+  ctx.fillStyle = 'white';
+  ctx.strokeStyle = '#2c3e50';
+  ctx.lineWidth = 2;
+  
+  switch(character.eyeStyle) {
+    case 'big':
+      // Большие круглые глаза
+      [leftX, rightX].forEach(x => {
+        ctx.beginPath();
+        ctx.ellipse(x, eyeY, 18, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Радужка
+        ctx.fillStyle = character.eyeColor;
+        ctx.beginPath();
+        ctx.ellipse(x, eyeY + 2, 12, 15, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Зрачок
+        ctx.fillStyle = '#1a1a1a';
+        ctx.beginPath();
+        ctx.ellipse(x, eyeY + 2, 6, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Блики
+        ctx.fillStyle = 'white';
+        ctx.beginPath();
+        ctx.arc(x - 4, eyeY - 4, 4, 0, Math.PI * 2);
+        ctx.arc(x + 3, eyeY + 5, 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = character.eyeColor;
+      });
+      break;
+      
+    case 'narrow':
+      // Узкие глаза
+      [leftX, rightX].forEach(x => {
+        ctx.beginPath();
+        ctx.ellipse(x, eyeY, 20, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = character.eyeColor;
+        ctx.beginPath();
+        ctx.arc(x, eyeY, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1a1a1a';
+        ctx.beginPath();
+        ctx.arc(x, eyeY, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = character.eyeColor;
+      });
+      break;
+      
+    case 'sleepy':
+      // Сонные (полузакрытые)
+      [leftX, rightX].forEach(x => {
+        ctx.beginPath();
+        ctx.arc(x, eyeY, 15, 0, Math.PI);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = character.eyeColor;
+        ctx.beginPath();
+        ctx.arc(x, eyeY + 5, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1a1a1a';
+        ctx.beginPath();
+        ctx.arc(x, eyeY + 5, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = character.eyeColor;
+      });
+      break;
+      
+    case 'sharp':
+      // Острые (миндалевидные)
+      [leftX, rightX].forEach(x => {
+        ctx.beginPath();
+        ctx.moveTo(x - 20, eyeY);
+        ctx.quadraticCurveTo(x, eyeY - 15, x + 20, eyeY);
+        ctx.quadraticCurveTo(x, eyeY + 10, x - 20, eyeY);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = character.eyeColor;
+        ctx.beginPath();
+        ctx.arc(x, eyeY - 2, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1a1a1a';
+        ctx.beginPath();
+        ctx.arc(x, eyeY - 2, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = character.eyeColor;
+      });
+      break;
+      
+    case 'round':
+      // Круглые
+      [leftX, rightX].forEach(x => {
+        ctx.beginPath();
+        ctx.arc(x, eyeY, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = character.eyeColor;
+        ctx.beginPath();
+        ctx.arc(x, eyeY, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1a1a1a';
+        ctx.beginPath();
+        ctx.arc(x, eyeY, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'white';
+        ctx.beginPath();
+        ctx.arc(x - 3, eyeY - 3, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = character.eyeColor;
+      });
+      break;
+      
+    case 'cat':
+      // Кошачьи
+      [leftX, rightX].forEach(x => {
+        ctx.beginPath();
+        ctx.moveTo(x - 18, eyeY + 5);
+        ctx.quadraticCurveTo(x - 10, eyeY - 15, x, eyeY - 10);
+        ctx.quadraticCurveTo(x + 10, eyeY - 15, x + 18, eyeY + 5);
+        ctx.quadraticCurveTo(x, eyeY + 12, x - 18, eyeY + 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = character.eyeColor;
+        ctx.beginPath();
+        ctx.ellipse(x, eyeY, 8, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1a1a1a';
+        ctx.beginPath();
+        ctx.ellipse(x, eyeY, 3, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = character.eyeColor;
+      });
+      break;
+  }
+  
+  // Брови
+  ctx.strokeStyle = shadeColor(character.hairColor, -40);
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  
+  const browY = eyeY - 30;
+  if (character.expression === 'angry') {
+    // Злые брови (наклонены внутрь)
+    ctx.beginPath();
+    ctx.moveTo(leftX - 18, browY - 5);
+    ctx.lineTo(leftX + 18, browY + 5);
+    ctx.moveTo(rightX + 18, browY - 5);
+    ctx.lineTo(rightX - 18, browY + 5);
+    ctx.stroke();
+  } else if (character.expression === 'surprised') {
+    // Удивлённые (высоко)
+    ctx.beginPath();
+    ctx.arc(leftX, browY - 5, 18, Math.PI + 0.3, -0.3);
+    ctx.arc(rightX, browY - 5, 18, Math.PI + 0.3, -0.3);
+    ctx.stroke();
+  } else {
+    // Обычные
+    ctx.beginPath();
+    ctx.moveTo(leftX - 18, browY);
+    ctx.quadraticCurveTo(leftX, browY - 5, leftX + 18, browY);
+    ctx.moveTo(rightX - 18, browY);
+    ctx.quadraticCurveTo(rightX, browY - 5, rightX + 18, browY);
+    ctx.stroke();
+  }
+}
+
+function drawNose(ctx, cx, cy, radius) {
+  ctx.strokeStyle = shadeColor(character.skinColor, -30);
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + 15);
+  ctx.lineTo(cx - 3, cy + 25);
+  ctx.stroke();
+}
+
+function drawMouth(ctx, cx, cy, radius) {
+  const mouthY = cy + 45;
+  ctx.strokeStyle = '#c0392b';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.fillStyle = '#c0392b';
+  
+  switch(character.expression) {
+    case 'smile':
+      ctx.beginPath();
+      ctx.arc(cx, mouthY - 5, 15, 0.2, Math.PI - 0.2);
+      ctx.stroke();
+      break;
+    case 'serious':
+      ctx.beginPath();
+      ctx.moveTo(cx - 12, mouthY);
+      ctx.lineTo(cx + 12, mouthY);
+      ctx.stroke();
+      break;
+    case 'surprised':
+      ctx.beginPath();
+      ctx.ellipse(cx, mouthY, 8, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    case 'angry':
+      ctx.beginPath();
+      ctx.arc(cx, mouthY + 10, 15, Math.PI + 0.3, -0.3);
+      ctx.stroke();
+      break;
+    case 'wink':
+      ctx.beginPath();
+      ctx.arc(cx - 5, mouthY - 5, 15, 0.2, Math.PI - 0.2);
+      ctx.stroke();
+      break;
+    case 'sad':
+      ctx.beginPath();
+      ctx.arc(cx, mouthY + 10, 15, Math.PI + 0.3, -0.3);
+      ctx.stroke();
+      break;
+  }
+  
+  // Румянец для улыбки и подмигивания
+  if (character.expression === 'smile' || character.expression === 'wink') {
+    ctx.fillStyle = 'rgba(255, 150, 150, 0.4)';
+    ctx.beginPath();
+    ctx.ellipse(cx - 50, cy + 20, 15, 8, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + 50, cy + 20, 15, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function drawHairBack(ctx, cx, cy, radius) {
+  ctx.fillStyle = character.hairColor;
+  const darkerHair = shadeColor(character.hairColor, -30);
+  
+  switch(character.hairStyle) {
+    case 'long':
+      ctx.beginPath();
+      ctx.moveTo(cx - radius, cy);
+      ctx.quadraticCurveTo(cx - radius - 20, cy + 150, cx - radius + 20, cy + 200);
+      ctx.lineTo(cx + radius - 20, cy + 200);
+      ctx.quadraticCurveTo(cx + radius + 20, cy + 150, cx + radius, cy);
+      ctx.fill();
+      break;
+    case 'ponytail':
+      ctx.beginPath();
+      ctx.moveTo(cx + 20, cy - 30);
+      ctx.quadraticCurveTo(cx + 80, cy + 50, cx + 60, cy + 180);
+      ctx.quadraticCurveTo(cx + 40, cy + 100, cx + 20, cy - 30);
+      ctx.fill();
+      // Резинка
+      ctx.fillStyle = '#e74c3c';
+      ctx.beginPath();
+      ctx.arc(cx + 20, cy - 30, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = character.hairColor;
+      break;
+    case 'twin':
+      // Левый хвостик
+      ctx.beginPath();
+      ctx.moveTo(cx - radius + 20, cy - 20);
+      ctx.quadraticCurveTo(cx - radius - 30, cy + 50, cx - radius - 10, cy + 150);
+      ctx.quadraticCurveTo(cx - radius + 10, cy + 80, cx - radius + 20, cy - 20);
+      ctx.fill();
+      // Правый хвостик
+      ctx.beginPath();
+      ctx.moveTo(cx + radius - 20, cy - 20);
+      ctx.quadraticCurveTo(cx + radius + 30, cy + 50, cx + radius + 10, cy + 150);
+      ctx.quadraticCurveTo(cx + radius - 10, cy + 80, cx + radius - 20, cy - 20);
+      ctx.fill();
+      // Резинки
+      ctx.fillStyle = '#ff69b4';
+      ctx.beginPath();
+      ctx.arc(cx - radius + 20, cy - 20, 8, 0, Math.PI * 2);
+      ctx.arc(cx + radius - 20, cy - 20, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = character.hairColor;
+      break;
+  }
+}
+
+function drawHairFront(ctx, cx, cy, radius) {
+  ctx.fillStyle = character.hairColor;
+  
+  switch(character.hairStyle) {
+    case 'short':
+      // Короткие волосы — подняты выше
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - 45, radius + 10, radius * 0.6, 0, Math.PI, Math.PI * 2);
+      ctx.fill();
+      // Короткая чёлка
+      ctx.beginPath();
+      ctx.moveTo(cx - radius + 10, cy - 35);
+      ctx.quadraticCurveTo(cx - 30, cy - 15, cx - 10, cy - 25);
+      ctx.quadraticCurveTo(cx, cy - 10, cx + 10, cy - 25);
+      ctx.quadraticCurveTo(cx + 30, cy - 15, cx + radius - 10, cy - 35);
+      ctx.lineTo(cx + radius - 10, cy - 50);
+      ctx.quadraticCurveTo(cx, cy - 75, cx - radius + 10, cy - 50);
+      ctx.closePath();
+      ctx.fill();
+      break;
+      
+    case 'long':
+      // Длинные волосы — подняты выше
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - 45, radius + 15, radius * 0.7, 0, Math.PI, Math.PI * 2);
+      ctx.fill();
+      // Чёлка выше глаз
+      ctx.beginPath();
+      ctx.moveTo(cx - radius + 5, cy - 35);
+      ctx.quadraticCurveTo(cx - 40, cy - 10, cx - 20, cy - 20);
+      ctx.quadraticCurveTo(cx, cy - 5, cx + 20, cy - 20);
+      ctx.quadraticCurveTo(cx + 40, cy - 10, cx + radius - 5, cy - 35);
+      ctx.lineTo(cx + radius - 5, cy - 55);
+      ctx.quadraticCurveTo(cx, cy - 80, cx - radius + 5, cy - 55);
+      ctx.closePath();
+      ctx.fill();
+      // Боковые пряди — короче, не закрывают лицо
+      ctx.beginPath();
+      ctx.moveTo(cx - radius + 5, cy - 25);
+      ctx.quadraticCurveTo(cx - radius - 10, cy + 50, cx - radius + 15, cy + 120);
+      ctx.lineTo(cx - radius + 30, cy + 120);
+      ctx.quadraticCurveTo(cx - radius, cy + 50, cx - radius + 15, cy - 25);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx + radius - 5, cy - 25);
+      ctx.quadraticCurveTo(cx + radius + 10, cy + 50, cx + radius - 15, cy + 120);
+      ctx.lineTo(cx + radius - 30, cy + 120);
+      ctx.quadraticCurveTo(cx + radius, cy + 50, cx + radius - 15, cy - 25);
+      ctx.fill();
+      break;
+      
+    case 'spiky':
+      // Торчащие — подняты выше
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - 45, radius + 10, radius * 0.6, 0, Math.PI, Math.PI * 2);
+      ctx.fill();
+      // Шипы
+      const spikes = 7;
+      for (let i = 0; i < spikes; i++) {
+        const angle = Math.PI + (Math.PI / (spikes - 1)) * i;
+        const x = cx + Math.cos(angle) * (radius + 5);
+        const y = cy - 45 + Math.sin(angle) * (radius * 0.6);
+        const spikeLen = 25 + Math.random() * 15;
+        const tipX = x + Math.cos(angle) * spikeLen;
+        const tipY = y + Math.sin(angle) * spikeLen - 15;
+        ctx.beginPath();
+        ctx.moveTo(x - 12, y);
+        ctx.lineTo(tipX, tipY);
+        ctx.lineTo(x + 12, y);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Короткая чёлка выше глаз
+      ctx.beginPath();
+      ctx.moveTo(cx - 40, cy - 40);
+      ctx.lineTo(cx - 25, cy - 65);
+      ctx.lineTo(cx - 10, cy - 35);
+      ctx.lineTo(cx + 5, cy - 70);
+      ctx.lineTo(cx + 20, cy - 35);
+      ctx.lineTo(cx + 35, cy - 60);
+      ctx.lineTo(cx + 45, cy - 30);
+      ctx.lineTo(cx + 45, cy - 15);
+      ctx.quadraticCurveTo(cx, cy - 25, cx - 45, cy - 15);
+      ctx.closePath();
+      ctx.fill();
+      break;
+      
+    case 'ponytail':
+      // Волосы сверху — подняты выше
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - 45, radius + 10, radius * 0.6, 0, Math.PI, Math.PI * 2);
+      ctx.fill();
+      // Чёлка выше
+      ctx.beginPath();
+      ctx.moveTo(cx - radius + 10, cy - 35);
+      ctx.quadraticCurveTo(cx - 30, cy - 15, cx - 10, cy - 25);
+      ctx.quadraticCurveTo(cx, cy - 10, cx + 10, cy - 25);
+      ctx.quadraticCurveTo(cx + 30, cy - 15, cx + radius - 10, cy - 35);
+      ctx.lineTo(cx + radius - 10, cy - 50);
+      ctx.quadraticCurveTo(cx, cy - 75, cx - radius + 10, cy - 50);
+      ctx.closePath();
+      ctx.fill();
+      break;
+      
+    case 'bob':
+      // Каре — поднято выше
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - 45, radius + 12, radius * 0.65, 0, Math.PI, Math.PI * 2);
+      ctx.fill();
+      // Ровная чёлка выше глаз
+      ctx.beginPath();
+      ctx.moveTo(cx - radius + 8, cy - 35);
+      ctx.lineTo(cx - radius + 8, cy - 5);
+      ctx.lineTo(cx + radius - 8, cy - 5);
+      ctx.lineTo(cx + radius - 8, cy - 35);
+      ctx.lineTo(cx + radius - 8, cy - 50);
+      ctx.quadraticCurveTo(cx, cy - 75, cx - radius + 8, cy - 50);
+      ctx.closePath();
+      ctx.fill();
+      // Боковые пряди до подбородка
+      ctx.beginPath();
+      ctx.moveTo(cx - radius + 8, cy - 25);
+      ctx.lineTo(cx - radius - 5, cy + 40);
+      ctx.lineTo(cx - radius + 15, cy + 40);
+      ctx.lineTo(cx - radius + 15, cy - 25);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx + radius - 8, cy - 25);
+      ctx.lineTo(cx + radius + 5, cy + 40);
+      ctx.lineTo(cx + radius - 15, cy + 40);
+      ctx.lineTo(cx + radius - 15, cy - 25);
+      ctx.fill();
+      break;
+      
+    case 'twin':
+      // Волосы сверху — подняты выше
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - 45, radius + 10, radius * 0.6, 0, Math.PI, Math.PI * 2);
+      ctx.fill();
+      // Чёлка с пробором выше
+      ctx.beginPath();
+      ctx.moveTo(cx - radius + 10, cy - 35);
+      ctx.quadraticCurveTo(cx - 30, cy - 15, cx - 10, cy - 25);
+      ctx.lineTo(cx, cy - 40);
+      ctx.lineTo(cx + 10, cy - 25);
+      ctx.quadraticCurveTo(cx + 30, cy - 15, cx + radius - 10, cy - 35);
+      ctx.lineTo(cx + radius - 10, cy - 50);
+      ctx.quadraticCurveTo(cx, cy - 75, cx - radius + 10, cy - 50);
+      ctx.closePath();
+      ctx.fill();
+      break;
+  }
+}
+
+function drawGlasses(ctx, cx, cy, radius) {
+  ctx.strokeStyle = '#2c3e50';
+  ctx.lineWidth = 3;
+  const eyeY = cy - 5;
+  const eyeSpacing = 30;
+  
+  // Левая оправа
+  ctx.beginPath();
+  ctx.ellipse(cx - eyeSpacing, eyeY, 22, 18, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  // Правая оправа
+  ctx.beginPath();
+  ctx.ellipse(cx + eyeSpacing, eyeY, 22, 18, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  // Мостик
+  ctx.beginPath();
+  ctx.moveTo(cx - eyeSpacing + 22, eyeY - 5);
+  ctx.lineTo(cx + eyeSpacing - 22, eyeY - 5);
+  ctx.stroke();
+  // Дужки
+  ctx.beginPath();
+  ctx.moveTo(cx - eyeSpacing - 22, eyeY);
+  ctx.lineTo(cx - radius + 5, eyeY - 10);
+  ctx.moveTo(cx + eyeSpacing + 22, eyeY);
+  ctx.lineTo(cx + radius - 5, eyeY - 10);
+  ctx.stroke();
+}
+
+function drawHat(ctx, cx, cy, radius) {
+  ctx.fillStyle = '#2c3e50';
+  // Поля шляпы
+  ctx.beginPath();
+  ctx.ellipse(cx, cy - 60, radius + 30, 20, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Верх шляпы
+  ctx.fillStyle = '#1a1a2e';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy - 70, radius - 10, 30, 0, Math.PI, Math.PI * 2);
+  ctx.fill();
+  ctx.fillRect(cx - radius + 10, cy - 70, (radius - 10) * 2, 20);
+  // Лента
+  ctx.fillStyle = '#e74c3c';
+  ctx.fillRect(cx - radius + 10, cy - 60, (radius - 10) * 2, 8);
+}
+
+function drawHeadphones(ctx, cx, cy, radius) {
+  ctx.strokeStyle = '#2c3e50';
+  ctx.lineWidth = 8;
+  // Дуга
+  ctx.beginPath();
+  ctx.arc(cx, cy - 40, radius + 10, Math.PI + 0.3, -0.3);
+  ctx.stroke();
+  // Наушники
+  ctx.fillStyle = '#e74c3c';
+  ctx.beginPath();
+  ctx.ellipse(cx - radius - 5, cy - 10, 18, 25, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx + radius + 5, cy - 10, 18, 25, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Детали
+  ctx.fillStyle = '#1a1a2e';
+  ctx.beginPath();
+  ctx.arc(cx - radius - 5, cy - 10, 10, 0, Math.PI * 2);
+  ctx.arc(cx + radius + 5, cy - 10, 10, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// === УТИЛИТЫ ===
+function shadeColor(color, percent) {
+  const num = parseInt(color.replace('#', ''), 16);
+  const r = Math.min(255, Math.max(0, (num >> 16) + percent));
+  const g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + percent));
+  const b = Math.min(255, Math.max(0, (num & 0x0000FF) + percent));
+  return `#${(1 << 24 | r << 16 | g << 8 | b).toString(16).slice(1)}`;
+}
+
+function randomize() {
+  const randomItem = arr => arr[Math.floor(Math.random() * arr.length)];
+  const randomColor = () => '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
+  
+  character.hairStyle = randomItem(HAIR_STYLES).id;
+  character.hairColor = randomColor();
+  character.skinColor = randomItem(['#ffe0bd', '#f5d0b0', '#e8b896', '#d4a574', '#8d5524', '#c68642']) ;
+  character.eyeStyle = randomItem(EYE_STYLES).id;
+  character.eyeColor = randomColor();
+  character.expression = randomItem(EXPRESSIONS).id;
+  character.clothes = randomItem(CLOTHES).id;
+  character.clothesColor = randomColor();
+  character.accessory = randomItem(ACCESSORIES).id;
+  
+  // Обновляем UI
+  document.getElementById('hairColor').value = character.hairColor;
+  document.getElementById('hairColorHex').value = character.hairColor.toUpperCase();
+  document.getElementById('skinColor').value = character.skinColor;
+  document.getElementById('skinColorHex').value = character.skinColor.toUpperCase();
+  document.getElementById('eyeColor').value = character.eyeColor;
+  document.getElementById('eyeColorHex').value = character.eyeColor.toUpperCase();
+  document.getElementById('clothesColor').value = character.clothesColor;
+  document.getElementById('clothesColorHex').value = character.clothesColor.toUpperCase();
+  
+  renderOptionGrids();
+  drawCharacter();
+  showToast('🎲 Случайный персонаж создан!');
+}
+
+function applyPreset(presetId) {
+  const preset = PRESETS[presetId];
+  if (!preset) return;
+  
+  Object.assign(character, preset);
+  
+  document.getElementById('hairColor').value = character.hairColor;
+  document.getElementById('hairColorHex').value = character.hairColor.toUpperCase();
+  document.getElementById('skinColor').value = character.skinColor;
+  document.getElementById('skinColorHex').value = character.skinColor.toUpperCase();
+  document.getElementById('eyeColor').value = character.eyeColor;
+  document.getElementById('eyeColorHex').value = character.eyeColor.toUpperCase();
+  document.getElementById('clothesColor').value = character.clothesColor;
+  document.getElementById('clothesColorHex').value = character.clothesColor.toUpperCase();
+  document.getElementById('charName').value = preset.name;
+  character.name = preset.name;
+  
+  renderOptionGrids();
+  drawCharacter();
+  showToast(`🎭 Пресет "${preset.name}" применён!`);
+}
+
+function saveToGallery() {
+  const canvas = document.getElementById('characterCanvas');
+  const name = character.name || 'Без имени';
+  const dataUrl = canvas.toDataURL('image/png');
+  
+  gallery.unshift({
+    id: Date.now(),
+    name,
+    image: dataUrl,
+    params: { ...character },
+    date: new Date().toISOString()
+  });
+  
+  if (gallery.length > 20) gallery.pop();
+  
+  try {
+    localStorage.setItem('animeGallery', JSON.stringify(gallery));
+    renderGallery();
+    showToast('💾 Персонаж сохранён в галерею!');
+  } catch(e) {
+    showToast('⚠️ Галерея переполнена', true);
+  }
+}
+
+function loadGallery() {
+  try {
+    const stored = localStorage.getItem('animeGallery');
+    if (stored) gallery = JSON.parse(stored);
+  } catch(e) { gallery = []; }
+}
+
+function renderGallery() {
+  const grid = document.getElementById('galleryGrid');
+  
+  if (gallery.length === 0) {
+    grid.innerHTML = '<div class="empty-gallery"><div class="emoji">🎨</div><div>Галерея пуста</div></div>';
+    return;
+  }
+  
+  grid.innerHTML = gallery.map(item => `
+    <div class="gallery-item">
+      <img src="${item.image}" alt="${escapeHtml(item.name)}">
+      <div class="name">${escapeHtml(item.name)}</div>
+      <button class="delete-btn" onclick="deleteFromGallery(${item.id}, event)">✕</button>
+    </div>
+  `).join('');
+}
+
+function deleteFromGallery(id, event) {
+  event.stopPropagation();
+  if (!confirm('Удалить из галереи?')) return;
+  gallery = gallery.filter(g => g.id !== id);
+  localStorage.setItem('animeGallery', JSON.stringify(gallery));
+  renderGallery();
+  showToast('🗑️ Удалено');
+}
+
+function downloadPNG() {
+  const canvas = document.getElementById('characterCanvas');
+  const link = document.createElement('a');
+  const name = character.name || 'character';
+  link.download = `anime_${name.replace(/\s+/g, '_')}_${Date.now()}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  showToast('📥 PNG сохранён!');
+}
+
+function escapeHtml(text) {
+  if (!text) return '';
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function showToast(text, isError = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.style.borderColor = isError ? '#e74c3c' : 'rgba(255, 0, 255, 0.5)';
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
