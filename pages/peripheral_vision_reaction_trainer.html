@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚡ PERIPHERAL VISION TRAINER</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow: hidden; height: 100vh; font-family: 'Rajdhani', sans-serif; }
+body { background: #0a0e27; color: #00ff88; position: relative; }
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(0,255,136,0.03) 0px, rgba(0,255,136,0.03) 1px, transparent 1px, transparent 2px);
+  pointer-events: none; z-index: 1000;
+}
+.grid-bg {
+  position: fixed; inset: 0;
+  background-image: 
+    linear-gradient(rgba(0, 255, 136, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 255, 136, 0.05) 1px, transparent 1px);
+  background-size: 50px 50px;
+  pointer-events: none; z-index: 1;
+}
+.screen { position: fixed; inset: 0; display: none; z-index: 10; }
+.screen.active { display: flex; flex-direction: column; }
+
+#menuScreen { align-items: center; justify-content: center; padding: 40px; overflow-y: auto; }
+.menu-container {
+  background: rgba(10, 14, 39, 0.95);
+  border: 2px solid rgba(0, 255, 136, 0.3);
+  border-radius: 16px; padding: 40px;
+  max-width: 700px; width: 100%;
+  box-shadow: 0 0 60px rgba(0, 255, 136, 0.2);
+  z-index: 20;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.menu-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2.5em; font-weight: 900;
+  color: #00ff88; text-align: center;
+  margin-bottom: 10px;
+  text-shadow: 0 0 30px rgba(0, 255, 136, 0.8);
+  letter-spacing: 3px;
+}
+.menu-subtitle {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 1em; color: rgba(0, 255, 136, 0.7);
+  text-align: center; margin-bottom: 25px;
+  letter-spacing: 2px;
+}
+.mode-selector {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 15px; margin-bottom: 20px;
+}
+.mode-btn {
+  padding: 15px;
+  background: rgba(0, 255, 136, 0.05);
+  border: 2px solid rgba(0, 255, 136, 0.3);
+  border-radius: 12px; cursor: pointer;
+  transition: all 0.3s; text-align: center;
+}
+.mode-btn:hover {
+  background: rgba(0, 255, 136, 0.1);
+  border-color: #00ff88;
+  transform: translateY(-3px);
+}
+.mode-btn.active {
+  background: rgba(0, 255, 136, 0.2);
+  border-color: #00ff88;
+  box-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
+}
+.mode-btn .icon { font-size: 2em; margin-bottom: 8px; }
+.mode-btn .name {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1em; font-weight: 700;
+  color: #00ff88; text-transform: uppercase;
+  letter-spacing: 1px; margin-bottom: 5px;
+}
+.mode-btn .desc { font-size: 0.8em; color: rgba(255, 255, 255, 0.7); }
+
+.instructions-box {
+  background: rgba(0, 255, 136, 0.05);
+  border: 1px solid rgba(0, 255, 136, 0.2);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.instructions-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.1em;
+  font-weight: 700;
+  color: #00ff88;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.instructions-list {
+  list-style: none;
+  padding: 0;
+}
+.instructions-list li {
+  padding: 8px 0;
+  padding-left: 25px;
+  position: relative;
+  font-size: 0.95em;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.4;
+}
+.instructions-list li::before {
+  content: '▸';
+  position: absolute;
+  left: 0;
+  color: #00ff88;
+  font-weight: bold;
+}
+.instructions-list li strong {
+  color: #00ff88;
+  font-weight: 700;
+}
+
+.time-selector {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  align-items: center;
+  justify-content: center;
+}
+.time-selector label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.9em;
+  color: rgba(0, 255, 136, 0.8);
+  text-transform: uppercase;
+}
+.time-btn {
+  padding: 8px 16px;
+  background: rgba(0, 255, 136, 0.1);
+  border: 2px solid rgba(0, 255, 136, 0.3);
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.9em;
+  font-weight: 700;
+  color: #00ff88;
+  transition: all 0.3s;
+}
+.time-btn:hover {
+  background: rgba(0, 255, 136, 0.2);
+}
+.time-btn.active {
+  background: rgba(0, 255, 136, 0.3);
+  border-color: #00ff88;
+  box-shadow: 0 0 15px rgba(0, 255, 136, 0.5);
+}
+
+.menu-actions { display: flex; gap: 15px; margin-top: 20px; }
+.btn {
+  flex: 1; padding: 15px;
+  border: 2px solid; border-radius: 8px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1em; font-weight: 700;
+  cursor: pointer; transition: all 0.3s;
+  text-transform: uppercase; letter-spacing: 2px;
+}
+.btn-primary { background: rgba(0, 255, 136, 0.2); border-color: #00ff88; color: #00ff88; }
+.btn-primary:hover { background: rgba(0, 255, 136, 0.3); box-shadow: 0 0 30px rgba(0, 255, 136, 0.6); transform: translateY(-2px); }
+.btn-secondary { background: rgba(255, 0, 128, 0.2); border-color: #ff0080; color: #ff0080; }
+.btn-secondary:hover { background: rgba(255, 0, 128, 0.3); box-shadow: 0 0 30px rgba(255, 0, 128, 0.6); transform: translateY(-2px); }
+
+#gameScreen { position: relative; }
+#gameCanvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  cursor: crosshair;
+  z-index: 50;
+  display: block;
+}
+.game-hud {
+  position: fixed;
+  top: 20px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; gap: 20px;
+  z-index: 100;
+  pointer-events: none;
+}
+.hud-item {
+  background: rgba(0, 0, 0, 0.8);
+  border: 2px solid rgba(0, 255, 136, 0.5);
+  border-radius: 8px; padding: 10px 20px;
+  text-align: center;
+  box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+}
+.hud-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.75em; color: rgba(0, 255, 136, 0.7);
+  text-transform: uppercase; letter-spacing: 1px;
+}
+.hud-value {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.5em; font-weight: 700;
+  color: #00ff88;
+  text-shadow: 0 0 10px rgba(0, 255, 136, 0.8);
+}
+.hud-value.warning { color: #ffcc00; text-shadow: 0 0 10px rgba(255, 204, 0, 0.8); }
+.hud-value.critical { color: #ff3366; text-shadow: 0 0 10px rgba(255, 51, 102, 0.8); animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+.game-controls {
+  position: fixed;
+  bottom: 30px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; gap: 15px;
+  z-index: 100;
+}
+.game-controls .btn { padding: 12px 25px; font-size: 0.9em; }
+
+#resultsScreen { align-items: center; justify-content: center; padding: 40px; overflow-y: auto; }
+.results-container {
+  background: rgba(10, 14, 39, 0.95);
+  border: 2px solid rgba(0, 255, 136, 0.3);
+  border-radius: 16px; padding: 40px;
+  max-width: 700px; width: 100%;
+  box-shadow: 0 0 60px rgba(0, 255, 136, 0.2);
+  z-index: 20;
+}
+.results-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2em; font-weight: 900;
+  color: #00ff88; text-align: center;
+  margin-bottom: 30px;
+  text-shadow: 0 0 20px rgba(0, 255, 136, 0.8);
+  letter-spacing: 3px;
+}
+.results-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 30px; }
+.result-card {
+  background: rgba(0, 255, 136, 0.05);
+  border: 2px solid rgba(0, 255, 136, 0.3);
+  border-radius: 12px; padding: 20px; text-align: center;
+}
+.result-card .value {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2.5em; font-weight: 900;
+  color: #00ff88;
+  text-shadow: 0 0 15px rgba(0, 255, 136, 0.6);
+  margin-bottom: 5px;
+}
+.result-card .label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.9em; color: rgba(255, 255, 255, 0.7);
+  text-transform: uppercase; letter-spacing: 1px;
+}
+.daily-challenge-badge {
+  background: linear-gradient(135deg, rgba(255, 0, 128, 0.2), rgba(255, 204, 0, 0.2));
+  border: 2px solid #ff0080; border-radius: 12px;
+  padding: 20px; text-align: center;
+  margin-bottom: 25px;
+  box-shadow: 0 0 30px rgba(255, 0, 128, 0.4);
+}
+.daily-challenge-badge .title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.2em; font-weight: 700;
+  color: #ff0080; text-transform: uppercase;
+  letter-spacing: 2px; margin-bottom: 10px;
+}
+.daily-challenge-badge .score { font-family: 'Share Tech Mono', monospace; font-size: 1.5em; color: #fff; }
+
+.toast {
+  position: fixed; bottom: 30px; left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: rgba(0, 255, 136, 0.95); color: #0a0e27;
+  padding: 15px 30px; border-radius: 8px;
+  font-family: 'Orbitron', sans-serif; font-weight: 700;
+  opacity: 0; transition: all 0.4s ease;
+  z-index: 3000; box-shadow: 0 0 30px rgba(0, 255, 136, 0.8);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.error { background: rgba(255, 51, 102, 0.95); box-shadow: 0 0 30px rgba(255, 51, 102, 0.8); }
+
+.loading-screen {
+  position: fixed; inset: 0; background: #0a0e27;
+  display: flex; justify-content: center; align-items: center;
+  z-index: 1000; transition: opacity 0.6s;
+}
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-icon {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2em; font-weight: 900; color: #00ff88;
+  text-shadow: 0 0 30px rgba(0, 255, 136, 0.8);
+  animation: loadPulse 1.5s ease-in-out infinite;
+  letter-spacing: 3px;
+}
+@keyframes loadPulse { 0%, 100% { opacity: 0.5; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } }
+
+@media (max-width: 768px) {
+  .mode-selector { grid-template-columns: 1fr; }
+  .results-grid { grid-template-columns: 1fr; }
+  .menu-title { font-size: 1.8em; }
+  .game-hud { gap: 10px; }
+  .hud-item { padding: 8px 12px; }
+  .hud-value { font-size: 1.2em; }
+}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="loading-screen" id="loadingScreen"><div class="loading-icon">INITIALIZING...</div></div>
+
+<div class="screen active" id="menuScreen">
+  <div class="menu-container">
+    <div class="menu-title">⚡ PERIPHERAL VISION</div>
+    <div class="menu-subtitle">REACTION & FOCUS TRAINER</div>
+    
+    <div class="instructions-box">
+      <div class="instructions-title">📖 Как играть</div>
+      <ul class="instructions-list">
+        <li><strong>Сфокусируйся на центральной точке</strong> — не отводи от неё взгляд</li>
+        <li><strong>Периферийным зрением</strong> замечай символы, появляющиеся по краям экрана</li>
+        <li><strong>Нажми клавишу</strong> на клавиатуре или <strong>кликни мышью</strong> по символу, чтобы ответить</li>
+        <li>Символы появляются на <strong>ограниченное время</strong> — успей заметить и ответить</li>
+        <li>Чем быстрее реакция — тем больше очков</li>
+        <li>Тренируй <strong>30-60 секунд</strong> за сессию для лучшего эффекта</li>
+      </ul>
+    </div>
+
+    <div class="instructions-title" style="margin-bottom: 10px;">⚙️ Сложность</div>
+    <div class="mode-selector">
+      <div class="mode-btn active" data-mode="easy" onclick="selectMode('easy')">
+        <div class="icon">🟢</div>
+        <div class="name">EASY</div>
+        <div class="desc">800ms • Большие</div>
+      </div>
+      <div class="mode-btn" data-mode="medium" onclick="selectMode('medium')">
+        <div class="icon">🟡</div>
+        <div class="name">MEDIUM</div>
+        <div class="desc">500ms • Средние</div>
+      </div>
+      <div class="mode-btn" data-mode="hard" onclick="selectMode('hard')">
+        <div class="icon">🔴</div>
+        <div class="name">HARDCORE</div>
+        <div class="desc">200ms • Мелкие</div>
+      </div>
+    </div>
+
+    <div class="instructions-title" style="margin-bottom: 10px;">⏱️ Длительность тренировки</div>
+    <div class="time-selector">
+      <label>Время:</label>
+      <button class="time-btn" data-time="30" onclick="selectTime(30)">30с</button>
+      <button class="time-btn active" data-time="60" onclick="selectTime(60)">60с</button>
+      <button class="time-btn" data-time="90" onclick="selectTime(90)">90с</button>
+      <button class="time-btn" data-time="120" onclick="selectTime(120)">2мин</button>
+    </div>
+
+    <div class="menu-actions">
+      <button class="btn btn-primary" onclick="startTraining()">🎯 ТРЕНИРОВКА</button>
+      <button class="btn btn-secondary" onclick="startDailyChallenge()">🏆 ЕЖЕДНЕВНЫЙ (30с)</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="gameScreen">
+  <canvas id="gameCanvas"></canvas>
+  <div class="game-hud">
+    <div class="hud-item">
+      <div class="hud-label">Счёт</div>
+      <div class="hud-value" id="hudScore">0</div>
+    </div>
+    <div class="hud-item">
+      <div class="hud-label">Точность</div>
+      <div class="hud-value" id="hudAccuracy">100%</div>
+    </div>
+    <div class="hud-item">
+      <div class="hud-label">Время</div>
+      <div class="hud-value" id="hudTime">1:00</div>
+    </div>
+  </div>
+  <div class="game-controls">
+    <button class="btn btn-secondary" onclick="endTraining()">⏹ ЗАВЕРШИТЬ</button>
+  </div>
+</div>
+
+<div class="screen" id="resultsScreen">
+  <div class="results-container">
+    <div class="results-title">📊 РЕЗУЛЬТАТЫ СЕССИИ</div>
+    <div id="dailyBadge" class="daily-challenge-badge" style="display: none;">
+      <div class="title">🏆 ЕЖЕДНЕВНЫЙ ЧЕЛЛЕНДЖ</div>
+      <div class="score" id="dailyScore">0 правильных</div>
+    </div>
+    <div class="results-grid">
+      <div class="result-card">
+        <div class="value" id="resultScore">0</div>
+        <div class="label">Правильных ответов</div>
+      </div>
+      <div class="result-card">
+        <div class="value" id="resultAccuracy">0%</div>
+        <div class="label">Точность</div>
+      </div>
+      <div class="result-card">
+        <div class="value" id="resultReaction">0ms</div>
+        <div class="label">Среднее время реакции</div>
+      </div>
+      <div class="result-card">
+        <div class="value" id="resultTotal">0</div>
+        <div class="label">Всего символов</div>
+      </div>
+    </div>
+    <div class="menu-actions">
+      <button class="btn btn-primary" onclick="backToMenu()">🏠 МЕНЮ</button>
+      <button class="btn btn-secondary" onclick="retrySession()">🔄 ЕЩЁ РАЗ</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">READY</div>
+
+<script>
+const MODES = {
+  easy: { duration: 800, size: 100, count: 1, interval: 1500 },
+  medium: { duration: 500, size: 70, count: 1, interval: 1200 },
+  hard: { duration: 200, size: 50, count: 2, interval: 1000 }
+};
+const SYMBOLS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+
+let currentMode = 'easy';
+let sessionTime = 60; // секунды
+let isDailyChallenge = false;
+let canvas, ctx;
+let gameState = {
+  active: false, score: 0, total: 0, correct: 0, wrong: 0,
+  reactionTimes: [], currentSymbol: null, symbolPosition: null,
+  symbolStartTime: 0, symbolsShown: 0, startTime: 0, nextSymbolTime: 0,
+  timeRemaining: 0
+};
+let animationFrame = null;
+let audioCtx = null;
+
+document.fonts.ready.then(() => console.log('✅ Шрифты загружены'));
+
+function init() {
+  setTimeout(() => document.getElementById('loadingScreen').classList.add('hide'), 600);
+}
+
+function selectMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-mode="${mode}"]`).classList.add('active');
+}
+
+function selectTime(seconds) {
+  sessionTime = seconds;
+  document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-time="${seconds}"]`).classList.add('active');
+}
+
+function showScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+}
+
+function startTraining() {
+  isDailyChallenge = false;
+  initGame();
+}
+
+function startDailyChallenge() {
+  isDailyChallenge = true;
+  sessionTime = 30; // Ежедневный всегда 30 секунд
+  const today = new Date().toDateString();
+  if (localStorage.getItem('lastDailyChallenge') === today) {
+    if (!confirm('Ты уже проходил ежедневный челлендж сегодня. Пройти ещё раз?')) return;
+  }
+  initGame();
+}
+
+function initGame() {
+  showScreen('gameScreen');
+  
+  canvas = document.getElementById('gameCanvas');
+  ctx = canvas.getContext('2d');
+  
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  canvas.width = w;
+  canvas.height = h;
+  canvas.style.width = w + 'px';
+  canvas.style.height = h + 'px';
+  
+  console.log('🎮 Canvas size:', w, 'x', h, 'Time:', sessionTime + 's');
+  
+  gameState = {
+    active: true, score: 0, total: 0, correct: 0, wrong: 0,
+    reactionTimes: [], currentSymbol: null, symbolPosition: null,
+    symbolStartTime: 0, symbolsShown: 0,
+    startTime: performance.now(),
+    nextSymbolTime: performance.now() + 1500,
+    timeRemaining: sessionTime
+  };
+  
+  canvas.addEventListener('click', handleCanvasClick);
+  document.addEventListener('keydown', handleKeyPress);
+  
+  updateHUD();
+  
+  if (animationFrame) cancelAnimationFrame(animationFrame);
+  animationFrame = requestAnimationFrame(gameLoop);
+  
+  showToast(`СТАРТ! ${sessionTime} секунд`, false);
+}
+
+function gameLoop() {
+  if (!gameState.active) return;
+  
+  const now = performance.now();
+  
+  // Обновляем оставшееся время
+  const elapsed = (now - gameState.startTime) / 1000;
+  gameState.timeRemaining = Math.max(0, sessionTime - elapsed);
+  
+  // Проверка окончания по времени
+  if (gameState.timeRemaining <= 0) {
+    gameState.active = false;
+    showToast('⏰ ВРЕМЯ ВЫШЛО!', false);
+    setTimeout(() => endTraining(), 500);
+    return;
+  }
+  
+  // Показ нового символа
+  if (now >= gameState.nextSymbolTime && !gameState.currentSymbol) {
+    showSymbol();
+  }
+  
+  // Проверка времени показа символа
+  if (gameState.currentSymbol) {
+    const mode = MODES[currentMode];
+    const elapsed2 = now - gameState.symbolStartTime;
+    if (elapsed2 > mode.duration) {
+      gameState.wrong++;
+      gameState.total++;
+      gameState.currentSymbol = null;
+      gameState.symbolPosition = null;
+      playWrongSound();
+      gameState.nextSymbolTime = now + mode.interval;
+    }
+  }
+  
+  draw();
+  
+  if (Math.floor(now / 100) !== Math.floor((now - 16) / 100)) {
+    updateHUD();
+  }
+  
+  animationFrame = requestAnimationFrame(gameLoop);
+}
+
+function showSymbol() {
+  const mode = MODES[currentMode];
+  const padding = 80;
+  const centerX = canvas.width / 2;
+  const centerY = canvas.height / 2;
+  const exclusionRadius = 120;
+  
+  let x, y;
+  let attempts = 0;
+  do {
+    x = padding + Math.random() * (canvas.width - padding * 2);
+    y = padding + Math.random() * (canvas.height - padding * 2);
+    attempts++;
+  } while (attempts < 100 && Math.sqrt(Math.pow(x - centerX, 2) + Math.pow(y - centerY, 2)) < exclusionRadius);
+  
+  const symbol = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+  
+  gameState.currentSymbol = symbol;
+  gameState.symbolPosition = { x, y };
+  gameState.symbolStartTime = performance.now();
+  gameState.symbolsShown++;
+  
+  console.log('✨ Symbol:', symbol, 'at', Math.round(x), Math.round(y));
+}
+
+function draw() {
+  if (!ctx) return;
+  
+  ctx.fillStyle = '#0a0e27';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  
+  const centerX = canvas.width / 2;
+  const centerY = canvas.height / 2;
+  const pulse = Math.sin(performance.now() * 0.005) * 0.3 + 0.7;
+  
+  // Центральная точка
+  ctx.beginPath();
+  ctx.arc(centerX, centerY, 30, 0, Math.PI * 2);
+  ctx.strokeStyle = `rgba(0, 255, 136, ${pulse * 0.4})`;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  
+  ctx.beginPath();
+  ctx.arc(centerX, centerY, 15, 0, Math.PI * 2);
+  ctx.fillStyle = `rgba(0, 255, 136, ${pulse})`;
+  ctx.fill();
+  
+  ctx.fillStyle = `rgba(0, 255, 136, ${pulse * 0.7})`;
+  ctx.font = 'bold 14px "Share Tech Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('ФОКУС ЗДЕСЬ', centerX, centerY + 55);
+  
+  // Символ
+  if (gameState.currentSymbol && gameState.symbolPosition) {
+    const mode = MODES[currentMode];
+    const elapsed = performance.now() - gameState.symbolStartTime;
+    const progress = elapsed / mode.duration;
+    
+    let alpha = 1;
+    if (progress < 0.15) alpha = progress / 0.15;
+    else if (progress > 0.85) alpha = (1 - progress) / 0.15;
+    alpha = Math.max(0, Math.min(1, alpha));
+    
+    const pos = gameState.symbolPosition;
+    
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.font = `900 ${mode.size}px "Orbitron", "Arial Black", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.lineWidth = 4;
+    ctx.strokeText(gameState.currentSymbol, pos.x, pos.y);
+    
+    ctx.fillStyle = '#ff0080';
+    ctx.fillText(gameState.currentSymbol, pos.x, pos.y);
+    
+    ctx.shadowColor = '#ff0080';
+    ctx.shadowBlur = 25;
+    ctx.fillText(gameState.currentSymbol, pos.x, pos.y);
+    ctx.shadowBlur = 0;
+    ctx.restore();
+    
+    ctx.strokeStyle = `rgba(255, 0, 128, ${alpha * 0.6})`;
+    ctx.lineWidth = 2;
+    const boxSize = mode.size * 1.3;
+    ctx.strokeRect(pos.x - boxSize / 2, pos.y - boxSize / 2, boxSize, boxSize);
+  }
+}
+
+function handleCanvasClick(e) {
+  if (!gameState.currentSymbol) return;
+  
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const x = (e.clientX - rect.left) * scaleX;
+  const y = (e.clientY - rect.top) * scaleY;
+  
+  checkAnswer(x, y);
+}
+
+function handleKeyPress(e) {
+  if (!gameState.currentSymbol) return;
+  const key = e.key.toUpperCase();
+  if (SYMBOLS.includes(key)) {
+    if (key === gameState.currentSymbol) handleCorrectAnswer();
+    else handleWrongAnswer();
+  }
+}
+
+function checkAnswer(x, y) {
+  if (!gameState.currentSymbol || !gameState.symbolPosition) return;
+  
+  const mode = MODES[currentMode];
+  const hitRadius = mode.size * 1.5;
+  const dx = x - gameState.symbolPosition.x;
+  const dy = y - gameState.symbolPosition.y;
+  const distance = Math.sqrt(dx * dx + dy * dy);
+  
+  if (distance < hitRadius) handleCorrectAnswer();
+  else handleWrongAnswer();
+}
+
+function handleCorrectAnswer() {
+  const reactionTime = performance.now() - gameState.symbolStartTime;
+  gameState.reactionTimes.push(reactionTime);
+  gameState.correct++;
+  gameState.total++;
+  gameState.score += Math.max(10, Math.round(100 - reactionTime / 10));
+  gameState.currentSymbol = null;
+  gameState.symbolPosition = null;
+  const mode = MODES[currentMode];
+  gameState.nextSymbolTime = performance.now() + mode.interval;
+  playCorrectSound();
+  showToast('✓ ВЕРНО!', false);
+}
+
+function handleWrongAnswer() {
+  gameState.wrong++;
+  gameState.total++;
+  gameState.currentSymbol = null;
+  gameState.symbolPosition = null;
+  const mode = MODES[currentMode];
+  gameState.nextSymbolTime = performance.now() + mode.interval;
+  playWrongSound();
+  showToast('✗ МИМО', true);
+}
+
+function updateHUD() {
+  const minutes = Math.floor(gameState.timeRemaining / 60);
+  const seconds = Math.floor(gameState.timeRemaining % 60);
+  const timeStr = `${minutes}:${String(seconds).padStart(2, '0')}`;
+  
+  document.getElementById('hudScore').textContent = gameState.score;
+  document.getElementById('hudAccuracy').textContent = 
+    gameState.total > 0 ? Math.round((gameState.correct / gameState.total) * 100) + '%' : '100%';
+  
+  const timeEl = document.getElementById('hudTime');
+  timeEl.textContent = timeStr;
+  
+  // Цветовая индикация времени
+  timeEl.className = 'hud-value';
+  if (gameState.timeRemaining <= 10) timeEl.classList.add('critical');
+  else if (gameState.timeRemaining <= 20) timeEl.classList.add('warning');
+}
+
+function endTraining() {
+  gameState.active = false;
+  if (animationFrame) cancelAnimationFrame(animationFrame);
+  canvas.removeEventListener('click', handleCanvasClick);
+  document.removeEventListener('keydown', handleKeyPress);
+  showResults();
+}
+
+function showResults() {
+  showScreen('resultsScreen');
+  
+  const accuracy = gameState.total > 0 ? Math.round((gameState.correct / gameState.total) * 100) : 0;
+  const avgReaction = gameState.reactionTimes.length > 0 
+    ? Math.round(gameState.reactionTimes.reduce((a, b) => a + b, 0) / gameState.reactionTimes.length)
+    : 0;
+  
+  document.getElementById('resultScore').textContent = gameState.correct;
+  document.getElementById('resultAccuracy').textContent = accuracy + '%';
+  document.getElementById('resultReaction').textContent = avgReaction + 'ms';
+  document.getElementById('resultTotal').textContent = gameState.total;
+  
+  const dailyBadge = document.getElementById('dailyBadge');
+  if (isDailyChallenge) {
+    dailyBadge.style.display = 'block';
+    document.getElementById('dailyScore').textContent = `${gameState.correct} правильных за 30с`;
+    localStorage.setItem('lastDailyChallenge', new Date().toDateString());
+    localStorage.setItem('dailyChallengeScore', gameState.correct);
+  } else {
+    dailyBadge.style.display = 'none';
+  }
+  
+  saveStats();
+}
+
+function saveStats() {
+  try {
+    const stats = JSON.parse(localStorage.getItem('peripheralVisionStats') || '[]');
+    stats.push({
+      date: new Date().toISOString(),
+      mode: currentMode,
+      duration: sessionTime,
+      score: gameState.correct,
+      total: gameState.total,
+      accuracy: gameState.total > 0 ? Math.round((gameState.correct / gameState.total) * 100) : 0,
+      avgReaction: gameState.reactionTimes.length > 0 
+        ? Math.round(gameState.reactionTimes.reduce((a, b) => a + b, 0) / gameState.reactionTimes.length)
+        : 0,
+      isDaily: isDailyChallenge
+    });
+    if (stats.length > 50) stats.shift();
+    localStorage.setItem('peripheralVisionStats', JSON.stringify(stats));
+  } catch(e) {}
+}
+
+function backToMenu() { showScreen('menuScreen'); }
+function retrySession() { isDailyChallenge ? startDailyChallenge() : startTraining(); }
+
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playCorrectSound() {
+  initAudio();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.type = 'sine';
+  osc.frequency.value = 880;
+  const now = audioCtx.currentTime;
+  gain.gain.setValueAtTime(0.2, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+  osc.start(now);
+  osc.stop(now + 0.2);
+}
+
+function playWrongSound() {
+  initAudio();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.type = 'square';
+  osc.frequency.value = 220;
+  const now = audioCtx.currentTime;
+  gain.gain.setValueAtTime(0.2, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+  osc.start(now);
+  osc.stop(now + 0.3);
+}
+
+function showToast(text, isError = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.className = 'toast show' + (isError ? ' error' : '');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
