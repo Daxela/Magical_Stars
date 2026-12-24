@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎸 Визуализатор аккордов</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; overflow-y: auto; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(135deg, #1a0b2e 0%, #2d1b4e 50%, #1a0b2e 100%);
+  color: #e0e8f0;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+}
+.stars { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+.star {
+  position: absolute; background: white; border-radius: 50%;
+  animation: twinkle var(--dur) ease-in-out infinite;
+}
+@keyframes twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+
+.container { position: relative; z-index: 10; max-width: 1500px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 25px; }
+.header h1 {
+  font-size: 2.6em; font-weight: 900;
+  background: linear-gradient(135deg, #ff00ff 0%, #00d4ff 50%, #ff00ff 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 5px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.header p { color: rgba(224, 232, 240, 0.7); font-size: 1.1em; }
+
+.main-layout { display: grid; grid-template-columns: 320px 1fr 320px; gap: 20px; align-items: start; }
+@media (max-width: 1200px) { .main-layout { grid-template-columns: 1fr; } }
+
+.panel {
+  background: rgba(20, 10, 40, 0.7);
+  backdrop-filter: blur(20px);
+  border-radius: 20px; padding: 22px;
+  border: 1px solid rgba(0, 212, 255, 0.2);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  margin-bottom: 20px;
+}
+.panel-title {
+  font-size: 0.95em; font-weight: 700; margin-bottom: 14px;
+  color: #00d4ff; display: flex; align-items: center; gap: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  text-transform: uppercase; letter-spacing: 1px;
+}
+
+.instrument-toggle {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  margin-bottom: 15px;
+}
+.instrument-btn {
+  padding: 12px; background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px; cursor: pointer;
+  font-family: inherit; font-weight: 700; font-size: 0.9em;
+  color: #e0e8f0; transition: all 0.3s;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.instrument-btn:hover { background: rgba(255, 255, 255, 0.1); }
+.instrument-btn.active {
+  background: linear-gradient(135deg, #00d4ff, #00ff88);
+  color: #020810; border-color: transparent;
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+}
+
+.chord-search {
+  width: 100%; padding: 10px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 2px solid rgba(0, 212, 255, 0.2);
+  border-radius: 10px; color: #00d4ff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9em; outline: none;
+  margin-bottom: 12px;
+}
+.chord-search:focus { border-color: #00d4ff; }
+
+.chord-list {
+  max-height: 400px; overflow-y: auto;
+  padding-right: 5px;
+}
+.chord-list::-webkit-scrollbar { width: 5px; }
+.chord-list::-webkit-scrollbar-thumb { background: rgba(0, 212, 255, 0.3); border-radius: 3px; }
+
+.chord-item {
+  padding: 10px; background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px; margin-bottom: 6px;
+  cursor: pointer; transition: all 0.3s;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.chord-item:hover { background: rgba(0, 212, 255, 0.1); transform: translateX(3px); }
+.chord-item.active {
+  background: rgba(0, 212, 255, 0.2);
+  border-color: #00d4ff;
+  box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+}
+.chord-item .name {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700; color: #00d4ff; font-size: 1.1em;
+}
+.chord-item .favorite-btn {
+  width: 28px; height: 28px;
+  background: rgba(255, 215, 0, 0.1);
+  border: none; border-radius: 50%;
+  cursor: pointer; font-size: 1em;
+  transition: all 0.2s;
+}
+.chord-item .favorite-btn:hover { background: rgba(255, 215, 0, 0.3); }
+.chord-item .favorite-btn.active { background: rgba(255, 215, 0, 0.5); }
+
+.canvas-panel { text-align: center; padding: 25px; }
+.chord-display {
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 16px; padding: 20px;
+  border: 1px solid rgba(0, 212, 255, 0.2);
+  margin-bottom: 20px;
+}
+.chord-name-display {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 3em; font-weight: 900;
+  color: #00d4ff; margin-bottom: 10px;
+  text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+}
+.chord-info {
+  font-size: 0.9em; color: rgba(224, 232, 240, 0.7);
+  margin-bottom: 15px;
+}
+
+#chordCanvas {
+  display: block; margin: 0 auto;
+  max-width: 100%; height: auto;
+}
+
+.string-vibrate {
+  animation: vibrate 0.3s ease-in-out;
+}
+@keyframes vibrate {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+}
+
+.play-controls {
+  display: flex; gap: 10px; margin-top: 15px;
+  flex-wrap: wrap;
+}
+.play-btn {
+  flex: 1; min-width: 120px;
+  padding: 12px; border: none; border-radius: 10px;
+  font-weight: 700; font-size: 0.95em;
+  cursor: pointer; transition: all 0.3s;
+  font-family: inherit;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn-play { background: linear-gradient(135deg, #00d4ff, #00ff88); color: #020810; }
+.btn-play:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 212, 255, 0.4); }
+.btn-play.playing { animation: pulse 0.6s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+.btn-stop { background: rgba(255, 61, 61, 0.2); color: #ff3d3d; border: 1px solid rgba(255, 61, 61, 0.3); }
+.btn-stop:hover { background: rgba(255, 61, 61, 0.3); }
+
+.progression-builder {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 12px; padding: 15px;
+  margin-bottom: 15px;
+}
+.progression-chords {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  min-height: 50px; margin-bottom: 10px;
+}
+.progression-chord {
+  padding: 8px 12px; background: rgba(0, 212, 255, 0.2);
+  border: 2px solid #00d4ff; border-radius: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700; color: #00d4ff;
+  cursor: pointer; transition: all 0.2s;
+  position: relative;
+}
+.progression-chord:hover { background: rgba(0, 212, 255, 0.3); }
+.progression-chord.playing-now {
+  background: #ff00ff; border-color: #ff00ff; color: white;
+  box-shadow: 0 0 20px rgba(255, 0, 255, 0.6);
+}
+.progression-chord .remove {
+  position: absolute; top: -8px; right: -8px;
+  width: 20px; height: 20px;
+  background: #ff3d3d; border: none;
+  border-radius: 50%; cursor: pointer;
+  color: white; font-size: 0.8em;
+  display: none; align-items: center; justify-content: center;
+}
+.progression-chord:hover .remove { display: flex; }
+
+.bpm-control {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 10px;
+}
+.bpm-control label { font-size: 0.85em; font-weight: 600; color: rgba(224, 232, 240, 0.7); }
+.bpm-control input {
+  width: 80px; padding: 6px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 2px solid rgba(0, 212, 255, 0.2);
+  border-radius: 6px; color: #00d4ff;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700; outline: none;
+}
+.bpm-control input:focus { border-color: #00d4ff; }
+
+.preset-progressions {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  margin-bottom: 10px;
+}
+.preset-btn {
+  padding: 8px; background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px; cursor: pointer;
+  font-family: inherit; font-weight: 600;
+  font-size: 0.8em; color: #e0e8f0;
+  transition: all 0.2s; text-align: center;
+}
+.preset-btn:hover { background: rgba(0, 212, 255, 0.1); }
+.preset-btn .genre { font-size: 0.7em; color: rgba(224, 232, 240, 0.5); display: block; }
+
+.saved-progressions {
+  max-height: 200px; overflow-y: auto;
+  padding-right: 5px;
+}
+.saved-progression {
+  padding: 8px; background: rgba(255, 215, 0, 0.1);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  border-radius: 8px; margin-bottom: 6px;
+  cursor: pointer; transition: all 0.2s;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.saved-progression:hover { background: rgba(255, 215, 0, 0.2); }
+.saved-progression .name { font-weight: 700; font-size: 0.85em; color: #ffd700; }
+.saved-progression .chords { font-size: 0.75em; color: rgba(224, 232, 240, 0.7); }
+.saved-progression .delete {
+  background: rgba(255, 61, 61, 0.2);
+  border: none; border-radius: 6px;
+  width: 24px; height: 24px;
+  cursor: pointer; color: #ff3d3d;
+}
+
+.toast {
+  position: fixed; bottom: 30px; left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: linear-gradient(135deg, #00d4ff, #00ff88);
+  color: #020810; padding: 14px 28px;
+  border-radius: 50px; font-weight: 700;
+  opacity: 0; transition: all 0.4s ease;
+  z-index: 3000; box-shadow: 0 10px 30px rgba(0, 212, 255, 0.5);
+  font-family: 'JetBrains Mono', monospace;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.back-link {
+  display: block; text-align: center; margin-top: 25px;
+  color: rgba(224, 232, 240, 0.5); text-decoration: none;
+  font-size: 0.9em; transition: color 0.3s;
+  font-family: 'JetBrains Mono', monospace;
+}
+.back-link:hover { color: #00d4ff; }
+
+.loading-screen {
+  position: fixed; inset: 0; background: #1a0b2e;
+  display: flex; justify-content: center; align-items: center;
+  z-index: 1000; transition: opacity 0.6s;
+}
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-icon { font-size: 4em; animation: loadPulse 1.5s ease-in-out infinite; }
+@keyframes loadPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.8em; }
+  .chord-name-display { font-size: 2em; }
+}
+</style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen"><div class="loading-icon">🎸</div></div>
+<div class="stars" id="stars"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>🎸 CHORD VISUALIZER</h1>
+    <p>Интерактивная шпаргалка для гитариста</p>
+  </div>
+
+  <div class="main-layout">
+    <div>
+      <div class="panel">
+        <div class="panel-title">🎸 Инструмент</div>
+        <div class="instrument-toggle">
+          <button class="instrument-btn active" data-type="guitar" onclick="setInstrument('guitar')">🎸 Гитара</button>
+          <button class="instrument-btn" data-type="bass" onclick="setInstrument('bass')">🎵 Бас</button>
+        </div>
+
+        <div class="panel-title">🔍 Поиск аккорда</div>
+        <input type="text" class="chord-search" id="chordSearch" placeholder="Введи название..." oninput="filterChords()">
+
+        <div class="panel-title">📚 Библиотека</div>
+        <div class="chord-list" id="chordList"></div>
+      </div>
+    </div>
+
+    <div class="panel canvas-panel">
+      <div class="chord-display">
+        <div class="chord-name-display" id="chordNameDisplay">Am</div>
+        <div class="chord-info" id="chordInfo">Ля минор</div>
+        <svg id="chordCanvas" width="400" height="500" viewBox="0 0 400 500"></svg>
+      </div>
+
+      <div class="play-controls">
+        <button class="play-btn btn-play" id="playBtn" onclick="playChord()">▶️ Сыграть аккорд</button>
+        <button class="play-btn btn-stop" onclick="stopSound()">⏹ Стоп</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <div class="panel-title">🎵 Построить прогрессию</div>
+        <div class="progression-builder">
+          <div class="progression-chords" id="progressionChords"></div>
+          <div class="bpm-control">
+            <label>BPM:</label>
+            <input type="number" id="bpmInput" value="120" min="40" max="240">
+          </div>
+          <div class="play-controls">
+            <button class="play-btn btn-play" id="playProgressionBtn" onclick="toggleProgression()">▶️ Играть</button>
+            <button class="play-btn btn-play" style="background: rgba(255,0,255,0.2); color:#ff00ff; border:1px solid rgba(255,0,255,0.3);" onclick="addToProgression(currentChord)">➕ Добавить аккорд</button>
+          </div>
+        </div>
+
+        <div class="panel-title">🎼 Популярные прогрессии</div>
+        <div class="preset-progressions" id="presetProgressions"></div>
+
+        <div class="panel-title" style="margin-top: 15px;">💾 Сохранённые</div>
+        <div class="saved-progressions" id="savedProgressions"></div>
+        <button class="play-btn btn-play" style="margin-top: 10px; width: 100%;" onclick="saveCurrentProgression()">
+          💾 Сохранить прогрессию
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <a href="../index.html" class="back-link">&lt;-- Вернуться</a>
+</div>
+
+<div class="toast" id="toast">Готово! 🎸</div>
+
+<script>
+const CHORDS = {
+  guitar: {
+    'Am': { name: 'Ля минор', frets: [-1, 0, 2, 2, 1, 0], fingers: [0, 0, 2, 3, 1, 0] },
+    'A': { name: 'Ля мажор', frets: [-1, 0, 2, 2, 2, 0], fingers: [0, 0, 1, 2, 3, 0] },
+    'A7': { name: 'Ля септ', frets: [-1, 0, 2, 0, 2, 0], fingers: [0, 0, 2, 0, 3, 0] },
+    'Bm': { name: 'Си минор', frets: [-1, 2, 4, 4, 3, 2], fingers: [0, 1, 3, 4, 2, 1] },
+    'B': { name: 'Си мажор', frets: [-1, 2, 4, 4, 4, 2], fingers: [0, 1, 2, 3, 4, 1] },
+    'B7': { name: 'Си септ', frets: [-1, 2, 1, 2, 0, 2], fingers: [0, 2, 1, 3, 0, 4] },
+    'C': { name: 'До мажор', frets: [-1, 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0] },
+    'C7': { name: 'До септ', frets: [-1, 3, 2, 3, 1, 0], fingers: [0, 3, 2, 4, 1, 0] },
+    'Cm': { name: 'До минор', frets: [-1, 3, 5, 5, 4, 3], fingers: [0, 1, 3, 4, 2, 1] },
+    'Cmaj7': { name: 'До мажор септ', frets: [-1, 3, 2, 0, 0, 0], fingers: [0, 3, 2, 0, 0, 0] },
+    'D': { name: 'Ре мажор', frets: [-1, -1, 0, 2, 3, 2], fingers: [0, 0, 0, 1, 3, 2] },
+    'Dm': { name: 'Ре минор', frets: [-1, -1, 0, 2, 3, 1], fingers: [0, 0, 0, 2, 3, 1] },
+    'D7': { name: 'Ре септ', frets: [-1, -1, 0, 2, 1, 2], fingers: [0, 0, 0, 2, 1, 3] },
+    'Dm7': { name: 'Ре минор септ', frets: [-1, -1, 0, 2, 1, 1], fingers: [0, 0, 0, 2, 1, 1] },
+    'E': { name: 'Ми мажор', frets: [0, 2, 2, 1, 0, 0], fingers: [0, 2, 3, 1, 0, 0] },
+    'Em': { name: 'Ми минор', frets: [0, 2, 2, 0, 0, 0], fingers: [0, 2, 3, 0, 0, 0] },
+    'E7': { name: 'Ми септ', frets: [0, 2, 0, 1, 0, 0], fingers: [0, 2, 0, 1, 0, 0] },
+    'Em7': { name: 'Ми минор септ', frets: [0, 2, 0, 0, 0, 0], fingers: [0, 2, 0, 0, 0, 0] },
+    'F': { name: 'Фа мажор', frets: [1, 3, 3, 2, 1, 1], fingers: [1, 3, 4, 2, 1, 1] },
+    'Fm': { name: 'Фа минор', frets: [1, 3, 3, 1, 1, 1], fingers: [1, 3, 4, 1, 1, 2] },
+    'F7': { name: 'Фа септ', frets: [1, 3, 1, 2, 1, 1], fingers: [1, 3, 1, 2, 1, 4] },
+    'Fmaj7': { name: 'Фа мажор септ', frets: [1, 3, 3, 2, 1, 0], fingers: [1, 3, 4, 2, 1, 0] },
+    'G': { name: 'Соль мажор', frets: [3, 2, 0, 0, 0, 3], fingers: [2, 1, 0, 0, 0, 3] },
+    'G7': { name: 'Соль септ', frets: [3, 2, 0, 0, 0, 1], fingers: [3, 2, 0, 0, 0, 1] },
+    'Gm': { name: 'Соль минор', frets: [3, 5, 5, 3, 3, 3], fingers: [1, 3, 4, 1, 1, 2] },
+    'Gmaj7': { name: 'Соль мажор септ', frets: [3, 2, 0, 0, 0, 2], fingers: [2, 1, 0, 0, 0, 3] },
+    'Ab': { name: 'Ля-бемоль', frets: [4, 6, 6, 5, 4, 4], fingers: [1, 3, 4, 2, 1, 1] },
+    'Bb': { name: 'Си-бемоль', frets: [-1, 1, 3, 3, 3, 1], fingers: [0, 1, 2, 3, 4, 1] },
+    'Bb7': { name: 'Си-бемоль септ', frets: [-1, 1, 3, 1, 3, 1], fingers: [0, 1, 3, 1, 4, 2] },
+    'Eb': { name: 'Ми-бемоль', frets: [-1, -1, 1, 3, 3, 3], fingers: [0, 0, 1, 2, 3, 4] },
+    'Am7': { name: 'Ля минор септ', frets: [-1, 0, 2, 0, 1, 0], fingers: [0, 0, 2, 0, 1, 0] },
+    'Cadd9': { name: 'До адд 9', frets: [-1, 3, 2, 0, 3, 3], fingers: [0, 2, 1, 0, 3, 4] },
+    'Dsus4': { name: 'Ре суспенд', frets: [-1, -1, 0, 2, 3, 3], fingers: [0, 0, 0, 1, 2, 3] },
+    'Esus4': { name: 'Ми суспенд', frets: [0, 2, 2, 2, 0, 0], fingers: [0, 1, 2, 3, 0, 0] },
+    'Gsus4': { name: 'Соль суспенд', frets: [3, 3, 0, 0, 1, 3], fingers: [2, 3, 0, 0, 1, 4] },
+    'G6': { name: 'Соль секст', frets: [3, 2, 0, 0, 0, 0], fingers: [2, 1, 0, 0, 0, 0] },
+    'F#m': { name: 'Фа-диез минор', frets: [2, 4, 4, 2, 2, 2], fingers: [1, 3, 4, 1, 1, 2] },
+    'F#': { name: 'Фа-диез мажор', frets: [2, 4, 4, 3, 2, 2], fingers: [1, 3, 4, 2, 1, 1] },
+    'C#m': { name: 'До-диез минор', frets: [-1, 4, 6, 6, 5, 4], fingers: [0, 1, 3, 4, 2, 1] },
+    'A7sus4': { name: 'Ля септ суспенд', frets: [-1, 0, 2, 2, 3, 0], fingers: [0, 0, 1, 2, 3, 0] }
+  },
+  bass: {
+    'Am': { name: 'Ля минор', frets: [0, -1, -1, -1], fingers: [0, 0, 0, 0] },
+    'A': { name: 'Ля мажор', frets: [0, 0, -1, -1], fingers: [0, 0, 0, 0] },
+    'Bm': { name: 'Си минор', frets: [2, -1, -1, -1], fingers: [1, 0, 0, 0] },
+    'B': { name: 'Си мажор', frets: [2, 2, -1, -1], fingers: [1, 2, 0, 0] },
+    'C': { name: 'До мажор', frets: [3, 3, -1, -1], fingers: [1, 2, 0, 0] },
+    'Cm': { name: 'До минор', frets: [3, -1, -1, -1], fingers: [1, 0, 0, 0] },
+    'D': { name: 'Ре мажор', frets: [5, 5, -1, -1], fingers: [1, 2, 0, 0] },
+    'Dm': { name: 'Ре минор', frets: [5, -1, -1, -1], fingers: [1, 0, 0, 0] },
+    'E': { name: 'Ми мажор', frets: [7, 7, -1, -1], fingers: [1, 2, 0, 0] },
+    'Em': { name: 'Ми минор', frets: [7, -1, -1, -1], fingers: [1, 0, 0, 0] },
+    'F': { name: 'Фа мажор', frets: [8, 8, -1, -1], fingers: [1, 2, 0, 0] },
+    'Fm': { name: 'Фа минор', frets: [8, -1, -1, -1], fingers: [1, 0, 0, 0] },
+    'G': { name: 'Соль мажор', frets: [10, 10, -1, -1], fingers: [1, 2, 0, 0] },
+    'Gm': { name: 'Соль минор', frets: [10, -1, -1, -1], fingers: [1, 0, 0, 0] },
+    'A7': { name: 'Ля септ', frets: [0, 2, -1, -1], fingers: [0, 1, 0, 0] },
+    'B7': { name: 'Си септ', frets: [2, 4, -1, -1], fingers: [1, 2, 0, 0] },
+    'C7': { name: 'До септ', frets: [3, 5, -1, -1], fingers: [1, 2, 0, 0] },
+    'D7': { name: 'Ре септ', frets: [5, 7, -1, -1], fingers: [1, 2, 0, 0] },
+    'E7': { name: 'Ми септ', frets: [7, 9, -1, -1], fingers: [1, 2, 0, 0] },
+    'G7': { name: 'Соль септ', frets: [10, 12, -1, -1], fingers: [1, 2, 0, 0] }
+  }
+};
+
+const PRESET_PROGRESSIONS = [
+  { name: 'Поп (I-V-vi-IV)', chords: ['C', 'G', 'Am', 'F'], genre: 'Поп' },
+  { name: 'Рок (I-IV-V)', chords: ['G', 'C', 'D'], genre: 'Рок' },
+  { name: 'Блюз (I-IV-V)', chords: ['E', 'A', 'B7'], genre: 'Блюз' },
+  { name: 'Джаз (ii-V-I)', chords: ['Dm7', 'G7', 'Cmaj7'], genre: 'Джаз' },
+  { name: 'Кантри (I-V-vi-IV)', chords: ['G', 'D', 'Em', 'C'], genre: 'Кантри' },
+  { name: 'Панк (I-IV-V)', chords: ['E', 'A', 'B'], genre: 'Панк' },
+  { name: 'Баллада (vi-IV-I-V)', chords: ['Am', 'F', 'C', 'G'], genre: 'Баллада' },
+  { name: 'Регги (I-IV)', chords: ['G', 'C'], genre: 'Регги' }
+];
+
+const GUITAR_FREQUENCIES = [82.41, 110.00, 146.83, 196.00, 246.94, 329.63];
+const BASS_FREQUENCIES = [41.20, 55.00, 73.42, 98.00];
+
+let currentInstrument = 'guitar';
+let currentChord = 'Am';
+let favorites = [];
+let currentProgression = [];
+let savedProgressions = [];
+
+// === ЗВУКОВАЯ СИСТЕМА (ИСПРАВЛЕННАЯ) ===
+let audioCtx = null;
+let activeNodes = []; // отслеживаем все активные осцилляторы и gain-ноды
+let progressionTimer = null;
+
+function initAudio() {
+  // Создаём контекст ТОЛЬКО если его нет или он закрыт
+  if (!audioCtx || audioCtx.state === 'closed') {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  // Если контекст приостановлен (требование браузеров) — возобновляем
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+}
+
+function playString(frequency, stringIdx, delay = 0) {
+  if (!audioCtx || audioCtx.state !== 'running') return;
+  
+  const now = audioCtx.currentTime + delay;
+  
+  // Основной тон + 2 гармоники для реалистичного звука струны
+  const harmonics = [
+    { mult: 1, vol: 0.25, decay: 2.0 },
+    { mult: 2, vol: 0.12, decay: 1.2 },
+    { mult: 3, vol: 0.06, decay: 0.8 }
+  ];
+  
+  harmonics.forEach(h => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    
+    osc.type = 'triangle';
+    osc.frequency.value = frequency * h.mult;
+    
+    // Огибающая: резкая атака, экспоненциальное затухание
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(h.vol, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + h.decay);
+    
+    osc.start(now);
+    osc.stop(now + h.decay + 0.1);
+    
+    activeNodes.push({ osc, gain });
+  });
+  
+  // Визуальная подсветка струны
+  highlightString(stringIdx);
+}
+
+function highlightString(stringIdx) {
+  const line = document.getElementById(`string-line-${stringIdx}`);
+  if (line) {
+    line.classList.add('string-vibrate');
+    line.setAttribute('stroke', '#00ff88');
+    line.setAttribute('stroke-width', '3');
+    setTimeout(() => {
+      line.classList.remove('string-vibrate');
+      line.setAttribute('stroke', '#e0e8f0');
+      line.setAttribute('stroke-width', '2');
+    }, 400);
+  }
+}
+
+function stopSound() {
+  // Останавливаем ВСЕ активные осцилляторы, но НЕ закрываем контекст!
+  activeNodes.forEach(node => {
+    try { node.osc.stop(); } catch(e) {}
+    try { node.gain.disconnect(); } catch(e) {}
+  });
+  activeNodes = [];
+}
+
+function playChord() {
+  initAudio();
+  stopSound(); // теперь stopSound НЕ убивает контекст
+  
+  const chord = CHORDS[currentInstrument][currentChord];
+  if (!chord) return;
+  
+  const frequencies = currentInstrument === 'guitar' ? GUITAR_FREQUENCIES : BASS_FREQUENCIES;
+  const btn = document.getElementById('playBtn');
+  btn.classList.add('playing');
+  
+  // Арпеджио-эффект: струны звучат с лёгким смещением
+  chord.frets.forEach((fret, stringIdx) => {
+    if (fret === -1) return;
+    
+    const baseFreq = frequencies[stringIdx];
+    const freq = baseFreq * Math.pow(2, fret / 12);
+    
+    playString(freq, stringIdx, stringIdx * 0.04);
+  });
+  
+  setTimeout(() => btn.classList.remove('playing'), 1200);
+}
+
+function setInstrument(type) {
+  currentInstrument = type;
+  document.querySelectorAll('.instrument-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-type="${type}"]`).classList.add('active');
+  renderChordList();
+  const chords = Object.keys(CHORDS[type]);
+  currentChord = chords[0];
+  drawChord(currentChord);
+}
+
+function renderChordList() {
+  const list = document.getElementById('chordList');
+  const search = document.getElementById('chordSearch').value.toLowerCase();
+  const chords = Object.keys(CHORDS[currentInstrument]).filter(c => c.toLowerCase().includes(search));
+  
+  list.innerHTML = chords.map(chord => `
+    <div class="chord-item ${chord === currentChord ? 'active' : ''}" onclick="selectChord('${chord}')">
+      <span class="name">${chord}</span>
+      <button class="favorite-btn ${favorites.includes(chord) ? 'active' : ''}" onclick="toggleFavorite('${chord}', event)">
+        ${favorites.includes(chord) ? '⭐' : '☆'}
+      </button>
+    </div>
+  `).join('');
+}
+
+function filterChords() {
+  renderChordList();
+}
+
+function selectChord(chord) {
+  currentChord = chord;
+  renderChordList();
+  drawChord(chord);
+}
+
+function toggleFavorite(chord, event) {
+  event.stopPropagation();
+  const idx = favorites.indexOf(chord);
+  if (idx > -1) {
+    favorites.splice(idx, 1);
+  } else {
+    favorites.push(chord);
+  }
+  localStorage.setItem('chordFavorites', JSON.stringify(favorites));
+  renderChordList();
+  showToast(idx > -1 ? 'Удалено из избранного' : 'Добавлено в избранное ⭐');
+}
+
+function loadFavorites() {
+  try {
+    const stored = localStorage.getItem('chordFavorites');
+    if (stored) favorites = JSON.parse(stored);
+  } catch(e) {}
+}
+
+function drawChord(chordName) {
+  const chord = CHORDS[currentInstrument][chordName];
+  if (!chord) return;
+  
+  document.getElementById('chordNameDisplay').textContent = chordName;
+  document.getElementById('chordInfo').textContent = chord.name;
+  
+  const svg = document.getElementById('chordCanvas');
+  const isGuitar = currentInstrument === 'guitar';
+  const numStrings = isGuitar ? 6 : 4;
+  const numFrets = 5;
+  
+  const width = 400;
+  const height = 500;
+  const margin = 40;
+  const fretSpacing = (height - margin * 2) / numFrets;
+  const stringSpacing = (width - margin * 2) / (numStrings - 1);
+  
+  let svgContent = '';
+  
+  svgContent += `<rect x="${margin}" y="${margin}" width="${width - margin * 2}" height="${height - margin * 2}" fill="#2d1b4e" rx="5"/>`;
+  
+  for (let i = 0; i <= numFrets; i++) {
+    const y = margin + i * fretSpacing;
+    svgContent += `<line x1="${margin}" y1="${y}" x2="${width - margin}" y2="${y}" stroke="#00d4ff" stroke-width="${i === 0 ? 4 : 2}"/>`;
+    if (i > 0 && i < numFrets) {
+      svgContent += `<text x="${width - margin + 10}" y="${y + 5}" fill="#00d4ff" font-size="14" font-family="JetBrains Mono">${i}</text>`;
+    }
+  }
+  
+  for (let i = 0; i < numStrings; i++) {
+    const x = margin + i * stringSpacing;
+    svgContent += `<line id="string-line-${i}" x1="${x}" y1="${margin}" x2="${x}" y2="${height - margin}" stroke="#e0e8f0" stroke-width="2"/>`;
+  }
+  
+  const stringNames = isGuitar ? ['E', 'A', 'D', 'G', 'B', 'e'] : ['E', 'A', 'D', 'G'];
+  for (let i = 0; i < numStrings; i++) {
+    const x = margin + i * stringSpacing;
+    svgContent += `<text x="${x}" y="${margin - 15}" fill="#00d4ff" font-size="16" font-weight="700" text-anchor="middle" font-family="JetBrains Mono">${stringNames[i]}</text>`;
+  }
+  
+  chord.frets.forEach((fret, stringIdx) => {
+    const x = margin + stringIdx * stringSpacing;
+    const finger = chord.fingers[stringIdx];
+    
+    if (fret === -1) {
+      svgContent += `<text x="${x}" y="${margin - 25}" fill="#ff3d3d" font-size="20" font-weight="900" text-anchor="middle">✕</text>`;
+    } else if (fret === 0) {
+      svgContent += `<circle cx="${x}" cy="${margin - 30}" r="8" fill="none" stroke="#00ff88" stroke-width="2"/>`;
+    } else {
+      const y = margin + (fret - 0.5) * fretSpacing;
+      svgContent += `<circle cx="${x}" cy="${y}" r="18" fill="#ff00ff" opacity="0.8"/>`;
+      svgContent += `<circle cx="${x}" cy="${y}" r="18" fill="none" stroke="#ff00ff" stroke-width="3"/>`;
+      if (finger > 0) {
+        svgContent += `<text x="${x}" y="${y + 6}" fill="white" font-size="18" font-weight="900" text-anchor="middle">${finger}</text>`;
+      }
+    }
+  });
+  
+  svg.innerHTML = svgContent;
+}
+
+// === ПРОГРЕССИИ ===
+function addToProgression(chord) {
+  currentProgression.push(chord);
+  renderProgression();
+  showToast(`➕ ${chord} добавлен`);
+}
+
+function removeFromProgression(idx) {
+  currentProgression.splice(idx, 1);
+  renderProgression();
+}
+
+function renderProgression() {
+  const container = document.getElementById('progressionChords');
+  if (currentProgression.length === 0) {
+    container.innerHTML = '<div style="color: rgba(224,232,240,0.4); font-size: 0.85em; padding: 10px;">Добавь аккорды кнопкой ниже</div>';
+    return;
+  }
+  container.innerHTML = currentProgression.map((chord, idx) => `
+    <div class="progression-chord" id="prog-chord-${idx}" onclick="selectChord('${chord}')">
+      ${chord}
+      <button class="remove" onclick="event.stopPropagation(); removeFromProgression(${idx})">✕</button>
+    </div>
+  `).join('');
+}
+
+function toggleProgression() {
+  if (progressionTimer) {
+    stopProgression();
+    return;
+  }
+  
+  if (currentProgression.length === 0) {
+    showToast('⚠️ Добавь аккорды в прогрессию', true);
+    return;
+  }
+  
+  initAudio();
+  stopSound();
+  
+  const bpm = parseInt(document.getElementById('bpmInput').value) || 120;
+  const beatDuration = 60000 / bpm;
+  let chordIdx = 0;
+  
+  const btn = document.getElementById('playProgressionBtn');
+  btn.textContent = '⏹ Стоп';
+  btn.classList.add('playing');
+  
+  const playNext = () => {
+    const chordName = currentProgression[chordIdx];
+    const chord = CHORDS[currentInstrument][chordName];
+    
+    // Подсветка текущего аккорда
+    document.querySelectorAll('.progression-chord').forEach(el => el.classList.remove('playing-now'));
+    const el = document.getElementById(`prog-chord-${chordIdx}`);
+    if (el) el.classList.add('playing-now');
+    
+    if (chord) {
+      currentChord = chordName;
+      drawChord(chordName);
+      renderChordList();
+      
+      const frequencies = currentInstrument === 'guitar' ? GUITAR_FREQUENCIES : BASS_FREQUENCIES;
+      stopSound();
+      chord.frets.forEach((fret, stringIdx) => {
+        if (fret === -1) return;
+        const baseFreq = frequencies[stringIdx];
+        const freq = baseFreq * Math.pow(2, fret / 12);
+        playString(freq, stringIdx, stringIdx * 0.03);
+      });
+    }
+    
+    chordIdx = (chordIdx + 1) % currentProgression.length;
+  };
+  
+  playNext();
+  progressionTimer = setInterval(playNext, beatDuration);
+}
+
+function stopProgression() {
+  if (progressionTimer) {
+    clearInterval(progressionTimer);
+    progressionTimer = null;
+  }
+  stopSound();
+  document.querySelectorAll('.progression-chord').forEach(el => el.classList.remove('playing-now'));
+  const btn = document.getElementById('playProgressionBtn');
+  btn.textContent = '▶️ Играть';
+  btn.classList.remove('playing');
+}
+
+function renderPresetProgressions() {
+  const container = document.getElementById('presetProgressions');
+  container.innerHTML = PRESET_PROGRESSIONS.map((prog, idx) => `
+    <button class="preset-btn" onclick="loadPresetProgression(${idx})">
+      ${prog.name}
+      <span class="genre">${prog.genre}</span>
+    </button>
+  `).join('');
+}
+
+function loadPresetProgression(idx) {
+  const prog = PRESET_PROGRESSIONS[idx];
+  currentProgression = [...prog.chords];
+  renderProgression();
+  showToast(`🎼 Загружена: ${prog.name}`);
+}
+
+function saveCurrentProgression() {
+  if (currentProgression.length === 0) {
+    showToast('⚠️ Прогрессия пуста', true);
+    return;
+  }
+  
+  const name = prompt('Название прогрессии:');
+  if (!name) return;
+  
+  savedProgressions.push({
+    id: Date.now(),
+    name,
+    chords: [...currentProgression]
+  });
+  
+  localStorage.setItem('savedProgressions', JSON.stringify(savedProgressions));
+  renderSavedProgressions();
+  showToast('💾 Прогрессия сохранена!');
+}
+
+function loadSavedProgression(id) {
+  const prog = savedProgressions.find(p => p.id === id);
+  if (!prog) return;
+  currentProgression = [...prog.chords];
+  renderProgression();
+  showToast(`🎼 Загружена: ${prog.name}`);
+}
+
+function deleteSavedProgression(id, event) {
+  event.stopPropagation();
+  if (!confirm('Удалить прогрессию?')) return;
+  savedProgressions = savedProgressions.filter(p => p.id !== id);
+  localStorage.setItem('savedProgressions', JSON.stringify(savedProgressions));
+  renderSavedProgressions();
+  showToast('🗑️ Удалено');
+}
+
+function loadSavedProgressions() {
+  try {
+    const stored = localStorage.getItem('savedProgressions');
+    if (stored) savedProgressions = JSON.parse(stored);
+  } catch(e) {}
+}
+
+function renderSavedProgressions() {
+  const container = document.getElementById('savedProgressions');
+  if (savedProgressions.length === 0) {
+    container.innerHTML = '<div style="text-align: center; padding: 15px; color: rgba(224, 232, 240, 0.5); font-size: 0.85em;">Нет сохранённых прогрессий</div>';
+    return;
+  }
+  container.innerHTML = savedProgressions.map(prog => `
+    <div class="saved-progression" onclick="loadSavedProgression(${prog.id})">
+      <div>
+        <div class="name">${prog.name}</div>
+        <div class="chords">${prog.chords.join(' → ')}</div>
+      </div>
+      <button class="delete" onclick="deleteSavedProgression(${prog.id}, event)">✕</button>
+    </div>
+  `).join('');
+}
+
+function createStars() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 50; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    const size = Math.random() * 2 + 1;
+    star.style.width = size + 'px';
+    star.style.height = size + 'px';
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 100 + '%';
+    star.style.setProperty('--dur', (Math.random() * 3 + 2) + 's');
+    star.style.animationDelay = Math.random() * 3 + 's';
+    container.appendChild(star);
+  }
+}
+
+function showToast(text, isError = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.style.background = isError ? '#ff3d3d' : 'linear-gradient(135deg, #00d4ff, #00ff88)';
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+function init() {
+  createStars();
+  loadFavorites();
+  loadSavedProgressions();
+  renderChordList();
+  renderProgression();
+  renderPresetProgressions();
+  renderSavedProgressions();
+  drawChord(currentChord);
+  setTimeout(() => document.getElementById('loadingScreen').classList.add('hide'), 600);
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
