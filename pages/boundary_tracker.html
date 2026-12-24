@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🛡️ Трекер границ</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; overflow-y: auto; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(180deg, #fef9f3 0%, #f5e6d3 50%, #e8d5c4 100%);
+  color: #3d2817;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+}
+.cloud { position: fixed; background: rgba(255,255,255,0.5); border-radius: 100px; filter: blur(25px); pointer-events: none; z-index: 1; }
+.cloud::before, .cloud::after { content: ''; position: absolute; background: rgba(255,255,255,0.5); border-radius: 100px; }
+.cloud-1 { width: 220px; height: 70px; top: 8%; left: -60px; animation: drift 45s linear infinite; }
+.cloud-1::before { width: 110px; height: 110px; top: -55px; left: 35px; }
+.cloud-1::after { width: 130px; height: 90px; top: -35px; left: 90px; }
+.cloud-2 { width: 170px; height: 55px; top: 45%; right: -40px; animation: drift 55s linear infinite reverse; }
+.cloud-2::before { width: 90px; height: 90px; top: -45px; left: 25px; }
+.cloud-2::after { width: 110px; height: 75px; top: -30px; left: 70px; }
+@keyframes drift { 0% { transform: translateX(0); } 100% { transform: translateX(calc(100vw + 400px)); } }
+
+.container { position: relative; z-index: 10; max-width: 1600px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 25px; }
+.header h1 {
+  font-size: 2.4em; font-weight: 900;
+  background: linear-gradient(135deg, #d4796a 0%, #c9a87c 50%, #a87c6a 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 5px;
+}
+.header p { color: #8b6f5e; font-family: 'Caveat', cursive; font-size: 1.4em; }
+
+.main-layout { display: grid; grid-template-columns: 320px 1fr 340px; gap: 20px; align-items: start; }
+@media (max-width: 1200px) { .main-layout { grid-template-columns: 1fr; } }
+
+.panel {
+  background: white; border-radius: 24px; padding: 22px;
+  box-shadow: 0 10px 40px rgba(212, 121, 106, 0.12);
+  border: 2px solid rgba(212, 121, 106, 0.1);
+  margin-bottom: 20px;
+}
+.panel-title {
+  font-size: 1.05em; font-weight: 900; color: #d4796a;
+  margin-bottom: 15px; display: flex; align-items: center; gap: 10px;
+}
+
+.affirmation-box {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.1), rgba(201, 168, 124, 0.1));
+  border-radius: 16px; padding: 18px;
+  border-left: 4px solid #9b59b6;
+  margin-bottom: 15px;
+}
+.affirmation-box .label {
+  font-size: 0.8em; font-weight: 700; color: #9b59b6;
+  text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;
+}
+.affirmation-box .text {
+  font-family: 'Caveat', cursive;
+  font-size: 1.4em; color: #3d2817; line-height: 1.4;
+}
+.affirmation-box .new-btn {
+  margin-top: 10px; padding: 6px 12px;
+  background: rgba(155, 89, 182, 0.15);
+  border: none; border-radius: 8px;
+  cursor: pointer; font-family: inherit;
+  font-weight: 700; font-size: 0.8em; color: #9b59b6;
+}
+.affirmation-box .new-btn:hover { background: rgba(155, 89, 182, 0.25); }
+
+.form-group { margin-bottom: 12px; }
+.form-group label {
+  display: block; font-size: 0.85em; font-weight: 700;
+  color: #8b6f5e; margin-bottom: 6px;
+}
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; padding: 10px;
+  background: rgba(212, 121, 106, 0.06);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 10px; font-family: inherit;
+  font-size: 0.95em; font-weight: 600; color: #3d2817;
+  outline: none; transition: all 0.3s;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  border-color: #d4796a; background: white;
+}
+.form-group textarea { resize: vertical; min-height: 60px; font-family: 'Caveat', cursive; font-size: 1.1em; }
+
+.type-selector {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  margin-bottom: 12px;
+}
+.type-btn {
+  padding: 12px; background: rgba(212, 121, 106, 0.08);
+  border: 2px solid rgba(212, 121, 106, 0.2); border-radius: 10px;
+  cursor: pointer; font-family: inherit; font-weight: 700;
+  font-size: 0.85em; color: #3d2817; transition: all 0.3s;
+  text-align: center;
+}
+.type-btn:hover { background: rgba(212, 121, 106, 0.15); }
+.type-btn.set.active {
+  background: rgba(39, 174, 96, 0.15);
+  border-color: #27ae60; color: #27ae60;
+}
+.type-btn.broken.active {
+  background: rgba(231, 76, 60, 0.15);
+  border-color: #e74c3c; color: #e74c3c;
+}
+
+.category-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  margin-bottom: 8px;
+}
+.category-btn {
+  padding: 10px 8px; background: rgba(212, 121, 106, 0.06);
+  border: 2px solid rgba(212, 121, 106, 0.2); border-radius: 10px;
+  cursor: pointer; font-family: inherit; font-weight: 700;
+  font-size: 0.8em; color: #3d2817; transition: all 0.3s;
+  text-align: center; position: relative;
+}
+.category-btn:hover { background: rgba(212, 121, 106, 0.12); }
+.category-btn.active {
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  color: white; border-color: transparent;
+}
+.category-btn .icon { font-size: 1.3em; display: block; margin-bottom: 2px; }
+.category-btn .delete-cat {
+  position: absolute; top: 3px; right: 3px;
+  width: 18px; height: 18px;
+  background: rgba(231, 76, 60, 0.9);
+  border: none; border-radius: 50%;
+  cursor: pointer; color: white;
+  font-size: 0.7em; display: none;
+  align-items: center; justify-content: center;
+  line-height: 1;
+}
+.category-btn.custom:hover .delete-cat { display: flex; }
+
+/* Красивая форма добавления категории */
+.add-category-wrapper {
+  margin-top: 12px;
+  padding: 12px;
+  background: rgba(212, 121, 106, 0.04);
+  border-radius: 12px;
+  border: 1px dashed rgba(212, 121, 106, 0.25);
+}
+.add-category-hint {
+  font-size: 0.75em;
+  color: #8b6f5e;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.add-category-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.emoji-btn {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  background: white;
+  border: 2px solid rgba(212, 121, 106, 0.25);
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 1.5em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.emoji-btn:hover {
+  background: rgba(212, 121, 106, 0.1);
+  transform: scale(1.05);
+  border-color: #d4796a;
+}
+.name-input {
+  flex: 1;
+  padding: 10px 12px;
+  background: white;
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 10px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.9em;
+  font-weight: 600;
+  color: #3d2817;
+  outline: none;
+  transition: all 0.2s;
+  min-width: 0;
+}
+.name-input:focus {
+  border-color: #d4796a;
+  box-shadow: 0 0 0 3px rgba(212, 121, 106, 0.1);
+}
+.name-input::placeholder {
+  color: rgba(139, 111, 94, 0.4);
+  font-weight: 400;
+}
+.add-btn {
+  padding: 10px 14px;
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 0.85em;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.add-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(212, 121, 106, 0.3);
+}
+.add-btn:active { transform: translateY(0); }
+
+.emotion-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  margin-bottom: 12px;
+}
+.emotion-btn {
+  padding: 8px; background: rgba(212, 121, 106, 0.06);
+  border: 2px solid rgba(212, 121, 106, 0.2); border-radius: 8px;
+  cursor: pointer; font-family: inherit; font-weight: 600;
+  font-size: 0.75em; color: #3d2817; transition: all 0.3s;
+  text-align: center;
+}
+.emotion-btn:hover { background: rgba(212, 121, 106, 0.12); }
+.emotion-btn.active {
+  background: rgba(243, 156, 18, 0.2);
+  border-color: #f39c12; color: #f39c12;
+}
+
+.btn {
+  width: 100%; padding: 12px;
+  border: none; border-radius: 12px;
+  font-weight: 700; font-size: 0.95em;
+  cursor: pointer; transition: all 0.3s;
+  font-family: inherit;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-bottom: 8px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  color: white; box-shadow: 0 8px 20px rgba(212, 121, 106, 0.4);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(212, 121, 106, 0.5); }
+
+.calendar-nav {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 12px;
+}
+.calendar-nav button {
+  width: 32px; height: 32px;
+  background: rgba(212, 121, 106, 0.1);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 8px; cursor: pointer;
+  font-size: 1em; color: #d4796a;
+}
+.calendar-nav button:hover { background: rgba(212, 121, 106, 0.2); }
+.calendar-nav .month {
+  font-family: 'Caveat', cursive;
+  font-size: 1.5em; font-weight: 700; color: #3d2817;
+}
+
+.calendar-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+  gap: 4px; margin-bottom: 10px;
+}
+.calendar-header {
+  text-align: center; font-size: 0.7em;
+  font-weight: 700; color: #8b6f5e;
+  text-transform: uppercase; padding: 4px;
+}
+.calendar-day {
+  aspect-ratio: 1; border-radius: 8px;
+  background: rgba(212, 121, 106, 0.05);
+  border: 2px solid transparent;
+  cursor: pointer; transition: all 0.2s;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  position: relative; font-size: 0.8em;
+  font-weight: 700; color: #3d2817;
+}
+.calendar-day:hover { background: rgba(212, 121, 106, 0.12); transform: scale(1.05); }
+.calendar-day.empty { background: transparent; cursor: default; }
+.calendar-day.empty:hover { transform: none; }
+.calendar-day.today { border-color: #d4796a; }
+.calendar-day.has-set { background: rgba(39, 174, 96, 0.15); }
+.calendar-day.has-broken { background: rgba(231, 76, 60, 0.15); }
+.calendar-day.mixed { background: rgba(243, 156, 18, 0.15); }
+.calendar-day .dots {
+  display: flex; gap: 2px; margin-top: 2px;
+  flex-wrap: wrap; justify-content: center;
+}
+.calendar-day .dot { width: 6px; height: 6px; border-radius: 50%; }
+.calendar-day .dot.set { background: #27ae60; }
+.calendar-day .dot.broken { background: #e74c3c; }
+
+.calendar-legend {
+  display: flex; gap: 12px; justify-content: center;
+  font-size: 0.75em; color: #8b6f5e; flex-wrap: wrap;
+}
+.calendar-legend .item { display: flex; align-items: center; gap: 4px; }
+.calendar-legend .dot { width: 10px; height: 10px; border-radius: 50%; }
+.calendar-legend .dot.set { background: #27ae60; }
+.calendar-legend .dot.broken { background: #e74c3c; }
+.calendar-legend .dot.neutral { background: #f39c12; }
+
+.stats-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  margin-bottom: 15px;
+}
+.stat-card {
+  background: rgba(212, 121, 106, 0.08);
+  border-radius: 12px; padding: 12px; text-align: center;
+}
+.stat-card .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.8em; font-weight: 900; color: #d4796a; line-height: 1;
+}
+.stat-card .label { font-size: 0.7em; color: #8b6f5e; margin-top: 4px; font-weight: 600; }
+.stat-card.set { background: rgba(39, 174, 96, 0.1); }
+.stat-card.set .value { color: #27ae60; }
+.stat-card.broken { background: rgba(231, 76, 60, 0.1); }
+.stat-card.broken .value { color: #e74c3c; }
+
+.category-stats { display: flex; flex-direction: column; gap: 8px; }
+.category-stat-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px; background: rgba(212, 121, 106, 0.06);
+  border-radius: 8px;
+}
+.category-stat-row .icon { font-size: 1.2em; }
+.category-stat-row .name { flex: 1; font-size: 0.85em; font-weight: 600; }
+.category-stat-row .counts {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8em; font-weight: 700;
+}
+.category-stat-row .counts .set { color: #27ae60; }
+.category-stat-row .counts .broken { color: #e74c3c; }
+
+.insight-box {
+  background: linear-gradient(135deg, rgba(212, 121, 106, 0.08), rgba(201, 168, 124, 0.08));
+  border-radius: 14px; padding: 16px;
+  border-left: 4px solid #d4796a;
+  margin-bottom: 12px;
+}
+.insight-box .title {
+  font-weight: 900; color: #d4796a; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 6px; font-size: 0.95em;
+}
+.insight-box .text {
+  font-family: 'Caveat', cursive;
+  font-size: 1.2em; color: #3d2817; line-height: 1.4;
+}
+.insight-box.positive { border-left-color: #27ae60; background: rgba(39, 174, 96, 0.08); }
+.insight-box.positive .title { color: #27ae60; }
+.insight-box.warning { border-left-color: #e74c3c; background: rgba(231, 76, 60, 0.08); }
+.insight-box.warning .title { color: #e74c3c; }
+
+.entries-list { max-height: 400px; overflow-y: auto; padding-right: 5px; }
+.entries-list::-webkit-scrollbar { width: 5px; }
+.entries-list::-webkit-scrollbar-thumb { background: rgba(212, 121, 106, 0.3); border-radius: 3px; }
+
+.entry-item {
+  background: rgba(212, 121, 106, 0.06);
+  border-radius: 10px; padding: 10px;
+  margin-bottom: 8px; border-left: 4px solid #d4796a;
+  transition: all 0.2s;
+}
+.entry-item.set { border-left-color: #27ae60; }
+.entry-item.broken { border-left-color: #e74c3c; }
+.entry-item .header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 4px;
+}
+.entry-item .category { font-size: 0.8em; font-weight: 700; color: #d4796a; }
+.entry-item .date { font-size: 0.7em; color: #8b6f5e; font-family: 'JetBrains Mono', monospace; }
+.entry-item .text { font-size: 0.85em; color: #3d2817; margin-bottom: 4px; }
+.entry-item .emotion {
+  display: inline-block; padding: 2px 8px;
+  background: rgba(243, 156, 18, 0.15);
+  border-radius: 10px; font-size: 0.75em;
+  font-weight: 600; color: #f39c12;
+}
+.entry-item .type-badge {
+  display: inline-block; padding: 2px 8px;
+  border-radius: 10px; font-size: 0.7em;
+  font-weight: 700; margin-left: 6px;
+}
+.entry-item .type-badge.set { background: rgba(39, 174, 96, 0.15); color: #27ae60; }
+.entry-item .type-badge.broken { background: rgba(231, 76, 60, 0.15); color: #e74c3c; }
+.entry-item .delete {
+  float: right; width: 22px; height: 22px;
+  background: rgba(231, 76, 60, 0.1);
+  border: none; border-radius: 6px;
+  cursor: pointer; color: #e74c3c; font-size: 0.8em;
+}
+.entry-item .delete:hover { background: rgba(231, 76, 60, 0.25); }
+
+.empty-list { text-align: center; padding: 25px; color: #8b6f5e; font-size: 0.85em; }
+.empty-list .emoji { font-size: 2.5em; margin-bottom: 8px; }
+
+/* Пикер эмодзи */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center; justify-content: center;
+  z-index: 100; padding: 20px;
+}
+.modal-overlay.show { display: flex; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.emoji-modal {
+  background: white; border-radius: 24px;
+  padding: 25px; max-width: 500px; width: 100%;
+  max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.emoji-modal::-webkit-scrollbar { width: 6px; }
+.emoji-modal::-webkit-scrollbar-thumb { background: rgba(212, 121, 106, 0.3); border-radius: 3px; }
+
+.emoji-modal h3 {
+  color: #d4796a; margin-bottom: 10px;
+  font-size: 1.3em; display: flex; align-items: center; gap: 10px;
+}
+.emoji-modal .subtitle {
+  font-size: 0.85em; color: #8b6f5e; margin-bottom: 15px;
+}
+.emoji-search {
+  width: 100%; padding: 10px;
+  background: rgba(212, 121, 106, 0.06);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 10px; font-family: inherit;
+  font-size: 0.95em; outline: none;
+  margin-bottom: 15px;
+}
+.emoji-search:focus { border-color: #d4796a; background: white; }
+
+.emoji-group { margin-bottom: 15px; }
+.emoji-group-title {
+  font-size: 0.8em; font-weight: 700; color: #8b6f5e;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  margin-bottom: 8px; padding-bottom: 4px;
+  border-bottom: 1px solid rgba(212, 121, 106, 0.15);
+}
+.emoji-group-grid {
+  display: grid; grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+}
+.emoji-option {
+  aspect-ratio: 1;
+  background: rgba(212, 121, 106, 0.05);
+  border: 2px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1.5em;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.emoji-option:hover {
+  background: rgba(212, 121, 106, 0.15);
+  transform: scale(1.15);
+  z-index: 2;
+}
+.emoji-option.selected {
+  background: rgba(212, 121, 106, 0.2);
+  border-color: #d4796a;
+  transform: scale(1.1);
+}
+
+.emoji-preview {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px;
+  background: rgba(212, 121, 106, 0.08);
+  border-radius: 12px;
+  margin-bottom: 15px;
+}
+.emoji-preview .big {
+  font-size: 2.5em;
+  width: 60px; height: 60px;
+  display: flex; align-items: center; justify-content: center;
+  background: white;
+  border-radius: 12px;
+  border: 2px solid rgba(212, 121, 106, 0.2);
+}
+.emoji-preview .info { flex: 1; }
+.emoji-preview .info .label { font-size: 0.75em; color: #8b6f5e; font-weight: 600; }
+.emoji-preview .info .value { font-size: 1.1em; font-weight: 700; color: #3d2817; }
+
+.modal-actions { display: flex; gap: 10px; margin-top: 15px; }
+.modal-actions button {
+  flex: 1; padding: 12px;
+  border: none; border-radius: 10px;
+  font-weight: 700; cursor: pointer;
+  font-family: inherit; font-size: 0.95em;
+}
+.modal-actions .cancel { background: rgba(149, 165, 166, 0.15); color: #7f8c8d; }
+.modal-actions .confirm { background: linear-gradient(135deg, #d4796a, #e8a87c); color: white; }
+.modal-actions .confirm:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(212, 121, 106, 0.4); }
+
+.toast {
+  position: fixed; bottom: 30px; left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: white; color: #3d2817;
+  padding: 15px 30px; border-radius: 50px;
+  font-weight: 700; opacity: 0; transition: all 0.4s ease;
+  z-index: 3000; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  border: 2px solid rgba(212, 121, 106, 0.3);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.back-link {
+  display: block; text-align: center; margin-top: 25px;
+  color: #8b6f5e; text-decoration: none; font-size: 0.9em; transition: color 0.3s;
+}
+.back-link:hover { color: #d4796a; }
+
+.loading-screen {
+  position: fixed; inset: 0; background: #fef9f3;
+  display: flex; justify-content: center; align-items: center;
+  z-index: 1000; transition: opacity 0.6s;
+}
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-icon { font-size: 4em; animation: loadPulse 2s ease-in-out infinite; }
+@keyframes loadPulse { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.15) rotate(10deg); } }
+
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.8em; }
+  .category-grid { grid-template-columns: 1fr 1fr; }
+  .emotion-grid { grid-template-columns: repeat(3, 1fr); }
+  .emoji-group-grid { grid-template-columns: repeat(6, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen"><div class="loading-icon">🛡️</div></div>
+<div class="cloud cloud-1"></div>
+<div class="cloud cloud-2"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>🛡️ Трекер границ</h1>
+    <p>Твои границы — это проявление любви к себе ✨</p>
+  </div>
+
+  <div class="main-layout">
+    <div>
+      <div class="panel">
+        <div class="affirmation-box">
+          <div class="label">🌅 Аффирмация дня</div>
+          <div class="text" id="dailyAffirmation">Загрузка...</div>
+          <button class="new-btn" onclick="newAffirmation()">🔄 Другая</button>
+        </div>
+
+        <div class="panel-title">📝 Новая запись</div>
+        
+        <div class="form-group">
+          <label>Тип</label>
+          <div class="type-selector">
+            <button class="type-btn set active" data-type="set" onclick="setType('set')">🟢 Установила</button>
+            <button class="type-btn broken" data-type="broken" onclick="setType('broken')">🔴 Нарушила</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Категория</label>
+          <div class="category-grid" id="categoryGrid"></div>
+          
+          <div class="add-category-wrapper">
+            <div class="add-category-hint">➕ Добавить свою категорию:</div>
+            <div class="add-category-row">
+              <button class="emoji-btn" id="emojiPickerBtn" onclick="openEmojiPicker()" title="Выбрать иконку">📌</button>
+              <input type="text" class="name-input" id="newCategoryName" placeholder="Название..." maxlength="20">
+              <button class="add-btn" onclick="addCategory()">Добавить</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Эмоция</label>
+          <div class="emotion-grid" id="emotionGrid"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Описание ситуации</label>
+          <textarea id="entryText" placeholder="Что произошло?..." maxlength="200"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Дата</label>
+          <input type="date" id="entryDate">
+        </div>
+
+        <button class="btn btn-primary" onclick="addEntry()">➕ Добавить запись</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <div class="panel-title">📅 Календарь границ</div>
+        <div class="calendar-nav">
+          <button onclick="changeMonth(-1)">‹</button>
+          <div class="month" id="calendarMonth">—</div>
+          <button onclick="changeMonth(1)">›</button>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+        <div class="calendar-legend">
+          <div class="item"><div class="dot set"></div>Установила</div>
+          <div class="item"><div class="dot broken"></div>Нарушила</div>
+          <div class="item"><div class="dot neutral"></div>Смешанный день</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">📊 Статистика</div>
+        <div class="stats-grid">
+          <div class="stat-card set"><div class="value" id="statSet">0</div><div class="label">Установила</div></div>
+          <div class="stat-card broken"><div class="value" id="statBroken">0</div><div class="label">Нарушила</div></div>
+          <div class="stat-card"><div class="value" id="statRatio">0%</div><div class="label">Успех</div></div>
+          <div class="stat-card"><div class="value" id="statStreak">0</div><div class="label">Дней с границей</div></div>
+        </div>
+        <div class="panel-title" style="margin-top: 15px;">🎯 По категориям</div>
+        <div class="category-stats" id="categoryStats"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">💡 Аналитика</div>
+        <div id="insightsContainer"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <div class="panel-title">📜 Последние записи</div>
+        <div class="entries-list" id="entriesList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">💡 О трекере</div>
+        <div style="font-size: 0.85em; line-height: 1.6; color: #4a5568;">
+          <p style="margin-bottom: 10px;">Границы — это не эгоизм, а забота о себе.</p>
+          <p style="margin-bottom: 10px;">Каждый раз, когда ты говоришь "нет" тому, что истощает, ты говоришь "да" тому, что питает.</p>
+          <p>Отслеживай свои границы без осуждения. Даже осознание нарушения — это шаг к изменению.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <a href="../index.html" class="back-link">← Вернуться</a>
+</div>
+
+<!-- МОДАЛКА ВЫБОРА ЭМОДЗИ -->
+<div class="modal-overlay" id="emojiModal">
+  <div class="emoji-modal">
+    <h3>🎨 Выбери иконку</h3>
+    <div class="subtitle">Найди подходящий смайлик для категории</div>
+    
+    <input type="text" class="emoji-search" id="emojiSearch" placeholder="🔍 Поиск смайлика..." oninput="filterEmojis()">
+    
+    <div class="emoji-preview">
+      <div class="big" id="emojiPreviewBig">📌</div>
+      <div class="info">
+        <div class="label">Выбрано:</div>
+        <div class="value" id="emojiPreviewText">📌 — по умолчанию</div>
+      </div>
+    </div>
+
+    <div id="emojiGroupsContainer"></div>
+
+    <div class="modal-actions">
+      <button class="cancel" onclick="closeEmojiPicker()">Отмена</button>
+      <button class="confirm" onclick="confirmEmoji()">✓ Выбрать</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Готово! 🛡️</div>
+
+<script>
+const DEFAULT_CATEGORIES = [
+  { id: 'work', icon: '💼', name: 'Работа' },
+  { id: 'students', icon: '🎓', name: 'Студенты' },
+  { id: 'family', icon: '👨‍👩‍👧', name: 'Друзья/семья' },
+  { id: 'self', icon: '🌱', name: 'Себя' }
+];
+
+const EMOTIONS = [
+  { id: 'pride', emoji: '💪', name: 'Гордость' },
+  { id: 'relief', emoji: '😌', name: 'Облегчение' },
+  { id: 'guilt', emoji: '😔', name: 'Вина' },
+  { id: 'disappointment', emoji: '😞', name: 'Разочарование' },
+  { id: 'anger', emoji: '😠', name: 'Злость' },
+  { id: 'anxiety', emoji: '😰', name: 'Тревога' }
+];
+
+const AFFIRMATIONS = [
+  "Ты имеешь право сказать нет",
+  "Твоя энергия — это ресурс, который нужно беречь",
+  "Границы — это проявление любви к себе",
+  "Ты не обязана быть доступной 24/7",
+  "Сказать нет другим — значит сказать да себе",
+  "Твои потребности так же важны, как и потребности других",
+  "Ты имеешь право на отдых без чувства вины",
+  "Не каждое 'да' должно быть твоим 'да'",
+  "Забота о себе — это не эгоизм",
+  "Ты достойна пространства и времени для себя",
+  "Границы помогают отношениям, а не разрушают их",
+  "Твоё 'нет' — это полное предложение",
+  "Ты не несёшь ответственность за чувства других взрослых людей",
+  "Отдых — это продуктивно",
+  "Ты имеешь право передумать",
+  "Твои границы учат других, как с тобой обращаться",
+  "Быть удобной — не твоя работа",
+  "Ты можешь любить человека и устанавливать с ним границы",
+  "Твоё время ценно, как и твоё внимание",
+  "Сказать 'мне нужно подумать' — это нормально",
+  "Ты не должна объяснять своё 'нет'",
+  "Забота о себе позволяет лучше заботиться о других",
+  "Твои границы могут меняться — и это нормально",
+  "Ты имеешь право на своё пространство",
+  "Не всё, что срочно для других, срочно для тебя",
+  "Ты достойна отношений, где уважают твои границы",
+  "Сказать 'я не могу' — это честно, а не грубо",
+  "Твоё тело знает, когда пора остановиться",
+  "Границы — это мост к более глубоким отношениям",
+  "Ты имеешь право выбирать, куда направлять свою энергию"
+];
+
+const EMOJI_GROUPS = [
+  { name: '👥 Люди и отношения', emojis: ['👨‍👩‍👧','👫','👭','👯','🧑‍🤝‍🧑','👶','🧒','👧','👦','🧓','👴','👵','👩','👨','🧑','💑','👪','🤝','🫂','❤️','💕','💖','💗','👑','👸','🤴','🦸','🧙','🧚','🧜'] },
+  { name: '💼 Работа и учёба', emojis: ['💼','🎓','📚','📝','✏️','🖥️','💻','📊','📈','🏢','🏫','🎯','📋','📁','🗂️','💡','🔬','🧪','📐','🎨','🎭','🎪','🎤','🎸','🎹','🎺','🎻','🥁','🎬','🎮'] },
+  { name: '🏠 Дом и быт', emojis: ['🏠','🏡','🛏️','🍳','🧹','🛁','🚿','🧺','🪴','🛋️','🚪','🔑','🪟','🧸','🕯️','🛒','🧾','📦','🎁','🧰','🔨','🪛','🧲','⚙️','🔧','🪣','🧽','🫧','🧻','🪥'] },
+  { name: '❤️ Здоровье и тело', emojis: ['❤️','🧘','🏃','🚴','🏋️','💊','🩺','🌿','🥗','🍎','💧','😴','🛌','🧠','🫀','🦷','👁️','👂','👃','🦶','💪','🤸','🏊','⛹️','🧗','🤺','🏄','🚣','🧘‍♀️','🧘‍♂️'] },
+  { name: '🌿 Природа', emojis: ['🌱','🌳','🌸','🌺','🌻','🌷','🍀','🌲','🌵','🌾','🌿','☘️','🍃','🍂','🍁','🌹','🌼','💐','🌞','🌝','🌛','🌜','🌙','⭐','🌟','✨','💫','☀️','🌈','☁️','⛅','🌤️','🌥️','🌦️','🌧️','⛈️','🌩️','❄️','☃️','⛄','🌊','💧','💦','🔥','⚡'] },
+  { name: '🐾 Животные', emojis: ['🐱','🐶','🐰','🦊','🐻','🐼','🐨','🦁','🐯','🐸','🐵','🙈','🙉','🙊','🐒','🐔','🐧','🐦','🦅','🦆','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🐛','🦋','🐌','🐞','🐜','🪲','🐢','🐍','🦎','🐙','🦑','🦐','🦞','🦀','🐡','','🐟','🐬','🐳','🐋','🦈','🐊','🐅','🐆','🦓','🦍','🦧','🐘','🦛','🦏','🐪','🐫','🦒','🦘','🐃','🐂','🐄','🐎','🐖','🐏','🐑','🦙','🐐','🦌','🐕','🐩','🐈','🐓','🦃','🦚','🦜','🦢','🦩','🕊️','🐇','🦝','🦨','🦡','🦦','🦥','🐁','🐀','🐿️','🦔'] },
+  { name: '🍕 Еда и напитки', emojis: ['🍕','🍔','🍜','🍣','🍰','☕','🍷','🍺','🥤','🍵','🧃','🥛','🍾','🍶','🫖','🍲','🥘','🍛','🍝','🍠','🥟','🥠','🥡','🍱','','🍚','🍘','🥮','🍢','🍡','🍧','🍨','🍦','🥧','🧁','🍰','🎂','🍮','🍭','🍬','🍫','🍿','🍩','🍪','🌰','🥜','🍯','🧈','🧀','🥚','🍳','🥓','🥩','🍗','🍖','🌭','🍞','🥐','🥖','🫓','🥨','🧇','🥞','🍎','🍐','🍊','🍋','🍌','🍉','🍇','🍓','🫐','🍈','🍒','🍑','🥭','🍍','🥥','🥝','🍅','🍆','🥑','🥦','🥬','🥒','🌶️','🫑','🌽','🥕','🧄','🧅','🥔','','🫘'] },
+  { name: '🚗 Транспорт и путешествия', emojis: ['🚗','🚕','🚌','🚂','✈️','🚲','🛵','🏍️','🚀','🛸','⛵','🚢','🛶','🚁','🚦','🗺️','🧳','🏖️','🏝️','🏔️','⛰️','🌋','🏕️','⛺','🏠','🏡','🏰','🏯','🗽','⛩️','🕌','🛕','🕍','⛪'] },
+  { name: '⚽ Спорт и игры', emojis: ['⚽','🏀','🎾','🏊','🎯','🎮','🎲','🎳','🏈','🏉','🎱','🏓','🏸','🥊','🥋','🎿','⛷️','🏂','🏋️','🤸','⛹️','🤾','🏌️','🏇','🧘','🏄','🚣','🧗','🚵','🚴','🏆','🥇','🥈','🥉','🏅','🎖️','🏵️','🎗️','🎫','🎟️','🎪','🎭','🎨','🎬','🎤','🎧','🎼','🎹','🥁','🎷','🎺','🪗','🎸','🪕','🎻'] },
+  { name: '😊 Эмоции', emojis: ['😊','😢','😠','😨','😌','😔','😞','😰','😄','😃','😁','😆','😅','🤣','😂','🙂','🙃','😉','😍','🥰','😘','😗','😙','😚','😋','😛','😜','🤪','😝','🤑','🤗','🤭','🤫','🤔','🤐','🤨','😐','😑','😶','😏','😒','🙄','😬','🤥','😪','🤤','😴','😷','🤒','🤕','🤢','🤮','🥵','🥶','🥴','😵','🤯','🤠','🥳','🥸','😎','🤓','🧐','😕','😟','🙁','☹️','😮','😯','😲','😳','🥺','😦','😧','😨','😰','😥','😭','😱','😖','😣','😓','😩','😫','🥱','😤','😡','🤬','😈','👿','💀','☠️','💩','🤡','👹','👺','👻','👽','👾','🤖'] },
+  { name: '✨ Символы и знаки', emojis: ['⭐','💫','✨','💡','🔥','💎','🌟','⚡','☄️','💥','💢','💨','💦','💤','🎵','🎶','♻️','♾️','⚠️','🚫','🔞','📵','❌','⭕','🛑','⛔','📛','🚸','⚜️','🔱','📌','📍','🔗','➰','➿','〰️','✔️','☑️','✅','❎','➕','➖','➗','✖️','❗','❓','❕','❔','‼️','⁉️','💯','🔅','🔆','⚕️','⚖️','🔬','🔭','📡','💉','🩸','💊','🩹','🩺','🌡️','🏷️','🔖','📑','📎','🖇️','📏','📐','✂️','🗃️','🗄️','🗑️','🔒','🔓','🔏','🔐','🔑','🗝️'] },
+  { name: '🕐 Время и погода', emojis: ['🌅','🌙','☀️','⏰','🌈','🌊','⌛','⏳','🕐','🕑','🕒','🕓','🕔','🕕','🕖','🕗','🕘','🕙','🕚','🕛','📅','📆','🗓️','🌤️','🌥️','🌦️','🌧️','⛈️','🌩️','🌨️','❄️','☃️','⛄','🌬️','💨','💧','☔','☂️','🌂','🌟','🌠','🌌','🌫️','🌪️','🌴','🌵'] },
+  { name: '🛡️ Границы и защита', emojis: ['🛡️','⚔️','🏰','🚧','🚫','🚷','🔒','🔐','🗝️','🔑','🛑','⛔','🙅','🙅‍♀️','🙅‍♂️','🤚','✋','🖐️','👋','🫱','🫲','🫳','🫴','👊','✊','🤛','🤜','🤞','🫰','🤟','🤘','🤙','👍','👎','👌','🤌','🤏','✌️','🫶','🫷','🫸','🤲','👐','🙌','🙏','🤝','💪','🦾','🦿','🧠','🫀','🫁','🦴','👁️','👂','👃','🫦','🦷','👄','💋','🩸'] }
+];
+
+let categories = [];
+let entries = [];
+let currentType = 'set';
+let currentCategory = 'work';
+let currentEmotion = null;
+let currentCalendarDate = new Date();
+let selectedEmoji = '📌';
+
+const MONTH_NAMES = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+
+function init() {
+  loadCategories();
+  loadEntries();
+  renderCategories();
+  renderEmotions();
+  renderEmojiGroups();
+  setTodayAffirmation();
+  document.getElementById('entryDate').value = new Date().toISOString().split('T')[0];
+  renderCalendar();
+  renderEntries();
+  updateStats();
+  updateInsights();
+  setTimeout(() => document.getElementById('loadingScreen').classList.add('hide'), 600);
+}
+
+function loadCategories() {
+  try {
+    const stored = localStorage.getItem('boundaryCategories');
+    if (stored) {
+      categories = JSON.parse(stored);
+    } else {
+      categories = [...DEFAULT_CATEGORIES];
+      saveCategories();
+    }
+  } catch(e) {
+    categories = [...DEFAULT_CATEGORIES];
+  }
+}
+
+function saveCategories() {
+  localStorage.setItem('boundaryCategories', JSON.stringify(categories));
+}
+
+function loadEntries() {
+  try {
+    const stored = localStorage.getItem('boundaryEntries');
+    if (stored) entries = JSON.parse(stored);
+  } catch(e) { entries = []; }
+}
+
+function saveEntries() {
+  localStorage.setItem('boundaryEntries', JSON.stringify(entries));
+}
+
+function setTodayAffirmation() {
+  const dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+  const todayAffirmation = AFFIRMATIONS[dayOfYear % AFFIRMATIONS.length];
+  document.getElementById('dailyAffirmation').textContent = `"${todayAffirmation}"`;
+}
+
+function newAffirmation() {
+  const random = AFFIRMATIONS[Math.floor(Math.random() * AFFIRMATIONS.length)];
+  document.getElementById('dailyAffirmation').textContent = `"${random}"`;
+}
+
+// === ПИКЕР ЭМОДЗИ ===
+function renderEmojiGroups(filter = '') {
+  const container = document.getElementById('emojiGroupsContainer');
+  const filterLower = filter.toLowerCase();
+  
+  let html = '';
+  EMOJI_GROUPS.forEach(group => {
+    const filteredEmojis = filterLower 
+      ? group.emojis.filter(e => e.includes(filter))
+      : group.emojis;
+    
+    if (filteredEmojis.length === 0) return;
+    
+    html += `
+      <div class="emoji-group">
+        <div class="emoji-group-title">${group.name}</div>
+        <div class="emoji-group-grid">
+          ${filteredEmojis.map(e => `
+            <div class="emoji-option ${e === selectedEmoji ? 'selected' : ''}" 
+                 onclick="selectEmoji('${e}')">${e}</div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  });
+  
+  container.innerHTML = html || '<div style="text-align: center; padding: 20px; color: #8b6f5e;">Ничего не найдено</div>';
+}
+
+function openEmojiPicker() {
+  document.getElementById('emojiSearch').value = '';
+  renderEmojiGroups();
+  updateEmojiPreview();
+  document.getElementById('emojiModal').classList.add('show');
+}
+
+function closeEmojiPicker() {
+  document.getElementById('emojiModal').classList.remove('show');
+}
+
+function selectEmoji(emoji) {
+  selectedEmoji = emoji;
+  document.querySelectorAll('.emoji-option').forEach(el => el.classList.remove('selected'));
+  if (event && event.target) event.target.classList.add('selected');
+  updateEmojiPreview();
+}
+
+function updateEmojiPreview() {
+  document.getElementById('emojiPreviewBig').textContent = selectedEmoji;
+  document.getElementById('emojiPickerBtn').textContent = selectedEmoji;
+  document.getElementById('emojiPreviewText').textContent = selectedEmoji;
+}
+
+function filterEmojis() {
+  const search = document.getElementById('emojiSearch').value;
+  renderEmojiGroups(search);
+}
+
+function confirmEmoji() {
+  closeEmojiPicker();
+  showToast(`✅ Иконка ${selectedEmoji} выбрана`);
+}
+
+// === КАТЕГОРИИ ===
+function renderCategories() {
+  const grid = document.getElementById('categoryGrid');
+  grid.innerHTML = categories.map(c => `
+    <button class="category-btn ${c.id === currentCategory ? 'active' : ''} ${!DEFAULT_CATEGORIES.find(dc => dc.id === c.id) ? 'custom' : ''}" 
+            onclick="setCategory('${c.id}')">
+      ${!DEFAULT_CATEGORIES.find(dc => dc.id === c.id) ? `<button class="delete-cat" onclick="event.stopPropagation(); deleteCategory('${c.id}')">✕</button>` : ''}
+      <span class="icon">${c.icon}</span>
+      <span>${c.name}</span>
+    </button>
+  `).join('');
+}
+
+function renderEmotions() {
+  const grid = document.getElementById('emotionGrid');
+  grid.innerHTML = EMOTIONS.map(e => `
+    <button class="emotion-btn ${currentEmotion === e.id ? 'active' : ''}" 
+            onclick="setEmotion('${e.id}')">
+      ${e.emoji} ${e.name}
+    </button>
+  `).join('');
+}
+
+function addCategory() {
+  const nameInput = document.getElementById('newCategoryName');
+  const name = nameInput.value.trim();
+  
+  if (!name) {
+    showToast('⚠️ Введи название категории', true);
+    nameInput.focus();
+    return;
+  }
+  
+  if (categories.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+    showToast('⚠️ Такая категория уже есть', true);
+    return;
+  }
+  
+  if (categories.length >= 10) {
+    showToast('⚠️ Максимум 10 категорий', true);
+    return;
+  }
+  
+  const id = 'custom_' + Date.now();
+  categories.push({ id, icon: selectedEmoji, name });
+  saveCategories();
+  
+  // ОЧИЩАЕМ ПОЛЯ
+  nameInput.value = '';
+  selectedEmoji = '📌';
+  updateEmojiPreview();
+  
+  currentCategory = id;
+  renderCategories();
+  updateStats();
+  showToast(`✅ Категория "${name}" добавлена`);
+}
+
+function deleteCategory(id) {
+  const cat = categories.find(c => c.id === id);
+  if (!cat) return;
+  
+  const hasEntries = entries.some(e => e.category === id);
+  if (hasEntries) {
+    if (!confirm(`Категория "${cat.name}" используется в записях. Удалить всё равно?`)) return;
+  }
+  
+  categories = categories.filter(c => c.id !== id);
+  saveCategories();
+  
+  if (currentCategory === id) {
+    currentCategory = categories[0]?.id || 'work';
+  }
+  
+  renderCategories();
+  updateStats();
+  showToast(`🗑️ Категория "${cat.name}" удалена`);
+}
+
+function setType(type) {
+  currentType = type;
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-type="${type}"]`).classList.add('active');
+}
+
+function setCategory(cat) {
+  currentCategory = cat;
+  renderCategories();
+}
+
+function setEmotion(emotion) {
+  currentEmotion = currentEmotion === emotion ? null : emotion;
+  renderEmotions();
+}
+
+function addEntry() {
+  const text = document.getElementById('entryText').value.trim();
+  const date = document.getElementById('entryDate').value;
+  
+  if (!text) { showToast('⚠️ Опиши ситуацию', true); return; }
+  if (!date) { showToast('⚠️ Выбери дату', true); return; }
+  
+  const entry = {
+    id: Date.now(),
+    type: currentType,
+    category: currentCategory,
+    emotion: currentEmotion,
+    text,
+    date
+  };
+  
+  entries.unshift(entry);
+  saveEntries();
+  
+  document.getElementById('entryText').value = '';
+  currentEmotion = null;
+  
+  renderCalendar();
+  renderEntries();
+  updateStats();
+  updateInsights();
+  
+  const typeText = currentType === 'set' ? '🟢 Граница установлена' : '🔴 Запись добавлена';
+  showToast(typeText);
+}
+
+function deleteEntry(id) {
+  if (!confirm('Удалить запись?')) return;
+  entries = entries.filter(e => e.id !== id);
+  saveEntries();
+  renderCalendar();
+  renderEntries();
+  updateStats();
+  updateInsights();
+  showToast('🗑️ Удалено');
+}
+
+function changeMonth(delta) {
+  currentCalendarDate.setMonth(currentCalendarDate.getMonth() + delta);
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const year = currentCalendarDate.getFullYear();
+  const month = currentCalendarDate.getMonth();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const firstDay = new Date(year, month, 1).getDay();
+  const startOffset = firstDay === 0 ? 6 : firstDay - 1;
+  
+  document.getElementById('calendarMonth').textContent = `${MONTH_NAMES[month]} ${year}`;
+  
+  const grid = document.getElementById('calendarGrid');
+  const today = new Date();
+  const todayKey = today.toISOString().split('T')[0];
+  
+  let html = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d => 
+    `<div class="calendar-header">${d}</div>`
+  ).join('');
+  
+  for (let i = 0; i < startOffset; i++) {
+    html += '<div class="calendar-day empty"></div>';
+  }
+  
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const dayEntries = entries.filter(e => e.date === dateKey);
+    const hasSet = dayEntries.some(e => e.type === 'set');
+    const hasBroken = dayEntries.some(e => e.type === 'broken');
+    const isToday = dateKey === todayKey;
+    
+    let classes = 'calendar-day';
+    if (isToday) classes += ' today';
+    if (hasSet && hasBroken) classes += ' mixed';
+    else if (hasSet) classes += ' has-set';
+    else if (hasBroken) classes += ' has-broken';
+    
+    const dots = dayEntries.map(e => `<div class="dot ${e.type}"></div>`).join('');
+    
+    html += `
+      <div class="${classes}" onclick="showDayEntries('${dateKey}')" title="${dayEntries.length} записей">
+        <div>${day}</div>
+        <div class="dots">${dots}</div>
+      </div>
+    `;
+  }
+  
+  grid.innerHTML = html;
+}
+
+function showDayEntries(dateKey) {
+  const dayEntries = entries.filter(e => e.date === dateKey);
+  if (dayEntries.length === 0) {
+    showToast('В этот день нет записей');
+    return;
+  }
+  document.getElementById('entriesList').scrollIntoView({ behavior: 'smooth' });
+}
+
+function renderEntries() {
+  const list = document.getElementById('entriesList');
+  
+  if (entries.length === 0) {
+    list.innerHTML = '<div class="empty-list"><div class="emoji">📝</div><div>Пока нет записей</div></div>';
+    return;
+  }
+  
+  list.innerHTML = entries.slice(0, 20).map(e => {
+    const cat = categories.find(c => c.id === e.category);
+    const emotion = EMOTIONS.find(em => em.id === e.emotion);
+    const date = new Date(e.date).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+    
+    return `
+      <div class="entry-item ${e.type}">
+        <button class="delete" onclick="deleteEntry(${e.id})">✕</button>
+        <div class="header">
+          <span class="category">${cat?.icon || '📌'} ${cat?.name || 'Без категории'}</span>
+          <span class="date">${date}</span>
+        </div>
+        <div class="text">${escapeHtml(e.text)}</div>
+        <div>
+          ${emotion ? `<span class="emotion">${emotion.emoji} ${emotion.name}</span>` : ''}
+          <span class="type-badge ${e.type}">${e.type === 'set' ? '✓ Установила' : '✗ Нарушила'}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function getFilteredEntries(period) {
+  const now = new Date();
+  if (period === 'week') {
+    const weekAgo = new Date();
+    weekAgo.setDate(weekAgo.getDate() - 7);
+    return entries.filter(e => new Date(e.date) >= weekAgo);
+  } else if (period === 'month') {
+    const monthAgo = new Date();
+    monthAgo.setMonth(monthAgo.getMonth() - 1);
+    return entries.filter(e => new Date(e.date) >= monthAgo);
+  }
+  return entries;
+}
+
+function updateStats() {
+  const weekEntries = getFilteredEntries('week');
+  const setCount = weekEntries.filter(e => e.type === 'set').length;
+  const brokenCount = weekEntries.filter(e => e.type === 'broken').length;
+  const total = setCount + brokenCount;
+  const ratio = total > 0 ? Math.round((setCount / total) * 100) : 0;
+  
+  let streak = 0;
+  const today = new Date();
+  for (let i = 0; i < 30; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const key = d.toISOString().split('T')[0];
+    const dayEntries = entries.filter(e => e.date === key && e.type === 'set');
+    if (dayEntries.length > 0) streak++;
+    else if (i > 0) break;
+  }
+  
+  document.getElementById('statSet').textContent = setCount;
+  document.getElementById('statBroken').textContent = brokenCount;
+  document.getElementById('statRatio').textContent = ratio + '%';
+  document.getElementById('statStreak').textContent = streak;
+  
+  const catStats = {};
+  categories.forEach(c => { catStats[c.id] = { set: 0, broken: 0 }; });
+  weekEntries.forEach(e => {
+    if (catStats[e.category]) {
+      catStats[e.category][e.type]++;
+    }
+  });
+  
+  document.getElementById('categoryStats').innerHTML = categories.map(c => {
+    const s = catStats[c.id] || { set: 0, broken: 0 };
+    return `
+      <div class="category-stat-row">
+        <div class="icon">${c.icon}</div>
+        <div class="name">${c.name}</div>
+        <div class="counts">
+          <span class="set">✓${s.set}</span> / <span class="broken">✗${s.broken}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateInsights() {
+  const weekEntries = getFilteredEntries('week');
+  const container = document.getElementById('insightsContainer');
+  
+  if (weekEntries.length === 0) {
+    container.innerHTML = `
+      <div class="insight-box">
+        <div class="title">📝 Начни отслеживать</div>
+        <div class="text">Добавь первую запись, чтобы увидеть аналитику своих границ</div>
+      </div>
+    `;
+    return;
+  }
+  
+  const setCount = weekEntries.filter(e => e.type === 'set').length;
+  const brokenCount = weekEntries.filter(e => e.type === 'broken').length;
+  
+  let insights = [];
+  
+  if (setCount > brokenCount) {
+    insights.push({
+      type: 'positive',
+      title: '🌟 Отличная неделя!',
+      text: `За неделю ты ${setCount} раз установила границу — это здорово! Ты учишься заботиться о себе.`
+    });
+  } else if (brokenCount > setCount) {
+    insights.push({
+      type: 'warning',
+      title: '⚠️ Обрати внимание',
+      text: `Ты ${brokenCount} раз нарушила свою границу. Это не провал — это информация. Что мешает сказать "нет"?`
+    });
+  } else {
+    insights.push({
+      type: 'neutral',
+      title: '⚖️ Неделя баланса',
+      text: `Ты ${setCount} раз установила и ${brokenCount} раз нарушила границу. Наблюдай за паттернами.`
+    });
+  }
+  
+  const catCounts = {};
+  categories.forEach(c => { catCounts[c.id] = { set: 0, broken: 0 }; });
+  weekEntries.forEach(e => {
+    if (catCounts[e.category]) catCounts[e.category][e.type]++;
+  });
+  
+  const worstCategory = categories.reduce((worst, c) => {
+    const count = catCounts[c.id]?.broken || 0;
+    return count > worst.count ? { cat: c, count } : worst;
+  }, { cat: null, count: 0 });
+  
+  if (worstCategory.count >= 2) {
+    insights.push({
+      type: 'warning',
+      title: `${worstCategory.cat.icon} ${worstCategory.cat.name}`,
+      text: `Ты ${worstCategory.count} раз нарушила границу в сфере "${worstCategory.cat.name.toLowerCase()}". Возможно, пора пересмотреть приоритеты в этой области.`
+    });
+  }
+  
+  const emotionCounts = {};
+  weekEntries.filter(e => e.emotion).forEach(e => {
+    emotionCounts[e.emotion] = (emotionCounts[e.emotion] || 0) + 1;
+  });
+  
+  const topEmotion = Object.entries(emotionCounts).sort((a, b) => b[1] - a[1])[0];
+  if (topEmotion) {
+    const emotion = EMOTIONS.find(e => e.id === topEmotion[0]);
+    if (emotion && (emotion.id === 'guilt' || emotion.id === 'anxiety')) {
+      insights.push({
+        type: 'warning',
+        title: `${emotion.emoji} Частая эмоция: ${emotion.name.toLowerCase()}`,
+        text: `Ты испытываешь ${emotion.name.toLowerCase()} в ${topEmotion[1]} случаях. Помни: чувство вины за границы — это признак того, что они нужны.`
+      });
+    } else if (emotion && (emotion.id === 'pride' || emotion.id === 'relief')) {
+      insights.push({
+        type: 'positive',
+        title: `${emotion.emoji} Частая эмоция: ${emotion.name.toLowerCase()}`,
+        text: `Ты чувствуешь ${emotion.name.toLowerCase()} после установления границ. Это знак, что ты на правильном пути!`
+      });
+    }
+  }
+  
+  if (setCount >= 5) {
+    insights.push({
+      type: 'positive',
+      title: '💪 Ты растёшь!',
+      text: 'Установление границ — это навык, и ты его развиваешь. Каждый "нет" — это "да" себе.'
+    });
+  }
+  
+  container.innerHTML = insights.map(i => `
+    <div class="insight-box ${i.type}">
+      <div class="title">${i.title}</div>
+      <div class="text">${i.text}</div>
+    </div>
+  `).join('');
+}
+
+function escapeHtml(text) {
+  if (!text) return '';
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function showToast(text, isError = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.style.borderColor = isError ? '#e74c3c' : 'rgba(212, 121, 106, 0.3)';
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+document.getElementById('entryText').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    addEntry();
+  }
+});
+
+document.getElementById('newCategoryName').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') addCategory();
+});
+
+document.getElementById('emojiSearch').addEventListener('keydown', (e) => {
+  e.stopPropagation();
+});
+
+document.getElementById('emojiModal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeEmojiPicker();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeEmojiPicker();
+});
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
