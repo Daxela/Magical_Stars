@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎬 Трекер сериалов Ани</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; overflow-y: auto; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(180deg, #fef9f3 0%, #f5e6d3 50%, #e8d5c4 100%);
+  color: #3d2817;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+}
+.cloud { position: fixed; background: rgba(255,255,255,0.5); border-radius: 100px; filter: blur(25px); pointer-events: none; z-index: 1; }
+.cloud::before, .cloud::after { content: ''; position: absolute; background: rgba(255,255,255,0.5); border-radius: 100px; }
+.cloud-1 { width: 220px; height: 70px; top: 8%; left: -60px; animation: drift 45s linear infinite; }
+.cloud-1::before { width: 110px; height: 110px; top: -55px; left: 35px; }
+.cloud-1::after { width: 130px; height: 90px; top: -35px; left: 90px; }
+.cloud-2 { width: 170px; height: 55px; top: 45%; right: -40px; animation: drift 55s linear infinite reverse; }
+.cloud-2::before { width: 90px; height: 90px; top: -45px; left: 25px; }
+.cloud-2::after { width: 110px; height: 75px; top: -30px; left: 70px; }
+@keyframes drift { 0% { transform: translateX(0); } 100% { transform: translateX(calc(100vw + 400px)); } }
+
+.container { position: relative; z-index: 10; max-width: 1400px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 25px; }
+.header h1 {
+  font-size: 2.4em; font-weight: 900;
+  background: linear-gradient(135deg, #d4796a 0%, #c9a87c 50%, #a87c6a 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 5px;
+}
+.header p { color: #8b6f5e; font-family: 'Caveat', cursive; font-size: 1.4em; }
+
+/* Статистика сверху */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.stat-card {
+  background: white;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 8px 25px rgba(212, 121, 106, 0.1);
+  border: 2px solid rgba(212, 121, 106, 0.1);
+  text-align: center;
+}
+.stat-card .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.8em; font-weight: 900; color: #d4796a; line-height: 1;
+}
+.stat-card .label { font-size: 0.75em; color: #8b6f5e; margin-top: 5px; font-weight: 600; }
+
+/* Табы */
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  background: white;
+  padding: 8px;
+  border-radius: 16px;
+  box-shadow: 0 8px 25px rgba(212, 121, 106, 0.1);
+}
+.tab-btn {
+  flex: 1;
+  min-width: 120px;
+  padding: 12px;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.9em;
+  color: #8b6f5e;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.tab-btn:hover { background: rgba(212, 121, 106, 0.08); }
+.tab-btn.active {
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  color: white;
+  box-shadow: 0 5px 15px rgba(212, 121, 106, 0.3);
+}
+.tab-btn .count {
+  background: rgba(255,255,255,0.3);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.8em;
+}
+.tab-btn.active .count { background: rgba(255,255,255,0.3); }
+
+/* Контент */
+.content-section { display: none; }
+.content-section.active { display: block; animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Фильтры */
+.filters-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.filter-btn {
+  padding: 8px 14px;
+  background: white;
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 20px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.85em;
+  color: #8b6f5e;
+  transition: all 0.3s;
+}
+.filter-btn:hover { background: rgba(212, 121, 106, 0.08); }
+.filter-btn.active {
+  background: #d4796a;
+  color: white;
+  border-color: #d4796a;
+}
+.add-btn {
+  margin-left: auto;
+  padding: 10px 20px;
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.95em;
+  box-shadow: 0 6px 18px rgba(212, 121, 106, 0.4);
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.add-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(212, 121, 106, 0.5); }
+
+/* Сетка карточек */
+.series-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+.series-card {
+  background: white;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(212, 121, 106, 0.1);
+  border: 2px solid rgba(212, 121, 106, 0.1);
+  transition: all 0.3s;
+  cursor: pointer;
+  position: relative;
+}
+.series-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 40px rgba(212, 121, 106, 0.2);
+}
+.series-poster {
+  height: 160px;
+  background: linear-gradient(135deg, #d4796a, #c9a87c);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4em;
+  position: relative;
+  overflow: hidden;
+}
+.series-poster::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.3));
+}
+.series-poster .lang-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(255,255,255,0.95);
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.3em;
+  font-weight: 700;
+  color: #3d2817;
+  z-index: 2;
+}
+.series-poster .status-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.3em;
+  font-weight: 700;
+  color: white;
+  z-index: 2;
+}
+.status-badge.ongoing { background: #f39c12; }
+.status-badge.ended { background: #27ae60; }
+
+.series-body { padding: 16px; }
+.series-title {
+  font-size: 1.1em;
+  font-weight: 900;
+  color: #3d2817;
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.series-genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.genre-tag {
+  padding: 3px 8px;
+  background: rgba(212, 121, 106, 0.1);
+  border-radius: 10px;
+  font-size: 0.7em;
+  font-weight: 600;
+  color: #d4796a;
+}
+
+/* Прогресс */
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8em;
+  color: #8b6f5e;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.progress-info .value { font-family: 'JetBrains Mono', monospace; color: #d4796a; font-weight: 700; }
+.progress-bar {
+  height: 6px;
+  background: rgba(212, 121, 106, 0.15);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #d4796a, #e8a87c);
+  border-radius: 3px;
+  transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Звёзды */
+.stars {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 8px;
+}
+.star {
+  font-size: 1.3em;
+  color: rgba(212, 121, 106, 0.2);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.star.filled { color: #f1c40f; }
+.star:hover { transform: scale(1.2); }
+
+.series-review {
+  font-family: 'Caveat', cursive;
+  font-size: 1em;
+  color: #8b6f5e;
+  font-style: italic;
+  margin-bottom: 10px;
+  line-height: 1.3;
+  max-height: 40px;
+  overflow: hidden;
+}
+
+.series-actions {
+  display: flex;
+  gap: 6px;
+}
+.series-actions button {
+  flex: 1;
+  padding: 8px;
+  background: rgba(212, 121, 106, 0.1);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.75em;
+  color: #d4796a;
+  transition: all 0.2s;
+}
+.series-actions button:hover { background: rgba(212, 121, 106, 0.2); }
+.series-actions button.delete { color: #e74c3c; background: rgba(231, 76, 60, 0.1); }
+.series-actions button.delete:hover { background: rgba(231, 76, 60, 0.2); }
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #8b6f5e;
+  grid-column: 1 / -1;
+}
+.empty-state .emoji { font-size: 4em; margin-bottom: 15px; opacity: 0.5; }
+.empty-state .text { font-size: 1.1em; font-weight: 600; margin-bottom: 5px; }
+.empty-state .sub { font-size: 0.9em; opacity: 0.7; }
+
+/* Рекомендации */
+.rec-card {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.08), rgba(201, 168, 124, 0.08));
+  border: 2px solid rgba(155, 89, 182, 0.2);
+}
+.rec-card .series-poster { background: linear-gradient(135deg, #9b59b6, #c9a87c); }
+.rec-reason {
+  padding: 8px 12px;
+  background: rgba(155, 89, 182, 0.1);
+  font-size: 0.75em;
+  color: #9b59b6;
+  font-weight: 600;
+  border-top: 1px solid rgba(155, 89, 182, 0.15);
+}
+.rec-add-btn {
+  background: linear-gradient(135deg, #9b59b6, #c9a87c) !important;
+  color: white !important;
+}
+.rec-add-btn:hover { background: linear-gradient(135deg, #8e44ad, #b8956a) !important; }
+
+/* Цитатник */
+.quotes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.quote-card {
+  background: white;
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 8px 25px rgba(212, 121, 106, 0.1);
+  border-left: 4px solid #f1c40f;
+  position: relative;
+}
+.quote-card .quote-text {
+  font-family: 'Caveat', cursive;
+  font-size: 1.4em;
+  color: #3d2817;
+  line-height: 1.4;
+  margin-bottom: 8px;
+  font-style: italic;
+}
+.quote-card .quote-meta {
+  font-size: 0.8em;
+  color: #8b6f5e;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.quote-card .quote-series {
+  font-weight: 700;
+  color: #d4796a;
+}
+.quote-card .delete-quote {
+  background: rgba(231, 76, 60, 0.1);
+  border: none;
+  border-radius: 6px;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  color: #e74c3c;
+}
+
+/* Заметки */
+.notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.note-card {
+  background: white;
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 5px 15px rgba(212, 121, 106, 0.08);
+  border-left: 4px solid #3498db;
+}
+.note-card .note-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 0.8em;
+}
+.note-card .note-series { font-weight: 700; color: #3498db; }
+.note-card .note-episode { color: #8b6f5e; font-family: 'JetBrains Mono', monospace; }
+.note-card .note-date { color: #8b6f5e; font-size: 0.75em; }
+.note-card .note-text {
+  font-family: 'Caveat', cursive;
+  font-size: 1.1em;
+  color: #3d2817;
+  line-height: 1.4;
+}
+.note-card .delete-note {
+  background: rgba(231, 76, 60, 0.1);
+  border: none;
+  border-radius: 6px;
+  width: 22px;
+  height: 22px;
+  cursor: pointer;
+  color: #e74c3c;
+  font-size: 0.8em;
+}
+
+/* Модалка */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+}
+.modal-overlay.show { display: flex; animation: fadeIn 0.3s ease; }
+.modal {
+  background: white;
+  border-radius: 24px;
+  padding: 30px;
+  max-width: 550px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal::-webkit-scrollbar { width: 6px; }
+.modal::-webkit-scrollbar-thumb { background: rgba(212, 121, 106, 0.3); border-radius: 3px; }
+
+.modal h2 {
+  color: #d4796a;
+  margin-bottom: 20px;
+  font-size: 1.5em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.form-group { margin-bottom: 14px; }
+.form-group label {
+  display: block;
+  font-size: 0.85em;
+  font-weight: 700;
+  color: #8b6f5e;
+  margin-bottom: 6px;
+}
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%;
+  padding: 10px 12px;
+  background: rgba(212, 121, 106, 0.06);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.95em;
+  font-weight: 600;
+  color: #3d2817;
+  outline: none;
+  transition: all 0.3s;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  border-color: #d4796a;
+  background: white;
+}
+.form-group textarea { resize: vertical; min-height: 70px; font-family: 'Caveat', cursive; font-size: 1.1em; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.genre-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.genre-checkbox {
+  padding: 6px 12px;
+  background: rgba(212, 121, 106, 0.08);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 15px;
+  cursor: pointer;
+  font-size: 0.8em;
+  font-weight: 600;
+  color: #8b6f5e;
+  transition: all 0.2s;
+}
+.genre-checkbox:hover { background: rgba(212, 121, 106, 0.15); }
+.genre-checkbox.active {
+  background: #d4796a;
+  color: white;
+  border-color: #d4796a;
+}
+
+.modal-stars {
+  display: flex;
+  gap: 5px;
+  font-size: 2em;
+}
+.modal-stars .star {
+  color: rgba(212, 121, 106, 0.2);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.modal-stars .star.filled { color: #f1c40f; }
+.modal-stars .star:hover { transform: scale(1.2); }
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+.modal-actions button {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.95em;
+}
+.modal-actions .cancel { background: rgba(149, 165, 166, 0.15); color: #7f8c8d; }
+.modal-actions .save { background: linear-gradient(135deg, #d4796a, #e8a87c); color: white; }
+.modal-actions .save:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(212, 121, 106, 0.4); }
+
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: white;
+  color: #3d2817;
+  padding: 15px 30px;
+  border-radius: 50px;
+  font-weight: 700;
+  opacity: 0;
+  transition: all 0.4s ease;
+  z-index: 3000;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  border: 2px solid rgba(212, 121, 106, 0.3);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.back-link {
+  display: block;
+  text-align: center;
+  margin-top: 25px;
+  color: #8b6f5e;
+  text-decoration: none;
+  font-size: 0.9em;
+  transition: color 0.3s;
+}
+.back-link:hover { color: #d4796a; }
+
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  background: #fef9f3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  transition: opacity 0.6s;
+}
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-icon { font-size: 4em; animation: loadPulse 2s ease-in-out infinite; }
+@keyframes loadPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.8em; }
+  .series-grid { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen"><div class="loading-icon">🎬</div></div>
+<div class="cloud cloud-1"></div>
+<div class="cloud cloud-2"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>🎬 Трекер сериалов</h1>
+    <p>Твой личный помощник в мире сериалов ✨</p>
+  </div>
+
+  <div class="stats-bar" id="statsBar"></div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab-btn active" data-tab="watching" onclick="switchTab('watching')">📺 Смотрю <span class="count" id="countWatching">0</span></button>
+    <button class="tab-btn" data-tab="backlog" onclick="switchTab('backlog')">📋 Хочу <span class="count" id="countBacklog">0</span></button>
+    <button class="tab-btn" data-tab="completed" onclick="switchTab('completed')">✅ Досмотрела <span class="count" id="countCompleted">0</span></button>
+    <button class="tab-btn" data-tab="recommendations" onclick="switchTab('recommendations')">💡 Рекомендации</button>
+    <button class="tab-btn" data-tab="notes" onclick="switchTab('notes')">📝 Заметки</button>
+    <button class="tab-btn" data-tab="quotes" onclick="switchTab('quotes')">💬 Цитатник</button>
+  </div>
+
+  <!-- Смотрю -->
+  <div class="content-section active" id="tab-watching">
+    <div class="filters-bar">
+      <button class="filter-btn" data-filter="all" onclick="setFilter('all', 'watching')">Все</button>
+      <button class="filter-btn" data-filter="english" onclick="setFilter('english', 'watching')">🇬🇧 Английский</button>
+      <button class="filter-btn" data-filter="korean" onclick="setFilter('korean', 'watching')">🇰🇷 Корейский</button>
+      <button class="filter-btn" data-filter="russian" onclick="setFilter('russian', 'watching')">🇷🇺 Русский</button>
+      <button class="add-btn" onclick="openAddModal('watching')">➕ Добавить сериал</button>
+    </div>
+    <div class="series-grid" id="grid-watching"></div>
+  </div>
+
+  <!-- Бэклог -->
+  <div class="content-section" id="tab-backlog">
+    <div class="filters-bar">
+      <button class="filter-btn" data-filter="all" onclick="setFilter('all', 'backlog')">Все</button>
+      <button class="filter-btn" data-filter="short" onclick="setFilter('short', 'backlog')">⏱️ Короткие (до 10 серий)</button>
+      <button class="filter-btn" data-filter="ended" onclick="setFilter('ended', 'backlog')">✅ Завершённые</button>
+      <button class="add-btn" onclick="openAddModal('backlog')">➕ Добавить сериал</button>
+    </div>
+    <div class="series-grid" id="grid-backlog"></div>
+  </div>
+
+  <!-- Досмотрела -->
+  <div class="content-section" id="tab-completed">
+    <div class="filters-bar">
+      <button class="filter-btn" data-filter="all" onclick="setFilter('all', 'completed')">Все</button>
+      <button class="filter-btn" data-filter="top" onclick="setFilter('top', 'completed')">⭐ Только 4-5 звёзд</button>
+      <button class="add-btn" onclick="openAddModal('completed')">➕ Добавить сериал</button>
+    </div>
+    <div class="series-grid" id="grid-completed"></div>
+  </div>
+
+  <!-- Рекомендации -->
+  <div class="content-section" id="tab-recommendations">
+    <div style="background: white; border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: 0 8px 25px rgba(212, 121, 106, 0.1);">
+      <div style="font-weight: 900; color: #9b59b6; margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
+        <span>🤖</span> Умные рекомендации
+      </div>
+      <div style="font-size: 0.9em; color: #8b6f5e; line-height: 1.5;">
+        Анализирую твои сериалы с рейтингом 4-5 звёзд и подбираю похожие по жанру и настроению.
+      </div>
+    </div>
+    <div class="series-grid" id="grid-recommendations"></div>
+  </div>
+
+  <!-- Заметки -->
+  <div class="content-section" id="tab-notes">
+    <div style="background: white; border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: 0 8px 25px rgba(212, 121, 106, 0.1);">
+      <div style="font-weight: 900; color: #3498db; margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
+        <span>📝</span> Заметки после серий
+      </div>
+      <div style="font-size: 0.9em; color: #8b6f5e; margin-bottom: 15px;">
+        Записывай свои впечатления после просмотра
+      </div>
+      <button class="add-btn" onclick="openNoteModal()" style="width: auto;">➕ Новая заметка</button>
+    </div>
+    <div class="notes-list" id="notesList"></div>
+  </div>
+
+  <!-- Цитатник -->
+  <div class="content-section" id="tab-quotes">
+    <div style="background: white; border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: 0 8px 25px rgba(212, 121, 106, 0.1);">
+      <div style="font-weight: 900; color: #f1c40f; margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
+        <span>💬</span> Цитатник любимых фраз
+      </div>
+      <div style="font-size: 0.9em; color: #8b6f5e; margin-bottom: 15px;">
+        Сохраняй фразы, которые тебя зацепили
+      </div>
+      <button class="add-btn" onclick="openQuoteModal()" style="width: auto;">➕ Новая цитата</button>
+    </div>
+    <div class="quotes-list" id="quotesList"></div>
+  </div>
+
+  <a href="../index.html" class="back-link">← Вернуться</a>
+</div>
+
+<!-- Модалка добавления сериала -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <h2>🎬 <span id="modalTitle">Новый сериал</span></h2>
+    <input type="hidden" id="editId">
+    <input type="hidden" id="editStatus">
+    
+    <div class="form-group">
+      <label>Название</label>
+      <input type="text" id="seriesName" placeholder="Например: Друзья" maxlength="60">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Язык</label>
+        <select id="seriesLang">
+          <option value="english">🇬🇧 Английский</option>
+          <option value="korean">🇰🇷 Корейский</option>
+          <option value="russian">🇷🇺 Русский</option>
+          <option value="other">🌍 Другой</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Статус</label>
+        <select id="seriesStatus">
+          <option value="ongoing">📡 Онгоинг</option>
+          <option value="ended">✅ Завершён</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Сезонов</label>
+        <input type="number" id="seriesSeasons" min="1" max="30" value="1">
+      </div>
+      <div class="form-group">
+        <label>Серий в сезоне</label>
+        <input type="number" id="seriesEpisodes" min="1" max="50" value="10">
+      </div>
+    </div>
+
+    <div class="form-row" id="progressRow" style="display: none;">
+      <div class="form-group">
+        <label>Текущий сезон</label>
+        <input type="number" id="currentSeason" min="1" value="1">
+      </div>
+      <div class="form-group">
+        <label>Текущая серия</label>
+        <input type="number" id="currentEpisode" min="0" value="0">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Жанры (можно несколько)</label>
+      <div class="genre-checkboxes" id="genreCheckboxes"></div>
+    </div>
+
+    <div id="ratingRow" style="display: none;">
+      <div class="form-group">
+        <label>Твой рейтинг</label>
+        <div class="modal-stars" id="modalStars">
+          <span class="star" data-value="1">⭐</span>
+          <span class="star" data-value="2">⭐</span>
+          <span class="star" data-value="3">⭐</span>
+          <span class="star" data-value="4">⭐</span>
+          <span class="star" data-value="5">⭐</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Короткий отзыв</label>
+        <textarea id="seriesReview" placeholder="Что понравилось? Что запомнилось?" maxlength="200"></textarea>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="cancel" onclick="closeModal('addModal')">Отмена</button>
+      <button class="save" onclick="saveSeries()">💾 Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка заметки -->
+<div class="modal-overlay" id="noteModal">
+  <div class="modal">
+    <h2>📝 Новая заметка</h2>
+    <div class="form-group">
+      <label>Сериал</label>
+      <select id="noteSeries"></select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Сезон</label>
+        <input type="number" id="noteSeason" min="1" value="1">
+      </div>
+      <div class="form-group">
+        <label>Серия</label>
+        <input type="number" id="noteEpisode" min="1" value="1">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Твои впечатления</label>
+      <textarea id="noteText" placeholder="Ого, какой поворот!..." maxlength="300"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="cancel" onclick="closeModal('noteModal')">Отмена</button>
+      <button class="save" onclick="saveNote()">💾 Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка цитаты -->
+<div class="modal-overlay" id="quoteModal">
+  <div class="modal">
+    <h2>💬 Новая цитата</h2>
+    <div class="form-group">
+      <label>Сериал</label>
+      <select id="quoteSeries"></select>
+    </div>
+    <div class="form-group">
+      <label>Персонаж (необязательно)</label>
+      <input type="text" id="quoteCharacter" placeholder="Кто сказал?" maxlength="30">
+    </div>
+    <div class="form-group">
+      <label>Цитата</label>
+      <textarea id="quoteText" placeholder="Любимая фраза..." maxlength="300"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="cancel" onclick="closeModal('quoteModal')">Отмена</button>
+      <button class="save" onclick="saveQuote()">💾 Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Готово! 🎬</div>
+
+<script>
+const GENRES = ['Драма', 'Комедия', 'Романтика', 'Триллер', 'Фантастика', 'Фэнтези', 'Детектив', 'Ужасы', 'Мелодрама', 'Боевик', 'Исторический', 'Психологический', 'Ситком', 'Аниме', 'Криминал'];
+const LANG_LABELS = { english: '🇬🇧 EN', korean: '🇰🇷 KR', russian: '🇷🇺 RU', other: '🌍 Other' };
+
+// База рекомендаций (популярные сериалы)
+const RECOMMENDATIONS_DB = [
+  { name: 'Друзья', genres: ['Комедия', 'Ситком', 'Романтика'], lang: 'english', seasons: 10, episodes: 24, status: 'ended', emoji: '☕' },
+  { name: 'Офис', genres: ['Комедия', 'Ситком'], lang: 'english', seasons: 9, episodes: 22, status: 'ended', emoji: '📎' },
+  { name: 'Игра престолов', genres: ['Фэнтези', 'Драма', 'Боевик'], lang: 'english', seasons: 8, episodes: 10, status: 'ended', emoji: '🐉' },
+  { name: 'Очень странные дела', genres: ['Фантастика', 'Ужасы', 'Драма'], lang: 'english', seasons: 4, episodes: 9, status: 'ended', emoji: '👾' },
+  { name: 'Корона', genres: ['Драма', 'Исторический'], lang: 'english', seasons: 6, episodes: 10, status: 'ended', emoji: '👑' },
+  { name: 'Тед Лассо', genres: ['Комедия', 'Драма'], lang: 'english', seasons: 3, episodes: 12, status: 'ended', emoji: '⚽' },
+  { name: 'Убивая Еву', genres: ['Триллер', 'Драма', 'Криминал'], lang: 'english', seasons: 4, episodes: 8, status: 'ended', emoji: '🔪' },
+  { name: 'Мандалорец', genres: ['Фантастика', 'Боевик'], lang: 'english', seasons: 3, episodes: 8, status: 'ongoing', emoji: '🚀' },
+  { name: 'Ведьмак', genres: ['Фэнтези', 'Боевик', 'Драма'], lang: 'english', seasons: 3, episodes: 8, status: 'ended', emoji: '⚔️' },
+  { name: 'Бриджертоны', genres: ['Романтика', 'Драма', 'Исторический'], lang: 'english', seasons: 3, episodes: 8, status: 'ongoing', emoji: '💐' },
+  { name: 'Ход королевы', genres: ['Драма', 'Психологический'], lang: 'english', seasons: 1, episodes: 7, status: 'ended', emoji: '♟️' },
+  { name: 'Тьма', genres: ['Фантастика', 'Триллер', 'Детектив'], lang: 'other', seasons: 3, episodes: 8, status: 'ended', emoji: '⏳' },
+  { name: 'Люпен', genres: ['Детектив', 'Драма', 'Криминал'], lang: 'other', seasons: 3, episodes: 7, status: 'ongoing', emoji: '🎩' },
+  { name: 'Игра в кальмара', genres: ['Триллер', 'Драма', 'Боевик'], lang: 'korean', seasons: 2, episodes: 9, status: 'ongoing', emoji: '🦑' },
+  { name: 'Алхимия душ', genres: ['Фэнтези', 'Романтика', 'Драма'], lang: 'korean', seasons: 2, episodes: 10, status: 'ended', emoji: '🌸' },
+  { name: 'Слава', genres: ['Драма', 'Триллер', 'Психологический'], lang: 'korean', seasons: 1, episodes: 8, status: 'ended', emoji: '🎭' },
+  { name: 'Мой любимый путь', genres: ['Романтика', 'Комедия', 'Драма'], lang: 'korean', seasons: 1, episodes: 12, status: 'ended', emoji: '💕' },
+  { name: 'Все мы мертвы', genres: ['Ужасы', 'Триллер', 'Драма'], lang: 'korean', seasons: 1, episodes: 12, status: 'ended', emoji: '🧟' },
+  { name: 'Деловое предложение', genres: ['Романтика', 'Комедия'], lang: 'korean', seasons: 1, episodes: 12, status: 'ended', emoji: '💼' },
+  { name: 'Мой демон', genres: ['Фэнтези', 'Романтика', 'Комедия'], lang: 'korean', seasons: 1, episodes: 16, status: 'ended', emoji: '😈' },
+  { name: 'Слово пацана', genres: ['Драма', 'Криминал', 'Исторический'], lang: 'russian', seasons: 1, episodes: 8, status: 'ended', emoji: '🎤' },
+  { name: 'Кухня', genres: ['Комедия', 'Ситком'], lang: 'russian', seasons: 6, episodes: 20, status: 'ended', emoji: '👨‍🍳' },
+  { name: 'Эпидемия', genres: ['Триллер', 'Драма', 'Ужасы'], lang: 'russian', seasons: 2, episodes: 8, status: 'ended', emoji: '🦠' },
+  { name: 'Мажор', genres: ['Драма', 'Детектив'], lang: 'russian', seasons: 4, episodes: 16, status: 'ended', emoji: '💰' },
+  { name: 'Чернобыль', genres: ['Драма', 'Исторический', 'Триллер'], lang: 'english', seasons: 1, episodes: 5, status: 'ended', emoji: '☢️' },
+  { name: 'Настоящий детектив', genres: ['Детектив', 'Драма', 'Криминал'], lang: 'english', seasons: 4, episodes: 8, status: 'ongoing', emoji: '🔍' },
+  { name: 'Доктор Хаус', genres: ['Драма', 'Детектив', 'Комедия'], lang: 'english', seasons: 8, episodes: 22, status: 'ended', emoji: '🩺' },
+  { name: 'Клиника', genres: ['Комедия', 'Ситком', 'Драма'], lang: 'english', seasons: 9, episodes: 22, status: 'ended', emoji: '🏥' },
+  { name: 'Как я встретил вашу маму', genres: ['Комедия', 'Ситком', 'Романтика'], lang: 'english', seasons: 9, episodes: 24, status: 'ended', emoji: '👠' },
+  { name: 'Теория большого взрыва', genres: ['Комедия', 'Ситком'], lang: 'english', seasons: 12, episodes: 24, status: 'ended', emoji: '🧪' },
+  { name: 'Шерлок', genres: ['Детектив', 'Драма', 'Криминал'], lang: 'english', seasons: 4, episodes: 3, status: 'ended', emoji: '🔎' },
+  { name: 'Во все тяжкие', genres: ['Драма', 'Криминал', 'Триллер'], lang: 'english', seasons: 5, episodes: 13, status: 'ended', emoji: '⚗️' },
+  { name: 'Острые козырьки', genres: ['Драма', 'Криминал', 'Исторический'], lang: 'english', seasons: 6, episodes: 6, status: 'ended', emoji: '🎩' },
+  { name: 'Ведьмак: происхождение', genres: ['Фэнтези', 'Драма'], lang: 'english', seasons: 1, episodes: 4, status: 'ended', emoji: '🗡️' },
+  { name: 'Дом Дракона', genres: ['Фэнтези', 'Драма', 'Боевик'], lang: 'english', seasons: 2, episodes: 10, status: 'ongoing', emoji: '🐲' },
+  { name: 'Очень странные дела', genres: ['Фантастика', 'Ужасы'], lang: 'english', seasons: 4, episodes: 9, status: 'ongoing', emoji: '👻' },
+  { name: 'Уэнсдэй', genres: ['Фэнтези', 'Комедия', 'Детектив'], lang: 'english', seasons: 1, episodes: 8, status: 'ongoing', emoji: '🖤' },
+  { name: 'Бумажный дом', genres: ['Триллер', 'Криминал', 'Драма'], lang: 'other', seasons: 5, episodes: 8, status: 'ended', emoji: '🎭' },
+  { name: 'Элита', genres: ['Драма', 'Триллер', 'Криминал'], lang: 'other', seasons: 7, episodes: 8, status: 'ended', emoji: '🎓' },
+  { name: 'Виктория', genres: ['Романтика', 'Драма', 'Исторический'], lang: 'english', seasons: 3, episodes: 8, status: 'ended', emoji: '👸' }
+];
+
+// === СОСТОЯНИЕ ===
+let series = [];
+let notes = [];
+let quotes = [];
+let currentTab = 'watching';
+let currentFilter = 'all';
+let selectedGenres = [];
+let modalRating = 0;
+
+// === ИНИЦИАЛИЗАЦИЯ ===
+function init() {
+  loadData();
+  if (series.length === 0) {
+    // Демо-данные
+    series = [
+      { id: 1, name: 'Друзья', genres: ['Комедия', 'Ситком', 'Романтика'], lang: 'english', seasons: 10, episodes: 24, status: 'ended', list: 'completed', currentSeason: 10, currentEpisode: 24, rating: 5, review: 'Классика! Смотрю уже в третий раз.', emoji: '☕', completedAt: new Date(Date.now() - 86400000 * 5).toISOString() },
+      { id: 2, name: 'Очень странные дела', genres: ['Фантастика', 'Ужасы', 'Драма'], lang: 'english', seasons: 4, episodes: 9, status: 'ended', list: 'watching', currentSeason: 3, currentEpisode: 5, emoji: '👾', addedAt: new Date().toISOString() },
+      { id: 3, name: 'Игра в кальмара', genres: ['Триллер', 'Драма', 'Боевик'], lang: 'korean', seasons: 2, episodes: 9, status: 'ongoing', list: 'backlog', emoji: '🦑', addedAt: new Date().toISOString() }
+    ];
+    saveData();
+  }
+  renderAll();
+  setTimeout(() => document.getElementById('loadingScreen').classList.add('hide'), 600);
+}
+
+function loadData() {
+  try {
+    const stored = localStorage.getItem('seriesTracker');
+    if (stored) {
+      const data = JSON.parse(stored);
+      series = data.series || [];
+      notes = data.notes || [];
+      quotes = data.quotes || [];
+    }
+  } catch(e) {}
+}
+
+function saveData() {
+  localStorage.setItem('seriesTracker', JSON.stringify({ series, notes, quotes }));
+}
+
+function renderAll() {
+  renderStats();
+  renderTabs();
+  renderCurrentTab();
+}
+
+function renderStats() {
+  const now = new Date();
+  const thisMonth = now.getMonth();
+  const thisYear = now.getFullYear();
+  
+  // Считаем серии за месяц по completed с датой
+  let monthEpisodes = 0;
+  series.filter(s => s.list === 'completed' && s.completedAt).forEach(s => {
+    const d = new Date(s.completedAt);
+    if (d.getMonth() === thisMonth && d.getFullYear() === thisYear) {
+      monthEpisodes += (s.currentSeason || 1) * (s.currentEpisode || s.episodes || 10);
+    }
+  });
+  
+  const hours = Math.round(monthEpisodes * 45 / 60);
+  
+  // Любимый жанр
+  const genreCounts = {};
+  series.filter(s => s.list === 'completed' && s.rating >= 4).forEach(s => {
+    s.genres.forEach(g => { genreCounts[g] = (genreCounts[g] || 0) + 1; });
+  });
+  const topGenre = Object.entries(genreCounts).sort((a, b) => b[1] - a[1])[0];
+  
+  // Любимый язык
+  const langCounts = {};
+  series.filter(s => s.list === 'completed').forEach(s => {
+    langCounts[s.lang] = (langCounts[s.lang] || 0) + 1;
+  });
+  const topLang = Object.entries(langCounts).sort((a, b) => b[1] - a[1])[0];
+  const langNames = { english: 'английский', korean: 'корейский', russian: 'русский', other: 'другой' };
+  
+  const statsBar = document.getElementById('statsBar');
+  statsBar.innerHTML = `
+    <div class="stat-card">
+      <div class="value">${monthEpisodes}</div>
+      <div class="label">Серий в этом месяце</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">${hours}ч</div>
+      <div class="label">Просмотрено</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">${topGenre ? topGenre[0] : '—'}</div>
+      <div class="label">Любимый жанр</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">${topLang ? langNames[topLang[0]] : '—'}</div>
+      <div class="label">Любимый язык</div>
+    </div>
+  `;
+}
+
+function renderTabs() {
+  document.getElementById('countWatching').textContent = series.filter(s => s.list === 'watching').length;
+  document.getElementById('countBacklog').textContent = series.filter(s => s.list === 'backlog').length;
+  document.getElementById('countCompleted').textContent = series.filter(s => s.list === 'completed').length;
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  currentFilter = 'all';
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  renderCurrentTab();
+}
+
+function setFilter(filter, tab) {
+  currentFilter = filter;
+  document.querySelectorAll(`#tab-${tab} .filter-btn`).forEach(b => b.classList.remove('active'));
+  document.querySelector(`#tab-${tab} [data-filter="${filter}"]`).classList.add('active');
+  renderCurrentTab();
+}
+
+function renderCurrentTab() {
+  if (currentTab === 'watching') renderWatching();
+  else if (currentTab === 'backlog') renderBacklog();
+  else if (currentTab === 'completed') renderCompleted();
+  else if (currentTab === 'recommendations') renderRecommendations();
+  else if (currentTab === 'notes') renderNotes();
+  else if (currentTab === 'quotes') renderQuotes();
+}
+
+function renderWatching() {
+  const grid = document.getElementById('grid-watching');
+  let items = series.filter(s => s.list === 'watching');
+  
+  if (currentFilter !== 'all') {
+    items = items.filter(s => s.lang === currentFilter);
+  }
+  
+  if (items.length === 0) {
+    grid.innerHTML = '<div class="empty-state"><div class="emoji">📺</div><div class="text">Ничего не смотришь</div><div class="sub">Добавь первый сериал!</div></div>';
+    return;
+  }
+  
+  grid.innerHTML = items.map(s => renderSeriesCard(s, 'watching')).join('');
+}
+
+function renderBacklog() {
+  const grid = document.getElementById('grid-backlog');
+  let items = series.filter(s => s.list === 'backlog');
+  
+  if (currentFilter === 'short') {
+    items = items.filter(s => (s.seasons || 1) * (s.episodes || 10) <= 10);
+  } else if (currentFilter === 'ended') {
+    items = items.filter(s => s.status === 'ended');
+  } else if (currentFilter !== 'all') {
+    items = items.filter(s => s.lang === currentFilter);
+  }
+  
+  if (items.length === 0) {
+    grid.innerHTML = '<div class="empty-state"><div class="emoji">📋</div><div class="text">Бэклог пуст</div><div class="sub">Добавь сериалы, которые хочешь посмотреть</div></div>';
+    return;
+  }
+  
+  grid.innerHTML = items.map(s => renderSeriesCard(s, 'backlog')).join('');
+}
+
+function renderCompleted() {
+  const grid = document.getElementById('grid-completed');
+  let items = series.filter(s => s.list === 'completed');
+  
+  if (currentFilter === 'top') {
+    items = items.filter(s => s.rating >= 4);
+  }
+  
+  if (items.length === 0) {
+    grid.innerHTML = '<div class="empty-state"><div class="emoji">✅</div><div class="text">Пока ничего не досмотрела</div><div class="sub">Перенеси сериал из "Смотрю"</div></div>';
+    return;
+  }
+  
+  grid.innerHTML = items.map(s => renderSeriesCard(s, 'completed')).join('');
+}
+
+function renderSeriesCard(s, list) {
+  const totalEpisodes = (s.seasons || 1) * (s.episodes || 10);
+  const watchedEpisodes = list === 'completed' ? totalEpisodes : ((s.currentSeason || 1) - 1) * (s.episodes || 10) + (s.currentEpisode || 0);
+  const progress = Math.min(100, Math.round((watchedEpisodes / totalEpisodes) * 100));
+  
+  let actionsHtml = '';
+  if (list === 'watching') {
+    actionsHtml = `
+      <button onclick="event.stopPropagation(); updateProgress(${s.id}, 1)">➕ Серия</button>
+      <button onclick="event.stopPropagation(); moveToCompleted(${s.id})">✅ Досмотрела</button>
+      <button class="delete" onclick="event.stopPropagation(); deleteSeries(${s.id})">🗑️</button>
+    `;
+  } else if (list === 'backlog') {
+    actionsHtml = `
+      <button onclick="event.stopPropagation(); moveToWatching(${s.id})">▶️ Смотреть</button>
+      <button class="delete" onclick="event.stopPropagation(); deleteSeries(${s.id})">🗑️</button>
+    `;
+  } else if (list === 'completed') {
+    actionsHtml = `
+      <button onclick="event.stopPropagation(); editSeries(${s.id})">✏️ Изменить</button>
+      <button class="delete" onclick="event.stopPropagation(); deleteSeries(${s.id})">🗑️</button>
+    `;
+  }
+  
+  let reviewHtml = '';
+  if (list === 'completed' && s.review) {
+    reviewHtml = `<div class="series-review">"${escapeHtml(s.review)}"</div>`;
+  }
+  
+  let starsHtml = '';
+  if (list === 'completed') {
+    starsHtml = `<div class="stars">${[1,2,3,4,5].map(i => `<span class="star ${i <= (s.rating || 0) ? 'filled' : ''}">⭐</span>`).join('')}</div>`;
+  }
+  
+  let progressHtml = '';
+  if (list === 'watching') {
+    progressHtml = `
+      <div class="progress-info">
+        <span>Прогресс</span>
+        <span class="value">С${s.currentSeason || 1} Е${s.currentEpisode || 0}</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width: ${progress}%"></div></div>
+    `;
+  } else if (list === 'completed') {
+    progressHtml = `
+      <div class="progress-info">
+        <span>Завершено</span>
+        <span class="value">${totalEpisodes} серий</span>
+      </div>
+    `;
+  } else {
+    progressHtml = `
+      <div class="progress-info">
+        <span>Всего</span>
+        <span class="value">${s.seasons || 1} сез. × ${s.episodes || 10} сер.</span>
+      </div>
+    `;
+  }
+  
+  return `
+    <div class="series-card" onclick="editSeries(${s.id})">
+      <div class="series-poster" style="background: linear-gradient(135deg, ${getGradient(s.name)})">
+        <span style="z-index: 2; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));">${s.emoji || '🎬'}</span>
+        <span class="lang-badge">${LANG_LABELS[s.lang] || '🌍'}</span>
+        <span class="status-badge ${s.status}">${s.status === 'ongoing' ? '📡 Онгоинг' : '✅ Завершён'}</span>
+      </div>
+      <div class="series-body">
+        <div class="series-title">${escapeHtml(s.name)}</div>
+        <div class="series-genres">${s.genres.map(g => `<span class="genre-tag">${g}</span>`).join('')}</div>
+        ${progressHtml}
+        ${starsHtml}
+        ${reviewHtml}
+        <div class="series-actions">${actionsHtml}</div>
+      </div>
+    </div>
+  `;
+}
+
+function getGradient(name) {
+  const gradients = [
+    '#d4796a, #e8a87c', '#667eea, #764ba2', '#f093fb, #f5576c',
+    '#4facfe, #00f2fe', '#43e97b, #38f9d7', '#fa709a, #fee140',
+    '#a8edea, #fed6e3', '#ff9a9e, #fad0c4', '#c9a87c, #a87c6a'
+  ];
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  return gradients[Math.abs(hash) % gradients.length];
+}
+
+// === РЕКОМЕНДАЦИИ ===
+function renderRecommendations() {
+  const grid = document.getElementById('grid-recommendations');
+  
+  // Собираем любимые жанры (рейтинг 4-5)
+  const favoriteGenres = {};
+  series.filter(s => s.list === 'completed' && s.rating >= 4).forEach(s => {
+    s.genres.forEach(g => { favoriteGenres[g] = (favoriteGenres[g] || 0) + 1; });
+  });
+  
+  // Собираем ID уже добавленных сериалов
+  const addedIds = new Set(series.map(s => s.name.toLowerCase()));
+  
+  // Фильтруем базу
+  let candidates = RECOMMENDATIONS_DB.filter(r => !addedIds.has(r.name.toLowerCase()));
+  
+  // Считаем score по совпадению жанров
+  candidates = candidates.map(r => {
+    let score = 0;
+    let matchedGenres = [];
+    r.genres.forEach(g => {
+      if (favoriteGenres[g]) {
+        score += favoriteGenres[g];
+        matchedGenres.push(g);
+      }
+    });
+    return { ...r, score, matchedGenres };
+  });
+  
+  // Если нет любимых жанров — просто топ по популярности
+  if (Object.keys(favoriteGenres).length === 0) {
+    candidates = candidates.map(r => ({ ...r, score: 1, matchedGenres: r.genres.slice(0, 2) }));
+  }
+  
+  candidates.sort((a, b) => b.score - a.score);
+  const topRecs = candidates.slice(0, 9);
+  
+  if (topRecs.length === 0) {
+    grid.innerHTML = '<div class="empty-state"><div class="emoji">🤖</div><div class="text">Не хватает данных</div><div class="sub">Досмотри несколько сериалов с рейтингом 4-5 звёзд</div></div>';
+    return;
+  }
+  
+  grid.innerHTML = topRecs.map(r => {
+    const reason = r.matchedGenres.length > 0 
+      ? `✨ Похоже на твои любимые: ${r.matchedGenres.join(', ')}`
+      : '🎯 Популярный выбор';
+    return `
+      <div class="series-card rec-card">
+        <div class="series-poster">
+          <span style="z-index: 2; font-size: 1em; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));">${r.emoji}</span>
+          <span class="lang-badge">${LANG_LABELS[r.lang]}</span>
+          <span class="status-badge ${r.status}">${r.status === 'ongoing' ? '📡 Онгоинг' : '✅ Завершён'}</span>
+        </div>
+        <div class="series-body">
+          <div class="series-title">${r.name}</div>
+          <div class="series-genres">${r.genres.map(g => `<span class="genre-tag">${g}</span>`).join('')}</div>
+          <div class="progress-info">
+            <span>Всего</span>
+            <span class="value">${r.seasons} сез. × ${r.episodes} сер.</span>
+          </div>
+          <div class="rec-reason">${reason}</div>
+          <div class="series-actions" style="margin-top: 10px;">
+            <button class="rec-add-btn" onclick="addFromRecommendation('${escapeHtml(r.name)}')">➕ В бэклог</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function addFromRecommendation(name) {
+  const rec = RECOMMENDATIONS_DB.find(r => r.name === name);
+  if (!rec) return;
+  
+  series.push({
+    id: Date.now(),
+    name: rec.name,
+    genres: rec.genres,
+    lang: rec.lang,
+    seasons: rec.seasons,
+    episodes: rec.episodes,
+    status: rec.status,
+    list: 'backlog',
+    emoji: rec.emoji,
+    addedAt: new Date().toISOString()
+  });
+  
+  saveData();
+  renderAll();
+  showToast(`📋 "${name}" добавлен в бэклог!`);
+}
+
+// === ЗАМЕТКИ ===
+function renderNotes() {
+  const list = document.getElementById('notesList');
+  if (notes.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="emoji">📝</div><div class="text">Пока нет заметок</div><div class="sub">Записывай впечатления после серий</div></div>';
+    return;
+  }
+  
+  list.innerHTML = notes.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).map(n => {
+    const date = new Date(n.createdAt).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+    return `
+      <div class="note-card">
+        <div class="note-header">
+          <div>
+            <span class="note-series">${escapeHtml(n.seriesName)}</span>
+            <span class="note-episode"> • S${n.season}E${n.episode}</span>
+          </div>
+          <button class="delete-note" onclick="deleteNote(${n.id})">✕</button>
+        </div>
+        <div class="note-text">${escapeHtml(n.text)}</div>
+        <div class="note-date">${date}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openNoteModal() {
+  const watching = series.filter(s => s.list === 'watching' || s.list === 'completed');
+  if (watching.length === 0) {
+    showToast('⚠️ Сначала добавь сериал', true);
+    return;
+  }
+  const select = document.getElementById('noteSeries');
+  select.innerHTML = watching.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+  document.getElementById('noteSeason').value = 1;
+  document.getElementById('noteEpisode').value = 1;
+  document.getElementById('noteText').value = '';
+  document.getElementById('noteModal').classList.add('show');
+}
+
+function saveNote() {
+  const seriesId = parseInt(document.getElementById('noteSeries').value);
+  const season = parseInt(document.getElementById('noteSeason').value);
+  const episode = parseInt(document.getElementById('noteEpisode').value);
+  const text = document.getElementById('noteText').value.trim();
+  
+  if (!text) { showToast('⚠️ Напиши заметку', true); return; }
+  
+  const s = series.find(x => x.id === seriesId);
+  notes.push({
+    id: Date.now(),
+    seriesId,
+    seriesName: s.name,
+    season,
+    episode,
+    text,
+    createdAt: new Date().toISOString()
+  });
+  
+  saveData();
+  closeModal('noteModal');
+  renderNotes();
+  showToast('📝 Заметка сохранена!');
+}
+
+function deleteNote(id) {
+  if (!confirm('Удалить заметку?')) return;
+  notes = notes.filter(n => n.id !== id);
+  saveData();
+  renderNotes();
+  showToast('🗑️ Удалено');
+}
+
+// === ЦИТАТНИК ===
+function renderQuotes() {
+  const list = document.getElementById('quotesList');
+  if (quotes.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="emoji">💬</div><div class="text">Цитатник пуст</div><div class="sub">Сохраняй любимые фразы из сериалов</div></div>';
+    return;
+  }
+  
+  list.innerHTML = quotes.map(q => {
+    const date = new Date(q.createdAt).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    return `
+      <div class="quote-card">
+        <div class="quote-text">"${escapeHtml(q.text)}"</div>
+        <div class="quote-meta">
+          <div>
+            <span class="quote-series">${escapeHtml(q.seriesName)}</span>
+            ${q.character ? ` • ${escapeHtml(q.character)}` : ''}
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <span>${date}</span>
+            <button class="delete-quote" onclick="deleteQuote(${q.id})">✕</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openQuoteModal() {
+  if (series.length === 0) {
+    showToast('⚠️ Сначала добавь сериал', true);
+    return;
+  }
+  const select = document.getElementById('quoteSeries');
+  select.innerHTML = series.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+  document.getElementById('quoteCharacter').value = '';
+  document.getElementById('quoteText').value = '';
+  document.getElementById('quoteModal').classList.add('show');
+}
+
+function saveQuote() {
+  const seriesId = parseInt(document.getElementById('quoteSeries').value);
+  const character = document.getElementById('quoteCharacter').value.trim();
+  const text = document.getElementById('quoteText').value.trim();
+  
+  if (!text) { showToast('⚠️ Введи цитату', true); return; }
+  
+  const s = series.find(x => x.id === seriesId);
+  quotes.push({
+    id: Date.now(),
+    seriesId,
+    seriesName: s.name,
+    character,
+    text,
+    createdAt: new Date().toISOString()
+  });
+  
+  saveData();
+  closeModal('quoteModal');
+  renderQuotes();
+  showToast('💬 Цитата сохранена!');
+}
+
+function deleteQuote(id) {
+  if (!confirm('Удалить цитату?')) return;
+  quotes = quotes.filter(q => q.id !== id);
+  saveData();
+  renderQuotes();
+  showToast('🗑️ Удалено');
+}
+
+// === УПРАВЛЕНИЕ СЕРИАЛАМИ ===
+function openAddModal(list) {
+  document.getElementById('modalTitle').textContent = 'Новый сериал';
+  document.getElementById('editId').value = '';
+  document.getElementById('editStatus').value = list;
+  document.getElementById('seriesName').value = '';
+  document.getElementById('seriesLang').value = 'english';
+  document.getElementById('seriesStatus').value = 'ongoing';
+  document.getElementById('seriesSeasons').value = 1;
+  document.getElementById('seriesEpisodes').value = 10;
+  document.getElementById('currentSeason').value = 1;
+  document.getElementById('currentEpisode').value = 0;
+  document.getElementById('seriesReview').value = '';
+  modalRating = 0;
+  selectedGenres = [];
+  
+  document.getElementById('progressRow').style.display = list === 'watching' ? 'grid' : 'none';
+  document.getElementById('ratingRow').style.display = list === 'completed' ? 'block' : 'none';
+  
+  renderGenreCheckboxes();
+  renderModalStars();
+  document.getElementById('addModal').classList.add('show');
+}
+
+function editSeries(id) {
+  const s = series.find(x => x.id === id);
+  if (!s) return;
+  
+  document.getElementById('modalTitle').textContent = 'Редактировать';
+  document.getElementById('editId').value = id;
+  document.getElementById('editStatus').value = s.list;
+  document.getElementById('seriesName').value = s.name;
+  document.getElementById('seriesLang').value = s.lang;
+  document.getElementById('seriesStatus').value = s.status;
+  document.getElementById('seriesSeasons').value = s.seasons || 1;
+  document.getElementById('seriesEpisodes').value = s.episodes || 10;
+  document.getElementById('currentSeason').value = s.currentSeason || 1;
+  document.getElementById('currentEpisode').value = s.currentEpisode || 0;
+  document.getElementById('seriesReview').value = s.review || '';
+  modalRating = s.rating || 0;
+  selectedGenres = [...s.genres];
+  
+  document.getElementById('progressRow').style.display = s.list === 'watching' ? 'grid' : 'none';
+  document.getElementById('ratingRow').style.display = s.list === 'completed' ? 'block' : 'none';
+  
+  renderGenreCheckboxes();
+  renderModalStars();
+  document.getElementById('addModal').classList.add('show');
+}
+
+function renderGenreCheckboxes() {
+  const container = document.getElementById('genreCheckboxes');
+  container.innerHTML = GENRES.map(g => `
+    <div class="genre-checkbox ${selectedGenres.includes(g) ? 'active' : ''}" 
+         onclick="toggleGenre('${g}')">${g}</div>
+  `).join('');
+}
+
+function toggleGenre(genre) {
+  const idx = selectedGenres.indexOf(genre);
+  if (idx >= 0) selectedGenres.splice(idx, 1);
+  else selectedGenres.push(genre);
+  renderGenreCheckboxes();
+}
+
+function renderModalStars() {
+  const stars = document.querySelectorAll('#modalStars .star');
+  stars.forEach((star, i) => {
+    star.classList.toggle('filled', i < modalRating);
+    star.onclick = () => { modalRating = i + 1; renderModalStars(); };
+  });
+}
+
+function saveSeries() {
+  const editId = document.getElementById('editId').value;
+  const list = document.getElementById('editStatus').value;
+  const name = document.getElementById('seriesName').value.trim();
+  const lang = document.getElementById('seriesLang').value;
+  const status = document.getElementById('seriesStatus').value;
+  const seasons = parseInt(document.getElementById('seriesSeasons').value) || 1;
+  const episodes = parseInt(document.getElementById('seriesEpisodes').value) || 10;
+  const currentSeason = parseInt(document.getElementById('currentSeason').value) || 1;
+  const currentEpisode = parseInt(document.getElementById('currentEpisode').value) || 0;
+  const review = document.getElementById('seriesReview').value.trim();
+  
+  if (!name) { showToast('⚠️ Введи название', true); return; }
+  if (selectedGenres.length === 0) { showToast('⚠️ Выбери хотя бы один жанр', true); return; }
+  
+  // Случайный эмодзи для постера
+  const emojis = ['🎬', '🎭', '🎪', '🎨', '🎯', '🎲', '🎸', '🎺', '🎻', '🎹', '🎤', '🎧', '📺', '🎥', '🎞️'];
+  const emoji = emojis[Math.floor(Math.random() * emojis.length)];
+  
+  if (editId) {
+    const s = series.find(x => x.id === parseInt(editId));
+    if (s) {
+      s.name = name;
+      s.lang = lang;
+      s.status = status;
+      s.seasons = seasons;
+      s.episodes = episodes;
+      s.currentSeason = currentSeason;
+      s.currentEpisode = currentEpisode;
+      s.review = review;
+      s.rating = modalRating;
+      s.genres = [...selectedGenres];
+    }
+    showToast('✅ Сериал обновлён!');
+  } else {
+    const newSeries = {
+      id: Date.now(),
+      name,
+      genres: [...selectedGenres],
+      lang,
+      seasons,
+      episodes,
+      status,
+      list,
+      currentSeason: list === 'watching' ? currentSeason : 0,
+      currentEpisode: list === 'watching' ? currentEpisode : 0,
+      rating: list === 'completed' ? modalRating : 0,
+      review: list === 'completed' ? review : null,
+      emoji,
+      addedAt: new Date().toISOString(),
+      completedAt: list === 'completed' ? new Date().toISOString() : null
+    };
+    series.unshift(newSeries);
+    showToast('🎬 Сериал добавлен!');
+  }
+  
+  saveData();
+  closeModal('addModal');
+  renderAll();
+}
+
+function updateProgress(id, delta) {
+  const s = series.find(x => x.id === id);
+  if (!s) return;
+  
+  s.currentEpisode = (s.currentEpisode || 0) + delta;
+  if (s.currentEpisode > s.episodes) {
+    s.currentEpisode = 1;
+    s.currentSeason = (s.currentSeason || 1) + 1;
+  }
+  if (s.currentSeason > s.seasons) {
+    s.currentSeason = s.seasons;
+    s.currentEpisode = s.episodes;
+  }
+  
+  saveData();
+  renderAll();
+  showToast(`➕ Сериал ${s.name}: S${s.currentSeason}E${s.currentEpisode}`);
+}
+
+function moveToCompleted(id) {
+  const s = series.find(x => x.id === id);
+  if (!s) return;
+  if (!confirm(`Перенести "${s.name}" в досмотренные?`)) return;
+  s.list = 'completed';
+  s.rating = 0;
+  s.review = '';
+  s.completedAt = new Date().toISOString();
+  saveData();
+  renderAll();
+  showToast('✅ Перенесено в досмотренные! Теперь добавь рейтинг.');
+}
+
+function moveToWatching(id) {
+  const s = series.find(x => x.id === id);
+  if (!s) return;
+  s.list = 'watching';
+  s.currentSeason = 1;
+  s.currentEpisode = 0;
+  saveData();
+  renderAll();
+  showToast('▶️ Перенесено в "Смотрю"!');
+}
+
+function deleteSeries(id) {
+  const s = series.find(x => x.id === id);
+  if (!s) return;
+  if (!confirm(`Удалить "${s.name}"?`)) return;
+  series = series.filter(x => x.id !== id);
+  saveData();
+  renderAll();
+  showToast('🗑️ Удалено');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+function escapeHtml(text) {
+  if (!text) return '';
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function showToast(text, isError = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.style.borderColor = isError ? '#e74c3c' : 'rgba(212, 121, 106, 0.3)';
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+['addModal', 'noteModal', 'quoteModal'].forEach(id => {
+  document.getElementById(id).addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeModal(id);
+  });
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeModal('addModal');
+    closeModal('noteModal');
+    closeModal('quoteModal');
+  }
+});
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
