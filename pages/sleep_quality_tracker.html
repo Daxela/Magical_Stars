@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌙 Трекер качества сна</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; overflow-y: auto; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(180deg, #fef9f3 0%, #f5e6d3 50%, #e8d5c4 100%);
+  color: #3d2817;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+}
+.cloud { position: fixed; background: rgba(255,255,255,0.5); border-radius: 100px; filter: blur(25px); pointer-events: none; z-index: 1; }
+.cloud::before, .cloud::after { content: ''; position: absolute; background: rgba(255,255,255,0.5); border-radius: 100px; }
+.cloud-1 { width: 220px; height: 70px; top: 8%; left: -60px; animation: drift 45s linear infinite; }
+.cloud-1::before { width: 110px; height: 110px; top: -55px; left: 35px; }
+.cloud-1::after { width: 130px; height: 90px; top: -35px; left: 90px; }
+.cloud-2 { width: 170px; height: 55px; top: 45%; right: -40px; animation: drift 55s linear infinite reverse; }
+.cloud-2::before { width: 90px; height: 90px; top: -45px; left: 25px; }
+.cloud-2::after { width: 110px; height: 75px; top: -30px; left: 70px; }
+@keyframes drift { 0% { transform: translateX(0); } 100% { transform: translateX(calc(100vw + 400px)); } }
+
+.container { position: relative; z-index: 10; max-width: 1600px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 25px; }
+.header h1 {
+  font-size: 2.4em; font-weight: 900;
+  background: linear-gradient(135deg, #667eea 0%, #9b59b6 50%, #d4796a 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 5px;
+}
+.header p { color: #8b6f5e; font-family: 'Caveat', cursive; font-size: 1.4em; }
+
+.main-layout { display: grid; grid-template-columns: 320px 1fr 340px; gap: 20px; align-items: start; }
+@media (max-width: 1200px) { .main-layout { grid-template-columns: 1fr; } }
+
+.panel {
+  background: white; border-radius: 24px; padding: 22px;
+  box-shadow: 0 10px 40px rgba(155, 89, 182, 0.1);
+  border: 2px solid rgba(155, 89, 182, 0.1);
+  margin-bottom: 20px;
+}
+.panel-title {
+  font-size: 1.05em; font-weight: 900; color: #9b59b6;
+  margin-bottom: 15px; display: flex; align-items: center; gap: 10px;
+}
+
+.form-group { margin-bottom: 12px; }
+.form-group label {
+  display: block; font-size: 0.85em; font-weight: 700;
+  color: #8b6f5e; margin-bottom: 6px;
+}
+.form-group input, .form-group select {
+  width: 100%; padding: 10px;
+  background: rgba(155, 89, 182, 0.06);
+  border: 2px solid rgba(155, 89, 182, 0.2);
+  border-radius: 10px; font-family: inherit;
+  font-size: 0.95em; font-weight: 600; color: #3d2817;
+  outline: none; transition: all 0.3s;
+}
+.form-group input:focus, .form-group select:focus {
+  border-color: #9b59b6; background: white;
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Рейтинг 1-10 */
+.rating-scale {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.rating-btn {
+  aspect-ratio: 1;
+  background: rgba(155, 89, 182, 0.08);
+  border: 2px solid rgba(155, 89, 182, 0.2);
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 0.85em;
+  color: #8b6f5e;
+  transition: all 0.2s;
+}
+.rating-btn:hover { background: rgba(155, 89, 182, 0.15); transform: scale(1.1); }
+.rating-btn.active.low { background: #e74c3c; color: white; border-color: #e74c3c; }
+.rating-btn.active.mid { background: #f39c12; color: white; border-color: #f39c12; }
+.rating-btn.active.high { background: #27ae60; color: white; border-color: #27ae60; }
+
+/* Чекбоксы дел */
+.activities-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.activity-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: rgba(155, 89, 182, 0.06);
+  border: 2px solid rgba(155, 89, 182, 0.2);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.85em;
+  font-weight: 600;
+  color: #3d2817;
+}
+.activity-check:hover { background: rgba(155, 89, 182, 0.12); }
+.activity-check.active {
+  background: rgba(155, 89, 182, 0.2);
+  border-color: #9b59b6;
+  color: #9b59b6;
+}
+.activity-check .icon { font-size: 1.2em; }
+
+.btn {
+  width: 100%; padding: 12px;
+  border: none; border-radius: 12px;
+  font-weight: 700; font-size: 0.95em;
+  cursor: pointer; transition: all 0.3s;
+  font-family: inherit;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-bottom: 8px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #9b59b6, #c9a87c);
+  color: white; box-shadow: 0 8px 20px rgba(155, 89, 182, 0.4);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(155, 89, 182, 0.5); }
+.btn-secondary {
+  background: rgba(155, 89, 182, 0.1);
+  color: #9b59b6; border: 2px solid rgba(155, 89, 182, 0.3);
+}
+.btn-secondary:hover { background: rgba(155, 89, 182, 0.2); }
+.btn-success {
+  background: linear-gradient(135deg, #27ae60, #2ecc71);
+  color: white; box-shadow: 0 8px 20px rgba(39, 174, 96, 0.4);
+}
+
+/* График */
+.chart-container {
+  background: rgba(155, 89, 182, 0.04);
+  border-radius: 16px;
+  padding: 15px;
+  margin-bottom: 15px;
+}
+.chart-container canvas {
+  width: 100%; height: auto;
+  display: block; border-radius: 10px;
+}
+
+/* Инсайты */
+.insight-box {
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 10px;
+  border-left: 4px solid;
+  animation: slideIn 0.5s ease;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.insight-box.positive {
+  background: rgba(39, 174, 96, 0.08);
+  border-left-color: #27ae60;
+}
+.insight-box.warning {
+  background: rgba(231, 76, 60, 0.08);
+  border-left-color: #e74c3c;
+}
+.insight-box.info {
+  background: rgba(52, 152, 219, 0.08);
+  border-left-color: #3498db;
+}
+.insight-box.gold {
+  background: linear-gradient(135deg, rgba(241, 196, 15, 0.1), rgba(243, 156, 18, 0.1));
+  border-left-color: #f1c40f;
+}
+.insight-box .title {
+  font-weight: 900;
+  margin-bottom: 6px;
+  font-size: 0.95em;
+  display: flex; align-items: center; gap: 6px;
+}
+.insight-box.positive .title { color: #27ae60; }
+.insight-box.warning .title { color: #e74c3c; }
+.insight-box.info .title { color: #3498db; }
+.insight-box.gold .title { color: #b7950b; }
+.insight-box .text {
+  font-family: 'Caveat', cursive;
+  font-size: 1.15em;
+  color: #3d2817;
+  line-height: 1.4;
+}
+.insight-box .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 900;
+}
+
+/* Цель */
+.goal-box {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.1), rgba(201, 168, 124, 0.1));
+  border: 2px solid rgba(155, 89, 182, 0.3);
+  border-radius: 14px;
+  padding: 15px;
+  margin-bottom: 12px;
+}
+.goal-header {
+  display: flex; justify-content: space-between;
+  align-items: center; margin-bottom: 10px;
+}
+.goal-title { font-weight: 700; color: #9b59b6; font-size: 0.95em; }
+.goal-edit { display: flex; gap: 6px; align-items: center; }
+.goal-edit input {
+  width: 50px; padding: 5px;
+  background: white;
+  border: 2px solid rgba(155, 89, 182, 0.3);
+  border-radius: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700; color: #9b59b6;
+  outline: none; text-align: center;
+}
+.goal-edit button {
+  padding: 5px 10px;
+  background: #9b59b6; color: white;
+  border: none; border-radius: 6px;
+  cursor: pointer; font-family: inherit;
+  font-weight: 700; font-size: 0.8em;
+}
+.goal-bar {
+  height: 12px;
+  background: rgba(155, 89, 182, 0.15);
+  border-radius: 6px; overflow: hidden;
+  margin-bottom: 8px;
+}
+.goal-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #9b59b6, #c9a87c);
+  border-radius: 6px;
+  transition: width 0.6s;
+}
+.goal-stats {
+  display: flex; justify-content: space-between;
+  font-size: 0.85em; font-weight: 700;
+  color: #8b6f5e;
+}
+
+/* Статистика */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+.stat-card {
+  background: rgba(155, 89, 182, 0.08);
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+}
+.stat-card .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.5em; font-weight: 900;
+  color: #9b59b6; line-height: 1;
+}
+.stat-card .label {
+  font-size: 0.7em; color: #8b6f5e;
+  margin-top: 4px; font-weight: 600;
+}
+.stat-card.highlight {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.15), rgba(201, 168, 124, 0.15));
+}
+.stat-card.highlight .value { font-size: 1.8em; }
+
+/* Список записей */
+.entries-list {
+  max-height: 400px; overflow-y: auto;
+  padding-right: 5px;
+}
+.entries-list::-webkit-scrollbar { width: 5px; }
+.entries-list::-webkit-scrollbar-thumb { background: rgba(155, 89, 182, 0.3); border-radius: 3px; }
+
+.entry-item {
+  background: rgba(155, 89, 182, 0.06);
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 8px;
+  border-left: 4px solid #9b59b6;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.entry-item:hover { background: rgba(155, 89, 182, 0.12); transform: translateX(3px); }
+.entry-item.good { border-left-color: #27ae60; }
+.entry-item.mid { border-left-color: #f39c12; }
+.entry-item.bad { border-left-color: #e74c3c; }
+.entry-item .header {
+  display: flex; justify-content: space-between;
+  align-items: center; margin-bottom: 4px;
+}
+.entry-item .date { font-size: 0.8em; font-weight: 700; color: #3d2817; }
+.entry-item .rating {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 900; font-size: 1.1em;
+}
+.entry-item .rating.high { color: #27ae60; }
+.entry-item .rating.mid { color: #f39c12; }
+.entry-item .rating.low { color: #e74c3c; }
+.entry-item .details {
+  font-size: 0.75em; color: #8b6f5e;
+}
+.entry-item .delete {
+  float: right; width: 22px; height: 22px;
+  background: rgba(231, 76, 60, 0.1);
+  border: none; border-radius: 6px;
+  cursor: pointer; color: #e74c3c;
+  font-size: 0.8em;
+}
+.entry-item .delete:hover { background: rgba(231, 76, 60, 0.25); }
+
+.empty-list {
+  text-align: center; padding: 30px 20px;
+  color: #8b6f5e; font-size: 0.85em;
+}
+.empty-list .emoji { font-size: 2.5em; margin-bottom: 8px; }
+
+.toast {
+  position: fixed; bottom: 30px; left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: white; color: #3d2817;
+  padding: 15px 30px; border-radius: 50px;
+  font-weight: 700; opacity: 0; transition: all 0.4s ease;
+  z-index: 3000; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  border: 2px solid rgba(155, 89, 182, 0.3);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.back-link {
+  display: block; text-align: center; margin-top: 25px;
+  color: #8b6f5e; text-decoration: none; font-size: 0.9em; transition: color 0.3s;
+}
+.back-link:hover { color: #9b59b6; }
+
+.loading-screen {
+  position: fixed; inset: 0; background: #fef9f3;
+  display: flex; justify-content: center; align-items: center;
+  z-index: 1000; transition: opacity 0.6s;
+}
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-icon { font-size: 4em; animation: loadPulse 2s ease-in-out infinite; }
+@keyframes loadPulse { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.15) rotate(10deg); } }
+
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.8em; }
+  .rating-scale { grid-template-columns: repeat(5, 1fr); }
+  .activities-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen"><div class="loading-icon">🌙</div></div>
+<div class="cloud cloud-1"></div>
+<div class="cloud cloud-2"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>🌙 Трекер качества сна</h1>
+    <p>Узнай, что реально влияет на твой сон</p>
+  </div>
+
+  <div class="main-layout">
+    <!-- ЛЕВАЯ: форма -->
+    <div>
+      <div class="panel">
+        <div class="panel-title">📝 Утренняя анкета</div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label>🛏️ Во сколько легла</label>
+            <input type="time" id="bedtime" value="23:00">
+          </div>
+          <div class="form-group">
+            <label>⏰ Во сколько встала</label>
+            <input type="time" id="waketime" value="07:00">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>💤 Качество сна (1-10)</label>
+          <div class="rating-scale" id="sleepRating"></div>
+        </div>
+
+        <div class="form-group">
+          <label>🌅 Самочувствие утром (1-10)</label>
+          <div class="rating-scale" id="morningRating"></div>
+        </div>
+
+        <div class="form-group">
+          <label>🌙 Пробуждений ночью</label>
+          <input type="number" id="nightWakes" min="0" max="20" value="0">
+        </div>
+
+        <div class="form-group">
+          <label>📋 Дела за 2 часа до сна (мультивыбор)</label>
+          <div class="activities-grid" id="activitiesGrid"></div>
+        </div>
+
+        <div class="form-group">
+          <label>📅 Дата</label>
+          <input type="date" id="entryDate">
+        </div>
+
+        <button class="btn btn-primary" onclick="addEntry()">🌙 Сохранить запись</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">🎯 Цель по качеству</div>
+        <div class="goal-box">
+          <div class="goal-header">
+            <div class="goal-title">Среднее качество: <span id="goalTarget">8</span></div>
+            <div class="goal-edit">
+              <input type="number" id="goalInput" value="8" min="1" max="10" step="0.5">
+              <button onclick="updateGoal()">OK</button>
+            </div>
+          </div>
+          <div class="goal-bar">
+            <div class="goal-fill" id="goalFill" style="width: 0%"></div>
+          </div>
+          <div class="goal-stats">
+            <span id="goalCurrent">Среднее: —</span>
+            <span id="goalDaysLeft">До цели: —</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ЦЕНТР: график + инсайты -->
+    <div>
+      <div class="panel">
+        <div class="panel-title">📈 График качества сна (месяц)</div>
+        <div class="chart-container">
+          <canvas id="sleepChart" width="800" height="350"></canvas>
+        </div>
+        <div style="display: flex; gap: 15px; justify-content: center; font-size: 0.85em; color: #8b6f5e; flex-wrap: wrap;">
+          <div style="display: flex; align-items: center; gap: 5px;"><div style="width: 15px; height: 15px; background: #27ae60; border-radius: 3px;"></div>Отлично (7-10)</div>
+          <div style="display: flex; align-items: center; gap: 5px;"><div style="width: 15px; height: 15px; background: #f39c12; border-radius: 3px;"></div>Нормально (5-7)</div>
+          <div style="display: flex; align-items: center; gap: 5px;"><div style="width: 15px; height: 15px; background: #e74c3c; border-radius: 3px;"></div>Плохо (&lt;5)</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">💡 Инсайты о твоём сне</div>
+        <div id="insightsContainer"></div>
+      </div>
+    </div>
+
+    <!-- ПРАВАЯ: статистика + список -->
+    <div>
+      <div class="panel">
+        <div class="panel-title">📊 Статистика</div>
+        <div class="stats-grid" id="statsGrid"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">📜 История записей</div>
+        <div class="entries-list" id="entriesList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">📤 Экспорт</div>
+        <button class="btn btn-secondary" onclick="exportReport()">📋 Скопировать отчёт</button>
+      </div>
+    </div>
+  </div>
+
+  <a href="../index.html" class="back-link">← Вернуться</a>
+</div>
+
+<div class="toast" id="toast">Готово! 🌙</div>
+
+<script>
+const ACTIVITIES = [
+  { id: 'reading', icon: '📖', name: 'Читала книгу' },
+  { id: 'series', icon: '📺', name: 'Смотрела сериал' },
+  { id: 'phone', icon: '📱', name: 'Сидела в телефоне' },
+  { id: 'work', icon: '💼', name: 'Работала' },
+  { id: 'sport', icon: '🏃', name: 'Занималась спортом' },
+  { id: 'coffee', icon: '☕', name: 'Пиала кофе/алкоголь' },
+  { id: 'bath', icon: '🛁', name: 'Принимала ванну' },
+  { id: 'meditation', icon: '🧘', name: 'Медитировала' }
+];
+
+const DAY_NAMES = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+
+let entries = [];
+let selectedSleepRating = 0;
+let selectedMorningRating = 0;
+let selectedActivities = new Set();
+let goalTarget = 8;
+
+// === ИНИЦИАЛИЗАЦИЯ ===
+function init() {
+  loadData();
+  renderRatingScales();
+  renderActivities();
+  document.getElementById('entryDate').value = new Date().toISOString().split('T')[0];
+  
+  // Демо-данные если пусто
+  if (entries.length === 0) {
+    generateDemoData();
+  }
+  
+  drawChart();
+  updateStats();
+  updateGoal();
+  renderEntries();
+  generateInsights();
+  
+  setTimeout(() => document.getElementById('loadingScreen').classList.add('hide'), 600);
+}
+
+function loadData() {
+  try {
+    const stored = localStorage.getItem('sleepTracker');
+    if (stored) {
+      const data = JSON.parse(stored);
+      entries = data.entries || [];
+      goalTarget = data.goalTarget || 8;
+      document.getElementById('goalInput').value = goalTarget;
+    }
+  } catch(e) { entries = []; }
+}
+
+function saveData() {
+  localStorage.setItem('sleepTracker', JSON.stringify({ entries, goalTarget }));
+}
+
+function renderRatingScales() {
+  const sleepContainer = document.getElementById('sleepRating');
+  const morningContainer = document.getElementById('morningRating');
+  
+  [sleepContainer, morningContainer].forEach((container, idx) => {
+    container.innerHTML = '';
+    for (let i = 1; i <= 10; i++) {
+      const btn = document.createElement('button');
+      btn.className = 'rating-btn';
+      btn.textContent = i;
+      btn.onclick = () => {
+        if (idx === 0) {
+          selectedSleepRating = i;
+          updateRatingButtons(sleepContainer, i);
+        } else {
+          selectedMorningRating = i;
+          updateRatingButtons(morningContainer, i);
+        }
+      };
+      container.appendChild(btn);
+    }
+  });
+}
+
+function updateRatingButtons(container, value) {
+  container.querySelectorAll('.rating-btn').forEach((btn, i) => {
+    btn.classList.remove('active', 'low', 'mid', 'high');
+    if (i + 1 <= value) {
+      btn.classList.add('active');
+      if (value <= 4) btn.classList.add('low');
+      else if (value <= 7) btn.classList.add('mid');
+      else btn.classList.add('high');
+    }
+  });
+}
+
+function renderActivities() {
+  const grid = document.getElementById('activitiesGrid');
+  grid.innerHTML = ACTIVITIES.map(a => `
+    <div class="activity-check" data-id="${a.id}" onclick="toggleActivity('${a.id}')">
+      <span class="icon">${a.icon}</span>
+      <span>${a.name}</span>
+    </div>
+  `).join('');
+}
+
+function toggleActivity(id) {
+  if (selectedActivities.has(id)) {
+    selectedActivities.delete(id);
+  } else {
+    selectedActivities.add(id);
+  }
+  document.querySelectorAll('.activity-check').forEach(el => {
+    el.classList.toggle('active', selectedActivities.has(el.dataset.id));
+  });
+}
+
+function addEntry() {
+  const bedtime = document.getElementById('bedtime').value;
+  const waketime = document.getElementById('waketime').value;
+  const nightWakes = parseInt(document.getElementById('nightWakes').value) || 0;
+  const date = document.getElementById('entryDate').value;
+  
+  if (!bedtime || !waketime) { showToast('⚠️ Укажи время', true); return; }
+  if (selectedSleepRating === 0) { showToast('⚠️ Оцени качество сна', true); return; }
+  if (!date) { showToast('⚠️ Выбери дату', true); return; }
+  
+  // Расчёт длительности сна
+  const bed = new Date(`2000-01-01T${bedtime}`);
+  let wake = new Date(`2000-01-01T${waketime}`);
+  if (wake <= bed) wake.setDate(wake.getDate() + 1);
+  const sleepHours = (wake - bed) / 3600000;
+  
+  const entry = {
+    id: Date.now(),
+    date,
+    bedtime,
+    waketime,
+    sleepHours: Math.round(sleepHours * 10) / 10,
+    sleepQuality: selectedSleepRating,
+    morningMood: selectedMorningRating,
+    nightWakes,
+    activities: [...selectedActivities],
+    dayOfWeek: new Date(date).getDay()
+  };
+  
+  entries.unshift(entry);
+  saveData();
+  
+  // Сброс
+  selectedSleepRating = 0;
+  selectedMorningRating = 0;
+  selectedActivities.clear();
+  document.getElementById('nightWakes').value = '0';
+  document.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('active', 'low', 'mid', 'high'));
+  document.querySelectorAll('.activity-check').forEach(el => el.classList.remove('active'));
+  
+  drawChart();
+  updateStats();
+  updateGoal();
+  renderEntries();
+  generateInsights();
+  
+  showToast('🌙 Запись сохранена!');
+}
+
+function deleteEntry(id) {
+  if (!confirm('Удалить запись?')) return;
+  entries = entries.filter(e => e.id !== id);
+  saveData();
+  drawChart();
+  updateStats();
+  updateGoal();
+  renderEntries();
+  generateInsights();
+  showToast('🗑️ Удалено');
+}
+
+// === ГРАФИК ===
+function drawChart() {
+  const canvas = document.getElementById('sleepChart');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  
+  ctx.clearRect(0, 0, W, H);
+  
+  // Последние 30 дней
+  const last30 = [];
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const key = d.toISOString().split('T')[0];
+    const entry = entries.find(e => e.date === key);
+    last30.push({ date: d, entry });
+  }
+  
+  const padding = { top: 30, right: 30, bottom: 40, left: 50 };
+  const chartW = W - padding.left - padding.right;
+  const chartH = H - padding.top - padding.bottom;
+  
+  // Фон
+  ctx.fillStyle = '#fef9f3';
+  ctx.fillRect(0, 0, W, H);
+  
+  // Цветовые зоны
+  const zones = [
+    { from: 7, to: 10, color: 'rgba(39, 174, 96, 0.08)' },
+    { from: 5, to: 7, color: 'rgba(243, 156, 18, 0.08)' },
+    { from: 0, to: 5, color: 'rgba(231, 76, 60, 0.08)' }
+  ];
+  zones.forEach(z => {
+    const y1 = padding.top + chartH - (z.to / 10) * chartH;
+    const y2 = padding.top + chartH - (z.from / 10) * chartH;
+    ctx.fillStyle = z.color;
+    ctx.fillRect(padding.left, y1, chartW, y2 - y1);
+  });
+  
+  // Сетка
+  ctx.strokeStyle = 'rgba(155, 89, 182, 0.15)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 4]);
+  for (let i = 0; i <= 10; i += 2) {
+    const y = padding.top + chartH - (i / 10) * chartH;
+    ctx.beginPath();
+    ctx.moveTo(padding.left, y);
+    ctx.lineTo(W - padding.right, y);
+    ctx.stroke();
+    
+    ctx.fillStyle = '#8b6f5e';
+    ctx.font = '600 11px JetBrains Mono';
+    ctx.textAlign = 'right';
+    ctx.fillText(i.toString(), padding.left - 8, y + 4);
+  }
+  ctx.setLineDash([]);
+  
+  // Линия цели
+  const goalY = padding.top + chartH - (goalTarget / 10) * chartH;
+  ctx.strokeStyle = 'rgba(155, 89, 182, 0.5)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([8, 4]);
+  ctx.beginPath();
+  ctx.moveTo(padding.left, goalY);
+  ctx.lineTo(W - padding.right, goalY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#9b59b6';
+  ctx.font = '700 11px Nunito';
+  ctx.textAlign = 'left';
+  ctx.fillText(`Цель: ${goalTarget}`, W - padding.right - 80, goalY - 5);
+  
+  // Точки и линия
+  const points = last30.map((d, i) => {
+    const x = padding.left + (i / (last30.length - 1)) * chartW;
+    const y = d.entry ? padding.top + chartH - (d.entry.sleepQuality / 10) * chartH : null;
+    return { x, y, entry: d.entry, date: d.date };
+  });
+  
+  // Линия
+  ctx.strokeStyle = '#9b59b6';
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  let started = false;
+  points.forEach(p => {
+    if (p.y !== null) {
+      if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+      else ctx.lineTo(p.x, p.y);
+    } else {
+      started = false;
+    }
+  });
+  ctx.stroke();
+  
+  // Точки
+  points.forEach(p => {
+    if (p.y === null) return;
+    let color = '#f39c12';
+    if (p.entry.sleepQuality >= 7) color = '#27ae60';
+    else if (p.entry.sleepQuality < 5) color = '#e74c3c';
+    
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'white';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  });
+  
+  // Подписи дат
+  ctx.fillStyle = '#8b6f5e';
+  ctx.font = '600 10px JetBrains Mono';
+  ctx.textAlign = 'center';
+  const labelStep = Math.max(1, Math.floor(last30.length / 6));
+  for (let i = 0; i < last30.length; i += labelStep) {
+    const d = last30[i].date;
+    const x = padding.left + (i / (last30.length - 1)) * chartW;
+    ctx.fillText(`${d.getDate()}.${String(d.getMonth() + 1).padStart(2, '0')}`, x, H - 10);
+  }
+}
+
+// === ИНСАЙТЫ ===
+function generateInsights() {
+  const container = document.getElementById('insightsContainer');
+  
+  if (entries.length < 5) {
+    container.innerHTML = `
+      <div class="insight-box info">
+        <div class="title">📝 Нужно больше данных</div>
+        <div class="text">Добавь хотя бы 5-7 записей, чтобы увидеть паттерны. Чем больше данных — тем точнее анализ!</div>
+      </div>
+    `;
+    return;
+  }
+  
+  const insights = [];
+  
+  // Анализ по делам перед сном
+  const activityStats = {};
+  ACTIVITIES.forEach(a => { activityStats[a.id] = { total: 0, count: 0 }; });
+  
+  entries.forEach(e => {
+    e.activities.forEach(actId => {
+      if (activityStats[actId]) {
+        activityStats[actId].total += e.sleepQuality;
+        activityStats[actId].count++;
+      }
+    });
+  });
+  
+  const activityAverages = Object.entries(activityStats)
+    .filter(([_, s]) => s.count >= 2)
+    .map(([id, s]) => ({
+      activity: ACTIVITIES.find(a => a.id === id),
+      avg: s.total / s.count,
+      count: s.count
+    }))
+    .sort((a, b) => b.avg - a.avg);
+  
+  if (activityAverages.length >= 2) {
+    const best = activityAverages[0];
+    const worst = activityAverages[activityAverages.length - 1];
+    const diff = ((best.avg - worst.avg) / worst.avg * 100).toFixed(0);
+    
+    insights.push({
+      type: 'positive',
+      icon: '✨',
+      title: 'Лучшее и худшее перед сном',
+      text: `Когда ты <span class="value">${best.activity.name.toLowerCase()}</span>, качество сна в среднем <span class="value">${best.avg.toFixed(1)}</span>. Когда <span class="value">${worst.activity.name.toLowerCase()}</span> — <span class="value">${worst.avg.toFixed(1)}</span>. Разница — <span class="value">${diff}%</span>!`
+    });
+  }
+  
+  // Кофе после 15:00 (упрощённо — просто наличие кофе)
+  const coffeeEntries = entries.filter(e => e.activities.includes('coffee'));
+  const noCoffeeEntries = entries.filter(e => !e.activities.includes('coffee'));
+  
+  if (coffeeEntries.length >= 2 && noCoffeeEntries.length >= 2) {
+    const coffeeAvg = coffeeEntries.reduce((s, e) => s + e.sleepQuality, 0) / coffeeEntries.length;
+    const noCoffeeAvg = noCoffeeEntries.reduce((s, e) => s + e.sleepQuality, 0) / noCoffeeEntries.length;
+    const diff = (noCoffeeAvg - coffeeAvg).toFixed(1);
+    
+    if (diff > 0.5) {
+      insights.push({
+        type: 'warning',
+        icon: '☕',
+        title: 'Влияние кофе/алкоголя',
+        text: `Кофе/алкоголь перед сном снижает качество на <span class="value">${diff}</span> балла. Среднее с ними: <span class="value">${coffeeAvg.toFixed(1)}</span>, без: <span class="value">${noCoffeeAvg.toFixed(1)}</span>.`
+      });
+    }
+  }
+  
+  // Будни vs выходные
+  const weekdays = entries.filter(e => e.dayOfWeek >= 1 && e.dayOfWeek <= 5);
+  const weekends = entries.filter(e => e.dayOfWeek === 0 || e.dayOfWeek === 6);
+  
+  if (weekdays.length >= 2 && weekends.length >= 2) {
+    const weekAvg = weekdays.reduce((s, e) => s + e.sleepQuality, 0) / weekdays.length;
+    const weekendAvg = weekends.reduce((s, e) => s + e.sleepQuality, 0) / weekends.length;
+    const weekHours = weekdays.reduce((s, e) => s + e.sleepHours, 0) / weekdays.length;
+    const weekendHours = weekends.reduce((s, e) => s + e.sleepHours, 0) / weekends.length;
+    
+    if (Math.abs(weekendHours - weekHours) > 1) {
+      insights.push({
+        type: 'info',
+        icon: '📅',
+        title: 'Будни vs Выходные',
+        text: `В выходные ты спишь на <span class="value">${(weekendHours - weekHours).toFixed(1)}</span> часа дольше, но качество ${weekendAvg > weekAvg ? 'выше' : 'ниже'} (<span class="value">${weekendAvg.toFixed(1)}</span> vs <span class="value">${weekAvg.toFixed(1)}</span>). ${weekendAvg < weekAvg ? 'Возможно, сбит режим.' : 'Отдых работает!'}`
+      });
+    }
+  }
+  
+  // Идеальный ритуал
+  const goodEntries = entries.filter(e => e.sleepQuality >= 7);
+  if (goodEntries.length >= 3) {
+    const ritualCounts = {};
+    goodEntries.forEach(e => {
+      e.activities.forEach(a => { ritualCounts[a] = (ritualCounts[a] || 0) + 1; });
+    });
+    const topRituals = Object.entries(ritualCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 2)
+      .map(([id, count]) => {
+        const act = ACTIVITIES.find(a => a.id === id);
+        return `${act.icon} ${act.name.toLowerCase()}`;
+      });
+    
+    const avgBedtime = goodEntries.reduce((s, e) => s + timeToMinutes(e.bedtime), 0) / goodEntries.length;
+    const bedtimeStr = minutesToTime(avgBedtime);
+    
+    insights.push({
+      type: 'gold',
+      icon: '🏆',
+      title: 'Твой идеальный ритуал',
+      text: `Для качественного сна (7+) ты чаще всего: <span class="value">${topRituals.join(' + ')}</span> и ложишься до <span class="value">${bedtimeStr}</span>. Попробуй сделать это привычкой!`
+    });
+  }
+  
+  // Общее среднее
+  const avg = entries.reduce((s, e) => s + e.sleepQuality, 0) / entries.length;
+  if (avg >= 7) {
+    insights.push({
+      type: 'positive',
+      icon: '🌟',
+      title: 'Отличный сон!',
+      text: `Твоё среднее качество сна — <span class="value">${avg.toFixed(1)}</span>. Ты хорошо заботишься о себе!`
+    });
+  } else if (avg < 5) {
+    insights.push({
+      type: 'warning',
+      icon: '⚠️',
+      title: 'Сон требует внимания',
+      text: `Среднее качество — <span class="value">${avg.toFixed(1)}</span>. Попробуй изменить вечерние привычки.`
+    });
+  }
+  
+  container.innerHTML = insights.map(i => `
+    <div class="insight-box ${i.type}">
+      <div class="title">${i.icon} ${i.title}</div>
+      <div class="text">${i.text}</div>
+    </div>
+  `).join('');
+}
+
+function timeToMinutes(time) {
+  const [h, m] = time.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function minutesToTime(minutes) {
+  const h = Math.floor(minutes / 60);
+  const m = Math.round(minutes % 60);
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+// === СТАТИСТИКА ===
+function updateStats() {
+  const container = document.getElementById('statsGrid');
+  
+  if (entries.length === 0) {
+    container.innerHTML = '<div class="stat-card highlight"><div class="value">—</div><div class="label">Нет данных</div></div>';
+    return;
+  }
+  
+  const avgQuality = entries.reduce((s, e) => s + e.sleepQuality, 0) / entries.length;
+  const avgHours = entries.reduce((s, e) => s + e.sleepHours, 0) / entries.length;
+  
+  const latest = entries.reduce((min, e) => e.bedtime < min ? e.bedtime : min, entries[0].bedtime);
+  const earliest = entries.reduce((max, e) => e.bedtime > max ? e.bedtime : max, entries[0].bedtime);
+  
+  const longest = entries.reduce((max, e) => e.sleepHours > max.sleepHours ? e : max, entries[0]);
+  const shortest = entries.reduce((min, e) => e.sleepHours < min.sleepHours ? e : min, entries[0]);
+  
+  container.innerHTML = `
+    <div class="stat-card highlight">
+      <div class="value">${avgQuality.toFixed(1)}</div>
+      <div class="label">Среднее качество</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">${avgHours.toFixed(1)}ч</div>
+      <div class="label">Средний сон</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">${latest}</div>
+      <div class="label">Самое позднее засыпание</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">${earliest}</div>
+      <div class="label">Самое раннее засыпание</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">${longest.sleepHours}ч</div>
+      <div class="label">Самый длинный сон</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">${shortest.sleepHours}ч</div>
+      <div class="label">Самый короткий сон</div>
+    </div>
+  `;
+}
+
+// === ЦЕЛЬ ===
+function updateGoal() {
+  const input = document.getElementById('goalInput');
+  if (input) goalTarget = parseFloat(input.value) || 8;
+  
+  document.getElementById('goalTarget').textContent = goalTarget;
+  
+  const avg = entries.length > 0 ? entries.reduce((s, e) => s + e.sleepQuality, 0) / entries.length : 0;
+  const percent = Math.min(100, (avg / goalTarget) * 100);
+  
+  document.getElementById('goalFill').style.width = percent + '%';
+  document.getElementById('goalCurrent').textContent = `Среднее: ${avg.toFixed(1)}`;
+  
+  if (avg >= goalTarget) {
+    document.getElementById('goalDaysLeft').textContent = '✅ Цель достигнута!';
+  } else {
+    const diff = goalTarget - avg;
+    const daysNeeded = Math.ceil(diff * entries.length / (10 - avg));
+    document.getElementById('goalDaysLeft').textContent = `Осталось: ~${daysNeeded} дней`;
+  }
+  
+  saveData();
+}
+
+// === СПИСОК ===
+function renderEntries() {
+  const list = document.getElementById('entriesList');
+  
+  if (entries.length === 0) {
+    list.innerHTML = '<div class="empty-list"><div class="emoji">🌙</div><div>Пока нет записей</div></div>';
+    return;
+  }
+  
+  list.innerHTML = entries.slice(0, 30).map(e => {
+    const date = new Date(e.date).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+    const dayName = DAY_NAMES[e.dayOfWeek];
+    const ratingClass = e.sleepQuality >= 7 ? 'high' : e.sleepQuality >= 5 ? 'mid' : 'low';
+    const itemClass = e.sleepQuality >= 7 ? 'good' : e.sleepQuality >= 5 ? 'mid' : 'bad';
+    const activities = e.activities.map(id => ACTIVITIES.find(a => a.id === id)?.icon || '').join(' ');
+    
+    return `
+      <div class="entry-item ${itemClass}">
+        <button class="delete" onclick="event.stopPropagation(); deleteEntry(${e.id})">✕</button>
+        <div class="header">
+          <div class="date">${dayName}, ${date}</div>
+          <div class="rating ${ratingClass}">${e.sleepQuality}/10</div>
+        </div>
+        <div class="details">
+          🛏️ ${e.bedtime} → ⏰ ${e.waketime} • ${e.sleepHours}ч • 🌙 ${e.nightWakes} пробужд.
+        </div>
+        <div class="details" style="margin-top: 3px;">${activities || '—'}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// === ЭКСПОРТ ===
+function exportReport() {
+  if (entries.length === 0) { showToast('⚠️ Нет данных', true); return; }
+  
+  const avg = entries.reduce((s, e) => s + e.sleepQuality, 0) / entries.length;
+  const avgHours = entries.reduce((s, e) => s + e.sleepHours, 0) / entries.length;
+  
+  let report = `🌙 ОТЧЁТ О КАЧЕСТВЕ СНА\n`;
+  report += `═`.repeat(40) + `\n\n`;
+  report += `Период: ${entries[entries.length - 1].date} — ${entries[0].date}\n`;
+  report += `Всего записей: ${entries.length}\n\n`;
+  report += `Среднее качество: ${avg.toFixed(1)}/10\n`;
+  report += `Средняя длительность: ${avgHours.toFixed(1)} ч\n`;
+  report += `Цель: ${goalTarget}/10\n\n`;
+  report += `Последние 10 записей:\n`;
+  entries.slice(0, 10).forEach(e => {
+    report += `  ${e.date}: качество ${e.sleepQuality}, сон ${e.sleepHours}ч, дела: ${e.activities.join(', ') || 'нет'}\n`;
+  });
+  
+  navigator.clipboard.writeText(report).then(() => {
+    showToast('📋 Отчёт скопирован!');
+  }).catch(() => {
+    showToast('⚠️ Не удалось скопировать', true);
+  });
+}
+
+// === ДЕМО ДАННЫЕ ===
+function generateDemoData() {
+  const demoActivities = [
+    ['reading', 'bath'],
+    ['series', 'phone'],
+    ['meditation', 'reading'],
+    ['coffee', 'work'],
+    ['phone', 'series'],
+    ['reading', 'meditation'],
+    ['sport', 'bath'],
+    ['phone'],
+    ['reading', 'bath', 'meditation'],
+    ['series', 'coffee']
+  ];
+  
+  for (let i = 14; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const dateKey = d.toISOString().split('T')[0];
+    const dayOfWeek = d.getDay();
+    const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+    
+    const activities = demoActivities[Math.floor(Math.random() * demoActivities.length)];
+    const hasCoffee = activities.includes('coffee');
+    const hasPhone = activities.includes('phone');
+    const hasReading = activities.includes('reading');
+    
+    let baseQuality = 7;
+    if (hasCoffee) baseQuality -= 1.5;
+    if (hasPhone) baseQuality -= 1;
+    if (hasReading) baseQuality += 1;
+    if (isWeekend) baseQuality -= 0.5;
+    
+    const quality = Math.max(1, Math.min(10, Math.round(baseQuality + (Math.random() - 0.5) * 3)));
+    const bedtime = isWeekend ? '00:30' : '23:00';
+    const waketime = isWeekend ? '10:00' : '07:30';
+    const bed = new Date(`2000-01-01T${bedtime}`);
+    let wake = new Date(`2000-01-01T${waketime}`);
+    if (wake <= bed) wake.setDate(wake.getDate() + 1);
+    const hours = Math.round((wake - bed) / 3600000 * 10) / 10;
+    
+    entries.push({
+      id: Date.now() + i,
+      date: dateKey,
+      bedtime,
+      waketime,
+      sleepHours: hours,
+      sleepQuality: quality,
+      morningMood: Math.max(1, Math.min(10, quality + Math.round((Math.random() - 0.5) * 2))),
+      nightWakes: Math.floor(Math.random() * 3),
+      activities,
+      dayOfWeek
+    });
+  }
+  
+  saveData();
+}
+
+function showToast(text, isError = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.style.borderColor = isError ? '#e74c3c' : 'rgba(155, 89, 182, 0.3)';
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+document.getElementById('goalInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') updateGoal();
+});
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
