@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚡ SYSTEM STATUS HUD</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; overflow-y: auto; }
+body {
+  font-family: 'Rajdhani', sans-serif;
+  background: #0a0e27;
+  color: #00ff88;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+}
+
+/* Сканлайны */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 255, 136, 0.03) 0px,
+    rgba(0, 255, 136, 0.03) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+  pointer-events: none;
+  z-index: 1000;
+}
+
+/* Сетка на фоне */
+.grid-bg {
+  position: fixed;
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(0, 255, 136, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 255, 136, 0.05) 1px, transparent 1px);
+  background-size: 50px 50px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.container { position: relative; z-index: 10; max-width: 1400px; margin: 0 auto; }
+
+.header {
+  text-align: center;
+  margin-bottom: 30px;
+  padding: 20px;
+  border: 2px solid rgba(0, 255, 136, 0.3);
+  border-radius: 8px;
+  background: rgba(0, 255, 136, 0.05);
+  box-shadow: 0 0 30px rgba(0, 255, 136, 0.2);
+}
+.header h1 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2.5em;
+  font-weight: 900;
+  color: #00ff88;
+  text-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+  letter-spacing: 4px;
+  margin-bottom: 5px;
+}
+.header .subtitle {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 1em;
+  color: rgba(0, 255, 136, 0.7);
+  letter-spacing: 2px;
+}
+
+.main-layout { display: grid; grid-template-columns: 1fr; gap: 20px; }
+
+/* Панель спидометров */
+.gauges-panel {
+  background: rgba(10, 14, 39, 0.8);
+  border: 2px solid rgba(0, 255, 136, 0.3);
+  border-radius: 12px;
+  padding: 30px;
+  box-shadow: 0 0 40px rgba(0, 255, 136, 0.15);
+}
+
+.gauges-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.gauge-container {
+  text-align: center;
+}
+
+.gauge-container canvas {
+  width: 100%;
+  max-width: 200px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.gauge-label {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.9em;
+  font-weight: 700;
+  color: #00ff88;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-top: 10px;
+  text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+}
+
+.gauge-value {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 1.5em;
+  font-weight: 700;
+  color: #00ff88;
+  margin-top: 5px;
+}
+
+/* Центральный статус */
+.status-display {
+  text-align: center;
+  padding: 30px;
+  border: 3px solid;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.5);
+  transition: all 0.5s;
+}
+
+.status-display.green {
+  border-color: #00ff88;
+  box-shadow: 0 0 40px rgba(0, 255, 136, 0.4);
+}
+.status-display.yellow {
+  border-color: #ffcc00;
+  box-shadow: 0 0 40px rgba(255, 204, 0, 0.4);
+}
+.status-display.red {
+  border-color: #ff3366;
+  box-shadow: 0 0 40px rgba(255, 51, 102, 0.4);
+}
+
+.status-indicator {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 3em;
+  font-weight: 900;
+  margin-bottom: 10px;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.status-display.green .status-indicator {
+  color: #00ff88;
+  text-shadow: 0 0 30px rgba(0, 255, 136, 0.8);
+}
+.status-display.yellow .status-indicator {
+  color: #ffcc00;
+  text-shadow: 0 0 30px rgba(255, 204, 0, 0.8);
+}
+.status-display.red .status-indicator {
+  color: #ff3366;
+  text-shadow: 0 0 30px rgba(255, 51, 102, 0.8);
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.05); }
+}
+
+.status-message {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.3em;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  letter-spacing: 1px;
+}
+
+.status-score {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 1.5em;
+  margin-top: 15px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* Панель управления */
+.controls-panel {
+  background: rgba(10, 14, 39, 0.8);
+  border: 2px solid rgba(0, 255, 136, 0.3);
+  border-radius: 12px;
+  padding: 25px;
+  box-shadow: 0 0 30px rgba(0, 255, 136, 0.15);
+}
+
+.controls-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.2em;
+  font-weight: 700;
+  color: #00ff88;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+  text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+}
+
+.slider-group {
+  margin-bottom: 20px;
+  padding: 15px;
+  background: rgba(0, 255, 136, 0.05);
+  border-left: 4px solid;
+  border-radius: 8px;
+}
+
+.slider-group.fuel { border-left-color: #00ff88; }
+.slider-group.cooling { border-left-color: #00ccff; }
+.slider-group.engine { border-left-color: #ff6600; }
+.slider-group.armor { border-left-color: #ff3366; }
+
+.slider-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.slider-label {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1em;
+  font-weight: 700;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.slider-value {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 1.3em;
+  font-weight: 700;
+  color: #00ff88;
+}
+
+.slider-group input[type="range"] {
+  width: 100%;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  outline: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.slider-group input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #00ff88;
+  cursor: pointer;
+  box-shadow: 0 0 15px rgba(0, 255, 136, 0.8);
+  transition: all 0.2s;
+}
+
+.slider-group input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+  box-shadow: 0 0 25px rgba(0, 255, 136, 1);
+}
+
+.slider-group.fuel input[type="range"]::-webkit-slider-thumb { background: #00ff88; box-shadow: 0 0 15px rgba(0, 255, 136, 0.8); }
+.slider-group.cooling input[type="range"]::-webkit-slider-thumb { background: #00ccff; box-shadow: 0 0 15px rgba(0, 204, 255, 0.8); }
+.slider-group.engine input[type="range"]::-webkit-slider-thumb { background: #ff6600; box-shadow: 0 0 15px rgba(255, 102, 0, 0.8); }
+.slider-group.armor input[type="range"]::-webkit-slider-thumb { background: #ff3366; box-shadow: 0 0 15px rgba(255, 51, 102, 0.8); }
+
+.action-buttons {
+  display: flex;
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.btn {
+  flex: 1;
+  padding: 15px;
+  border: 2px solid;
+  border-radius: 8px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1em;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.btn-save {
+  background: rgba(0, 255, 136, 0.2);
+  border-color: #00ff88;
+  color: #00ff88;
+}
+.btn-save:hover {
+  background: rgba(0, 255, 136, 0.3);
+  box-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+  transform: translateY(-2px);
+}
+
+.btn-reset {
+  background: rgba(255, 51, 102, 0.2);
+  border-color: #ff3366;
+  color: #ff3366;
+}
+.btn-reset:hover {
+  background: rgba(255, 51, 102, 0.3);
+  box-shadow: 0 0 20px rgba(255, 51, 102, 0.5);
+  transform: translateY(-2px);
+}
+
+/* Журнал заездов */
+.log-panel {
+  background: rgba(10, 14, 39, 0.8);
+  border: 2px solid rgba(0, 255, 136, 0.3);
+  border-radius: 12px;
+  padding: 25px;
+  box-shadow: 0 0 30px rgba(0, 255, 136, 0.15);
+}
+
+.log-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.2em;
+  font-weight: 700;
+  color: #00ff88;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+  text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+}
+
+.weekly-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.stat-box {
+  background: rgba(0, 255, 136, 0.05);
+  border: 1px solid rgba(0, 255, 136, 0.3);
+  border-radius: 8px;
+  padding: 15px;
+  text-align: center;
+}
+
+.stat-value {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 2em;
+  font-weight: 700;
+  color: #00ff88;
+  margin-bottom: 5px;
+}
+
+.stat-label {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.85em;
+  color: rgba(255, 255, 255, 0.7);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.log-list {
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 10px;
+}
+
+.log-list::-webkit-scrollbar { width: 6px; }
+.log-list::-webkit-scrollbar-track { background: rgba(0, 255, 136, 0.05); }
+.log-list::-webkit-scrollbar-thumb { background: rgba(0, 255, 136, 0.3); border-radius: 3px; }
+
+.log-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 12px;
+  margin-bottom: 8px;
+  background: rgba(0, 255, 136, 0.05);
+  border-left: 4px solid;
+  border-radius: 6px;
+  transition: all 0.3s;
+}
+
+.log-item:hover {
+  background: rgba(0, 255, 136, 0.1);
+  transform: translateX(5px);
+}
+
+.log-item.green { border-left-color: #00ff88; }
+.log-item.yellow { border-left-color: #ffcc00; }
+.log-item.red { border-left-color: #ff3366; }
+
+.log-date {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.9em;
+  color: rgba(255, 255, 255, 0.7);
+  min-width: 100px;
+}
+
+.log-score {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.2em;
+  font-weight: 700;
+  min-width: 60px;
+}
+
+.log-item.green .log-score { color: #00ff88; }
+.log-item.yellow .log-score { color: #ffcc00; }
+.log-item.red .log-score { color: #ff3366; }
+
+.log-details {
+  flex: 1;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.85em;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.log-delete {
+  width: 30px;
+  height: 30px;
+  background: rgba(255, 51, 102, 0.2);
+  border: 1px solid #ff3366;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #ff3366;
+  font-size: 1em;
+  transition: all 0.3s;
+}
+
+.log-delete:hover {
+  background: rgba(255, 51, 102, 0.4);
+  transform: scale(1.1);
+}
+
+.empty-log {
+  text-align: center;
+  padding: 40px;
+  color: rgba(255, 255, 255, 0.5);
+  font-family: 'Share Tech Mono', monospace;
+}
+
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: rgba(0, 255, 136, 0.9);
+  color: #0a0e27;
+  padding: 15px 30px;
+  border-radius: 8px;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  opacity: 0;
+  transition: all 0.4s ease;
+  z-index: 3000;
+  box-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.back-link {
+  display: block;
+  text-align: center;
+  margin-top: 25px;
+  color: rgba(0, 255, 136, 0.7);
+  text-decoration: none;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.9em;
+  transition: color 0.3s;
+  letter-spacing: 1px;
+}
+.back-link:hover { color: #00ff88; }
+
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  background: #0a0e27;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  transition: opacity 0.6s;
+}
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-icon {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 3em;
+  font-weight: 900;
+  color: #00ff88;
+  text-shadow: 0 0 30px rgba(0, 255, 136, 0.8);
+  animation: loadPulse 1.5s ease-in-out infinite;
+}
+@keyframes loadPulse {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.5em; }
+  .gauges-grid { grid-template-columns: repeat(2, 1fr); }
+  .weekly-stats { grid-template-columns: 1fr; }
+  .status-indicator { font-size: 2em; }
+}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="loading-screen" id="loadingScreen"><div class="loading-icon">INITIALIZING...</div></div>
+
+<div class="container">
+  <div class="header">
+    <h1>⚡ SYSTEM STATUS HUD</h1>
+    <div class="subtitle">BIOMETRIC DIAGNOSTICS INTERFACE v2.0</div>
+  </div>
+
+  <div class="main-layout">
+    <!-- Панель спидометров -->
+    <div class="gauges-panel">
+      <div class="gauges-grid">
+        <div class="gauge-container">
+          <canvas id="gaugeFuel" width="200" height="200"></canvas>
+          <div class="gauge-label">⛽ FUEL</div>
+          <div class="gauge-value" id="valueFuel">0%</div>
+        </div>
+        <div class="gauge-container">
+          <canvas id="gaugeCooling" width="200" height="200"></canvas>
+          <div class="gauge-label">❄️ COOLING</div>
+          <div class="gauge-value" id="valueCooling">0%</div>
+        </div>
+        <div class="gauge-container">
+          <canvas id="gaugeEngine" width="200" height="200"></canvas>
+          <div class="gauge-label">🔥 ENGINE</div>
+          <div class="gauge-value" id="valueEngine">0%</div>
+        </div>
+        <div class="gauge-container">
+          <canvas id="gaugeArmor" width="200" height="200"></canvas>
+          <div class="gauge-label">🛡️ ARMOR</div>
+          <div class="gauge-value" id="valueArmor">0%</div>
+        </div>
+      </div>
+
+      <div class="status-display green" id="statusDisplay">
+        <div class="status-indicator" id="statusIndicator">ONLINE</div>
+        <div class="status-message" id="statusMessage">Оптимальная боеготовность</div>
+        <div class="status-score" id="statusScore">SCORE: 0/100</div>
+      </div>
+    </div>
+
+    <!-- Панель управления -->
+    <div class="controls-panel">
+      <div class="controls-title">⚙️ CONTROL INTERFACE</div>
+      
+      <div class="slider-group fuel">
+        <div class="slider-header">
+          <div class="slider-label">⛽ ТОПЛИВО (Сон)</div>
+          <div class="slider-value" id="sliderValueFuel">0%</div>
+        </div>
+        <input type="range" id="sliderFuel" min="0" max="100" value="0" oninput="updateGauge('fuel', this.value)">
+      </div>
+
+      <div class="slider-group cooling">
+        <div class="slider-header">
+          <div class="slider-label">❄️ ОХЛАЖДЕНИЕ (Отдых)</div>
+          <div class="slider-value" id="sliderValueCooling">0%</div>
+        </div>
+        <input type="range" id="sliderCooling" min="0" max="100" value="0" oninput="updateGauge('cooling', this.value)">
+      </div>
+
+      <div class="slider-group engine">
+        <div class="slider-header">
+          <div class="slider-label">🔥 ДВИГАТЕЛЬ (Тренировка)</div>
+          <div class="slider-value" id="sliderValueEngine">0%</div>
+        </div>
+        <input type="range" id="sliderEngine" min="0" max="100" value="0" oninput="updateGauge('engine', this.value)">
+      </div>
+
+      <div class="slider-group armor">
+        <div class="slider-header">
+          <div class="slider-label">🛡️ БРОНЯ (Питание)</div>
+          <div class="slider-value" id="sliderValueArmor">0%</div>
+        </div>
+        <input type="range" id="sliderArmor" min="0" max="100" value="0" oninput="updateGauge('armor', this.value)">
+      </div>
+
+      <div class="action-buttons">
+        <button class="btn btn-save" onclick="saveRun()">💾 СОХРАНИТЬ ЗАЕЗД</button>
+        <button class="btn btn-reset" onclick="resetGauges()">🔄 СБРОС</button>
+      </div>
+    </div>
+
+    <!-- Журнал заездов -->
+    <div class="log-panel">
+      <div class="log-title">📊 RACE LOG</div>
+      
+      <div class="weekly-stats">
+        <div class="stat-box">
+          <div class="stat-value" id="weekGreen">0</div>
+          <div class="stat-label">Зелёных дней</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="weekTotal">0</div>
+          <div class="stat-label">Всего заездов</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="weekAvg">0</div>
+          <div class="stat-label">Средний счёт</div>
+        </div>
+      </div>
+
+      <div class="log-list" id="logList">
+        <div class="empty-log">NO RACES RECORDED</div>
+      </div>
+    </div>
+  </div>
+
+  <a href="../index.html" class="back-link">← RETURN TO BASE</a>
+</div>
+
+<div class="toast" id="toast">SAVED</div>
+
+<script>
+const GAUGES = {
+  fuel: { value: 0, color: '#00ff88', weight: 0.30 },
+  cooling: { value: 0, color: '#00ccff', weight: 0.25 },
+  engine: { value: 0, color: '#ff6600', weight: 0.25 },
+  armor: { value: 0, color: '#ff3366', weight: 0.20 }
+};
+
+let runs = [];
+let audioCtx = null;
+let currentStatus = 'green';
+
+function init() {
+  loadData();
+  Object.keys(GAUGES).forEach(key => {
+    drawGauge(key, 0);
+  });
+  updateStatus();
+  renderLog();
+  updateWeeklyStats();
+  setTimeout(() => document.getElementById('loadingScreen').classList.add('hide'), 800);
+}
+
+function loadData() {
+  try {
+    const stored = localStorage.getItem('systemStatusRuns');
+    if (stored) runs = JSON.parse(stored);
+  } catch(e) {}
+}
+
+function saveData() {
+  localStorage.setItem('systemStatusRuns', JSON.stringify(runs));
+}
+
+function updateGauge(key, value) {
+  GAUGES[key].value = parseInt(value);
+  document.getElementById(`sliderValue${key.charAt(0).toUpperCase() + key.slice(1)}`).textContent = value + '%';
+  document.getElementById(`value${key.charAt(0).toUpperCase() + key.slice(1)}`).textContent = value + '%';
+  drawGauge(key, parseInt(value));
+  updateStatus();
+}
+
+function drawGauge(key, value) {
+  const canvas = document.getElementById(`gauge${key.charAt(0).toUpperCase() + key.slice(1)}`);
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  const cx = W / 2;
+  const cy = H / 2 + 10;
+  const radius = 70;
+  
+  ctx.clearRect(0, 0, W, H);
+  
+  // Фоновая дуга
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, Math.PI * 0.75, Math.PI * 2.25);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+  ctx.lineWidth = 12;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+  
+  // Цветовые зоны
+  const zones = [
+    { end: 0.33, color: '#ff3366' },
+    { end: 0.66, color: '#ffcc00' },
+    { end: 1.0, color: '#00ff88' }
+  ];
+  
+  let startAngle = Math.PI * 0.75;
+  zones.forEach(zone => {
+    const endAngle = Math.PI * 0.75 + (Math.PI * 1.5 * zone.end);
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, startAngle, endAngle);
+    ctx.strokeStyle = zone.color;
+    ctx.lineWidth = 12;
+    ctx.lineCap = 'butt';
+    ctx.globalAlpha = 0.3;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    startAngle = endAngle;
+  });
+  
+  // Заполненная дуга
+  const fillAngle = Math.PI * 0.75 + (Math.PI * 1.5 * (value / 100));
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, Math.PI * 0.75, fillAngle);
+  ctx.strokeStyle = GAUGES[key].color;
+  ctx.lineWidth = 12;
+  ctx.lineCap = 'round';
+  ctx.shadowColor = GAUGES[key].color;
+  ctx.shadowBlur = 15;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  
+  // Стрелка
+  const needleAngle = fillAngle;
+  const needleLength = radius - 20;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(needleAngle);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(needleLength, 0);
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 3;
+  ctx.shadowColor = '#fff';
+  ctx.shadowBlur = 10;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.restore();
+  
+  // Центральная точка
+  ctx.beginPath();
+  ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+  ctx.fillStyle = GAUGES[key].color;
+  ctx.shadowColor = GAUGES[key].color;
+  ctx.shadowBlur = 15;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  
+  // Числовое значение в центре
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 24px Share Tech Mono';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(value + '%', cx, cy + 35);
+}
+
+function updateStatus() {
+  const totalScore = Object.keys(GAUGES).reduce((sum, key) => {
+    return sum + GAUGES[key].value * GAUGES[key].weight;
+  }, 0);
+  
+  const statusDisplay = document.getElementById('statusDisplay');
+  const statusIndicator = document.getElementById('statusIndicator');
+  const statusMessage = document.getElementById('statusMessage');
+  const statusScore = document.getElementById('statusScore');
+  
+  let newStatus;
+  if (totalScore >= 80) {
+    newStatus = 'green';
+    statusIndicator.textContent = 'OPTIMAL';
+    statusMessage.textContent = 'Оптимальная боеготовность';
+  } else if (totalScore >= 50) {
+    newStatus = 'yellow';
+    statusIndicator.textContent = 'NOMINAL';
+    statusMessage.textContent = 'Система работает в штатном режиме';
+  } else {
+    newStatus = 'red';
+    statusIndicator.textContent = 'CRITICAL';
+    statusMessage.textContent = 'Перегрев двигателя, требуется техобслуживание';
+  }
+  
+  if (newStatus !== currentStatus) {
+    playStatusSound(newStatus);
+    currentStatus = newStatus;
+  }
+  
+  statusDisplay.className = 'status-display ' + newStatus;
+  statusScore.textContent = `SCORE: ${Math.round(totalScore)}/100`;
+}
+
+function playStatusSound(status) {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  
+  const freq = status === 'green' ? 880 : status === 'yellow' ? 660 : 440;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.type = 'sine';
+  osc.frequency.value = freq;
+  const now = audioCtx.currentTime;
+  gain.gain.setValueAtTime(0.1, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+  osc.start(now);
+  osc.stop(now + 0.3);
+}
+
+function saveRun() {
+  const totalScore = Object.keys(GAUGES).reduce((sum, key) => {
+    return sum + GAUGES[key].value * GAUGES[key].weight;
+  }, 0);
+  
+  const run = {
+    id: Date.now(),
+    date: new Date().toISOString(),
+    fuel: GAUGES.fuel.value,
+    cooling: GAUGES.cooling.value,
+    engine: GAUGES.engine.value,
+    armor: GAUGES.armor.value,
+    score: Math.round(totalScore),
+    status: currentStatus
+  };
+  
+  runs.unshift(run);
+  if (runs.length > 30) runs.pop();
+  
+  saveData();
+  renderLog();
+  updateWeeklyStats();
+  showToast('RUN SAVED');
+}
+
+function resetGauges() {
+  Object.keys(GAUGES).forEach(key => {
+    GAUGES[key].value = 0;
+    document.getElementById(`slider${key.charAt(0).toUpperCase() + key.slice(1)}`).value = 0;
+    document.getElementById(`sliderValue${key.charAt(0).toUpperCase() + key.slice(1)}`).textContent = '0%';
+    document.getElementById(`value${key.charAt(0).toUpperCase() + key.slice(1)}`).textContent = '0%';
+    drawGauge(key, 0);
+  });
+  updateStatus();
+}
+
+function renderLog() {
+  const container = document.getElementById('logList');
+  
+  if (runs.length === 0) {
+    container.innerHTML = '<div class="empty-log">NO RACES RECORDED</div>';
+    return;
+  }
+  
+  container.innerHTML = runs.map(run => {
+    const date = new Date(run.date).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+    return `
+      <div class="log-item ${run.status}">
+        <div class="log-date">${date}</div>
+        <div class="log-score">${run.score}</div>
+        <div class="log-details">
+          ⛽${run.fuel}% ❄️${run.cooling}% 🔥${run.engine}% 🛡️${run.armor}%
+        </div>
+        <button class="log-delete" onclick="deleteRun(${run.id})">✕</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function deleteRun(id) {
+  runs = runs.filter(r => r.id !== id);
+  saveData();
+  renderLog();
+  updateWeeklyStats();
+  showToast('RUN DELETED');
+}
+
+function updateWeeklyStats() {
+  const weekAgo = new Date();
+  weekAgo.setDate(weekAgo.getDate() - 7);
+  
+  const weekRuns = runs.filter(r => new Date(r.date) >= weekAgo);
+  const greenRuns = weekRuns.filter(r => r.status === 'green').length;
+  const avgScore = weekRuns.length > 0 
+    ? Math.round(weekRuns.reduce((sum, r) => sum + r.score, 0) / weekRuns.length)
+    : 0;
+  
+  document.getElementById('weekGreen').textContent = greenRuns;
+  document.getElementById('weekTotal').textContent = weekRuns.length;
+  document.getElementById('weekAvg').textContent = avgScore;
+}
+
+function showToast(text) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
