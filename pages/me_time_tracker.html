@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌸 Время для себя</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@500;700;900&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; overflow-y: auto; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(180deg, #fef9f3 0%, #f5e6d3 50%, #e8d5c4 100%);
+  color: #3d2817;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+}
+.cloud { position: fixed; background: rgba(255,255,255,0.5); border-radius: 100px; filter: blur(25px); pointer-events: none; z-index: 1; }
+.cloud::before, .cloud::after { content: ''; position: absolute; background: rgba(255,255,255,0.5); border-radius: 100px; }
+.cloud-1 { width: 220px; height: 70px; top: 8%; left: -60px; animation: drift 45s linear infinite; }
+.cloud-1::before { width: 110px; height: 110px; top: -55px; left: 35px; }
+.cloud-1::after { width: 130px; height: 90px; top: -35px; left: 90px; }
+.cloud-2 { width: 170px; height: 55px; top: 45%; right: -40px; animation: drift 55s linear infinite reverse; }
+.cloud-2::before { width: 90px; height: 90px; top: -45px; left: 25px; }
+.cloud-2::after { width: 110px; height: 75px; top: -30px; left: 70px; }
+@keyframes drift { 0% { transform: translateX(0); } 100% { transform: translateX(calc(100vw + 400px)); } }
+
+.container { position: relative; z-index: 10; max-width: 1600px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 25px; }
+.header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.8em; font-weight: 900;
+  background: linear-gradient(135deg, #d4796a 0%, #c9a87c 50%, #a87c6a 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 5px;
+}
+.header p { color: #8b6f5e; font-family: 'Caveat', cursive; font-size: 1.6em; }
+
+.main-layout { display: grid; grid-template-columns: 340px 1fr 340px; gap: 20px; align-items: start; }
+@media (max-width: 1200px) { .main-layout { grid-template-columns: 1fr; } }
+
+.panel {
+  background: white; border-radius: 24px; padding: 22px;
+  box-shadow: 0 10px 40px rgba(212, 121, 106, 0.12);
+  border: 2px solid rgba(212, 121, 106, 0.1);
+  margin-bottom: 20px;
+}
+.panel-title {
+  font-size: 1.1em; font-weight: 900; color: #d4796a;
+  margin-bottom: 15px; display: flex; align-items: center; gap: 10px;
+}
+
+/* Категории */
+.category-input {
+  background: rgba(212, 121, 106, 0.05);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+  border-left: 5px solid var(--cat-color);
+}
+.category-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.category-icon { font-size: 1.8em; }
+.category-name {
+  font-weight: 700;
+  font-size: 1.05em;
+  color: #3d2817;
+  flex: 1;
+}
+.category-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.3em;
+  font-weight: 900;
+  color: var(--cat-color);
+  min-width: 60px;
+  text-align: right;
+}
+
+.category-slider {
+  width: 100%;
+  height: 10px;
+  background: rgba(212, 121, 106, 0.15);
+  border-radius: 5px;
+  outline: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+.category-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--cat-color);
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  transition: transform 0.2s;
+}
+.category-slider::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+.quick-buttons {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.quick-btn {
+  padding: 5px 10px;
+  background: white;
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.75em;
+  color: #8b6f5e;
+  transition: all 0.2s;
+}
+.quick-btn:hover {
+  background: var(--cat-color);
+  color: white;
+  border-color: var(--cat-color);
+}
+
+/* Итог дня */
+.day-total {
+  background: linear-gradient(135deg, rgba(212, 121, 106, 0.1), rgba(201, 168, 124, 0.1));
+  border-radius: 14px;
+  padding: 15px;
+  margin-top: 15px;
+  text-align: center;
+}
+.day-total .label {
+  font-size: 0.85em;
+  color: #8b6f5e;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.day-total .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 2em;
+  font-weight: 900;
+  color: #d4796a;
+  margin-top: 5px;
+}
+.day-total .value.ok { color: #27ae60; }
+.day-total .value.over { color: #e74c3c; }
+
+.btn {
+  width: 100%; padding: 14px;
+  border: none; border-radius: 12px;
+  font-weight: 700; font-size: 1em;
+  cursor: pointer; transition: all 0.3s;
+  font-family: inherit;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-top: 10px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  color: white; box-shadow: 0 8px 20px rgba(212, 121, 106, 0.4);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(212, 121, 106, 0.5); }
+.btn-secondary {
+  background: rgba(212, 121, 106, 0.1);
+  color: #d4796a; border: 2px solid rgba(212, 121, 106, 0.3);
+}
+.btn-secondary:hover { background: rgba(212, 121, 106, 0.2); }
+
+/* Диаграмма */
+.chart-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+.chart-tab {
+  flex: 1;
+  padding: 10px;
+  background: rgba(212, 121, 106, 0.08);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.9em;
+  color: #8b6f5e;
+  transition: all 0.3s;
+  text-align: center;
+}
+.chart-tab:hover { background: rgba(212, 121, 106, 0.15); }
+.chart-tab.active {
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  color: white; border-color: transparent;
+}
+
+.chart-container {
+  background: rgba(212, 121, 106, 0.04);
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 15px;
+}
+.chart-container canvas {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 15px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85em;
+  font-weight: 600;
+  color: #3d2817;
+}
+.legend-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+}
+
+/* Мотивационное сообщение */
+.message-box {
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 15px;
+  text-align: center;
+  animation: messageAppear 0.6s ease;
+}
+@keyframes messageAppear {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.message-box.warning {
+  background: linear-gradient(135deg, rgba(231, 76, 60, 0.1), rgba(192, 57, 43, 0.1));
+  border: 2px solid rgba(231, 76, 60, 0.3);
+}
+.message-box.success {
+  background: linear-gradient(135deg, rgba(39, 174, 96, 0.1), rgba(46, 204, 113, 0.1));
+  border: 2px solid rgba(39, 174, 96, 0.3);
+}
+.message-box.neutral {
+  background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(155, 89, 182, 0.1));
+  border: 2px solid rgba(52, 152, 219, 0.3);
+}
+.message-box .icon { font-size: 2.5em; margin-bottom: 10px; }
+.message-box .text {
+  font-family: 'Caveat', cursive;
+  font-size: 1.4em;
+  color: #3d2817;
+  line-height: 1.4;
+}
+
+/* Цель */
+.goal-box {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.1), rgba(201, 168, 124, 0.1));
+  border: 2px solid rgba(155, 89, 182, 0.3);
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 15px;
+}
+.goal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.goal-title {
+  font-weight: 700;
+  color: #9b59b6;
+  font-size: 0.95em;
+}
+.goal-edit {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.goal-edit input {
+  width: 55px;
+  padding: 6px;
+  background: white;
+  border: 2px solid rgba(155, 89, 182, 0.3);
+  border-radius: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  color: #9b59b6;
+  outline: none;
+  text-align: center;
+}
+.goal-edit button {
+  padding: 6px 12px;
+  background: #9b59b6;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.85em;
+}
+.goal-bar {
+  height: 14px;
+  background: rgba(155, 89, 182, 0.15);
+  border-radius: 7px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.goal-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #9b59b6, #c9a87c);
+  border-radius: 7px;
+  transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+}
+.goal-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  animation: shimmer 2s infinite;
+}
+@keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+.goal-stats {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85em;
+  font-weight: 700;
+  color: #8b6f5e;
+}
+
+/* Статистика */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+.stat-card {
+  background: rgba(212, 121, 106, 0.08);
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+}
+.stat-card .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.6em;
+  font-weight: 900;
+  color: #d4796a;
+  line-height: 1;
+}
+.stat-card .label {
+  font-size: 0.7em;
+  color: #8b6f5e;
+  margin-top: 4px;
+  font-weight: 600;
+}
+.stat-card.highlight {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, rgba(212, 121, 106, 0.15), rgba(201, 168, 124, 0.15));
+}
+.stat-card.highlight .value { font-size: 2em; }
+
+.insight-box {
+  background: linear-gradient(135deg, rgba(212, 121, 106, 0.08), rgba(201, 168, 124, 0.08));
+  border-radius: 14px;
+  padding: 16px;
+  border-left: 4px solid #d4796a;
+  margin-bottom: 10px;
+}
+.insight-box .text {
+  font-family: 'Caveat', cursive;
+  font-size: 1.2em;
+  color: #3d2817;
+  line-height: 1.4;
+}
+.insight-box .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 900;
+  color: #d4796a;
+}
+
+/* История */
+.history-list {
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+.history-list::-webkit-scrollbar { width: 5px; }
+.history-list::-webkit-scrollbar-thumb { background: rgba(212, 121, 106, 0.3); border-radius: 3px; }
+
+.history-item {
+  background: rgba(212, 121, 106, 0.06);
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 8px;
+  border-left: 4px solid #d4796a;
+  transition: all 0.2s;
+}
+.history-item:hover { background: rgba(212, 121, 106, 0.12); }
+.history-item .date {
+  font-size: 0.8em;
+  color: #8b6f5e;
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 4px;
+}
+.history-item .breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.8em;
+}
+.history-item .breakdown span {
+  padding: 2px 8px;
+  background: white;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.history-item .delete {
+  float: right;
+  width: 22px; height: 22px;
+  background: rgba(231, 76, 60, 0.1);
+  border: none; border-radius: 6px;
+  cursor: pointer; color: #e74c3c;
+  font-size: 0.8em;
+}
+.history-item .delete:hover { background: rgba(231, 76, 60, 0.25); }
+
+.empty-list {
+  text-align: center;
+  padding: 25px;
+  color: #8b6f5e;
+  font-size: 0.85em;
+}
+
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: white;
+  color: #3d2817;
+  padding: 15px 30px;
+  border-radius: 50px;
+  font-weight: 700;
+  opacity: 0;
+  transition: all 0.4s ease;
+  z-index: 3000;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  border: 2px solid rgba(212, 121, 106, 0.3);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.back-link {
+  display: block;
+  text-align: center;
+  margin-top: 25px;
+  color: #8b6f5e;
+  text-decoration: none;
+  font-size: 0.9em;
+  transition: color 0.3s;
+}
+.back-link:hover { color: #d4796a; }
+
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  background: #fef9f3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  transition: opacity 0.6s;
+}
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-icon { font-size: 4em; animation: loadPulse 2s ease-in-out infinite; }
+@keyframes loadPulse { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.15) rotate(10deg); } }
+
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.8em; }
+  .main-layout { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen"><div class="loading-icon">🌸</div></div>
+<div class="cloud cloud-1"></div>
+<div class="cloud cloud-2"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>🌸 Время для себя</h1>
+    <p>Ты заботишься о всех — не забывай о себе</p>
+  </div>
+
+  <div class="main-layout">
+    <!-- ЛЕВАЯ: ввод -->
+    <div>
+      <div class="panel">
+        <div class="panel-title">📝 Сегодня, <span id="todayDate"></span></div>
+        
+        <div class="category-input" style="--cat-color: #ff6b9d;">
+          <div class="category-header">
+            <span class="category-icon">👨‍👩‍👧</span>
+            <span class="category-name">Семья</span>
+            <span class="category-value" id="val-family">0 ч</span>
+          </div>
+          <input type="range" class="category-slider" id="slider-family" min="0" max="12" step="0.5" value="0" style="--cat-color: #ff6b9d;" oninput="updateCategory('family', this.value)">
+          <div class="quick-buttons">
+            <button class="quick-btn" style="--cat-color: #ff6b9d;" onclick="addToCategory('family', 0.5)">30 мин</button>
+            <button class="quick-btn" style="--cat-color: #ff6b9d;" onclick="addToCategory('family', 1)">1 ч</button>
+            <button class="quick-btn" style="--cat-color: #ff6b9d;" onclick="addToCategory('family', 2)">2 ч</button>
+            <button class="quick-btn" style="--cat-color: #ff6b9d;" onclick="addToCategory('family', 3)">3 ч</button>
+          </div>
+        </div>
+
+        <div class="category-input" style="--cat-color: #27ae60;">
+          <div class="category-header">
+            <span class="category-icon">🏡</span>
+            <span class="category-name">Дача</span>
+            <span class="category-value" id="val-dacha">0 ч</span>
+          </div>
+          <input type="range" class="category-slider" id="slider-dacha" min="0" max="12" step="0.5" value="0" style="--cat-color: #27ae60;" oninput="updateCategory('dacha', this.value)">
+          <div class="quick-buttons">
+            <button class="quick-btn" style="--cat-color: #27ae60;" onclick="addToCategory('dacha', 0.5)">30 мин</button>
+            <button class="quick-btn" style="--cat-color: #27ae60;" onclick="addToCategory('dacha', 1)">1 ч</button>
+            <button class="quick-btn" style="--cat-color: #27ae60;" onclick="addToCategory('dacha', 2)">2 ч</button>
+            <button class="quick-btn" style="--cat-color: #27ae60;" onclick="addToCategory('dacha', 3)">3 ч</button>
+          </div>
+        </div>
+
+        <div class="category-input" style="--cat-color: #3498db;">
+          <div class="category-header">
+            <span class="category-icon">💼</span>
+            <span class="category-name">Работа</span>
+            <span class="category-value" id="val-work">0 ч</span>
+          </div>
+          <input type="range" class="category-slider" id="slider-work" min="0" max="12" step="0.5" value="0" style="--cat-color: #3498db;" oninput="updateCategory('work', this.value)">
+          <div class="quick-buttons">
+            <button class="quick-btn" style="--cat-color: #3498db;" onclick="addToCategory('work', 0.5)">30 мин</button>
+            <button class="quick-btn" style="--cat-color: #3498db;" onclick="addToCategory('work', 1)">1 ч</button>
+            <button class="quick-btn" style="--cat-color: #3498db;" onclick="addToCategory('work', 2)">2 ч</button>
+            <button class="quick-btn" style="--cat-color: #3498db;" onclick="addToCategory('work', 3)">3 ч</button>
+          </div>
+        </div>
+
+        <div class="category-input" style="--cat-color: #9b59b6;">
+          <div class="category-header">
+            <span class="category-icon">🌸</span>
+            <span class="category-name">Для себя</span>
+            <span class="category-value" id="val-self">0 ч</span>
+          </div>
+          <input type="range" class="category-slider" id="slider-self" min="0" max="12" step="0.5" value="0" style="--cat-color: #9b59b6;" oninput="updateCategory('self', this.value)">
+          <div class="quick-buttons">
+            <button class="quick-btn" style="--cat-color: #9b59b6;" onclick="addToCategory('self', 0.5)">30 мин</button>
+            <button class="quick-btn" style="--cat-color: #9b59b6;" onclick="addToCategory('self', 1)">1 ч</button>
+            <button class="quick-btn" style="--cat-color: #9b59b6;" onclick="addToCategory('self', 2)">2 ч</button>
+            <button class="quick-btn" style="--cat-color: #9b59b6;" onclick="addToCategory('self', 3)">3 ч</button>
+          </div>
+        </div>
+
+        <div class="day-total">
+          <div class="label">Всего за день</div>
+          <div class="value" id="dayTotal">0 / 24 ч</div>
+        </div>
+
+        <button class="btn btn-primary" onclick="saveDay()">💾 Сохранить день</button>
+      </div>
+    </div>
+
+    <!-- ЦЕНТР: диаграмма + сообщение -->
+    <div>
+      <div class="panel">
+        <div class="panel-title">🥧 Как распределено твоё время</div>
+        <div class="chart-tabs">
+          <button class="chart-tab active" data-period="week" onclick="setPeriod('week')">Неделя</button>
+          <button class="chart-tab" data-period="month" onclick="setPeriod('month')">Месяц</button>
+        </div>
+        <div class="chart-container">
+          <canvas id="pieChart" width="500" height="500"></canvas>
+          <div class="chart-legend" id="chartLegend"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">💌 Послание для тебя</div>
+        <div class="message-box neutral" id="messageBox">
+          <div class="icon">🌸</div>
+          <div class="text" id="messageText">Заполни данные за сегодня, чтобы получить послание</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">📊 Статистика</div>
+        <div class="stats-grid" id="statsGrid"></div>
+      </div>
+    </div>
+
+    <!-- ПРАВАЯ: цель + история -->
+    <div>
+      <div class="panel">
+        <div class="panel-title">🎯 Цель: время для себя</div>
+        <div class="goal-box">
+          <div class="goal-header">
+            <div class="goal-title">Хочу <span id="goalTarget">20</span>% времени для себя</div>
+            <div class="goal-edit">
+              <input type="number" id="goalInput" value="20" min="5" max="50">
+              <button onclick="updateGoal()">OK</button>
+            </div>
+          </div>
+          <div class="goal-bar">
+            <div class="goal-fill" id="goalFill" style="width: 0%"></div>
+          </div>
+          <div class="goal-stats">
+            <span id="goalCurrent">Сейчас: 0%</span>
+            <span id="goalStatus">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">📅 История</div>
+        <div class="history-list" id="historyList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">💡 Инсайты</div>
+        <div id="insightsContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <a href="../index.html" class="back-link">← Вернуться</a>
+</div>
+
+<div class="toast" id="toast">Готово! 🌸</div>
+
+<script>
+const CATEGORIES = {
+  family: { name: 'Семья', icon: '👨‍👩‍👧', color: '#ff6b9d' },
+  dacha: { name: 'Дача', icon: '🏡', color: '#27ae60' },
+  work: { name: 'Работа', icon: '💼', color: '#3498db' },
+  self: { name: 'Для себя', icon: '🌸', color: '#9b59b6' }
+};
+
+const MESSAGES = {
+  low: [
+    'Ты заботишься обо всех, но не забывай о себе. Может, пора в театр или на маникюр?',
+    'Твоё время тоже важно. Выдели хотя бы час только для себя — ты это заслужила.',
+    'Мир не рухнет, если ты отдохнёшь. Позволь себе маленькую радость сегодня.',
+    'Ты — не только мама, бабушка и работница. Ты — это ты. И это важно.'
+  ],
+  medium: [
+    'Неплохо! Но можно ещё немного больше времени для себя. Ты заслуживаешь отдыха.',
+    'Ты на правильном пути. Добавь чуть-чуть "своего" времени — и будет идеально.',
+    'Баланс есть, но хрупкий. Береги свои маленькие радости.'
+  ],
+  good: [
+    'Отлично! Ты молодец — находишь время и для других, и для себя.',
+    'Прекрасный баланс! Ты заботишься о себе — и это видно.',
+    'Так держать! Ты — пример того, как жить в гармонии.'
+  ]
+};
+
+let records = [];
+let currentPeriod = 'week';
+let goalTarget = 20;
+let currentValues = { family: 0, dacha: 0, work: 0, self: 0 };
+
+function init() {
+  loadData();
+  document.getElementById('todayDate').textContent = new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: 'long' });
+  renderAll();
+  setTimeout(() => document.getElementById('loadingScreen').classList.add('hide'), 600);
+}
+
+function loadData() {
+  try {
+    const stored = localStorage.getItem('meTimeTracker');
+    if (stored) {
+      const data = JSON.parse(stored);
+      records = data.records || [];
+      goalTarget = data.goalTarget || 20;
+      document.getElementById('goalInput').value = goalTarget;
+    }
+  } catch(e) {}
+}
+
+function saveData() {
+  localStorage.setItem('meTimeTracker', JSON.stringify({ records, goalTarget }));
+}
+
+function updateCategory(cat, value) {
+  currentValues[cat] = parseFloat(value);
+  document.getElementById(`val-${cat}`).textContent = formatHours(currentValues[cat]);
+  updateDayTotal();
+}
+
+function addToCategory(cat, amount) {
+  const slider = document.getElementById(`slider-${cat}`);
+  const newVal = Math.min(12, parseFloat(slider.value) + amount);
+  slider.value = newVal;
+  updateCategory(cat, newVal);
+}
+
+function formatHours(h) {
+  if (h === 0) return '0 ч';
+  if (h < 1) return `${Math.round(h * 60)} мин`;
+  return `${h} ч`;
+}
+
+function updateDayTotal() {
+  const total = Object.values(currentValues).reduce((a, b) => a + b, 0);
+  const el = document.getElementById('dayTotal');
+  el.textContent = `${total} / 24 ч`;
+  el.className = 'value ' + (Math.abs(total - 24) < 0.5 ? 'ok' : total > 24 ? 'over' : '');
+}
+
+function saveDay() {
+  const total = Object.values(currentValues).reduce((a, b) => a + b, 0);
+  if (total === 0) {
+    showToast('⚠️ Заполни хотя бы одну категорию', true);
+    return;
+  }
+  
+  const today = new Date().toISOString().split('T')[0];
+  
+  // Удаляем старую запись за сегодня если есть
+  records = records.filter(r => r.date !== today);
+  
+  records.push({
+    date: today,
+    ...currentValues,
+    total,
+    timestamp: new Date().toISOString()
+  });
+  
+  saveData();
+  renderAll();
+  showToast('💾 День сохранён!');
+}
+
+function deleteRecord(date) {
+  if (!confirm('Удалить запись за ' + new Date(date).toLocaleDateString('ru-RU') + '?')) return;
+  records = records.filter(r => r.date !== date);
+  saveData();
+  renderAll();
+  showToast('🗑️ Удалено');
+}
+
+function setPeriod(period) {
+  currentPeriod = period;
+  document.querySelectorAll('.chart-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`[data-period="${period}"]`).classList.add('active');
+  drawChart();
+  updateMessage();
+  updateStats();
+  updateGoal();
+  updateInsights();
+}
+
+function renderAll() {
+  drawChart();
+  updateMessage();
+  updateStats();
+  updateGoal();
+  updateInsights();
+  renderHistory();
+}
+
+function getFilteredRecords() {
+  const now = new Date();
+  if (currentPeriod === 'week') {
+    const weekAgo = new Date();
+    weekAgo.setDate(weekAgo.getDate() - 7);
+    return records.filter(r => new Date(r.date) >= weekAgo);
+  } else {
+    const monthAgo = new Date();
+    monthAgo.setMonth(monthAgo.getMonth() - 1);
+    return records.filter(r => new Date(r.date) >= monthAgo);
+  }
+}
+
+function drawChart() {
+  const canvas = document.getElementById('pieChart');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  const cx = W / 2;
+  const cy = H / 2;
+  const radius = Math.min(W, H) / 2 - 40;
+  
+  ctx.clearRect(0, 0, W, H);
+  
+  const filtered = getFilteredRecords();
+  
+  if (filtered.length === 0) {
+    ctx.fillStyle = '#8b6f5e';
+    ctx.font = '600 18px Nunito';
+    ctx.textAlign = 'center';
+    ctx.fillText('Нет данных за этот период', cx, cy);
+    return;
+  }
+  
+  const totals = { family: 0, dacha: 0, work: 0, self: 0 };
+  filtered.forEach(r => {
+    Object.keys(totals).forEach(k => { totals[k] += (r[k] || 0); });
+  });
+  
+  const grandTotal = Object.values(totals).reduce((a, b) => a + b, 0);
+  if (grandTotal === 0) return;
+  
+  // Сортировка по убыванию
+  const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+  
+  let startAngle = -Math.PI / 2;
+  sorted.forEach(([cat, value]) => {
+    if (value <= 0) return;
+    const sliceAngle = (value / grandTotal) * Math.PI * 2;
+    const color = CATEGORIES[cat].color;
+    
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, radius, startAngle, startAngle + sliceAngle);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = 'white';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    
+    // Подпись
+    if (sliceAngle > 0.25) {
+      const midAngle = startAngle + sliceAngle / 2;
+      const labelRadius = radius * 0.65;
+      const lx = cx + Math.cos(midAngle) * labelRadius;
+      const ly = cy + Math.sin(midAngle) * labelRadius;
+      
+      const percent = Math.round((value / grandTotal) * 100);
+      ctx.fillStyle = 'white';
+      ctx.font = 'bold 16px Nunito';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${percent}%`, lx, ly);
+    }
+    
+    startAngle += sliceAngle;
+  });
+  
+  // Центр
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius * 0.35, 0, Math.PI * 2);
+  ctx.fillStyle = 'white';
+  ctx.fill();
+  
+  ctx.fillStyle = '#3d2817';
+  ctx.font = 'bold 20px JetBrains Mono';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(`${grandTotal.toFixed(1)}ч`, cx, cy - 10);
+  ctx.font = '600 12px Nunito';
+  ctx.fillStyle = '#8b6f5e';
+  ctx.fillText('всего', cx, cy + 15);
+  
+  // Легенда
+  const legend = document.getElementById('chartLegend');
+  legend.innerHTML = sorted.map(([cat, value]) => {
+    const percent = Math.round((value / grandTotal) * 100);
+    return `<div class="legend-item">
+      <div class="legend-dot" style="background: ${CATEGORIES[cat].color}"></div>
+      <span>${CATEGORIES[cat].icon} ${CATEGORIES[cat].name}: ${percent}%</span>
+    </div>`;
+  }).join('');
+}
+
+function updateMessage() {
+  const filtered = getFilteredRecords();
+  if (filtered.length === 0) {
+    document.getElementById('messageBox').className = 'message-box neutral';
+    document.getElementById('messageText').textContent = 'Заполни данные за сегодня, чтобы получить послание';
+    return;
+  }
+  
+  const totals = { family: 0, dacha: 0, work: 0, self: 0 };
+  filtered.forEach(r => {
+    Object.keys(totals).forEach(k => { totals[k] += (r[k] || 0); });
+  });
+  const grandTotal = Object.values(totals).reduce((a, b) => a + b, 0);
+  const selfPercent = grandTotal > 0 ? (totals.self / grandTotal) * 100 : 0;
+  
+  const box = document.getElementById('messageBox');
+  const text = document.getElementById('messageText');
+  
+  let messages;
+  if (selfPercent < 10) {
+    box.className = 'message-box warning';
+    messages = MESSAGES.low;
+  } else if (selfPercent < 20) {
+    box.className = 'message-box neutral';
+    messages = MESSAGES.medium;
+  } else {
+    box.className = 'message-box success';
+    messages = MESSAGES.good;
+  }
+  
+  const msg = messages[Math.floor(Math.random() * messages.length)];
+  const selfHours = totals.self.toFixed(1);
+  text.innerHTML = `${msg}<br><br><strong style="font-family: 'JetBrains Mono'; color: #9b59b6;">${selfPercent.toFixed(0)}%</strong> времени — для себя (${selfHours} ч)`;
+}
+
+function updateStats() {
+  const filtered = getFilteredRecords();
+  const totals = { family: 0, dacha: 0, work: 0, self: 0 };
+  filtered.forEach(r => {
+    Object.keys(totals).forEach(k => { totals[k] += (r[k] || 0); });
+  });
+  const grandTotal = Object.values(totals).reduce((a, b) => a + b, 0);
+  const selfPercent = grandTotal > 0 ? (totals.self / grandTotal) * 100 : 0;
+  
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card highlight">
+      <div class="value">${selfPercent.toFixed(0)}%</div>
+      <div class="label">Времени для себя</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">${totals.self.toFixed(1)}ч</div>
+      <div class="label">Часов "для себя"</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">${filtered.length}</div>
+      <div class="label">Дней записей</div>
+    </div>
+  `;
+}
+
+function updateGoal() {
+  const input = document.getElementById('goalInput');
+  if (input) goalTarget = parseInt(input.value) || 20;
+  
+  document.getElementById('goalTarget').textContent = goalTarget;
+  
+  const filtered = getFilteredRecords();
+  const totals = { family: 0, dacha: 0, work: 0, self: 0 };
+  filtered.forEach(r => {
+    Object.keys(totals).forEach(k => { totals[k] += (r[k] || 0); });
+  });
+  const grandTotal = Object.values(totals).reduce((a, b) => a + b, 0);
+  const selfPercent = grandTotal > 0 ? (totals.self / grandTotal) * 100 : 0;
+  
+  const percent = Math.min(100, (selfPercent / goalTarget) * 100);
+  document.getElementById('goalFill').style.width = percent + '%';
+  document.getElementById('goalCurrent').textContent = `Сейчас: ${selfPercent.toFixed(0)}%`;
+  
+  const statusEl = document.getElementById('goalStatus');
+  if (selfPercent >= goalTarget) {
+    statusEl.textContent = '✅ Цель достигнута!';
+    statusEl.style.color = '#27ae60';
+  } else {
+    statusEl.textContent = `Ещё ${Math.round(goalTarget - selfPercent)}%`;
+    statusEl.style.color = '#9b59b6';
+  }
+  
+  saveData();
+}
+
+function updateInsights() {
+  const container = document.getElementById('insightsContainer');
+  const filtered = getFilteredRecords();
+  
+  if (filtered.length === 0) {
+    container.innerHTML = '<div class="insight-box"><div class="text">Добавь данные, чтобы увидеть инсайты</div></div>';
+    return;
+  }
+  
+  const insights = [];
+  
+  // Сравнение с прошлым периодом
+  const now = new Date();
+  const prevFiltered = currentPeriod === 'week'
+    ? records.filter(r => {
+        const d = new Date(r.date);
+        const weekAgo = new Date(now); weekAgo.setDate(weekAgo.getDate() - 7);
+        const twoWeeksAgo = new Date(now); twoWeeksAgo.setDate(twoWeeksAgo.getDate() - 14);
+        return d >= twoWeeksAgo && d < weekAgo;
+      })
+    : records.filter(r => {
+        const d = new Date(r.date);
+        const monthAgo = new Date(now); monthAgo.setMonth(monthAgo.getMonth() - 1);
+        const twoMonthsAgo = new Date(now); twoMonthsAgo.setMonth(twoMonthsAgo.getMonth() - 2);
+        return d >= twoMonthsAgo && d < monthAgo;
+      });
+  
+  if (prevFiltered.length > 0) {
+    const prevTotals = { family: 0, dacha: 0, work: 0, self: 0 };
+    prevFiltered.forEach(r => {
+      Object.keys(prevTotals).forEach(k => { prevTotals[k] += (r[k] || 0); });
+    });
+    const prevGrand = Object.values(prevTotals).reduce((a, b) => a + b, 0);
+    const prevSelfPercent = prevGrand > 0 ? (prevTotals.self / prevGrand) * 100 : 0;
+    
+    const currTotals = { family: 0, dacha: 0, work: 0, self: 0 };
+    filtered.forEach(r => {
+      Object.keys(currTotals).forEach(k => { currTotals[k] += (r[k] || 0); });
+    });
+    const currGrand = Object.values(currTotals).reduce((a, b) => a + b, 0);
+    const currSelfPercent = currGrand > 0 ? (currTotals.self / currGrand) * 100 : 0;
+    
+    const diff = currSelfPercent - prevSelfPercent;
+    if (Math.abs(diff) >= 1) {
+      insights.push({
+        text: diff > 0
+          ? `📈 Время для себя выросло на <span class="value">${diff.toFixed(0)}%</span> по сравнению с прошлым периодом. Так держать!`
+          : `📉 Время для себя уменьшилось на <span class="value">${Math.abs(diff).toFixed(0)}%</span>. Может, добавить немного "своего"?`
+      });
+    }
+  }
+  
+  // Самый частый день
+  const dayCounts = {};
+  filtered.forEach(r => {
+    const day = new Date(r.date).toLocaleDateString('ru-RU', { weekday: 'long' });
+    dayCounts[day] = (dayCounts[day] || 0) + 1;
+  });
+  const topDay = Object.entries(dayCounts).sort((a, b) => b[1] - a[1])[0];
+  if (topDay) {
+    insights.push({
+      text: `📅 Ты чаще всего заполняешь трекер по <span class="value">${topDay[0]}</span> (${topDay[1]} ${getDayWord(topDay[1])}).`
+    });
+  }
+  
+  // Общее время
+  const selfHours = Object.values(filtered).reduce((s, r) => s + (r.self || 0), 0);
+  if (selfHours > 0) {
+    insights.push({
+      text: `🌸 За этот период ты выделила себе <span class="value">${selfHours.toFixed(1)}</span> часов. Это время только твоё.`
+    });
+  }
+  
+  container.innerHTML = insights.map(i => `
+    <div class="insight-box">
+      <div class="text">${i.text}</div>
+    </div>
+  `).join('');
+}
+
+function getDayWord(count) {
+  if (count === 1) return 'раз';
+  if (count >= 2 && count <= 4) return 'раза';
+  return 'раз';
+}
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  const sorted = [...records].sort((a, b) => new Date(b.date) - new Date(a.date));
+  
+  if (sorted.length === 0) {
+    list.innerHTML = '<div class="empty-list">📅 Пока нет записей</div>';
+    return;
+  }
+  
+  list.innerHTML = sorted.slice(0, 14).map(r => {
+    const date = new Date(r.date).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+    return `
+      <div class="history-item">
+        <button class="delete" onclick="deleteRecord('${r.date}')">✕</button>
+        <div class="date">${date}</div>
+        <div class="breakdown">
+          <span style="color: #ff6b9d;">👨‍👩‍👧 ${r.family}ч</span>
+          <span style="color: #27ae60;">🏡 ${r.dacha}ч</span>
+          <span style="color: #3498db;">💼 ${r.work}ч</span>
+          <span style="color: #9b59b6;">🌸 ${r.self}ч</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function showToast(text, isError = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.style.borderColor = isError ? '#e74c3c' : 'rgba(212, 121, 106, 0.3)';
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
