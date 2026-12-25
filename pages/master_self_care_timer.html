@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧘 Пауза для мастера</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@500;700;900&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; overflow-y: auto; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(180deg, #fef9f3 0%, #f5e6d3 50%, #e8d5c4 100%);
+  color: #3d2817;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+}
+.cloud { position: fixed; background: rgba(255,255,255,0.5); border-radius: 100px; filter: blur(25px); pointer-events: none; z-index: 1; }
+.cloud::before, .cloud::after { content: ''; position: absolute; background: rgba(255,255,255,0.5); border-radius: 100px; }
+.cloud-1 { width: 220px; height: 70px; top: 8%; left: -60px; animation: drift 45s linear infinite; }
+.cloud-1::before { width: 110px; height: 110px; top: -55px; left: 35px; }
+.cloud-1::after { width: 130px; height: 90px; top: -35px; left: 90px; }
+.cloud-2 { width: 170px; height: 55px; top: 45%; right: -40px; animation: drift 55s linear infinite reverse; }
+.cloud-2::before { width: 90px; height: 90px; top: -45px; left: 25px; }
+.cloud-2::after { width: 110px; height: 75px; top: -30px; left: 70px; }
+@keyframes drift { 0% { transform: translateX(0); } 100% { transform: translateX(calc(100vw + 400px)); } }
+
+.container { position: relative; z-index: 10; max-width: 900px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 30px; }
+.header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.8em; font-weight: 900;
+  background: linear-gradient(135deg, #9b59b6 0%, #c9a87c 50%, #d4796a 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 5px;
+}
+.header p { color: #8b6f5e; font-family: 'Caveat', cursive; font-size: 1.6em; }
+
+.panel {
+  background: white; border-radius: 24px; padding: 25px;
+  box-shadow: 0 10px 40px rgba(155, 89, 182, 0.12);
+  border: 2px solid rgba(155, 89, 182, 0.1);
+  margin-bottom: 20px;
+}
+.panel-title {
+  font-size: 1.1em; font-weight: 900; color: #9b59b6;
+  margin-bottom: 18px; display: flex; align-items: center; gap: 10px;
+}
+
+.interval-selector {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.interval-btn {
+  padding: 20px;
+  background: rgba(155, 89, 182, 0.06);
+  border: 3px solid rgba(155, 89, 182, 0.2);
+  border-radius: 14px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 1.1em;
+  color: #3d2817;
+  transition: all 0.3s;
+  text-align: center;
+}
+.interval-btn:hover { background: rgba(155, 89, 182, 0.12); transform: translateY(-2px); }
+.interval-btn.active {
+  background: linear-gradient(135deg, #9b59b6, #c9a87c);
+  color: white; border-color: transparent;
+  box-shadow: 0 8px 25px rgba(155, 89, 182, 0.4);
+}
+.interval-btn .time {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.8em;
+  font-weight: 900;
+  display: block;
+  margin-bottom: 5px;
+}
+.interval-btn .label { font-size: 0.85em; opacity: 0.9; }
+
+.break-types {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.break-type {
+  padding: 18px;
+  background: rgba(155, 89, 182, 0.06);
+  border: 3px solid rgba(155, 89, 182, 0.2);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.break-type:hover { background: rgba(155, 89, 182, 0.12); }
+.break-type.active {
+  background: rgba(155, 89, 182, 0.15);
+  border-color: #9b59b6;
+}
+.break-type .icon { font-size: 2em; }
+.break-type .info { flex: 1; }
+.break-type .name { font-weight: 700; font-size: 1em; color: #3d2817; }
+.break-type .desc { font-size: 0.8em; color: #8b6f5e; margin-top: 3px; }
+.break-type .check {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  border: 2px solid rgba(155, 89, 182, 0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  transition: all 0.3s;
+}
+.break-type.active .check {
+  background: #9b59b6;
+  border-color: #9b59b6;
+  color: white;
+}
+
+.settings-row {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.setting-toggle {
+  flex: 1;
+  min-width: 140px;
+  padding: 12px;
+  background: rgba(155, 89, 182, 0.06);
+  border: 2px solid rgba(155, 89, 182, 0.2);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.setting-toggle:hover { background: rgba(155, 89, 182, 0.12); }
+.setting-toggle.active {
+  background: rgba(155, 89, 182, 0.15);
+  border-color: #9b59b6;
+}
+.setting-toggle .icon { font-size: 1.5em; }
+.setting-toggle .label { font-weight: 700; font-size: 0.9em; }
+
+.start-btn {
+  width: 100%;
+  padding: 25px;
+  background: linear-gradient(135deg, #9b59b6, #c9a87c);
+  color: white;
+  border: none;
+  border-radius: 16px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 1.5em;
+  font-weight: 900;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 10px 30px rgba(155, 89, 182, 0.4);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.start-btn:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(155, 89, 182, 0.5); }
+
+.timer-status {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.1), rgba(201, 168, 124, 0.1));
+  border: 3px solid rgba(155, 89, 182, 0.3);
+  border-radius: 20px;
+  padding: 30px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+.timer-status .label {
+  font-size: 1em;
+  color: #8b6f5e;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+.timer-status .time {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 4em;
+  font-weight: 900;
+  color: #9b59b6;
+  text-shadow: 0 2px 10px rgba(155, 89, 182, 0.3);
+  line-height: 1;
+  margin-bottom: 10px;
+}
+.timer-status .next-break {
+  font-family: 'Caveat', cursive;
+  font-size: 1.4em;
+  color: #3d2817;
+}
+
+.stop-btn {
+  width: 100%;
+  padding: 18px;
+  background: rgba(231, 76, 60, 0.15);
+  color: #e74c3c;
+  border: 3px solid rgba(231, 76, 60, 0.3);
+  border-radius: 14px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 1.2em;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.stop-btn:hover { background: rgba(231, 76, 60, 0.25); }
+
+.day-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.stat-card {
+  background: rgba(155, 89, 182, 0.08);
+  border-radius: 14px;
+  padding: 18px;
+  text-align: center;
+}
+.stat-card .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 2.2em;
+  font-weight: 900;
+  color: #9b59b6;
+  line-height: 1;
+}
+.stat-card .label {
+  font-size: 0.8em;
+  color: #8b6f5e;
+  margin-top: 6px;
+  font-weight: 600;
+}
+.stat-card.highlight {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.15), rgba(201, 168, 124, 0.15));
+}
+.stat-card.highlight .value { font-size: 2.5em; }
+
+.insight-box {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.08), rgba(201, 168, 124, 0.08));
+  border-radius: 14px;
+  padding: 18px;
+  border-left: 4px solid #9b59b6;
+  margin-bottom: 10px;
+}
+.insight-box .text {
+  font-family: 'Caveat', cursive;
+  font-size: 1.3em;
+  color: #3d2817;
+  line-height: 1.4;
+}
+.insight-box .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 900;
+  color: #9b59b6;
+}
+
+.break-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 14, 39, 0.92);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 5000;
+  animation: fadeIn 0.5s ease;
+  padding: 20px;
+}
+.break-overlay.show { display: flex; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+#breakCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.break-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 700px;
+  width: 100%;
+  padding: 40px;
+  animation: slideUp 0.6s ease;
+  background: rgba(10, 14, 39, 0.5);
+  border-radius: 24px;
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(155, 89, 182, 0.3);
+}
+@keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+.break-icon {
+  font-size: 6em;
+  margin-bottom: 20px;
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+
+.break-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 3em;
+  font-weight: 900;
+  color: #fff;
+  margin-bottom: 20px;
+  text-shadow: 0 2px 20px rgba(155, 89, 182, 0.5);
+}
+
+.break-instruction {
+  font-family: 'Nunito', sans-serif;
+  font-size: 1.5em;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.6;
+  margin-bottom: 30px;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+}
+
+.break-timer {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 5em;
+  font-weight: 900;
+  color: #00ff88;
+  text-shadow: 0 0 30px rgba(0, 255, 136, 0.6);
+  margin-bottom: 30px;
+}
+
+.continue-btn {
+  padding: 20px 50px;
+  background: linear-gradient(135deg, #9b59b6, #c9a87c);
+  color: white;
+  border: none;
+  border-radius: 14px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 1.3em;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 10px 30px rgba(155, 89, 182, 0.5);
+  letter-spacing: 1px;
+}
+.continue-btn:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(155, 89, 182, 0.7); }
+.continue-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: white;
+  color: #3d2817;
+  padding: 15px 30px;
+  border-radius: 50px;
+  font-weight: 700;
+  opacity: 0;
+  transition: all 0.4s ease;
+  z-index: 6000;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  border: 2px solid rgba(155, 89, 182, 0.3);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.back-link {
+  display: block;
+  text-align: center;
+  margin-top: 25px;
+  color: #8b6f5e;
+  text-decoration: none;
+  font-size: 0.9em;
+  transition: color 0.3s;
+}
+.back-link:hover { color: #9b59b6; }
+
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  background: #fef9f3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  transition: opacity 0.6s;
+}
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-icon { font-size: 4em; animation: loadPulse 2s ease-in-out infinite; }
+@keyframes loadPulse { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.15) rotate(10deg); } }
+
+@media (max-width: 768px) {
+  .header h1 { font-size: 2em; }
+  .interval-selector { grid-template-columns: 1fr; }
+  .break-types { grid-template-columns: 1fr; }
+  .day-stats { grid-template-columns: 1fr; }
+  .break-title { font-size: 2em; }
+  .break-instruction { font-size: 1.2em; }
+  .break-timer { font-size: 3.5em; }
+  .timer-status .time { font-size: 3em; }
+  .break-content { padding: 25px; }
+}
+</style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen"><div class="loading-icon">🧘</div></div>
+<div class="cloud cloud-1"></div>
+<div class="cloud cloud-2"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>🧘 Пауза для мастера</h1>
+    <p>Забота о себе во время работы</p>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">⏱️ Интервал напоминаний</div>
+    <div class="interval-selector">
+      <button class="interval-btn" data-interval="60" onclick="setBreakInterval(60)">
+        <span class="time">1ч</span>
+        <span class="label">Каждый час</span>
+      </button>
+      <button class="interval-btn active" data-interval="90" onclick="setBreakInterval(90)">
+        <span class="time">1.5ч</span>
+        <span class="label">Полтора часа</span>
+      </button>
+      <button class="interval-btn" data-interval="120" onclick="setBreakInterval(120)">
+        <span class="time">2ч</span>
+        <span class="label">Каждые 2 часа</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">🎯 Типы пауз</div>
+    <div class="break-types" id="breakTypes"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">⚙️ Настройки</div>
+    <div class="settings-row">
+      <div class="setting-toggle active" id="soundToggle" onclick="toggleSound()">
+        <span class="icon">🔔</span>
+        <span class="label">Звук</span>
+      </div>
+      <div class="setting-toggle active" id="vibrationToggle" onclick="toggleVibration()">
+        <span class="icon">📳</span>
+        <span class="label">Вибрация</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="controlPanel">
+    <button class="start-btn" onclick="startTimer()">▶️ НАЧАТЬ РАБОЧИЙ ДЕНЬ</button>
+  </div>
+
+  <div id="activePanel" style="display: none;">
+    <div class="timer-status">
+      <div class="label">До следующей паузы</div>
+      <div class="time" id="countdownDisplay">00:00</div>
+      <div class="next-break" id="nextBreakInfo">—</div>
+    </div>
+    <button class="stop-btn" onclick="stopTimer()">⏹ Остановить таймер</button>
+  </div>
+
+  <div class="panel" style="margin-top: 20px;">
+    <div class="panel-title">📊 Статистика дня</div>
+    <div class="day-stats" id="dayStats"></div>
+    <div id="insightsContainer"></div>
+  </div>
+
+  <a href="../index.html" class="back-link">← Вернуться</a>
+</div>
+
+<div class="break-overlay" id="breakOverlay">
+  <canvas id="breakCanvas"></canvas>
+  <div class="break-content">
+    <div class="break-icon" id="breakIcon">🤲</div>
+    <div class="break-title" id="breakTitle">Разминка для кистей</div>
+    <div class="break-instruction" id="breakInstruction">
+      Сожми кулачки, повращай запястьями, потяни каждый палец
+    </div>
+    <div class="break-timer" id="breakTimer">30</div>
+    <button class="continue-btn" id="continueBtn" onclick="endBreak()" disabled>
+      Продолжить работу
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast">Готово! 🧘</div>
+
+<script>
+const BREAK_TYPES = [
+  {
+    id: 'hands',
+    icon: '🤲',
+    name: 'Разминка для кистей',
+    desc: '30 секунд',
+    instruction: 'Сожми кулачки на 5 секунд, затем разожми. Повтори 3 раза. Повращай запястьями в каждую сторону. Потяни каждый палец другой рукой.',
+    duration: 30
+  },
+  {
+    id: 'eyes',
+    icon: '👀',
+    name: 'Отдых для глаз',
+    desc: '60 секунд',
+    instruction: 'Посмотри в окно вдаль на 20 секунд. Затем посмотри на кончик носа на 10 секунд. Повтори 3 раза. Поморгай быстро 10 раз.',
+    duration: 60
+  },
+  {
+    id: 'water',
+    icon: '💧',
+    name: 'Водная пауза',
+    desc: '30 секунд',
+    instruction: 'Выпей стакан воды медленными глотками. Твоё тело и кожа клиентов скажут спасибо! 💕',
+    duration: 30
+  },
+  {
+    id: 'breathing',
+    icon: '🧘',
+    name: 'Дыхательная пауза',
+    desc: '95 секунд',
+    instruction: 'Сделай 5 глубоких вдохов по технике 4-7-8: 4 секунды вдох через нос, 7 секунд задержка, 8 секунд выдох через рот.',
+    duration: 95
+  }
+];
+
+let selectedInterval = 90;
+let enabledBreaks = ['hands', 'eyes', 'water', 'breathing'];
+let soundEnabled = true;
+let vibrationEnabled = true;
+let mainTimer = null;
+let breakTimeout = null;
+let timeRemaining = 0;
+let isRunning = false;
+let todayBreaks = 0;
+let todayMinutes = 0;
+let audioCtx = null;
+let currentBreakType = null;
+let nextBreakType = null;  // ✅ НОВАЯ переменная — стабильная следующая пауза
+let animationFrame = null;
+let particles = [];
+
+function init() {
+  loadData();
+  renderBreakTypes();
+  updateDayStats();
+  setTimeout(() => document.getElementById('loadingScreen').classList.add('hide'), 600);
+}
+
+function loadData() {
+  try {
+    const stored = localStorage.getItem('masterPause');
+    if (stored) {
+      const data = JSON.parse(stored);
+      selectedInterval = data.interval || 90;
+      enabledBreaks = data.enabledBreaks || ['hands', 'eyes', 'water', 'breathing'];
+      soundEnabled = data.soundEnabled !== false;
+      vibrationEnabled = data.vibrationEnabled !== false;
+      
+      const today = new Date().toDateString();
+      if (data.today === today) {
+        todayBreaks = data.todayBreaks || 0;
+        todayMinutes = data.todayMinutes || 0;
+      } else {
+        todayBreaks = 0;
+        todayMinutes = 0;
+      }
+    }
+    
+    document.querySelectorAll('.interval-btn').forEach(b => {
+      b.classList.toggle('active', parseInt(b.dataset.interval) === selectedInterval);
+    });
+    document.getElementById('soundToggle').classList.toggle('active', soundEnabled);
+    document.getElementById('vibrationToggle').classList.toggle('active', vibrationEnabled);
+  } catch(e) {}
+}
+
+function saveData() {
+  localStorage.setItem('masterPause', JSON.stringify({
+    interval: selectedInterval,
+    enabledBreaks,
+    soundEnabled,
+    vibrationEnabled,
+    today: new Date().toDateString(),
+    todayBreaks,
+    todayMinutes
+  }));
+}
+
+// Переименовано, чтобы не конфликтовать с window.setInterval
+function setBreakInterval(minutes) {
+  selectedInterval = minutes;
+  document.querySelectorAll('.interval-btn').forEach(b => {
+    b.classList.toggle('active', parseInt(b.dataset.interval) === minutes);
+  });
+  if (isRunning) {
+    timeRemaining = minutes * 60;
+    updateCountdown();
+  }
+  saveData();
+}
+
+// ✅ НОВАЯ функция — выбирает случайную паузу ОДИН раз и запоминает
+function pickNextBreak() {
+  const breakId = enabledBreaks[Math.floor(Math.random() * enabledBreaks.length)];
+  nextBreakType = BREAK_TYPES.find(b => b.id === breakId);
+}
+
+function renderBreakTypes() {
+  const container = document.getElementById('breakTypes');
+  container.innerHTML = BREAK_TYPES.map(b => `
+    <div class="break-type ${enabledBreaks.includes(b.id) ? 'active' : ''}" onclick="toggleBreak('${b.id}')">
+      <div class="icon">${b.icon}</div>
+      <div class="info">
+        <div class="name">${b.name}</div>
+        <div class="desc">${b.desc}</div>
+      </div>
+      <div class="check">${enabledBreaks.includes(b.id) ? '✓' : ''}</div>
+    </div>
+  `).join('');
+}
+
+function toggleBreak(id) {
+  if (enabledBreaks.includes(id)) {
+    if (enabledBreaks.length > 1) {
+      enabledBreaks = enabledBreaks.filter(b => b !== id);
+    }
+  } else {
+    enabledBreaks.push(id);
+  }
+  renderBreakTypes();
+  saveData();
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('soundToggle').classList.toggle('active', soundEnabled);
+  saveData();
+}
+
+function toggleVibration() {
+  vibrationEnabled = !vibrationEnabled;
+  document.getElementById('vibrationToggle').classList.toggle('active', vibrationEnabled);
+  saveData();
+}
+
+function startTimer() {
+  if (enabledBreaks.length === 0) {
+    showToast('⚠️ Выбери хотя бы один тип паузы', true);
+    return;
+  }
+  
+  isRunning = true;
+  timeRemaining = selectedInterval * 60;
+  
+  // ✅ Выбираем следующую паузу ОДИН раз при старте
+  pickNextBreak();
+  
+  document.getElementById('controlPanel').style.display = 'none';
+  document.getElementById('activePanel').style.display = 'block';
+  
+  updateCountdown();
+  mainTimer = window.setInterval(tick, 1000);
+  
+  showToast('🧘 Рабочий день начался!');
+}
+
+function tick() {
+  timeRemaining--;
+  if (timeRemaining <= 0) {
+    triggerBreak();
+  } else {
+    updateCountdown();
+  }
+}
+
+// ✅ УБРАН Math.random() — показываем стабильную nextBreakType
+function updateCountdown() {
+  const minutes = Math.floor(timeRemaining / 60);
+  const seconds = timeRemaining % 60;
+  document.getElementById('countdownDisplay').textContent = 
+    `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  
+  if (nextBreakType) {
+    document.getElementById('nextBreakInfo').textContent = 
+      `Следующая: ${nextBreakType.icon} ${nextBreakType.name}`;
+  }
+}
+
+// ✅ Используем заранее выбранную nextBreakType
+function triggerBreak() {
+  window.clearInterval(mainTimer);
+  mainTimer = null;
+  
+  currentBreakType = nextBreakType;
+  
+  document.getElementById('breakIcon').textContent = currentBreakType.icon;
+  document.getElementById('breakTitle').textContent = currentBreakType.name;
+  document.getElementById('breakInstruction').textContent = currentBreakType.instruction;
+  document.getElementById('breakTimer').textContent = currentBreakType.duration;
+  document.getElementById('continueBtn').disabled = true;
+  document.getElementById('breakOverlay').classList.add('show');
+  
+  if (vibrationEnabled && navigator.vibrate) {
+    navigator.vibrate([200, 100, 200, 100, 200]);
+  }
+  
+  if (soundEnabled) playChime();
+  
+  initCanvasAnimation();
+  
+  let breakTime = currentBreakType.duration;
+  breakTimeout = window.setInterval(() => {
+    breakTime--;
+    document.getElementById('breakTimer').textContent = breakTime;
+    if (breakTime <= 0) {
+      window.clearInterval(breakTimeout);
+      breakTimeout = null;
+      document.getElementById('continueBtn').disabled = false;
+      if (soundEnabled) playChime();
+    }
+  }, 1000);
+}
+
+// ✅ После завершения паузы выбираем НОВУЮ следующую
+function endBreak() {
+  document.getElementById('breakOverlay').classList.remove('show');
+  if (animationFrame) cancelAnimationFrame(animationFrame);
+  
+  todayBreaks++;
+  todayMinutes += Math.ceil(currentBreakType.duration / 60);
+  saveData();
+  updateDayStats();
+  
+  // ✅ Выбираем новую паузу для следующего цикла
+  pickNextBreak();
+  
+  timeRemaining = selectedInterval * 60;
+  mainTimer = window.setInterval(tick, 1000);
+  updateCountdown();
+  
+  showToast('✨ Отлично! Продолжаем работу');
+}
+
+function stopTimer() {
+  if (mainTimer) {
+    window.clearInterval(mainTimer);
+    mainTimer = null;
+  }
+  if (breakTimeout) {
+    window.clearInterval(breakTimeout);
+    breakTimeout = null;
+  }
+  isRunning = false;
+  nextBreakType = null;
+  document.getElementById('controlPanel').style.display = 'block';
+  document.getElementById('activePanel').style.display = 'none';
+  showToast('⏹ Таймер остановлен');
+}
+
+function initCanvasAnimation() {
+  const canvas = document.getElementById('breakCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  
+  particles = [];
+  for (let i = 0; i < 30; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      radius: 20 + Math.random() * 60,
+      speedX: (Math.random() - 0.5) * 0.5,
+      speedY: (Math.random() - 0.5) * 0.5,
+      phase: Math.random() * Math.PI * 2,
+      color: `hsla(${280 + Math.random() * 60}, 70%, 60%, 0.15)`
+    });
+  }
+  
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const time = Date.now() * 0.001;
+    
+    particles.forEach(p => {
+      p.x += p.speedX + Math.sin(time + p.phase) * 0.3;
+      p.y += p.speedY + Math.cos(time + p.phase) * 0.3;
+      
+      if (p.x < -p.radius) p.x = canvas.width + p.radius;
+      if (p.x > canvas.width + p.radius) p.x = -p.radius;
+      if (p.y < -p.radius) p.y = canvas.height + p.radius;
+      if (p.y > canvas.height + p.radius) p.y = -p.radius;
+      
+      const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius);
+      gradient.addColorStop(0, p.color);
+      gradient.addColorStop(1, 'transparent');
+      
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    
+    animationFrame = requestAnimationFrame(animate);
+  }
+  
+  animate();
+}
+
+function initAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playChime() {
+  try {
+    initAudio();
+    const frequencies = [523.25, 659.25, 783.99, 1046.5];
+    frequencies.forEach((freq, i) => {
+      setTimeout(() => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        const now = audioCtx.currentTime;
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 2);
+        osc.start(now);
+        osc.stop(now + 2);
+      }, i * 200);
+    });
+  } catch(e) {}
+}
+
+function updateDayStats() {
+  document.getElementById('dayStats').innerHTML = `
+    <div class="stat-card highlight">
+      <div class="value">${todayBreaks}</div>
+      <div class="label">Пауз сегодня</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">${todayMinutes}</div>
+      <div class="label">Минут заботы</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">${Math.round(todayMinutes / 60 * 10) / 10}</div>
+      <div class="label">Часов отдыха</div>
+    </div>
+  `;
+  
+  const container = document.getElementById('insightsContainer');
+  const insights = [];
+  
+  if (todayBreaks > 0) {
+    insights.push({
+      text: `🌟 Сегодня ты сделала <span class="value">${todayBreaks}</span> ${getBreakWord(todayBreaks)} — это <span class="value">${todayMinutes}</span> ${getMinuteWord(todayMinutes)} заботы о себе. Твои руки и спина скажут спасибо!`
+    });
+  }
+  
+  if (todayBreaks >= 6) {
+    insights.push({ text: `🏆 Отличный результат! Ты заботишься о себе как профессионал.` });
+  } else if (todayBreaks > 0 && todayBreaks < 4) {
+    insights.push({ text: `💡 Попробуй сделать ещё хотя бы 1-2 паузы сегодня.` });
+  }
+  
+  if (todayBreaks === 0 && isRunning) {
+    insights.push({ text: `🧘 Первая пауза ещё впереди. Расслабься и работай в своём ритме.` });
+  }
+  
+  container.innerHTML = insights.map(i => `
+    <div class="insight-box">
+      <div class="text">${i.text}</div>
+    </div>
+  `).join('');
+}
+
+function getBreakWord(count) {
+  if (count === 1) return 'паузу';
+  if (count >= 2 && count <= 4) return 'паузы';
+  return 'пауз';
+}
+
+function getMinuteWord(count) {
+  if (count === 1) return 'минута';
+  if (count >= 2 && count <= 4) return 'минуты';
+  return 'минут';
+}
+
+function showToast(text, isError = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.style.borderColor = isError ? '#e74c3c' : 'rgba(155, 89, 182, 0.3)';
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+window.addEventListener('DOMContentLoaded', init);
+window.addEventListener('resize', () => {
+  if (document.getElementById('breakOverlay').classList.contains('show')) {
+    const canvas = document.getElementById('breakCanvas');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+});
+</script>
+</body>
+</html>
