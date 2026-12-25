@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌙 Лунный календарь дачника</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@500;700;900&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; overflow-y: auto; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  color: #e0e0e0;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+}
+.stars {
+  position: fixed;
+  inset: 0;
+  background-image: 
+    radial-gradient(2px 2px at 20px 30px, white, transparent),
+    radial-gradient(2px 2px at 40px 70px, white, transparent),
+    radial-gradient(1px 1px at 90px 40px, white, transparent),
+    radial-gradient(2px 2px at 130px 80px, white, transparent),
+    radial-gradient(1px 1px at 160px 30px, white, transparent);
+  background-size: 200px 100px;
+  animation: twinkle 5s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+.container { position: relative; z-index: 10; max-width: 1400px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 30px; }
+.header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.8em; font-weight: 900;
+  background: linear-gradient(135deg, #f1c40f 0%, #f39c12 50%, #e67e22 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 5px;
+  text-shadow: 0 0 30px rgba(241, 196, 15, 0.3);
+}
+.header p { color: #b0b0b0; font-family: 'Caveat', cursive; font-size: 1.6em; }
+
+/* Текущая фаза луны */
+.current-moon-panel {
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(241, 196, 15, 0.3);
+  border-radius: 24px;
+  padding: 30px;
+  margin-bottom: 25px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 40px rgba(241, 196, 15, 0.1);
+}
+.moon-display {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.moon-visual {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  position: relative;
+  box-shadow: 0 0 40px rgba(241, 196, 15, 0.4);
+  animation: moonGlow 3s ease-in-out infinite;
+}
+@keyframes moonGlow {
+  0%, 100% { box-shadow: 0 0 40px rgba(241, 196, 15, 0.4); }
+  50% { box-shadow: 0 0 60px rgba(241, 196, 15, 0.6); }
+}
+.moon-info {
+  flex: 1;
+  min-width: 250px;
+}
+.moon-phase-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 2em;
+  font-weight: 900;
+  color: #f1c40f;
+  margin-bottom: 10px;
+}
+.moon-description {
+  font-size: 1.1em;
+  color: #b0b0b0;
+  line-height: 1.6;
+  margin-bottom: 15px;
+}
+.moon-recommendation {
+  background: rgba(241, 196, 15, 0.1);
+  border-left: 4px solid #f1c40f;
+  padding: 15px;
+  border-radius: 8px;
+  font-family: 'Caveat', cursive;
+  font-size: 1.3em;
+  color: #f1c40f;
+}
+
+/* Календарь */
+.calendar-panel {
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(241, 196, 15, 0.2);
+  border-radius: 24px;
+  padding: 25px;
+  margin-bottom: 25px;
+  backdrop-filter: blur(10px);
+}
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.calendar-nav {
+  display: flex;
+  gap: 10px;
+}
+.calendar-nav button {
+  padding: 10px 20px;
+  background: rgba(241, 196, 15, 0.2);
+  border: 2px solid rgba(241, 196, 15, 0.3);
+  border-radius: 10px;
+  color: #f1c40f;
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.calendar-nav button:hover {
+  background: rgba(241, 196, 15, 0.3);
+  transform: translateY(-2px);
+}
+.calendar-month {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.8em;
+  font-weight: 900;
+  color: #f1c40f;
+}
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.calendar-day-header {
+  text-align: center;
+  font-weight: 700;
+  color: #b0b0b0;
+  padding: 10px;
+  font-size: 0.9em;
+  text-transform: uppercase;
+}
+.calendar-day {
+  aspect-ratio: 1;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+.calendar-day:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 15px rgba(241, 196, 15, 0.3);
+}
+.calendar-day.favorable { border-color: #27ae60; background: rgba(39, 174, 96, 0.1); }
+.calendar-day.care { border-color: #f39c12; background: rgba(243, 156, 18, 0.1); }
+.calendar-day.unfavorable { border-color: #e74c3c; background: rgba(231, 76, 60, 0.1); }
+.calendar-day.today {
+  border-color: #f1c40f;
+  box-shadow: 0 0 20px rgba(241, 196, 15, 0.5);
+}
+.calendar-day .day-number {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 1.1em;
+  color: #e0e0e0;
+}
+.calendar-day .moon-icon {
+  font-size: 1.5em;
+}
+.calendar-day .note-indicator {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 8px;
+  height: 8px;
+  background: #3498db;
+  border-radius: 50%;
+}
+
+.calendar-legend {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9em;
+  color: #b0b0b0;
+}
+.legend-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid;
+}
+.legend-dot.favorable { background: rgba(39, 174, 96, 0.3); border-color: #27ae60; }
+.legend-dot.care { background: rgba(243, 156, 18, 0.3); border-color: #f39c12; }
+.legend-dot.unfavorable { background: rgba(231, 76, 60, 0.3); border-color: #e74c3c; }
+
+/* Заметки */
+.notes-panel {
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(52, 152, 219, 0.3);
+  border-radius: 24px;
+  padding: 25px;
+  margin-bottom: 25px;
+  backdrop-filter: blur(10px);
+}
+.notes-list {
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 10px;
+}
+.notes-list::-webkit-scrollbar { width: 6px; }
+.notes-list::-webkit-scrollbar-thumb { background: rgba(52, 152, 219, 0.5); border-radius: 3px; }
+.note-item {
+  background: rgba(52, 152, 219, 0.1);
+  border-left: 4px solid #3498db;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 10px;
+  transition: all 0.3s;
+}
+.note-item:hover {
+  background: rgba(52, 152, 219, 0.15);
+  transform: translateX(5px);
+}
+.note-item .date {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85em;
+  color: #3498db;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+.note-item .text {
+  font-family: 'Caveat', cursive;
+  font-size: 1.2em;
+  color: #e0e0e0;
+  line-height: 1.4;
+}
+.note-item .delete {
+  float: right;
+  width: 24px;
+  height: 24px;
+  background: rgba(231, 76, 60, 0.2);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #e74c3c;
+  font-size: 0.9em;
+}
+.note-item .delete:hover { background: rgba(231, 76, 60, 0.3); }
+
+/* Статистика */
+.stats-panel {
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(46, 204, 113, 0.3);
+  border-radius: 24px;
+  padding: 25px;
+  margin-bottom: 25px;
+  backdrop-filter: blur(10px);
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+.stat-card {
+  background: rgba(46, 204, 113, 0.1);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+}
+.stat-card .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 2.5em;
+  font-weight: 900;
+  color: #2ecc71;
+  line-height: 1;
+}
+.stat-card .label {
+  font-size: 0.9em;
+  color: #b0b0b0;
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+.insight-box {
+  background: linear-gradient(135deg, rgba(46, 204, 113, 0.1), rgba(39, 174, 96, 0.1));
+  border-radius: 14px;
+  padding: 18px;
+  border-left: 4px solid #2ecc71;
+  margin-bottom: 10px;
+}
+.insight-box .text {
+  font-family: 'Caveat', cursive;
+  font-size: 1.3em;
+  color: #e0e0e0;
+  line-height: 1.4;
+}
+.insight-box .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 900;
+  color: #2ecc71;
+}
+
+/* Кнопки действий */
+.action-buttons {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.btn {
+  flex: 1;
+  min-width: 200px;
+  padding: 16px;
+  border: none;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 1em;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #f1c40f, #f39c12);
+  color: #1a1a2e;
+  box-shadow: 0 8px 25px rgba(241, 196, 15, 0.4);
+}
+.btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 35px rgba(241, 196, 15, 0.6); }
+.btn-secondary {
+  background: rgba(52, 152, 219, 0.2);
+  color: #3498db;
+  border: 2px solid rgba(52, 152, 219, 0.3);
+}
+.btn-secondary:hover { background: rgba(52, 152, 219, 0.3); transform: translateY(-2px); }
+
+/* Модалка заметки */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.8);
+  backdrop-filter: blur(10px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 20px;
+}
+.modal-overlay.show { display: flex; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+  background: #1a1a2e;
+  border: 2px solid rgba(241, 196, 15, 0.3);
+  border-radius: 24px;
+  padding: 30px;
+  max-width: 500px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal h3 {
+  font-family: 'Playfair Display', serif;
+  color: #f1c40f;
+  margin-bottom: 20px;
+  font-size: 1.8em;
+  text-align: center;
+}
+.modal .form-group { margin-bottom: 15px; }
+.modal .form-group label {
+  display: block;
+  font-size: 0.9em;
+  font-weight: 700;
+  color: #b0b0b0;
+  margin-bottom: 8px;
+}
+.modal .form-group input, .modal .form-group textarea {
+  width: 100%;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(241, 196, 15, 0.2);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 1em;
+  color: #e0e0e0;
+  outline: none;
+}
+.modal .form-group input:focus, .modal .form-group textarea:focus {
+  border-color: #f1c40f;
+}
+.modal .form-group textarea { resize: vertical; min-height: 100px; font-family: 'Caveat', cursive; font-size: 1.2em; }
+.modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+.modal-actions button {
+  flex: 1;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 1em;
+}
+.modal-actions .save { background: linear-gradient(135deg, #f1c40f, #f39c12); color: #1a1a2e; }
+.modal-actions .cancel { background: rgba(255, 255, 255, 0.1); color: #b0b0b0; }
+
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: #1a1a2e;
+  color: #f1c40f;
+  padding: 15px 30px;
+  border-radius: 50px;
+  font-weight: 700;
+  opacity: 0;
+  transition: all 0.4s ease;
+  z-index: 3000;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  border: 2px solid rgba(241, 196, 15, 0.5);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.back-link {
+  display: block;
+  text-align: center;
+  margin-top: 25px;
+  color: #b0b0b0;
+  text-decoration: none;
+  font-size: 0.9em;
+  transition: color 0.3s;
+}
+.back-link:hover { color: #f1c40f; }
+
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  background: #1a1a2e;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  transition: opacity 0.6s;
+}
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-icon { font-size: 4em; animation: loadPulse 2s ease-in-out infinite; }
+@keyframes loadPulse { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.15) rotate(10deg); } }
+
+@media (max-width: 768px) {
+  .header h1 { font-size: 2em; }
+  .moon-display { flex-direction: column; }
+  .calendar-grid { grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .calendar-day { padding: 4px; }
+  .calendar-day .day-number { font-size: 0.9em; }
+  .calendar-day .moon-icon { font-size: 1.2em; }
+}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="loading-screen" id="loadingScreen"><div class="loading-icon">🌙</div></div>
+
+<div class="container">
+  <div class="header">
+    <h1>🌙 Лунный календарь дачника</h1>
+    <p>Работайте в гармонии с лунными циклами</p>
+  </div>
+
+  <div class="current-moon-panel">
+    <div class="moon-display">
+      <div class="moon-visual" id="moonVisual"></div>
+      <div class="moon-info">
+        <div class="moon-phase-name" id="moonPhaseName">—</div>
+        <div class="moon-description" id="moonDescription">—</div>
+        <div class="moon-recommendation" id="moonRecommendation">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="calendar-panel">
+    <div class="calendar-header">
+      <div class="calendar-nav">
+        <button onclick="changeMonth(-1)">‹ Предыдущий</button>
+      </div>
+      <div class="calendar-month" id="calendarMonth">—</div>
+      <div class="calendar-nav">
+        <button onclick="changeMonth(1)">Следующий ›</button>
+      </div>
+    </div>
+    <div class="calendar-grid" id="calendarGrid"></div>
+    <div class="calendar-legend">
+      <div class="legend-item"><div class="legend-dot favorable"></div><span>Благоприятно для посадки</span></div>
+      <div class="legend-item"><div class="legend-dot care"></div><span>Уход и прополка</span></div>
+      <div class="legend-item"><div class="legend-dot unfavorable"></div><span>Неблагоприятно</span></div>
+    </div>
+  </div>
+
+  <div class="notes-panel">
+    <div class="panel-title" style="font-size: 1.2em; font-weight: 900; color: #3498db; margin-bottom: 15px;">📝 Мои заметки</div>
+    <div class="notes-list" id="notesList"></div>
+  </div>
+
+  <div class="stats-panel">
+    <div class="panel-title" style="font-size: 1.2em; font-weight: 900; color: #2ecc71; margin-bottom: 15px;">📊 Статистика сезона</div>
+    <div class="stats-grid" id="statsGrid"></div>
+    <div id="insightsContainer"></div>
+  </div>
+
+  <div class="action-buttons">
+    <button class="btn btn-primary" onclick="exportCalendar()">🖼️ Экспорт календаря PNG</button>
+    <button class="btn btn-secondary" onclick="exportNotes()">📋 Экспорт заметок</button>
+  </div>
+
+  <a href="../index.html" class="back-link">← Вернуться</a>
+</div>
+
+<!-- Модалка заметки -->
+<div class="modal-overlay" id="noteModal">
+  <div class="modal">
+    <h3>📝 Заметка на <span id="noteDate"></span></h3>
+    <div class="form-group">
+      <label>Что делали?</label>
+      <textarea id="noteText" placeholder="Например: Посадила томаты, всходы через 5 дней..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="cancel" onclick="closeModal()">Отмена</button>
+      <button class="save" onclick="saveNote()">💾 Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Готово! 🌙</div>
+
+<script>
+const MOON_PHASES = {
+  new: { name: 'Новолуние', icon: '🌑', color: '#2c3e50' },
+  waxingCrescent: { name: 'Растущая луна (1-я четверть)', icon: '🌒', color: '#27ae60' },
+  firstQuarter: { name: 'Первая четверть', icon: '🌓', color: '#27ae60' },
+  waxingGibbous: { name: 'Растущая луна', icon: '🌔', color: '#27ae60' },
+  full: { name: 'Полнолуние', icon: '🌕', color: '#f1c40f' },
+  waningGibbous: { name: 'Убывающая луна', icon: '🌖', color: '#e67e22' },
+  lastQuarter: { name: 'Последняя четверть', icon: '🌗', color: '#e67e22' },
+  waningCrescent: { name: 'Убывающая луна (3-я четверть)', icon: '🌘', color: '#e74c3c' }
+};
+
+const RECOMMENDATIONS = {
+  new: {
+    desc: 'День тишины и планирования',
+    work: 'Не сажайте ничего. Займитесь планированием, заготовками, уборкой участка.',
+    plants: []
+  },
+  waxingCrescent: {
+    desc: 'Благоприятно для посадки плодов',
+    work: 'Сажайте томаты, огурцы, перцы, клубнику, кабачки. Всё, что даёт плоды над землёй.',
+    plants: ['томаты', 'огурцы', 'перцы', 'клубника', 'кабачки', 'баклажаны']
+  },
+  firstQuarter: {
+    desc: 'Активный рост надземной части',
+    work: 'Отличное время для посадки листовых культур и цветов.',
+    plants: ['салат', 'шпинат', 'укроп', 'петрушка', 'цветы']
+  },
+  waxingGibbous: {
+    desc: 'Продолжайте посадки',
+    work: 'Можно сажать плодовые культуры. Хорошее время для пересадки.',
+    plants: ['яблони', 'груши', 'сливы', 'кустарники']
+  },
+  full: {
+    desc: 'Пик энергии — не сажайте',
+    work: 'Не сажайте ничего. Займитесь сбором урожая, заготовками, сушкой трав.',
+    plants: []
+  },
+  waningGibbous: {
+    desc: 'Время для корнеплодов',
+    work: 'Сажайте морковь, свёклу, картофель, лук. Всё, что растёт под землёй.',
+    plants: ['морковь', 'свёкла', 'картофель', 'лук', 'чеснок', 'редис']
+  },
+  lastQuarter: {
+    desc: 'Уход и прополка',
+    work: 'Займитесь прополкой, борьбой с вредителями, обрезкой.',
+    plants: []
+  },
+  waningCrescent: {
+    desc: 'Неблагоприятно для посадок',
+    work: 'Не сажайте. Займитесь уборкой, подготовкой почвы, планированием.',
+    plants: []
+  }
+};
+
+const MONTH_NAMES = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const DAY_NAMES = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+
+let currentMonth = new Date().getMonth();
+let currentYear = new Date().getFullYear();
+let notes = {};
+let seasonStats = { totalDays: 0, followedDays: 0, plantings: [] };
+
+function init() {
+  loadData();
+  updateCurrentMoon();
+  renderCalendar();
+  renderNotes();
+  updateStats();
+  setTimeout(() => document.getElementById('loadingScreen').classList.add('hide'), 600);
+}
+
+function loadData() {
+  try {
+    const stored = localStorage.getItem('lunarGarden');
+    if (stored) {
+      const data = JSON.parse(stored);
+      notes = data.notes || {};
+      seasonStats = data.seasonStats || { totalDays: 0, followedDays: 0, plantings: [] };
+    }
+  } catch(e) {}
+}
+
+function saveData() {
+  localStorage.setItem('lunarGarden', JSON.stringify({ notes, seasonStats }));
+}
+
+// Расчёт фазы луны
+function getMoonPhase(date) {
+  const year = date.getFullYear();
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+  
+  // Упрощённый алгоритм на основе известного новолуния
+  const knownNewMoon = new Date(2000, 0, 6); // 6 января 2000 - новолуние
+  const synodicMonth = 29.53058867; // синодический месяц в днях
+  
+  const diffTime = date.getTime() - knownNewMoon.getTime();
+  const diffDays = diffTime / (1000 * 60 * 60 * 24);
+  const phase = (diffDays % synodicMonth) / synodicMonth;
+  
+  if (phase < 0.0625) return 'new';
+  if (phase < 0.1875) return 'waxingCrescent';
+  if (phase < 0.25) return 'firstQuarter';
+  if (phase < 0.4375) return 'waxingGibbous';
+  if (phase < 0.5625) return 'full';
+  if (phase < 0.75) return 'waningGibbous';
+  if (phase < 0.8125) return 'lastQuarter';
+  if (phase < 0.9375) return 'waningCrescent';
+  return 'new';
+}
+
+function getDayType(phase) {
+  if (phase === 'new' || phase === 'full') return 'unfavorable';
+  if (phase === 'waxingCrescent' || phase === 'firstQuarter' || phase === 'waxingGibbous') return 'favorable';
+  return 'care';
+}
+
+function updateCurrentMoon() {
+  const today = new Date();
+  const phase = getMoonPhase(today);
+  const phaseData = MOON_PHASES[phase];
+  const recData = RECOMMENDATIONS[phase];
+  
+  document.getElementById('moonPhaseName').textContent = `${phaseData.icon} ${phaseData.name}`;
+  document.getElementById('moonDescription').textContent = recData.desc;
+  document.getElementById('moonRecommendation').textContent = recData.work;
+  
+  // Визуализация луны
+  const moonVisual = document.getElementById('moonVisual');
+  moonVisual.style.background = `radial-gradient(circle at 30% 30%, ${phaseData.color}, #1a1a2e)`;
+}
+
+function changeMonth(delta) {
+  currentMonth += delta;
+  if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+  if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+  renderCalendar();
+}
+
+function renderCalendar() {
+  document.getElementById('calendarMonth').textContent = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
+  
+  const grid = document.getElementById('calendarGrid');
+  const firstDay = new Date(currentYear, currentMonth, 1);
+  const lastDay = new Date(currentYear, currentMonth + 1, 0);
+  const daysInMonth = lastDay.getDate();
+  const startDay = firstDay.getDay() || 7;
+  
+  let html = DAY_NAMES.map(d => `<div class="calendar-day-header">${d}</div>`).join('');
+  
+  for (let i = 1; i < startDay; i++) {
+    html += '<div class="calendar-day" style="opacity: 0.3;"></div>';
+  }
+  
+  const today = new Date();
+  for (let day = 1; day <= daysInMonth; day++) {
+    const date = new Date(currentYear, currentMonth, day);
+    const phase = getMoonPhase(date);
+    const dayType = getDayType(phase);
+    const isToday = date.toDateString() === today.toDateString();
+    const dateKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const hasNote = notes[dateKey];
+    
+    html += `
+      <div class="calendar-day ${dayType} ${isToday ? 'today' : ''}" onclick="openNoteModal('${dateKey}')">
+        <div class="day-number">${day}</div>
+        <div class="moon-icon">${MOON_PHASES[phase].icon}</div>
+        ${hasNote ? '<div class="note-indicator"></div>' : ''}
+      </div>
+    `;
+  }
+  
+  grid.innerHTML = html;
+}
+
+function openNoteModal(dateKey) {
+  const [year, month, day] = dateKey.split('-');
+  const date = new Date(year, month - 1, day);
+  const phase = getMoonPhase(date);
+  
+  document.getElementById('noteDate').textContent = date.toLocaleDateString('ru-RU', { day: '2-digit', month: 'long' });
+  document.getElementById('noteText').value = notes[dateKey] || '';
+  document.getElementById('noteModal').classList.add('show');
+  document.getElementById('noteModal').dataset.dateKey = dateKey;
+}
+
+function saveNote() {
+  const dateKey = document.getElementById('noteModal').dataset.dateKey;
+  const text = document.getElementById('noteText').value.trim();
+  
+  if (text) {
+    notes[dateKey] = text;
+    showToast('📝 Заметка сохранена!');
+  } else {
+    delete notes[dateKey];
+  }
+  
+  saveData();
+  closeModal();
+  renderCalendar();
+  renderNotes();
+  updateStats();
+}
+
+function closeModal() {
+  document.getElementById('noteModal').classList.remove('show');
+}
+
+function deleteNote(dateKey) {
+  if (!confirm('Удалить заметку?')) return;
+  delete notes[dateKey];
+  saveData();
+  renderCalendar();
+  renderNotes();
+  updateStats();
+  showToast('🗑️ Удалено');
+}
+
+function renderNotes() {
+  const list = document.getElementById('notesList');
+  const sortedNotes = Object.entries(notes)
+    .sort((a, b) => new Date(b[0]) - new Date(a[0]))
+    .slice(0, 20);
+  
+  if (sortedNotes.length === 0) {
+    list.innerHTML = '<div style="text-align: center; padding: 30px; color: #b0b0b0;">📝 Пока нет заметок. Кликните на день в календаре, чтобы добавить.</div>';
+    return;
+  }
+  
+  list.innerHTML = sortedNotes.map(([dateKey, text]) => {
+    const [year, month, day] = dateKey.split('-');
+    const date = new Date(year, month - 1, day);
+    const dateStr = date.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    
+    return `
+      <div class="note-item">
+        <button class="delete" onclick="deleteNote('${dateKey}')">✕</button>
+        <div class="date">${dateStr}</div>
+        <div class="text">${escapeHtml(text)}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateStats() {
+  const totalNotes = Object.keys(notes).length;
+  const thisMonth = new Date().getMonth();
+  const thisYear = new Date().getFullYear();
+  
+  const monthNotes = Object.keys(notes).filter(k => {
+    const d = new Date(k);
+    return d.getMonth() === thisMonth && d.getFullYear() === thisYear;
+  }).length;
+  
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card">
+      <div class="value">${totalNotes}</div>
+      <div class="label">Всего заметок</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">${monthNotes}</div>
+      <div class="label">В этом месяце</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">${Object.keys(notes).length}</div>
+      <div class="label">Дней с записями</div>
+    </div>
+  `;
+  
+  const insights = [];
+  if (totalNotes > 0) {
+    insights.push({
+      text: `🌱 Вы ведёте записи уже <span class="value">${totalNotes}</span> ${getNoteWord(totalNotes)}. Отличная привычка!`
+    });
+  }
+  if (monthNotes > 0) {
+    insights.push({
+      text: `📊 В этом месяце вы сделали <span class="value">${monthNotes}</span> ${getNoteWord(monthNotes)}. Так держать!`
+    });
+  }
+  if (totalNotes === 0) {
+    insights.push({
+      text: `🌸 Начните вести записи — это поможет отслеживать результаты и планировать следующий сезон.`
+    });
+  }
+  
+  document.getElementById('insightsContainer').innerHTML = insights.map(i => `
+    <div class="insight-box">
+      <div class="text">${i.text}</div>
+    </div>
+  `).join('');
+}
+
+function getNoteWord(count) {
+  if (count === 1) return 'запись';
+  if (count >= 2 && count <= 4) return 'записи';
+  return 'записей';
+}
+
+function exportCalendar() {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  const W = 1200;
+  const H = 800;
+  
+  canvas.width = W;
+  canvas.height = H;
+  
+  // Фон
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+  bgGrad.addColorStop(0, '#1a1a2e');
+  bgGrad.addColorStop(1, '#0f3460');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+  
+  // Заголовок
+  ctx.fillStyle = '#f1c40f';
+  ctx.font = 'bold 48px Playfair Display';
+  ctx.textAlign = 'center';
+  ctx.fillText(`🌙 Лунный календарь: ${MONTH_NAMES[currentMonth]} ${currentYear}`, W / 2, 70);
+  
+  // Календарь
+  const firstDay = new Date(currentYear, currentMonth, 1);
+  const lastDay = new Date(currentYear, currentMonth + 1, 0);
+  const daysInMonth = lastDay.getDate();
+  const startDay = firstDay.getDay() || 7;
+  
+  const cellSize = 100;
+  const startX = 100;
+  const startY = 120;
+  
+  // Дни недели
+  ctx.font = 'bold 20px Nunito';
+  ctx.fillStyle = '#b0b0b0';
+  DAY_NAMES.forEach((d, i) => {
+    ctx.fillText(d, startX + i * cellSize + cellSize / 2, startY - 20);
+  });
+  
+  // Дни
+  let day = 1;
+  for (let row = 0; row < 6; row++) {
+    for (let col = 0; col < 7; col++) {
+      if (row === 0 && col < startDay - 1) continue;
+      if (day > daysInMonth) break;
+      
+      const x = startX + col * cellSize;
+      const y = startY + row * cellSize;
+      const date = new Date(currentYear, currentMonth, day);
+      const phase = getMoonPhase(date);
+      const dayType = getDayType(phase);
+      
+      // Фон ячейки
+      const colors = {
+        favorable: 'rgba(39, 174, 96, 0.2)',
+        care: 'rgba(243, 156, 18, 0.2)',
+        unfavorable: 'rgba(231, 76, 60, 0.2)'
+      };
+      ctx.fillStyle = colors[dayType];
+      ctx.fillRect(x, y, cellSize - 10, cellSize - 10);
+      
+      // Рамка
+      ctx.strokeStyle = colors[dayType].replace('0.2', '0.5');
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, cellSize - 10, cellSize - 10);
+      
+      // Номер дня
+      ctx.fillStyle = '#e0e0e0';
+      ctx.font = 'bold 24px JetBrains Mono';
+      ctx.textAlign = 'center';
+      ctx.fillText(day.toString(), x + (cellSize - 10) / 2, y + 30);
+      
+      // Иконка луны
+      ctx.font = '36px sans-serif';
+      ctx.fillText(MOON_PHASES[phase].icon, x + (cellSize - 10) / 2, y + 75);
+      
+      day++;
+    }
+  }
+  
+  // Легенда
+  ctx.font = '18px Nunito';
+  ctx.fillStyle = '#b0b0b0';
+  ctx.textAlign = 'left';
+  const legendY = H - 80;
+  
+  ctx.fillStyle = 'rgba(39, 174, 96, 0.3)';
+  ctx.fillRect(100, legendY, 20, 20);
+  ctx.fillStyle = '#b0b0b0';
+  ctx.fillText('Благоприятно для посадки', 130, legendY + 15);
+  
+  ctx.fillStyle = 'rgba(243, 156, 18, 0.3)';
+  ctx.fillRect(400, legendY, 20, 20);
+  ctx.fillStyle = '#b0b0b0';
+  ctx.fillText('Уход и прополка', 430, legendY + 15);
+  
+  ctx.fillStyle = 'rgba(231, 76, 60, 0.3)';
+  ctx.fillRect(650, legendY, 20, 20);
+  ctx.fillStyle = '#b0b0b0';
+  ctx.fillText('Неблагоприятно', 680, legendY + 15);
+  
+  // Скачивание
+  const link = document.createElement('a');
+  link.download = `lunar_calendar_${MONTH_NAMES[currentMonth]}_${currentYear}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  
+  showToast('🖼️ Календарь сохранён!');
+}
+
+function exportNotes() {
+  if (Object.keys(notes).length === 0) {
+    showToast('⚠️ Нет заметок для экспорта', true);
+    return;
+  }
+  
+  let text = `🌙 МОИ ЗАМЕТКИ ДАЧНИКА\n`;
+  text += `═`.repeat(40) + `\n\n`;
+  
+  const sortedNotes = Object.entries(notes).sort((a, b) => new Date(a[0]) - new Date(b[0]));
+  sortedNotes.forEach(([dateKey, note]) => {
+    const [year, month, day] = dateKey.split('-');
+    const date = new Date(year, month - 1, day);
+    const dateStr = date.toLocaleDateString('ru-RU', { day: '2-digit', month: 'long', year: 'numeric' });
+    const phase = getMoonPhase(date);
+    
+    text += `${dateStr} (${MOON_PHASES[phase].icon} ${MOON_PHASES[phase].name})\n`;
+    text += `${note}\n\n`;
+  });
+  
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('📋 Заметки скопированы!');
+  }).catch(() => {
+    showToast('⚠️ Не удалось скопировать', true);
+  });
+}
+
+function escapeHtml(text) {
+  if (!text) return '';
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function showToast(text, isError = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.style.borderColor = isError ? '#e74c3c' : 'rgba(241, 196, 15, 0.5)';
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+document.getElementById('noteModal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeModal();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
