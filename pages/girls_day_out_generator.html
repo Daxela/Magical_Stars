@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>👯‍♀️ Идеи для встреч с подругами</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@500;700;900&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; overflow-y: auto; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(180deg, #fef9f3 0%, #f5e6d3 50%, #e8d5c4 100%);
+  color: #3d2817;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+}
+.cloud { position: fixed; background: rgba(255,255,255,0.5); border-radius: 100px; filter: blur(25px); pointer-events: none; z-index: 1; }
+.cloud::before, .cloud::after { content: ''; position: absolute; background: rgba(255,255,255,0.5); border-radius: 100px; }
+.cloud-1 { width: 220px; height: 70px; top: 8%; left: -60px; animation: drift 45s linear infinite; }
+.cloud-1::before { width: 110px; height: 110px; top: -55px; left: 35px; }
+.cloud-1::after { width: 130px; height: 90px; top: -35px; left: 90px; }
+.cloud-2 { width: 170px; height: 55px; top: 45%; right: -40px; animation: drift 55s linear infinite reverse; }
+.cloud-2::before { width: 90px; height: 90px; top: -45px; left: 25px; }
+.cloud-2::after { width: 110px; height: 75px; top: -30px; left: 70px; }
+@keyframes drift { 0% { transform: translateX(0); } 100% { transform: translateX(calc(100vw + 400px)); } }
+
+.container { position: relative; z-index: 10; max-width: 1400px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 25px; }
+.header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.8em; font-weight: 900;
+  background: linear-gradient(135deg, #d4796a 0%, #c9a87c 50%, #a87c6a 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 5px;
+}
+.header p { color: #8b6f5e; font-family: 'Caveat', cursive; font-size: 1.6em; }
+
+.filters-panel {
+  background: white;
+  border-radius: 24px;
+  padding: 25px;
+  box-shadow: 0 10px 40px rgba(212, 121, 106, 0.12);
+  border: 2px solid rgba(212, 121, 106, 0.1);
+  margin-bottom: 20px;
+}
+.filters-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-bottom: 20px;
+}
+.filter-group label {
+  display: block;
+  font-weight: 700;
+  font-size: 0.9em;
+  color: #8b6f5e;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.filter-group select {
+  width: 100%;
+  padding: 12px;
+  background: rgba(212, 121, 106, 0.06);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 1em;
+  font-weight: 600;
+  color: #3d2817;
+  outline: none;
+  cursor: pointer;
+}
+.filter-group select:focus { border-color: #d4796a; }
+
+.generate-btn {
+  width: 100%;
+  padding: 18px;
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  color: white;
+  border: none;
+  border-radius: 14px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 1.2em;
+  font-weight: 900;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 8px 25px rgba(212, 121, 106, 0.4);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.generate-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 35px rgba(212, 121, 106, 0.5); }
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  background: white;
+  padding: 8px;
+  border-radius: 16px;
+  box-shadow: 0 8px 25px rgba(212, 121, 106, 0.1);
+}
+.tab-btn {
+  flex: 1;
+  min-width: 120px;
+  padding: 12px;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.9em;
+  color: #8b6f5e;
+  transition: all 0.3s;
+}
+.tab-btn:hover { background: rgba(212, 121, 106, 0.08); }
+.tab-btn.active {
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  color: white;
+  box-shadow: 0 5px 15px rgba(212, 121, 106, 0.3);
+}
+
+.ideas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+.idea-card {
+  background: white;
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 8px 25px rgba(212, 121, 106, 0.1);
+  border: 2px solid rgba(212, 121, 106, 0.1);
+  transition: all 0.3s;
+  animation: cardAppear 0.5s ease backwards;
+  position: relative;
+}
+@keyframes cardAppear {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.idea-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 40px rgba(212, 121, 106, 0.2);
+  border-color: rgba(212, 121, 106, 0.3);
+}
+.idea-card .emoji {
+  font-size: 3em;
+  margin-bottom: 10px;
+  display: block;
+}
+.idea-card .title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3em;
+  font-weight: 700;
+  color: #3d2817;
+  margin-bottom: 10px;
+  line-height: 1.3;
+}
+.idea-card .description {
+  font-size: 0.95em;
+  color: #5a4a3a;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+.idea-card .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.idea-card .tag {
+  padding: 4px 10px;
+  background: rgba(212, 121, 106, 0.1);
+  border-radius: 12px;
+  font-size: 0.75em;
+  font-weight: 700;
+  color: #d4796a;
+}
+.idea-card .price {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 900;
+  color: #27ae60;
+  font-size: 1.1em;
+  margin-bottom: 12px;
+}
+.idea-card .actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.idea-card .actions button {
+  flex: 1;
+  min-width: 80px;
+  padding: 8px;
+  background: rgba(212, 121, 106, 0.1);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.8em;
+  color: #d4796a;
+  transition: all 0.2s;
+}
+.idea-card .actions button:hover { background: rgba(212, 121, 106, 0.2); }
+.idea-card .actions button.fav { background: rgba(241, 196, 15, 0.15); color: #f39c12; }
+.idea-card .actions button.fav.active { background: #f1c40f; color: white; }
+.idea-card .actions button.tried { background: rgba(39, 174, 96, 0.15); color: #27ae60; }
+.idea-card .actions button.tried.active { background: #27ae60; color: white; }
+
+.idea-card.favorited { border-color: #f1c40f; background: linear-gradient(135deg, rgba(241, 196, 15, 0.05), rgba(243, 156, 18, 0.05)); }
+.idea-card.tried-card { border-color: #27ae60; background: linear-gradient(135deg, rgba(39, 174, 96, 0.05), rgba(46, 204, 113, 0.05)); }
+
+.empty-state {
+  text-align: center;
+  padding: 50px 20px;
+  color: #8b6f5e;
+  grid-column: 1 / -1;
+}
+.empty-state .emoji { font-size: 4em; margin-bottom: 15px; }
+.empty-state .text { font-family: 'Caveat', cursive; font-size: 1.4em; }
+
+.stats-panel {
+  background: white;
+  border-radius: 24px;
+  padding: 25px;
+  box-shadow: 0 10px 40px rgba(212, 121, 106, 0.12);
+  border: 2px solid rgba(212, 121, 106, 0.1);
+  margin-bottom: 20px;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 15px;
+}
+.stat-card {
+  background: rgba(212, 121, 106, 0.08);
+  border-radius: 12px;
+  padding: 15px;
+  text-align: center;
+}
+.stat-card .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 2em;
+  font-weight: 900;
+  color: #d4796a;
+  line-height: 1;
+}
+.stat-card .label {
+  font-size: 0.75em;
+  color: #8b6f5e;
+  margin-top: 5px;
+  font-weight: 600;
+}
+.stat-card.highlight {
+  background: linear-gradient(135deg, rgba(212, 121, 106, 0.15), rgba(201, 168, 124, 0.15));
+}
+.stat-card.highlight .value { font-size: 2.5em; }
+
+.insight-box {
+  background: linear-gradient(135deg, rgba(212, 121, 106, 0.08), rgba(201, 168, 124, 0.08));
+  border-radius: 14px;
+  padding: 16px;
+  border-left: 4px solid #d4796a;
+  margin-bottom: 10px;
+}
+.insight-box .text {
+  font-family: 'Caveat', cursive;
+  font-size: 1.2em;
+  color: #3d2817;
+  line-height: 1.4;
+}
+.insight-box .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 900;
+  color: #d4796a;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+.btn {
+  flex: 1;
+  min-width: 150px;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.95em;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-primary { background: linear-gradient(135deg, #d4796a, #e8a87c); color: white; box-shadow: 0 8px 20px rgba(212, 121, 106, 0.4); }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(212, 121, 106, 0.5); }
+.btn-secondary { background: rgba(212, 121, 106, 0.1); color: #d4796a; border: 2px solid rgba(212, 121, 106, 0.3); }
+.btn-secondary:hover { background: rgba(212, 121, 106, 0.2); }
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(10px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 20px;
+}
+.modal-overlay.show { display: flex; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+  background: white;
+  border-radius: 24px;
+  padding: 30px;
+  max-width: 500px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal h3 {
+  font-family: 'Playfair Display', serif;
+  color: #d4796a;
+  margin-bottom: 20px;
+  font-size: 1.8em;
+  text-align: center;
+}
+.modal .form-group { margin-bottom: 15px; }
+.modal .form-group label {
+  display: block;
+  font-size: 0.9em;
+  font-weight: 700;
+  color: #8b6f5e;
+  margin-bottom: 8px;
+}
+.modal .form-group input, .modal .form-group select, .modal .form-group textarea {
+  width: 100%;
+  padding: 12px;
+  background: rgba(212, 121, 106, 0.06);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 1em;
+  color: #3d2817;
+  outline: none;
+}
+.modal .form-group input:focus, .modal .form-group select:focus, .modal .form-group textarea:focus { border-color: #d4796a; }
+.modal .form-group textarea { resize: vertical; min-height: 80px; font-family: 'Caveat', cursive; font-size: 1.1em; }
+.modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+.modal-actions button {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+.modal-actions .save { background: linear-gradient(135deg, #d4796a, #e8a87c); color: white; }
+.modal-actions .cancel { background: rgba(149, 165, 166, 0.15); color: #7f8c8d; }
+
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: white;
+  color: #3d2817;
+  padding: 15px 30px;
+  border-radius: 50px;
+  font-weight: 700;
+  opacity: 0;
+  transition: all 0.4s ease;
+  z-index: 3000;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  border: 2px solid rgba(212, 121, 106, 0.3);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.back-link {
+  display: block;
+  text-align: center;
+  margin-top: 25px;
+  color: #8b6f5e;
+  text-decoration: none;
+  font-size: 0.9em;
+  transition: color 0.3s;
+}
+.back-link:hover { color: #d4796a; }
+
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  background: #fef9f3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  transition: opacity 0.6s;
+}
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-icon { font-size: 4em; animation: loadPulse 2s ease-in-out infinite; }
+@keyframes loadPulse { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.15) rotate(10deg); } }
+
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.8em; }
+  .filters-grid { grid-template-columns: 1fr; }
+  .ideas-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen"><div class="loading-icon">👯‍♀️</div></div>
+<div class="cloud cloud-1"></div>
+<div class="cloud cloud-2"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>👯‍♀️ Идеи для встреч с подругами</h1>
+    <p>Время для себя и любимых подруг ✨</p>
+  </div>
+
+  <div class="filters-panel">
+    <div class="filters-grid">
+      <div class="filter-group">
+        <label>💰 Бюджет</label>
+        <select id="filterBudget">
+          <option value="any">Любой</option>
+          <option value="0">Бесплатно</option>
+          <option value="1000">До 1000 ₽</option>
+          <option value="3000">До 3000 ₽</option>
+          <option value="9999">Без ограничений</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>🎭 Настроение</label>
+        <select id="filterMood">
+          <option value="any">Любое</option>
+          <option value="active">🏃 Активное</option>
+          <option value="relax">🧘 Расслабленное</option>
+          <option value="culture">🎨 Культурное</option>
+          <option value="tasty">🍰 Вкусное</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>👯‍♀️ Компания</label>
+        <select id="filterGroup">
+          <option value="any">Любая</option>
+          <option value="2">Вдвоём</option>
+          <option value="small">Небольшая (3-5)</option>
+          <option value="big">Большая компания</option>
+        </select>
+      </div>
+    </div>
+    <button class="generate-btn" onclick="generateIdeas()">✨ Сгенерировать идеи</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="new" onclick="switchTab('new')">✨ Новые идеи</button>
+    <button class="tab-btn" data-tab="favorites" onclick="switchTab('favorites')">⭐ Избранное</button>
+    <button class="tab-btn" data-tab="tried" onclick="switchTab('tried')">✅ Попробовали</button>
+    <button class="tab-btn" data-tab="custom" onclick="switchTab('custom')">💡 Мои идеи</button>
+  </div>
+
+  <div class="ideas-grid" id="ideasGrid"></div>
+
+  <div class="action-buttons">
+    <button class="btn btn-secondary" onclick="openAddIdeaModal()">➕ Добавить свою идею</button>
+    <button class="btn btn-secondary" onclick="exportIdeas()">📋 Экспорт списка</button>
+  </div>
+
+  <div class="stats-panel" style="margin-top: 20px;">
+    <div class="panel-title" style="font-size: 1.1em; font-weight: 900; color: #d4796a; margin-bottom: 15px;">📊 Статистика месяца</div>
+    <div class="stats-grid" id="statsGrid"></div>
+    <div id="insightsContainer"></div>
+  </div>
+
+  <a href="../index.html" class="back-link">← Вернуться</a>
+</div>
+
+<div class="modal-overlay" id="addIdeaModal">
+  <div class="modal">
+    <h3>💡 Своя идея</h3>
+    <div class="form-group">
+      <label>Название</label>
+      <input type="text" id="customTitle" placeholder="Например: Мастер-класс по рисованию" maxlength="60">
+    </div>
+    <div class="form-group">
+      <label>Описание</label>
+      <textarea id="customDesc" placeholder="Расскажите подробнее..." maxlength="200"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Эмодзи</label>
+      <input type="text" id="customEmoji" placeholder="🎨" maxlength="4">
+    </div>
+    <div class="form-group">
+      <label>Примерная стоимость (₽)</label>
+      <input type="number" id="customPrice" min="0" value="1000">
+    </div>
+    <div class="form-group">
+      <label>Настроение</label>
+      <select id="customMood">
+        <option value="active">🏃 Активное</option>
+        <option value="relax">🧘 Расслабленное</option>
+        <option value="culture">🎨 Культурное</option>
+        <option value="tasty">🍰 Вкусное</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="cancel" onclick="closeModal('addIdeaModal')">Отмена</button>
+      <button class="save" onclick="saveCustomIdea()">💾 Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="reviewModal">
+  <div class="modal">
+    <h3>✨ Как прошло?</h3>
+    <div class="form-group">
+      <label>Дата встречи</label>
+      <input type="date" id="reviewDate">
+    </div>
+    <div class="form-group">
+      <label>Ваш отзыв</label>
+      <textarea id="reviewText" placeholder="Что понравилось, что запомнилось..." maxlength="200"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="cancel" onclick="closeModal('reviewModal')">Отмена</button>
+      <button class="save" onclick="saveReview()">💾 Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Готово! 👯‍♀️</div>
+
+<script>
+const IDEAS_DB = [
+  // БЕСПЛАТНЫЕ (20 идей)
+  { id: 1, emoji: '🌳', title: 'Пикник в парке', desc: 'Возьмите плед, термос с чаем и домашние бутерброды. Наслаждайтесь природой и душевными разговорами.', price: 0, mood: 'relax', group: ['2','small','big'], type: 'nature' },
+  { id: 2, emoji: '🚶‍♀️', title: 'Прогулка по набережной', desc: 'Не спеша пройдитесь вдоль воды, фотографируйте красивые места, болтайте обо всём на свете.', price: 0, mood: 'relax', group: ['2','small','big'], type: 'nature' },
+  { id: 3, emoji: '📚', title: 'Книжный клуб', desc: 'Каждая читает одну книгу, потом встречаетесь и обсуждаете. Можно с чаем и печеньем.', price: 0, mood: 'culture', group: ['2','small'], type: 'culture' },
+  { id: 4, emoji: '🧘‍♀️', title: 'Йога на свежем воздухе', desc: 'Найдите видео на YouTube и займитесь вместе в парке или дома. Отличная зарядка и настроение.', price: 0, mood: 'active', group: ['2','small'], type: 'activity' },
+  { id: 5, emoji: '🎬', title: 'Киновечер дома', desc: 'Выберите фильм, который давно хотели посмотреть, приготовьте попкорн и устроитесь поудобнее.', price: 0, mood: 'relax', group: ['2','small','big'], type: 'entertainment' },
+  { id: 6, emoji: '🎮', title: 'Вечер настольных игр', desc: 'Монополия, Уно, Имаджинариум — выбирайте любимые игры и проводите время весело.', price: 0, mood: 'active', group: ['small','big'], type: 'entertainment' },
+  { id: 7, emoji: '🎤', title: 'Караоке дома', desc: 'Найдите минусовки любимых песен на YouTube и устройте домашний концерт.', price: 0, mood: 'active', group: ['2','small','big'], type: 'entertainment' },
+  { id: 8, emoji: '🌅', title: 'Встреча рассвета', desc: 'Встаньте пораньше, возьмите термос с кофе и отправляйтесь смотреть рассвет в красивое место.', price: 0, mood: 'relax', group: ['2','small'], type: 'nature' },
+  { id: 43, emoji: '🏃‍♀️', title: 'Утренняя пробежка', desc: 'Пробегитесь вместе по парку или набережной. Отличная мотивация и заряд бодрости!', price: 0, mood: 'active', group: ['2','small'], type: 'activity' },
+  { id: 44, emoji: '🎨', title: 'Рисование на пленэре', desc: 'Возьмите скетчбуки и карандаши, найдите красивый вид и рисуйте вместе.', price: 0, mood: 'culture', group: ['2','small'], type: 'creative' },
+  { id: 45, emoji: '🧺', title: 'Пикник с домашней выпечкой', desc: 'Испеките что-нибудь вкусное дома и устройте пикник в любимом парке.', price: 0, mood: 'tasty', group: ['2','small','big'], type: 'food' },
+  { id: 46, emoji: '📸', title: 'Фотопрогулка по городу', desc: 'Исследуйте новые районы, фотографируйте архитектуру и создавайте альбом воспоминаний.', price: 0, mood: 'active', group: ['2','small'], type: 'nature' },
+  { id: 47, emoji: '🎭', title: 'Домашний театр', desc: 'Разыграйте сценку из любимого фильма или книги. Весело и творчески!', price: 0, mood: 'culture', group: ['small','big'], type: 'entertainment' },
+  { id: 48, emoji: '🌿', title: 'Сбор трав и цветов', desc: 'Отправьтесь в лес или парк, соберите букет полевых цветов и засушите на память.', price: 0, mood: 'relax', group: ['2','small'], type: 'nature' },
+  { id: 49, emoji: '🎪', title: 'Городской фестиваль', desc: 'Найдите бесплатное мероприятие в вашем городе и насладитесь атмосферой праздника.', price: 0, mood: 'culture', group: ['2','small','big'], type: 'entertainment' },
+  { id: 50, emoji: '🏋️‍♀️', title: 'Тренировка на уличной площадке', desc: 'Найдите спортивную площадку и проведите совместную тренировку. Бесплатно и полезно!', price: 0, mood: 'active', group: ['2','small'], type: 'activity' },
+  { id: 51, emoji: '🎵', title: 'Прослушивание альбома', desc: 'Выберите новый альбом любимого исполнителя и послушайте его вместе, обсуждая каждую песню.', price: 0, mood: 'relax', group: ['2','small'], type: 'entertainment' },
+  { id: 52, emoji: '🌄', title: 'Встреча заката', desc: 'Найдите красивую смотровую площадку и проводите день вместе, наблюдая за закатом.', price: 0, mood: 'relax', group: ['2','small','big'], type: 'nature' },
+  { id: 53, emoji: '🎲', title: 'Вечер викторин', desc: 'Подготовьте вопросы из разных областей и устройте интеллектуальное соревнование.', price: 0, mood: 'active', group: ['small','big'], type: 'entertainment' },
+  { id: 54, emoji: '🌸', title: 'Медитация на природе', desc: 'Найдите тихое место в парке и проведите совместную медитацию. Отличный способ расслабиться.', price: 0, mood: 'relax', group: ['2','small'], type: 'activity' },
+
+  // ДО 1000 ₽ (27 идей)
+  { id: 9, emoji: '☕', title: 'Кофе в уютной кофейне', desc: 'Найдите новое место, которое давно хотели попробовать. Обсудите новости за чашечкой капучино.', price: 500, mood: 'tasty', group: ['2','small'], type: 'food' },
+  { id: 10, emoji: '🎨', title: 'Рисование вином', desc: 'Купите бутылку вина и холсты, включите музыку и рисуйте друг друга или натюрморт.', price: 800, mood: 'culture', group: ['2','small'], type: 'creative' },
+  { id: 11, emoji: '🧁', title: 'Мастер-класс по выпечке', desc: 'Испеките вместе тортик или печенье по новому рецепту. Вкусно и весело!', price: 700, mood: 'tasty', group: ['2','small'], type: 'creative' },
+  { id: 12, emoji: '🎭', title: 'Спектакль в театре', desc: 'Купите билеты на недорогой спектакль или студенческую постановку. Культурный вечер гарантирован.', price: 900, mood: 'culture', group: ['2','small'], type: 'culture' },
+  { id: 13, emoji: '🎳', title: 'Боулинг', desc: 'Отличный способ повеселиться и посоревноваться. Можно с пиццей и напитками.', price: 800, mood: 'active', group: ['small','big'], type: 'entertainment' },
+  { id: 14, emoji: '🖼️', title: 'Выставка в музее', desc: 'Посетите местную выставку, обсудите увиденное за чашкой кофе afterwards.', price: 500, mood: 'culture', group: ['2','small'], type: 'culture' },
+  { id: 15, emoji: '🍦', title: 'Дегустация мороженого', desc: 'Обойдите несколько мест и попробуйте разные вкусы. Составьте свой рейтинг!', price: 600, mood: 'tasty', group: ['2','small','big'], type: 'food' },
+  { id: 16, emoji: '🚴‍♀️', title: 'Велопрогулка', desc: 'Возьмите велосипеды напрокат и покатайтесь по парку или набережной.', price: 500, mood: 'active', group: ['2','small'], type: 'activity' },
+  { id: 17, emoji: '🎨', title: 'Арт-вечеринка дома', desc: 'Купите краски и холсты, включите музыку и рисуйте. Можно с вином и сыром.', price: 800, mood: 'culture', group: ['small','big'], type: 'creative' },
+  { id: 18, emoji: '🍕', title: 'Приготовление пиццы', desc: 'Купите ингредиенты и приготовьте пиццу вместе. Каждый делает свой вариант!', price: 700, mood: 'tasty', group: ['2','small','big'], type: 'food' },
+  { id: 19, emoji: '🎤', title: 'Открытый микрофон', desc: 'Найдите мероприятие с открытым микрофоном в вашем городе. Поддержите местных артистов.', price: 300, mood: 'culture', group: ['2','small'], type: 'entertainment' },
+  { id: 20, emoji: '📷', title: 'Фотопрогулка', desc: 'Возьмите фотоаппараты или телефоны и отправляйтесь фотографировать красивые места.', price: 200, mood: 'active', group: ['2','small'], type: 'nature' },
+  { id: 55, emoji: '🧩', title: 'Сборка пазла', desc: 'Купите большой пазл и собирайте его вместе за чашкой чая. Медитативно и увлекательно!', price: 500, mood: 'relax', group: ['2','small'], type: 'entertainment' },
+  { id: 56, emoji: '🎨', title: 'Мастер-класс по акварели', desc: 'Научитесь основам акварельной живописи. Создайте свои первые шедевры!', price: 900, mood: 'culture', group: ['2','small'], type: 'creative' },
+  { id: 57, emoji: '🍵', title: 'Чайная церемония', desc: 'Купите разные сорта чая и устройте дегустацию с обсуждением вкусов и ароматов.', price: 600, mood: 'relax', group: ['2','small'], type: 'food' },
+  { id: 58, emoji: '🎬', title: 'Кино под открытым небом', desc: 'Найдите летний кинотеатр в парке и посмотрите фильм на свежем воздухе.', price: 400, mood: 'culture', group: ['2','small','big'], type: 'entertainment' },
+  { id: 59, emoji: '🧘‍♀️', title: 'Занятие по стретчингу', desc: 'Запишитесь на групповое занятие по растяжке. Полезно для тела и настроения!', price: 800, mood: 'active', group: ['2','small'], type: 'activity' },
+  { id: 60, emoji: '🎨', title: 'Мастер-класс по мыловарению', desc: 'Создайте своё натуральное мыло с любимыми ароматами. Практично и красиво!', price: 900, mood: 'culture', group: ['2','small'], type: 'creative' },
+  { id: 61, emoji: '🍿', title: 'Домашний кинотеатр', desc: 'Купите попкорн, выберите фильм и устройте уютный киновечер с обсуждением.', price: 500, mood: 'relax', group: ['2','small','big'], type: 'entertainment' },
+  { id: 62, emoji: '🎨', title: 'Роспись футболок', desc: 'Купите белые футболки и краски по ткани. Создайте уникальные вещи своими руками!', price: 700, mood: 'culture', group: ['2','small','big'], type: 'creative' },
+  { id: 63, emoji: '🌺', title: 'Флористический мастер-класс', desc: 'Научитесь составлять букеты из живых цветов. Красиво и полезно!', price: 1000, mood: 'culture', group: ['2','small'], type: 'creative' },
+  { id: 64, emoji: '🎭', title: 'Квест-комната', desc: 'Пройдите квест вместе — отличная проверка на командную работу и смекалку!', price: 900, mood: 'active', group: ['small','big'], type: 'entertainment' },
+  { id: 65, emoji: '🍰', title: 'Дегустация десертов', desc: 'Обойдите несколько кондитерских и попробуйте разные торты и пирожные.', price: 800, mood: 'tasty', group: ['2','small'], type: 'food' },
+  { id: 66, emoji: '🎨', title: 'Мастер-класс по скрапбукингу', desc: 'Создайте красивый альбом или открытку своими руками. Творчество и память!', price: 700, mood: 'culture', group: ['2','small'], type: 'creative' },
+  { id: 67, emoji: '🚣‍♀️', title: 'Катание на лодке', desc: 'Арендуйте лодку или катамаран и покатайтесь по озеру или реке.', price: 600, mood: 'active', group: ['2','small'], type: 'activity' },
+  { id: 68, emoji: '🎨', title: 'Мастер-класс по декупажу', desc: 'Научитесь технике декупажа и украсьте предметы интерьера своими руками.', price: 800, mood: 'culture', group: ['2','small'], type: 'creative' },
+  { id: 69, emoji: '🍷', title: 'Вечер сыра и вина', desc: 'Купите разные сорта сыра и бутылку вина. Устройте дегустацию с обсуждением сочетаний.', price: 1000, mood: 'tasty', group: ['2','small'], type: 'food' },
+
+  // ДО 3000 ₽ (28 идей)
+  { id: 21, emoji: '🏺', title: 'Мастер-класс по керамике', desc: 'Создайте красивые кружки или тарелки своими руками. Память на всю жизнь!', price: 1500, mood: 'culture', group: ['2','small'], type: 'creative' },
+  { id: 22, emoji: '💆‍♀️', title: 'Спа-день', desc: 'Массаж, маски для лица, расслабляющие процедуры. Идеально для восстановления.', price: 2500, mood: 'relax', group: ['2','small'], type: 'spa' },
+  { id: 23, emoji: '🍷', title: 'Дегустация вин', desc: 'Посетите винный бар или организуйте дегустацию дома с разными сортами.', price: 2000, mood: 'tasty', group: ['2','small'], type: 'food' },
+  { id: 24, emoji: '🎭', title: 'Концерт любимой группы', desc: 'Купите билеты на концерт и насладитесь живой музыкой вместе.', price: 2500, mood: 'culture', group: ['2','small','big'], type: 'entertainment' },
+  { id: 25, emoji: '🎨', title: 'Мастер-класс по живописи', desc: 'Научитесь рисовать под руководством художника. Создайте свою картину!', price: 1800, mood: 'culture', group: ['2','small'], type: 'creative' },
+  { id: 26, emoji: '💃', title: 'Занятие по танцам', desc: 'Попробуйте новое направление: сальса, зумба, контемпорари. Весело и полезно!', price: 1500, mood: 'active', group: ['2','small','big'], type: 'activity' },
+  { id: 27, emoji: '🍽️', title: 'Ужин в ресторане', desc: 'Выберите ресторан с новой кухней и насладитесь изысканными блюдами.', price: 2500, mood: 'tasty', group: ['2','small'], type: 'food' },
+  { id: 28, emoji: '🎬', title: 'Кино в VIP-зале', desc: 'Посмотрите премьеру в комфортном зале с мягкими креслами и обслуживанием.', price: 1500, mood: 'relax', group: ['2','small'], type: 'entertainment' },
+  { id: 29, emoji: '💐', title: 'Мастер-класс по флористике', desc: 'Создайте красивый букет или композицию из цветов. Отличный подарок себе!', price: 2000, mood: 'culture', group: ['2','small'], type: 'creative' },
+  { id: 30, emoji: '🚤', title: 'Прогулка на катере', desc: 'Арендуйте катер или лодку и покатайтесь по реке или озеру. Незабываемые впечатления!', price: 2500, mood: 'active', group: ['2','small','big'], type: 'activity' },
+  { id: 31, emoji: '🎤', title: 'Стендап-шоу', desc: 'Посетите комедийное шоу и посмейтесь от души. Отличный способ поднять настроение.', price: 1500, mood: 'culture', group: ['2','small','big'], type: 'entertainment' },
+  { id: 32, emoji: '🎂', title: 'Мастер-класс по тортам', desc: 'Научитесь украшать торты у профессионала. Вкусно и красиво!', price: 2000, mood: 'tasty', group: ['2','small'], type: 'creative' },
+  { id: 70, emoji: '🎨', title: 'Арт-терапия', desc: 'Посетите занятие по арт-терапии. Творчество помогает расслабиться и понять себя.', price: 1800, mood: 'relax', group: ['2','small'], type: 'creative' },
+  { id: 71, emoji: '🧘‍♀️', title: 'Занятие по пилатесу', desc: 'Попробуйте пилатес вместе — отличная тренировка для всего тела.', price: 1500, mood: 'active', group: ['2','small'], type: 'activity' },
+  { id: 72, emoji: '🍱', title: 'Мастер-класс по суши', desc: 'Научитесь готовить суши и роллы у профессионала. Вкусно и интересно!', price: 2000, mood: 'tasty', group: ['2','small'], type: 'creative' },
+  { id: 73, emoji: '🎭', title: 'Иммерсивный спектакль', desc: 'Посетите современный спектакль, где зрители становятся участниками действия.', price: 2500, mood: 'culture', group: ['2','small'], type: 'culture' },
+  { id: 74, emoji: '🏊‍♀️', title: 'Бассейн и сауна', desc: 'Поплавайте в бассейне и расслабьтесь в сауне. Отличный способ восстановить силы.', price: 1500, mood: 'relax', group: ['2','small'], type: 'spa' },
+  { id: 75, emoji: '🎨', title: 'Мастер-класс по каллиграфии', desc: 'Научитесь красивому письму. Медитативно и полезно для развития мелкой моторики!', price: 1200, mood: 'culture', group: ['2','small'], type: 'creative' },
+  { id: 76, emoji: '🍫', title: 'Мастер-класс по шоколаду', desc: 'Научитесь делать конфеты и шоколадные десерты. Сладкое творчество!', price: 1800, mood: 'tasty', group: ['2','small'], type: 'creative' },
+  { id: 77, emoji: '🎬', title: 'Кинофестиваль', desc: 'Посетите фестиваль независимого кино и обсудите увиденные фильмы.', price: 1000, mood: 'culture', group: ['2','small','big'], type: 'culture' },
+  { id: 78, emoji: '🧘‍♀️', title: 'Занятие по цигун', desc: 'Попробуйте древнюю китайскую практику для гармонии тела и разума.', price: 1500, mood: 'relax', group: ['2','small'], type: 'activity' },
+  { id: 79, emoji: '🎨', title: 'Мастер-класс по витражам', desc: 'Создайте красивое витражное панно своими руками. Свет и цвет!', price: 2200, mood: 'culture', group: ['2','small'], type: 'creative' },
+  { id: 80, emoji: '🍾', title: 'Бранч в ресторане', desc: 'Устройте поздний завтрак в красивом ресторане. Начните день с удовольствия!', price: 2000, mood: 'tasty', group: ['2','small'], type: 'food' },
+  { id: 81, emoji: '🎭', title: 'Кукольный театр', desc: 'Посетите современный кукольный театр — это не только для детей!', price: 1200, mood: 'culture', group: ['2','small','big'], type: 'culture' },
+  { id: 82, emoji: '🏹', title: 'Стрельба из лука', desc: 'Попробуйте стрельбу из лука в тире. Отличный способ выпустить пар!', price: 1500, mood: 'active', group: ['2','small'], type: 'activity' },
+  { id: 83, emoji: '🎨', title: 'Мастер-класс по гончарному делу', desc: 'Создайте свою первую чашку или вазу на гончарном круге.', price: 2000, mood: 'culture', group: ['2','small'], type: 'creative' },
+  { id: 84, emoji: '🍷', title: 'Винное казино', desc: 'Устройте игру в винное казино — угадывайте сорта вин вслепую. Азартно и вкусно!', price: 2500, mood: 'tasty', group: ['small','big'], type: 'food' },
+  { id: 85, emoji: '🎬', title: 'Театральный фестиваль', desc: 'Посетите фестиваль современных театральных постановок.', price: 1800, mood: 'culture', group: ['2','small'], type: 'culture' },
+  { id: 86, emoji: '🧘‍♀️', title: 'Занятие по тай-чи', desc: 'Попробуйте мягкую китайскую гимнастику для здоровья и спокойствия.', price: 1500, mood: 'relax', group: ['2','small'], type: 'activity' },
+  { id: 87, emoji: '🎨', title: 'Мастер-класс по энкаустике', desc: 'Научитесь рисовать расплавленным воском. Необычная и красивая техника!', price: 2000, mood: 'culture', group: ['2','small'], type: 'creative' },
+  { id: 88, emoji: '🍽️', title: 'Гастрономический ужин', desc: 'Посетите ресторан с дегустационным сетом. Кулинарное путешествие!', price: 2800, mood: 'tasty', group: ['2','small'], type: 'food' },
+
+  // БЕЗ ОГРАНИЧЕНИЙ (17 идей)
+  { id: 33, emoji: '✈️', title: 'Поездка в другой город', desc: 'Организуйте мини-путешествие в соседний город. Новые места, впечатления и воспоминания!', price: 8000, mood: 'active', group: ['2','small'], type: 'travel' },
+  { id: 34, emoji: '🏨', title: 'Отель на выходные', desc: 'Снимите номер в хорошем отеле и проведите время в роскоши. Спа, ресторан, бассейн.', price: 10000, mood: 'relax', group: ['2','small'], type: 'spa' },
+  { id: 35, emoji: '🎭', title: 'Опера или балет', desc: 'Купите билеты в театр на классическое представление. Вечер высокой культуры.', price: 5000, mood: 'culture', group: ['2','small'], type: 'culture' },
+  { id: 36, emoji: '🍾', title: 'Ужин в мишленовском ресторане', desc: 'Побалуйте себя изысканной кухней и безупречным сервисом.', price: 8000, mood: 'tasty', group: ['2','small'], type: 'food' },
+  { id: 37, emoji: '🚁', title: 'Полёт на вертолёте', desc: 'Устройте незабываемое приключение — полёт над городом или природой.', price: 15000, mood: 'active', group: ['2','small'], type: 'activity' },
+  { id: 38, emoji: '🎨', title: 'Частный мастер-класс', desc: 'Пригласите художника или мастера для индивидуального урока. Эксклюзивный опыт!', price: 7000, mood: 'culture', group: ['2','small','big'], type: 'creative' },
+  { id: 39, emoji: '🛥️', title: 'Яхт-тур', desc: 'Арендуйте яхту на день и насладитесь водной прогулкой с шампанским.', price: 12000, mood: 'relax', group: ['small','big'], type: 'activity' },
+  { id: 40, emoji: '🎤', title: 'Концерт звёзды', desc: 'Купите билеты на концерт любимого исполнителя. Незабываемый вечер!', price: 6000, mood: 'culture', group: ['2','small','big'], type: 'entertainment' },
+  { id: 41, emoji: '🧘‍♀️', title: 'Ретрит на выходные', desc: 'Поезжайте в спа-отель или на ретрит для полного восстановления и релакса.', price: 15000, mood: 'relax', group: ['2','small'], type: 'spa' },
+  { id: 42, emoji: '🍽️', title: 'Гастрономический тур', desc: 'Посетите несколько ресторанов за один вечер, пробуя разные кухни.', price: 8000, mood: 'tasty', group: ['2','small'], type: 'food' },
+  { id: 89, emoji: '🏔️', title: 'Горнолыжный курорт', desc: 'Отправьтесь на горнолыжный курорт. Катание, апре-ски и красивые виды!', price: 12000, mood: 'active', group: ['2','small','big'], type: 'travel' },
+  { id: 90, emoji: '🎭', title: 'Мюзикл', desc: 'Посетите постановку мюзикла с профессиональными актёрами и музыкантами.', price: 5000, mood: 'culture', group: ['2','small','big'], type: 'culture' },
+  { id: 91, emoji: '🍾', title: 'Вечер в загородном клубе', desc: 'Арендуйте беседку в загородном клубе с бассейном и мангалом.', price: 10000, mood: 'relax', group: ['small','big'], type: 'entertainment' },
+  { id: 92, emoji: '🎨', title: 'Арт-резиденция', desc: 'Посетите арт-резиденцию и поучаствуйте в совместном творческом проекте.', price: 8000, mood: 'culture', group: ['2','small'], type: 'creative' },
+  { id: 93, emoji: '🚂', title: 'Ретро-поезд', desc: 'Совершите поездку на ретро-поезде с вагоном-рестораном. Путешествие во времени!', price: 7000, mood: 'culture', group: ['2','small','big'], type: 'travel' },
+  { id: 94, emoji: '🍽️', title: 'Ужин на крыше', desc: 'Забронируйте столик в ресторане на крыше с панорамным видом на город.', price: 9000, mood: 'tasty', group: ['2','small'], type: 'food' },
+  { id: 95, emoji: '🎭', title: 'Цирк дю Солей', desc: 'Посетите шоу мирового уровня с невероятными акробатическими номерами.', price: 6000, mood: 'culture', group: ['2','small','big'], type: 'entertainment' }
+];
+
+const MOOD_LABELS = { active: '🏃 Активное', relax: '🧘 Расслабленное', culture: '🎨 Культурное', tasty: '🍰 Вкусное' };
+const GROUP_LABELS = { '2': '👭 Вдвоём', small: '👯‍♀️ 3-5 человек', big: '🎉 Большая компания' };
+
+let favorites = new Set();
+let triedIdeas = {};
+let customIdeas = [];
+let currentTab = 'new';
+let currentIdeas = [];
+let reviewIdeaId = null;
+
+function init() {
+  loadData();
+  generateIdeas();
+  updateStats();
+  setTimeout(() => document.getElementById('loadingScreen').classList.add('hide'), 600);
+}
+
+function loadData() {
+  try {
+    const stored = localStorage.getItem('girlsDayIdeas');
+    if (stored) {
+      const data = JSON.parse(stored);
+      favorites = new Set(data.favorites || []);
+      triedIdeas = data.triedIdeas || {};
+      customIdeas = data.customIdeas || [];
+    }
+  } catch(e) {}
+}
+
+function saveData() {
+  localStorage.setItem('girlsDayIdeas', JSON.stringify({
+    favorites: [...favorites],
+    triedIdeas,
+    customIdeas
+  }));
+}
+
+function generateIdeas() {
+  const budget = document.getElementById('filterBudget').value;
+  const mood = document.getElementById('filterMood').value;
+  const group = document.getElementById('filterGroup').value;
+  
+  const allIdeas = [...IDEAS_DB, ...customIdeas];
+  
+  let filtered = allIdeas.filter(idea => {
+    if (budget !== 'any' && idea.price > parseInt(budget)) return false;
+    if (mood !== 'any' && idea.mood !== mood) return false;
+    if (group !== 'any' && !idea.group.includes(group)) return false;
+    return true;
+  });
+  
+  filtered = shuffleArray(filtered);
+  currentIdeas = filtered.slice(0, Math.min(5, Math.max(3, filtered.length)));
+  
+  if (currentTab === 'new') {
+    renderIdeas(currentIdeas, 'new');
+  }
+}
+
+function shuffleArray(arr) {
+  const result = [...arr];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+function renderIdeas(ideas, type) {
+  const grid = document.getElementById('ideasGrid');
+  
+  if (ideas.length === 0) {
+    grid.innerHTML = '<div class="empty-state"><div class="emoji">🔍</div><div class="text">Ничего не найдено. Попробуйте другие фильтры!</div></div>';
+    return;
+  }
+  
+  grid.innerHTML = ideas.map((idea, i) => {
+    const isFav = favorites.has(idea.id);
+    const isTried = triedIdeas[idea.id];
+    const cardClass = isFav ? 'favorited' : isTried ? 'tried-card' : '';
+    
+    return `
+      <div class="idea-card ${cardClass}" style="animation-delay: ${i * 0.1}s">
+        <span class="emoji">${idea.emoji}</span>
+        <div class="title">${escapeHtml(idea.title)}</div>
+        <div class="description">${escapeHtml(idea.desc)}</div>
+        <div class="meta">
+          <span class="tag">${MOOD_LABELS[idea.mood]}</span>
+          ${idea.group.map(g => `<span class="tag">${GROUP_LABELS[g]}</span>`).join('')}
+        </div>
+        <div class="price">${idea.price === 0 ? 'Бесплатно' : `~${idea.price} ₽ с человека`}</div>
+        <div class="actions">
+          <button class="fav ${isFav ? 'active' : ''}" onclick="toggleFavorite(${idea.id})">
+            ${isFav ? '⭐ В избранном' : '☆ В избранное'}
+          </button>
+          ${!isTried ? `<button class="tried" onclick="openReviewModal(${idea.id})">✅ Пробовали</button>` : `<button class="tried active">✅ ${formatDate(isTried.date)}</button>`}
+          ${type === 'custom' ? `<button onclick="deleteCustomIdea(${idea.id})">🗑️</button>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleFavorite(id) {
+  if (favorites.has(id)) {
+    favorites.delete(id);
+    showToast('Удалено из избранного');
+  } else {
+    favorites.add(id);
+    showToast('⭐ Добавлено в избранное!');
+  }
+  saveData();
+  refreshCurrentTab();
+}
+
+function openReviewModal(id) {
+  reviewIdeaId = id;
+  document.getElementById('reviewDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('reviewText').value = '';
+  document.getElementById('reviewModal').classList.add('show');
+}
+
+function saveReview() {
+  const date = document.getElementById('reviewDate').value;
+  const text = document.getElementById('reviewText').value.trim();
+  
+  if (!date) { showToast('⚠️ Выберите дату', true); return; }
+  
+  triedIdeas[reviewIdeaId] = {
+    date,
+    review: text,
+    timestamp: new Date().toISOString()
+  };
+  
+  saveData();
+  closeModal('reviewModal');
+  refreshCurrentTab();
+  updateStats();
+  showToast('✅ Отмечено как попробованное!');
+}
+
+function deleteCustomIdea(id) {
+  if (!confirm('Удалить свою идею?')) return;
+  customIdeas = customIdeas.filter(i => i.id !== id);
+  saveData();
+  refreshCurrentTab();
+  showToast('🗑️ Удалено');
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  refreshCurrentTab();
+}
+
+function refreshCurrentTab() {
+  if (currentTab === 'new') {
+    renderIdeas(currentIdeas, 'new');
+  } else if (currentTab === 'favorites') {
+    const allIdeas = [...IDEAS_DB, ...customIdeas];
+    const favIdeas = allIdeas.filter(i => favorites.has(i.id));
+    renderIdeas(favIdeas, 'favorites');
+  } else if (currentTab === 'tried') {
+    const allIdeas = [...IDEAS_DB, ...customIdeas];
+    const triedList = allIdeas.filter(i => triedIdeas[i.id]);
+    renderIdeas(triedList, 'tried');
+  } else if (currentTab === 'custom') {
+    renderIdeas(customIdeas, 'custom');
+  }
+}
+
+function openAddIdeaModal() {
+  document.getElementById('customTitle').value = '';
+  document.getElementById('customDesc').value = '';
+  document.getElementById('customEmoji').value = '';
+  document.getElementById('customPrice').value = 1000;
+  document.getElementById('customMood').value = 'relax';
+  document.getElementById('addIdeaModal').classList.add('show');
+}
+
+function saveCustomIdea() {
+  const title = document.getElementById('customTitle').value.trim();
+  const desc = document.getElementById('customDesc').value.trim();
+  const emoji = document.getElementById('customEmoji').value.trim() || '💡';
+  const price = parseInt(document.getElementById('customPrice').value) || 0;
+  const mood = document.getElementById('customMood').value;
+  
+  if (!title) { showToast('⚠️ Введите название', true); return; }
+  if (!desc) { showToast('⚠️ Введите описание', true); return; }
+  
+  customIdeas.push({
+    id: Date.now(),
+    emoji, title, desc, price, mood,
+    group: ['2','small','big'],
+    type: 'custom',
+    custom: true
+  });
+  
+  saveData();
+  closeModal('addIdeaModal');
+  showToast('💡 Идея добавлена!');
+  
+  if (currentTab === 'custom') refreshCurrentTab();
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+function updateStats() {
+  const now = new Date();
+  const thisMonth = now.getMonth();
+  const thisYear = now.getFullYear();
+  
+  const monthTried = Object.entries(triedIdeas).filter(([id, data]) => {
+    const d = new Date(data.date);
+    return d.getMonth() === thisMonth && d.getFullYear() === thisYear;
+  });
+  
+  const monthCount = monthTried.length;
+  
+  const moodCounts = {};
+  monthTried.forEach(([id]) => {
+    const allIdeas = [...IDEAS_DB, ...customIdeas];
+    const idea = allIdeas.find(i => i.id === parseInt(id));
+    if (idea) moodCounts[idea.mood] = (moodCounts[idea.mood] || 0) + 1;
+  });
+  const topMood = Object.entries(moodCounts).sort((a, b) => b[1] - a[1])[0];
+  
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card highlight">
+      <div class="value">${monthCount}</div>
+      <div class="label">Встреч в этом месяце</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">${favorites.size}</div>
+      <div class="label">В избранном</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">${Object.keys(triedIdeas).length}</div>
+      <div class="label">Всего попробовано</div>
+    </div>
+    ${topMood ? `
+    <div class="stat-card highlight">
+      <div class="value" style="font-size: 1.2em;">${MOOD_LABELS[topMood[0]]}</div>
+      <div class="label">Любимая категория (${topMood[1]} встреч)</div>
+    </div>
+    ` : ''}
+  `;
+  
+  const insights = [];
+  if (monthCount > 0) {
+    insights.push({
+      text: `🎉 В этом месяце вы с подругами попробовали <span class="value">${monthCount}</span> новых активностей!`
+    });
+  }
+  if (topMood) {
+    insights.push({
+      text: `💕 Ваша любимая категория — "${MOOD_LABELS[topMood[0]].split(' ').slice(1).join(' ')}" (${topMood[1]} ${getMeetingWord(topMood[1])})`
+    });
+  }
+  if (favorites.size > 0) {
+    insights.push({
+      text: `⭐ У вас <span class="value">${favorites.size}</span> идей в избранном — столько ещё впереди!`
+    });
+  }
+  if (monthCount === 0) {
+    insights.push({
+      text: `🌸 Новый месяц — новые возможности! Сгенерируйте идеи и запланируйте встречу.`
+    });
+  }
+  
+  document.getElementById('insightsContainer').innerHTML = insights.map(i => `
+    <div class="insight-box">
+      <div class="text">${i.text}</div>
+    </div>
+  `).join('');
+}
+
+function getMeetingWord(count) {
+  if (count === 1) return 'встреча';
+  if (count >= 2 && count <= 4) return 'встречи';
+  return 'встреч';
+}
+
+function exportIdeas() {
+  if (currentIdeas.length === 0) {
+    showToast('⚠️ Сначала сгенерируйте идеи', true);
+    return;
+  }
+  
+  let text = `👯‍♀️ ИДЕИ ДЛЯ ВСТРЕЧИ С ПОДРУГАМИ\n`;
+  text += `═`.repeat(40) + `\n\n`;
+  text += `Дата: ${new Date().toLocaleDateString('ru-RU')}\n\n`;
+  
+  currentIdeas.forEach((idea, i) => {
+    text += `${i + 1}. ${idea.emoji} ${idea.title}\n`;
+    text += `   ${idea.desc}\n`;
+    text += `   💰 ${idea.price === 0 ? 'Бесплатно' : `~${idea.price} ₽`}\n`;
+    text += `   🎭 ${MOOD_LABELS[idea.mood]}\n\n`;
+  });
+  
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('📋 Скопировано! Отправьте подругам');
+  }).catch(() => {
+    showToast('⚠️ Не удалось скопировать', true);
+  });
+}
+
+function formatDate(dateStr) {
+  const d = new Date(dateStr);
+  return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+}
+
+function escapeHtml(text) {
+  if (!text) return '';
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function showToast(text, isError = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.style.borderColor = isError ? '#e74c3c' : 'rgba(212, 121, 106, 0.3)';
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+['addIdeaModal', 'reviewModal'].forEach(id => {
+  document.getElementById(id).addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeModal(id);
+  });
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeModal('addIdeaModal');
+    closeModal('reviewModal');
+  }
+});
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
