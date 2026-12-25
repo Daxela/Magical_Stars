@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧠 Brain Dump Visualizer</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow: hidden; height: 100vh; font-family: 'Nunito', sans-serif; background: #0f0f1e; color: #e0e0e0; }
+.grid-bg { position: fixed; inset: 0; background-image: linear-gradient(rgba(100,100,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(100,100,255,0.05) 1px, transparent 1px); background-size: 30px 30px; pointer-events: none; z-index: 1; }
+.top-bar { position: fixed; top: 0; left: 0; right: 0; height: 70px; background: rgba(15,15,30,0.95); backdrop-filter: blur(10px); border-bottom: 2px solid rgba(100,100,255,0.2); display: flex; align-items: center; padding: 0 20px; gap: 15px; z-index: 100; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+.input-container { flex: 1; display: flex; gap: 10px; align-items: center; }
+#quickInput { flex: 1; padding: 12px 16px; background: rgba(30,30,50,0.8); border: 2px solid rgba(100,100,255,0.3); border-radius: 8px; color: #fff; font-family: 'JetBrains Mono', monospace; font-size: 14px; outline: none; transition: all 0.3s; }
+#quickInput:focus { border-color: #6464ff; box-shadow: 0 0 15px rgba(100,100,255,0.3); }
+#quickInput::placeholder { color: rgba(255,255,255,0.4); }
+.btn { padding: 12px 20px; border: none; border-radius: 8px; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 14px; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.btn-primary { background: linear-gradient(135deg,#6464ff,#8b8bff); color: white; box-shadow: 0 4px 15px rgba(100,100,255,0.4); }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(100,100,255,0.6); }
+.btn-secondary { background: rgba(50,50,80,0.8); color: #e0e0e0; border: 2px solid rgba(100,100,255,0.3); }
+.btn-secondary:hover { background: rgba(70,70,100,0.9); border-color: #6464ff; }
+.btn-danger { background: rgba(255,50,50,0.2); color: #ff6464; border: 2px solid rgba(255,50,50,0.3); }
+.btn-danger:hover { background: rgba(255,50,50,0.3); }
+.canvas-container { position: fixed; top: 70px; left: 0; right: 0; bottom: 0; overflow: hidden; z-index: 10; }
+#svgLayer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.sticker { position: absolute; padding: 12px 16px; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 13px; cursor: move; user-select: none; box-shadow: 0 4px 15px rgba(0,0,0,0.3); transition: transform 0.2s, box-shadow 0.2s; animation: stickerAppear 0.4s cubic-bezier(0.34,1.56,0.64,1); max-width: 250px; word-wrap: break-word; z-index: 2; }
+@keyframes stickerAppear { from { opacity: 0; transform: scale(0.5) rotate(-5deg); } to { opacity: 1; transform: scale(1) rotate(0deg); } }
+.sticker:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(0,0,0,0.5); z-index: 10; }
+.sticker.dragging { cursor: grabbing; z-index: 100 !important; box-shadow: 0 8px 30px rgba(0,0,0,0.6); }
+.sticker .delete-btn { position: absolute; top: -8px; right: -8px; width: 24px; height: 24px; background: #ff3232; border: 2px solid #0f0f1e; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; color: white; opacity: 0; transition: opacity 0.2s; z-index: 10; }
+.sticker:hover .delete-btn { opacity: 1; }
+.sticker .delete-btn:hover { background: #ff6464; transform: scale(1.1); }
+.sticker .category-badge { position: absolute; top: -6px; left: -6px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #0f0f1e; display: flex; align-items: center; justify-content: center; font-size: 10px; }
+.sticker.work { background: rgba(255,50,50,0.2); border: 2px solid #ff3232; color: #ff9696; }
+.sticker.family { background: rgba(50,150,255,0.2); border: 2px solid #3296ff; color: #96c8ff; }
+.sticker.shopping { background: rgba(50,255,150,0.2); border: 2px solid #32ff96; color: #96ffc8; }
+.sticker.home { background: rgba(255,200,50,0.2); border: 2px solid #ffc832; color: #ffe096; }
+.sticker.health { background: rgba(180,50,255,0.2); border: 2px solid #b432ff; color: #d896ff; }
+.sticker.other { background: rgba(150,150,150,0.2); border: 2px solid #969696; color: #c8c8c8; }
+.context-menu { position: fixed; background: rgba(30,30,50,0.98); border: 2px solid rgba(100,100,255,0.4); border-radius: 10px; padding: 8px; z-index: 2000; box-shadow: 0 8px 30px rgba(0,0,0,0.6); backdrop-filter: blur(10px); min-width: 160px; }
+.context-menu-item { padding: 8px 12px; cursor: pointer; border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 8px; transition: background 0.2s; color: #e0e0e0; }
+.context-menu-item:hover { background: rgba(100,100,255,0.2); }
+.context-menu-item .color-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.3); }
+.focus-modal, .export-modal { position: fixed; inset: 0; background: rgba(15,15,30,0.98); display: none; align-items: center; justify-content: center; z-index: 2000; }
+.focus-modal.active, .export-modal.active { display: flex; }
+.focus-content { text-align: center; max-width: 600px; padding: 40px; }
+.focus-question { font-size: 24px; color: #6464ff; margin-bottom: 30px; font-weight: 700; }
+.focus-sticker { font-family: 'JetBrains Mono', monospace; font-size: 32px; color: #fff; padding: 40px; border-radius: 16px; margin-bottom: 40px; box-shadow: 0 8px 40px rgba(0,0,0,0.5); animation: focusPulse 2s ease-in-out infinite; }
+@keyframes focusPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+.focus-actions { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
+.focus-actions .btn { padding: 15px 30px; font-size: 16px; }
+.export-content { background: rgba(30,30,50,0.98); border: 2px solid rgba(100,100,255,0.3); border-radius: 16px; padding: 30px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; }
+.export-content h2 { color: #6464ff; margin-bottom: 20px; font-size: 24px; }
+.export-text { font-family: 'JetBrains Mono', monospace; font-size: 14px; line-height: 1.6; color: #e0e0e0; white-space: pre-wrap; background: rgba(0,0,0,0.3); padding: 20px; border-radius: 8px; margin-bottom: 20px; max-height: 50vh; overflow-y: auto; }
+.export-actions { display: flex; gap: 10px; justify-content: flex-end; }
+.counter { position: fixed; bottom: 20px; right: 20px; background: rgba(30,30,50,0.9); border: 2px solid rgba(100,100,255,0.3); border-radius: 8px; padding: 10px 15px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #6464ff; z-index: 100; }
+.legend { position: fixed; bottom: 20px; left: 20px; background: rgba(30,30,50,0.9); border: 2px solid rgba(100,100,255,0.3); border-radius: 8px; padding: 12px; z-index: 100; }
+.legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; }
+.legend-item:last-child { margin-bottom: 0; }
+.legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+.toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(100px); background: rgba(30,30,50,0.95); color: #fff; padding: 12px 24px; border-radius: 8px; font-weight: 700; opacity: 0; transition: all 0.4s ease; z-index: 3000; border: 2px solid rgba(100,100,255,0.5); }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+@media (max-width: 768px) { .top-bar { flex-wrap: wrap; height: auto; padding: 10px; gap: 8px; } .btn { padding: 10px 15px; font-size: 12px; } }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="top-bar">
+  <div class="input-container">
+    <input type="text" id="quickInput" placeholder="Вбей мысль и нажми Enter..." autocomplete="off">
+  </div>
+  <button class="btn btn-primary" onclick="structureStickers()">🎯 Структурировать</button>
+  <button class="btn btn-secondary" onclick="exportToList()">📋 Экспорт</button>
+  <button class="btn btn-secondary" onclick="focusMode()">🎯 Фокус</button>
+  <button class="btn btn-danger" onclick="clearAll()">🗑️ Очистить</button>
+</div>
+<div class="canvas-container" id="canvas"><svg id="svgLayer"></svg></div>
+<div class="counter" id="counter">0 мыслей</div>
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#ff3232;"></div>Работа</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#3296ff;"></div>Семья</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#32ff96;"></div>Покупки</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#ffc832;"></div>Дом</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#b432ff;"></div>Здоровье</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#969696;"></div>Другое</div>
+</div>
+<div class="context-menu" id="contextMenu" style="display:none;">
+  <div class="context-menu-item" onclick="setCategory('work')"><div class="color-dot" style="background:#ff3232;"></div><span>Работа</span></div>
+  <div class="context-menu-item" onclick="setCategory('family')"><div class="color-dot" style="background:#3296ff;"></div><span>Семья</span></div>
+  <div class="context-menu-item" onclick="setCategory('shopping')"><div class="color-dot" style="background:#32ff96;"></div><span>Покупки</span></div>
+  <div class="context-menu-item" onclick="setCategory('home')"><div class="color-dot" style="background:#ffc832;"></div><span>Дом</span></div>
+  <div class="context-menu-item" onclick="setCategory('health')"><div class="color-dot" style="background:#b432ff;"></div><span>Здоровье</span></div>
+  <div class="context-menu-item" onclick="setCategory('other')"><div class="color-dot" style="background:#969696;"></div><span>Другое</span></div>
+</div>
+<div class="focus-modal" id="focusModal">
+  <div class="focus-content">
+    <div class="focus-question">Что из этого самое важное прямо сейчас?</div>
+    <div class="focus-sticker" id="focusSticker"></div>
+    <div class="focus-actions">
+      <button class="btn btn-primary" onclick="focusDone()">✅ Сделано</button>
+      <button class="btn btn-secondary" onclick="focusNext()">🎲 Следующий</button>
+      <button class="btn btn-danger" onclick="closeFocus()">✕ Закрыть</button>
+    </div>
+  </div>
+</div>
+<div class="export-modal" id="exportModal">
+  <div class="export-content">
+    <h2>📋 Твой список дел</h2>
+    <div class="export-text" id="exportText"></div>
+    <div class="export-actions">
+      <button class="btn btn-secondary" onclick="closeExport()">Закрыть</button>
+      <button class="btn btn-primary" onclick="copyExport()">📋 Копировать</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CATEGORIES = {
+  work: { name:'Работа', color:'#ff3232', keywords:['клиент','проект','встреча','звонок','email','задача','дедлайн','ssl','сервер','код','разработка','работа','начальник','коллега','отчёт','презентация','совещание','патч','релиз','баг','деплой'] },
+  family: { name:'Семья', color:'#3296ff', keywords:['жена','дети','падчерица','подарок','семья','родители','мама','папа','сын','дочь','муж','ребёнок','ребенок'] },
+  shopping: { name:'Покупки', color:'#32ff96', keywords:['купить','заказать','доставка','магазин','цена','резина','шины','покупка','корзина','оплатить','авито','маркетплейс','машина','авто','шиномонтаж','бензин','гараж','автосервис'] },
+  home: { name:'Дом', color:'#ffc832', keywords:['починить','кран','ремонт','уборка','квартира','дом','дача','сантехник','электрик','мебель','кухня','ванная'] },
+  health: { name:'Здоровье', color:'#b432ff', keywords:['врач','тренировка','спорт','больница','лекарство','сон','здоровье','диета','прогулка','бег','стоматолог','зубы'] },
+  other: { name:'Другое', color:'#969696', keywords:[] }
+};
+
+let stickers = [];
+let stickerIdCounter = 0;
+let draggedSticker = null;
+let dragOffset = { x:0, y:0 };
+let contextStickerId = null;
+let focusStickerId = null;
+
+function init() {
+  loadStickers();
+  if (stickers.length === 0) {
+    addDemoData();
+  }
+  renderStickers();
+  setupEventListeners();
+}
+
+function loadStickers() {
+  try {
+    const stored = localStorage.getItem('brainDumpStickers');
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      if (Array.isArray(parsed)) {
+        stickers = parsed;
+        stickerIdCounter = stickers.length > 0 ? Math.max(...stickers.map(s => s.id || 0)) + 1 : 0;
+      }
+    }
+  } catch(e) { stickers = []; }
+}
+
+function saveStickers() {
+  try { localStorage.setItem('brainDumpStickers', JSON.stringify(stickers)); } catch(e) {}
+}
+
+function addDemoData() {
+  const demo = [
+    { text:'Купить зимнюю резину', category:'shopping' },
+    { text:'Позвонить клиенту по проекту', category:'work' },
+    { text:'Придумать подарок падчерице', category:'family' },
+    { text:'Починить кран на кухне', category:'home' },
+    { text:'Обновить SSL-сертификат', category:'work' },
+    { text:'Записаться к стоматологу', category:'health' },
+    { text:'Купить продукты на неделю', category:'shopping' }
+  ];
+  demo.forEach((t, i) => {
+    stickers.push({
+      id: stickerIdCounter++,
+      text: t.text,
+      category: t.category,
+      x: 120 + (i % 4) * 280,
+      y: 80 + Math.floor(i / 4) * 140
+    });
+  });
+  saveStickers();
+}
+
+function detectCategory(text) {
+  const lower = text.toLowerCase();
+  for (const [cat, data] of Object.entries(CATEGORIES)) {
+    if (data.keywords.some(k => lower.includes(k))) return cat;
+  }
+  return 'other';
+}
+
+function addSticker(text, category = null, x = null, y = null) {
+  if (!text || !text.trim()) return;
+  const cat = category || detectCategory(text);
+  const canvas = document.getElementById('canvas');
+  const maxX = Math.max(200, (canvas.offsetWidth || 800) - 270);
+  const maxY = Math.max(200, (canvas.offsetHeight || 600) - 100);
+  const sticker = {
+    id: stickerIdCounter++,
+    text: text.trim(),
+    category: cat,
+    x: x !== null ? x : 60 + Math.random() * (maxX - 60),
+    y: y !== null ? y : 60 + Math.random() * (maxY - 60)
+  };
+  stickers.push(sticker);
+  saveStickers();
+  renderSticker(sticker);
+  updateCounter();
+  drawConnections();
+}
+
+function renderStickers() {
+  const canvas = document.getElementById('canvas');
+  canvas.querySelectorAll('.sticker').forEach(s => s.remove());
+  stickers.forEach(sticker => renderSticker(sticker));
+  updateCounter();
+  drawConnections();
+}
+
+function renderSticker(sticker) {
+  const canvas = document.getElementById('canvas');
+  const existing = document.getElementById('sticker-' + sticker.id);
+  if (existing) existing.remove();
+  const el = document.createElement('div');
+  el.className = 'sticker ' + sticker.category;
+  el.id = 'sticker-' + sticker.id;
+  el.style.left = sticker.x + 'px';
+  el.style.top = sticker.y + 'px';
+  el.innerHTML = `
+    <div class="category-badge" style="background:${CATEGORIES[sticker.category].color};">${getCategoryIcon(sticker.category)}</div>
+    <div class="delete-btn">✕</div>
+    <div class="sticker-text">${escapeHtml(sticker.text)}</div>
+  `;
+  el.querySelector('.delete-btn').addEventListener('click', (e) => { e.stopPropagation(); deleteSticker(sticker.id); });
+  el.addEventListener('mousedown', (e) => startDrag(e, sticker));
+  el.addEventListener('dblclick', () => editSticker(sticker));
+  el.addEventListener('contextmenu', (e) => showContextMenu(e, sticker));
+  canvas.appendChild(el);
+}
+
+function getCategoryIcon(c) { return { work:'💼', family:'👨‍👩‍👧', shopping:'🛒', home:'🏠', health:'❤️', other:'📌' }[c] || '📌'; }
+function escapeHtml(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+
+function startDrag(e, sticker) {
+  if (e.target.classList.contains('delete-btn') || e.button !== 0) return;
+  draggedSticker = sticker;
+  const el = document.getElementById('sticker-' + sticker.id);
+  const rect = el.getBoundingClientRect();
+  dragOffset.x = e.clientX - rect.left;
+  dragOffset.y = e.clientY - rect.top;
+  el.classList.add('dragging');
+  document.addEventListener('mousemove', drag);
+  document.addEventListener('mouseup', stopDrag);
+  e.preventDefault();
+}
+function drag(e) {
+  if (!draggedSticker) return;
+  const canvas = document.getElementById('canvas');
+  const cr = canvas.getBoundingClientRect();
+  let x = e.clientX - cr.left - dragOffset.x;
+  let y = e.clientY - cr.top - dragOffset.y;
+  x = Math.max(0, Math.min(x, canvas.offsetWidth - 250));
+  y = Math.max(0, Math.min(y, canvas.offsetHeight - 100));
+  draggedSticker.x = x; draggedSticker.y = y;
+  const el = document.getElementById('sticker-' + draggedSticker.id);
+  if (el) { el.style.left = x + 'px'; el.style.top = y + 'px'; }
+  drawConnections();
+}
+function stopDrag() {
+  if (draggedSticker) {
+    const el = document.getElementById('sticker-' + draggedSticker.id);
+    if (el) el.classList.remove('dragging');
+    saveStickers();
+    draggedSticker = null;
+  }
+  document.removeEventListener('mousemove', drag);
+  document.removeEventListener('mouseup', stopDrag);
+}
+
+function deleteSticker(id) {
+  stickers = stickers.filter(s => s.id !== id);
+  const el = document.getElementById('sticker-' + id);
+  if (el) { el.style.transition='all 0.3s'; el.style.opacity='0'; el.style.transform='scale(0.5)'; setTimeout(()=>{el.remove(); updateCounter(); drawConnections();},300); }
+  saveStickers();
+}
+
+function editSticker(sticker) {
+  const newText = prompt('Редактировать мысль:', sticker.text);
+  if (newText !== null && newText.trim()) {
+    sticker.text = newText.trim();
+    sticker.category = detectCategory(newText);
+    saveStickers();
+    renderStickers();
+  }
+}
+
+function showContextMenu(e, sticker) {
+  e.preventDefault(); e.stopPropagation();
+  contextStickerId = sticker.id;
+  const menu = document.getElementById('contextMenu');
+  menu.style.display = 'block';
+  let x = e.clientX, y = e.clientY;
+  if (x + 180 > window.innerWidth) x = window.innerWidth - 190;
+  if (y + 220 > window.innerHeight) y = window.innerHeight - 230;
+  menu.style.left = x + 'px';
+  menu.style.top = y + 'px';
+}
+
+function setCategory(category) {
+  if (contextStickerId === null) return;
+  const sticker = stickers.find(s => s.id === contextStickerId);
+  if (sticker) {
+    sticker.category = category;
+    saveStickers();
+    const el = document.getElementById('sticker-' + sticker.id);
+    if (el) {
+      el.className = 'sticker ' + category;
+      const badge = el.querySelector('.category-badge');
+      if (badge) { badge.style.background = CATEGORIES[category].color; badge.textContent = getCategoryIcon(category); }
+    }
+    drawConnections();
+    showToast('🎨 Категория: ' + CATEGORIES[category].name);
+  }
+  hideContextMenu();
+}
+
+function hideContextMenu() { document.getElementById('contextMenu').style.display = 'none'; contextStickerId = null; }
+
+function structureStickers() {
+  if (stickers.length === 0) { showToast('⚠️ Нет мыслей'); return; }
+  const canvas = document.getElementById('canvas');
+  const w = canvas.offsetWidth, h = canvas.offsetHeight;
+  const groups = {};
+  Object.keys(CATEGORIES).forEach(c => groups[c] = []);
+  stickers.forEach(s => { (groups[s.category] = groups[s.category] || []).push(s); });
+  const zones = {
+    work:{x:50,y:50,w:w/2-80,h:h/3-30}, family:{x:w/2+30,y:50,w:w/2-80,h:h/3-30},
+    shopping:{x:50,y:h/3+30,w:w/2-80,h:h/3-30}, home:{x:w/2+30,y:h/3+30,w:w/2-80,h:h/3-30},
+    health:{x:50,y:h*2/3+30,w:w/2-80,h:h/3-50}, other:{x:w/2+30,y:h*2/3+30,w:w/2-80,h:h/3-50}
+  };
+  Object.entries(groups).forEach(([cat, arr]) => {
+    const z = zones[cat]; const placed = [];
+    arr.forEach(st => {
+      let x,y,attempts=0;
+      do { x=z.x+20+Math.random()*Math.max(10,z.w-250); y=z.y+20+Math.random()*Math.max(10,z.h-90); attempts++; }
+      while(attempts<50 && checkCollision({x,y,width:230,height:80},placed));
+      st.x=x; st.y=y; placed.push({x,y,width:230,height:80});
+    });
+  });
+  saveStickers(); renderStickers();
+  showToast('🎯 Структурировано!');
+}
+function checkCollision(r1, rects) { return rects.some(r2 => !(r1.x+r1.width<r2.x || r1.x>r2.x+r2.width || r1.y+r1.height<r2.y || r1.y>r2.y+r2.height)); }
+
+function drawConnections() {
+  const svg = document.getElementById('svgLayer');
+  svg.innerHTML = '';
+  const groups = {};
+  stickers.forEach(s => { (groups[s.category] = groups[s.category] || []).push(s); });
+  Object.values(groups).forEach(g => {
+    if (g.length < 2) return;
+    const color = (CATEGORIES[g[0].category]||{}).color || '#6464ff';
+    for (let i=0;i<g.length-1;i++){
+      const l = document.createElementNS('http://www.w3.org/2000/svg','line');
+      l.setAttribute('x1',g[i].x+110); l.setAttribute('y1',g[i].y+30);
+      l.setAttribute('x2',g[i+1].x+110); l.setAttribute('y2',g[i+1].y+30);
+      l.setAttribute('stroke',color); l.setAttribute('stroke-width','2');
+      l.setAttribute('stroke-opacity','0.3'); l.setAttribute('stroke-dasharray','5,5');
+      svg.appendChild(l);
+    }
+  });
+}
+
+function exportToList() {
+  if (stickers.length===0){showToast('⚠️ Нет мыслей');return;}
+  const groups={}; Object.keys(CATEGORIES).forEach(c=>groups[c]=[]);
+  stickers.forEach(s=>{(groups[s.category]=groups[s.category]||[]).push(s);});
+  let text='🧠 МОЙ СПИСОК ДЕЛ\n'+'═'.repeat(40)+'\n\nВсего задач: '+stickers.length+'\n\n';
+  Object.entries(groups).forEach(([cat,items])=>{
+    if(!items.length)return;
+    text+=getCategoryIcon(cat)+' '+CATEGORIES[cat].name.toUpperCase()+' ('+items.length+')\n'+'─'.repeat(40)+'\n';
+    items.forEach((it,i)=>text+=(i+1)+'. '+it.text+'\n');
+    text+='\n';
+  });
+  document.getElementById('exportText').textContent=text;
+  document.getElementById('exportModal').classList.add('active');
+}
+function copyExport(){const t=document.getElementById('exportText').textContent;navigator.clipboard.writeText(t).then(()=>{showToast('📋 Скопировано!');closeExport();}).catch(()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showToast('📋 Скопировано!');closeExport();});}
+function closeExport(){document.getElementById('exportModal').classList.remove('active');}
+
+function focusMode(){if(stickers.length===0){showToast('⚠️ Нет мыслей');return;}focusNext();document.getElementById('focusModal').classList.add('active');}
+function focusNext(){const s=stickers[Math.floor(Math.random()*stickers.length)];focusStickerId=s.id;const el=document.getElementById('focusSticker');el.textContent=s.text;el.style.background=CATEGORIES[s.category].color+'30';el.style.border='3px solid '+CATEGORIES[s.category].color;}
+function focusDone(){if(focusStickerId!==null)deleteSticker(focusStickerId);if(stickers.length>0)focusNext();else{closeFocus();showToast('🎉 Всё обработано!');}}
+function closeFocus(){document.getElementById('focusModal').classList.remove('active');focusStickerId=null;}
+
+function clearAll(){if(stickers.length===0)return;if(confirm('Удалить все '+stickers.length+' мыслей?')){stickers=[];saveStickers();renderStickers();showToast('🗑️ Очищено');}}
+
+function updateCounter(){const c=stickers.length;let w='мыслей';if(c===1)w='мысль';else if(c%10===1&&c%100!==11)w='мысль';else if([2,3,4].includes(c%10)&&![12,13,14].includes(c%100))w='мысли';document.getElementById('counter').textContent=c+' '+w;}
+function showToast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2500);}
+
+function setupEventListeners() {
+  const input = document.getElementById('quickInput');
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (text) {
+        addSticker(text);
+        input.value = '';
+        input.focus();
+      }
+    }
+  });
+  document.addEventListener('click', (e) => {
+    const menu = document.getElementById('contextMenu');
+    if (menu.style.display !== 'none' && !e.target.closest('.context-menu')) hideContextMenu();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { closeFocus(); closeExport(); hideContextMenu(); }
+  });
+  document.addEventListener('contextmenu', (e) => { if (e.target.closest('.sticker')) e.preventDefault(); });
+  window.addEventListener('resize', drawConnections);
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
