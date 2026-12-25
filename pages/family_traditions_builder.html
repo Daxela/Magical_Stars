@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>👨‍👩‍👧 Календарь семейных традиций</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@500;700;900&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; overflow-y: auto; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(180deg, #fef9f3 0%, #f5e6d3 50%, #e8d5c4 100%);
+  color: #3d2817;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+}
+.cloud { position: fixed; background: rgba(255,255,255,0.5); border-radius: 100px; filter: blur(25px); pointer-events: none; z-index: 1; }
+.cloud::before, .cloud::after { content: ''; position: absolute; background: rgba(255,255,255,0.5); border-radius: 100px; }
+.cloud-1 { width: 220px; height: 70px; top: 8%; left: -60px; animation: drift 45s linear infinite; }
+.cloud-1::before { width: 110px; height: 110px; top: -55px; left: 35px; }
+.cloud-1::after { width: 130px; height: 90px; top: -35px; left: 90px; }
+.cloud-2 { width: 170px; height: 55px; top: 45%; right: -40px; animation: drift 55s linear infinite reverse; }
+.cloud-2::before { width: 90px; height: 90px; top: -45px; left: 25px; }
+.cloud-2::after { width: 110px; height: 75px; top: -30px; left: 70px; }
+@keyframes drift { 0% { transform: translateX(0); } 100% { transform: translateX(calc(100vw + 400px)); } }
+
+.container { position: relative; z-index: 10; max-width: 1600px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 25px; }
+.header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.6em; font-weight: 900;
+  background: linear-gradient(135deg, #d4796a 0%, #c9a87c 50%, #a87c6a 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 5px;
+}
+.header p { color: #8b6f5e; font-family: 'Caveat', cursive; font-size: 1.5em; }
+
+.main-layout { display: grid; grid-template-columns: 320px 1fr 340px; gap: 20px; align-items: start; }
+@media (max-width: 1200px) { .main-layout { grid-template-columns: 1fr; } }
+
+.panel {
+  background: white; border-radius: 24px; padding: 22px;
+  box-shadow: 0 10px 40px rgba(212, 121, 106, 0.12);
+  border: 2px solid rgba(212, 121, 106, 0.1);
+  margin-bottom: 20px;
+}
+.panel-title {
+  font-size: 1.05em; font-weight: 900; color: #d4796a;
+  margin-bottom: 15px; display: flex; align-items: center; gap: 10px;
+}
+
+.category-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+}
+.category-tab {
+  padding: 8px 14px;
+  background: rgba(212, 121, 106, 0.08);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 20px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.85em;
+  color: #8b6f5e;
+  transition: all 0.3s;
+}
+.category-tab:hover { background: rgba(212, 121, 106, 0.15); }
+.category-tab.active {
+  background: #d4796a;
+  color: white;
+  border-color: #d4796a;
+}
+.category-tab.weekly.active { background: #3498db; border-color: #3498db; }
+.category-tab.monthly.active { background: #27ae60; border-color: #27ae60; }
+.category-tab.seasonal.active { background: #e67e22; border-color: #e67e22; }
+.category-tab.yearly.active { background: #f1c40f; border-color: #f1c40f; color: #3d2817; }
+
+.ideas-list {
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+.ideas-list::-webkit-scrollbar { width: 5px; }
+.ideas-list::-webkit-scrollbar-thumb { background: rgba(212, 121, 106, 0.3); border-radius: 3px; }
+
+.idea-item {
+  background: rgba(212, 121, 106, 0.06);
+  border-left: 4px solid #d4796a;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+}
+.idea-item:hover {
+  background: rgba(212, 121, 106, 0.12);
+  transform: translateX(3px);
+}
+.idea-item.weekly { border-left-color: #3498db; }
+.idea-item.monthly { border-left-color: #27ae60; }
+.idea-item.seasonal { border-left-color: #e67e22; }
+.idea-item.yearly { border-left-color: #f1c40f; }
+.idea-item .name {
+  font-weight: 700;
+  font-size: 0.95em;
+  color: #3d2817;
+  margin-bottom: 4px;
+  padding-right: 30px;
+}
+.idea-item .desc {
+  font-size: 0.8em;
+  color: #8b6f5e;
+  font-style: italic;
+}
+.idea-item .add-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px; height: 28px;
+  background: rgba(39, 174, 96, 0.2);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  color: #27ae60;
+  font-size: 1.2em;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.idea-item .add-btn:hover { background: rgba(39, 174, 96, 0.3); }
+
+.calendar-container {
+  background: rgba(212, 121, 106, 0.04);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 15px;
+}
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+.calendar-nav {
+  display: flex;
+  gap: 10px;
+}
+.calendar-nav button {
+  width: 36px; height: 36px;
+  background: rgba(212, 121, 106, 0.1);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1.2em;
+  color: #d4796a;
+  transition: all 0.2s;
+}
+.calendar-nav button:hover { background: rgba(212, 121, 106, 0.2); }
+.calendar-month {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5em;
+  font-weight: 700;
+  color: #3d2817;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.calendar-day-header {
+  text-align: center;
+  font-size: 0.75em;
+  font-weight: 700;
+  color: #8b6f5e;
+  padding: 8px 0;
+  text-transform: uppercase;
+}
+.calendar-day {
+  aspect-ratio: 1;
+  background: rgba(212, 121, 106, 0.05);
+  border-radius: 8px;
+  padding: 6px;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 60px;
+}
+.calendar-day:hover {
+  background: rgba(212, 121, 106, 0.12);
+  transform: scale(1.05);
+}
+.calendar-day.other-month { opacity: 0.3; }
+.calendar-day.today {
+  background: rgba(212, 121, 106, 0.2);
+  border: 2px solid #d4796a;
+}
+.calendar-day .day-number {
+  font-size: 0.85em;
+  font-weight: 700;
+  color: #3d2817;
+  margin-bottom: 2px;
+}
+.calendar-day .tradition-dots {
+  display: flex;
+  gap: 2px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.calendar-day .dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.calendar-day .dot:hover { transform: scale(1.5); }
+.dot.weekly { background: #3498db; }
+.dot.monthly { background: #27ae60; }
+.dot.seasonal { background: #e67e22; }
+.dot.yearly { background: #f1c40f; }
+.dot.conducted { border: 2px solid white; box-shadow: 0 0 4px rgba(0,0,0,0.3); }
+
+.timeline {
+  position: relative;
+  padding-left: 30px;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 10px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, #d4796a, #c9a87c);
+  border-radius: 2px;
+}
+.timeline-item {
+  position: relative;
+  margin-bottom: 20px;
+  animation: slideIn 0.5s ease;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -26px;
+  top: 15px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #d4796a;
+  border: 3px solid white;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+.timeline-card {
+  background: white;
+  border-radius: 12px;
+  padding: 15px;
+  box-shadow: 0 4px 15px rgba(212, 121, 106, 0.15);
+  border: 2px solid rgba(212, 121, 106, 0.1);
+}
+.timeline-card .header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  margin-bottom: 8px;
+}
+.timeline-card .title {
+  font-weight: 700;
+  font-size: 1em;
+  color: #3d2817;
+}
+.timeline-card .date {
+  font-size: 0.75em;
+  color: #8b6f5e;
+  font-family: 'JetBrains Mono', monospace;
+}
+.timeline-card .note {
+  font-family: 'Caveat', cursive;
+  font-size: 1.1em;
+  color: #3d2817;
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
+.timeline-card .photo {
+  width: 100%;
+  max-height: 200px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+.timeline-card .actions { display: flex; gap: 8px; }
+.timeline-card .actions button {
+  flex: 1;
+  padding: 6px;
+  background: rgba(212, 121, 106, 0.1);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.75em;
+  color: #d4796a;
+}
+.timeline-card .actions button:hover { background: rgba(212, 121, 106, 0.2); }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+.stat-card {
+  background: rgba(212, 121, 106, 0.08);
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+}
+.stat-card .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.8em;
+  font-weight: 900;
+  color: #d4796a;
+  line-height: 1;
+}
+.stat-card .label {
+  font-size: 0.7em;
+  color: #8b6f5e;
+  margin-top: 4px;
+  font-weight: 600;
+}
+.stat-card.highlight {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, rgba(212, 121, 106, 0.15), rgba(201, 168, 124, 0.15));
+}
+.stat-card.highlight .value { font-size: 2.2em; }
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(10px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 20px;
+}
+.modal-overlay.show { display: flex; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+  background: white;
+  border-radius: 24px;
+  padding: 30px;
+  max-width: 500px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal h3 {
+  font-family: 'Playfair Display', serif;
+  color: #d4796a;
+  margin-bottom: 20px;
+  font-size: 1.8em;
+}
+.modal .form-group { margin-bottom: 15px; }
+.modal .form-group label {
+  display: block;
+  font-size: 0.9em;
+  font-weight: 700;
+  color: #8b6f5e;
+  margin-bottom: 6px;
+}
+.modal .form-group input, .modal .form-group select, .modal .form-group textarea {
+  width: 100%;
+  padding: 10px;
+  background: rgba(212, 121, 106, 0.06);
+  border: 2px solid rgba(212, 121, 106, 0.2);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 1em;
+  color: #3d2817;
+  outline: none;
+}
+.modal .form-group input:focus, .modal .form-group select:focus, .modal .form-group textarea:focus {
+  border-color: #d4796a;
+}
+.modal .form-group textarea {
+  resize: vertical;
+  min-height: 80px;
+  font-family: 'Caveat', cursive;
+  font-size: 1.2em;
+}
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+.modal-actions button {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+.modal-actions .save { background: linear-gradient(135deg, #d4796a, #e8a87c); color: white; }
+.modal-actions .cancel { background: rgba(149, 165, 166, 0.15); color: #7f8c8d; }
+
+.photo-upload {
+  border: 2px dashed rgba(212, 121, 106, 0.3);
+  border-radius: 10px;
+  padding: 15px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  background: rgba(212, 121, 106, 0.03);
+}
+.photo-upload:hover { border-color: #d4796a; background: rgba(212, 121, 106, 0.08); }
+.photo-upload input { display: none; }
+.photo-upload .icon { font-size: 2em; margin-bottom: 5px; }
+.photo-upload .text { font-size: 0.85em; color: #8b6f5e; font-weight: 600; }
+.photo-preview {
+  width: 100%;
+  max-height: 150px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-top: 10px;
+}
+
+.btn {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.95em;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #d4796a, #e8a87c);
+  color: white;
+  box-shadow: 0 8px 20px rgba(212, 121, 106, 0.4);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(212, 121, 106, 0.5); }
+.btn-secondary {
+  background: rgba(212, 121, 106, 0.1);
+  color: #d4796a;
+  border: 2px solid rgba(212, 121, 106, 0.3);
+}
+.btn-secondary:hover { background: rgba(212, 121, 106, 0.2); }
+
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: white;
+  color: #3d2817;
+  padding: 15px 30px;
+  border-radius: 50px;
+  font-weight: 700;
+  opacity: 0;
+  transition: all 0.4s ease;
+  z-index: 3000;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  border: 2px solid rgba(212, 121, 106, 0.3);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.back-link {
+  display: block;
+  text-align: center;
+  margin-top: 25px;
+  color: #8b6f5e;
+  text-decoration: none;
+  font-size: 0.9em;
+  transition: color 0.3s;
+}
+.back-link:hover { color: #d4796a; }
+
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  background: #fef9f3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  transition: opacity 0.6s;
+}
+.loading-screen.hide { opacity: 0; pointer-events: none; }
+.loading-icon { font-size: 4em; animation: loadPulse 2s ease-in-out infinite; }
+@keyframes loadPulse { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.15) rotate(10deg); } }
+
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.8em; }
+  .calendar-grid { grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  .calendar-day { padding: 3px; min-height: 50px; }
+}
+</style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen"><div class="loading-icon">👨‍👩‍👧</div></div>
+<div class="cloud cloud-1"></div>
+<div class="cloud cloud-2"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>👨‍👩‍👧 Семейные традиции</h1>
+    <p>Создавайте тёплые моменты вместе</p>
+  </div>
+
+  <div class="main-layout">
+    <div>
+      <div class="panel">
+        <div class="panel-title">💡 Идеи традиций</div>
+        <div class="category-tabs">
+          <button class="category-tab weekly active" data-cat="weekly" onclick="filterIdeas('weekly')">📅 Еженедельные</button>
+          <button class="category-tab monthly" data-cat="monthly" onclick="filterIdeas('monthly')">📆 Ежемесячные</button>
+          <button class="category-tab seasonal" data-cat="seasonal" onclick="filterIdeas('seasonal')">🍂 Сезонные</button>
+          <button class="category-tab yearly" data-cat="yearly" onclick="filterIdeas('yearly')">🎉 Годовые</button>
+        </div>
+        <div class="ideas-list" id="ideasList"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <div class="calendar-container">
+          <div class="calendar-header">
+            <div class="calendar-nav"><button onclick="changeMonth(-1)">‹</button></div>
+            <div class="calendar-month" id="calendarMonth">—</div>
+            <div class="calendar-nav"><button onclick="changeMonth(1)">›</button></div>
+          </div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">📸 Лента традиций</div>
+        <div class="timeline" id="timeline"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <div class="panel-title">📊 Статистика</div>
+        <div class="stats-grid" id="statsGrid"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">📤 Экспорт</div>
+        <button class="btn btn-primary" onclick="exportTimeline()">🖼️ Сохранить ленту PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <a href="../index.html" class="back-link">← Вернуться</a>
+</div>
+
+<!-- Модалка добавления традиции -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <h3>✨ Добавить традицию</h3>
+    <div class="form-group">
+      <label>Название</label>
+      <input type="text" id="traditionName" placeholder="Например: Пятничный вечер настольных игр" maxlength="100">
+    </div>
+    <div class="form-group">
+      <label>Категория</label>
+      <select id="traditionCategory" onchange="updateDateFields()">
+        <option value="weekly">📅 Еженедельная</option>
+        <option value="monthly">📆 Ежемесячная</option>
+        <option value="seasonal">🍂 Сезонная</option>
+        <option value="yearly">🎉 Годовая</option>
+      </select>
+    </div>
+    <div class="form-group" id="dateFieldGroup">
+      <label id="dateFieldLabel">День недели</label>
+      <select id="traditionDate">
+        <option value="1">Понедельник</option>
+        <option value="2">Вторник</option>
+        <option value="3">Среда</option>
+        <option value="4">Четверг</option>
+        <option value="5" selected>Пятница</option>
+        <option value="6">Суббота</option>
+        <option value="0">Воскресенье</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Описание</label>
+      <textarea id="traditionDesc" placeholder="Что делаете, как проводите время..." maxlength="300"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="cancel" onclick="closeModal('addModal')">Отмена</button>
+      <button class="save" onclick="saveTradition()">💾 Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка просмотра традиции -->
+<div class="modal-overlay" id="viewModal">
+  <div class="modal">
+    <h3 id="viewTitle">Традиция</h3>
+    <div id="viewContent"></div>
+    <div class="modal-actions">
+      <button class="cancel" onclick="closeModal('viewModal')">Закрыть</button>
+      <button class="save" id="conductBtn" onclick="openConductFromView()">🎉 Провели!</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка проведения традиции -->
+<div class="modal-overlay" id="conductModal">
+  <div class="modal">
+    <h3>🎉 Провели традицию!</h3>
+    <div class="form-group">
+      <label>Дата проведения</label>
+      <input type="date" id="conductDate">
+    </div>
+    <div class="form-group">
+      <label>Как прошло? (заметки)</label>
+      <textarea id="conductNote" placeholder="Что понравилось, что запомнилось..." maxlength="300"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Фото (необязательно)</label>
+      <label class="photo-upload">
+        <input type="file" id="conductPhoto" accept="image/*" onchange="handlePhoto(event)">
+        <div class="icon">📸</div>
+        <div class="text">Нажми, чтобы добавить фото</div>
+        <img id="photoPreview" class="photo-preview" style="display: none;">
+      </label>
+    </div>
+    <div class="modal-actions">
+      <button class="cancel" onclick="closeModal('conductModal')">Отмена</button>
+      <button class="save" onclick="saveConduct()">✨ Сохранить воспоминание</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Готово! 👨‍👩‍👧</div>
+
+<script>
+const TRADITION_IDEAS = {
+  weekly: [
+    { name: 'Пятничный вечер настольных игр', desc: 'Собираемся всей семьёй и играем в настолки' },
+    { name: 'Воскресные блинчики', desc: 'Готовим блинчики вместе и завтракаем не спеша' },
+    { name: 'Среда без гаджетов', desc: 'За ужином откладываем телефоны и общаемся' },
+    { name: 'Семейный кино-вечер', desc: 'Смотрим фильм вместе с попкорном' },
+    { name: 'Прогулка в парке', desc: 'Гуляем всей семьёй после ужина' }
+  ],
+  monthly: [
+    { name: 'Первая суббота — новое место', desc: 'Исследуем новое место в городе' },
+    { name: 'Последний день месяца — вечер воспоминаний', desc: 'Смотрим старые фото и вспоминаем хорошее' },
+    { name: 'Совместная готовка нового блюда', desc: 'Пробуем приготовить что-то новое вместе' },
+    { name: 'Семейный совет', desc: 'Обсуждаем планы и делимся мыслями' }
+  ],
+  seasonal: [
+    { name: 'Осень — сбор листьев и гербарий', desc: 'Собираем красивые листья и делаем гербарий' },
+    { name: 'Зима — украшение дома к Новому году', desc: 'Украшаем ёлку и дом всей семьёй' },
+    { name: 'Весна — посадка цветов', desc: 'Сажаем цветы на балконе или даче' },
+    { name: 'Лето — пикник с настолками', desc: 'Устраиваем пикник в парке с играми' }
+  ],
+  yearly: [
+    { name: 'День создания семьи', desc: 'Фото в одном и том же месте каждый год' },
+    { name: 'Новый год — капсула времени', desc: 'Пишем предсказания и пожелания на следующий год' },
+    { name: 'День рождения дочки — её традиция', desc: 'Дочка выбирает, как отметить свой день' },
+    { name: 'Годовщина свадьбы', desc: 'Семейный ужин в ресторане или дома' }
+  ]
+};
+
+const MONTH_NAMES = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const DAY_NAMES = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const DAY_NAMES_FULL = ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+
+let traditions = [];
+let conducted = [];
+let currentCategory = 'weekly';
+let currentMonth = new Date().getMonth();
+let currentYear = new Date().getFullYear();
+let currentTraditionId = null;
+let currentPhoto = null;
+let viewingTraditionId = null;
+
+function init() {
+  loadData();
+  renderIdeas();
+  renderCalendar();
+  renderTimeline();
+  updateStats();
+  setTimeout(() => document.getElementById('loadingScreen').classList.add('hide'), 600);
+}
+
+function loadData() {
+  try {
+    const stored = localStorage.getItem('familyTraditions');
+    if (stored) {
+      const data = JSON.parse(stored);
+      traditions = data.traditions || [];
+      conducted = data.conducted || [];
+    }
+  } catch(e) {}
+}
+
+function saveData() {
+  localStorage.setItem('familyTraditions', JSON.stringify({ traditions, conducted }));
+}
+
+function filterIdeas(category) {
+  currentCategory = category;
+  document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`[data-cat="${category}"]`).classList.add('active');
+  renderIdeas();
+}
+
+function renderIdeas() {
+  const list = document.getElementById('ideasList');
+  const ideas = TRADITION_IDEAS[currentCategory] || [];
+  list.innerHTML = ideas.map(idea => `
+    <div class="idea-item ${currentCategory}">
+      <button class="add-btn" onclick="openAddModal('${escapeHtml(idea.name)}', '${currentCategory}')">+</button>
+      <div class="name">${escapeHtml(idea.name)}</div>
+      <div class="desc">${escapeHtml(idea.desc)}</div>
+    </div>
+  `).join('');
+}
+
+function updateDateFields() {
+  const category = document.getElementById('traditionCategory').value;
+  const label = document.getElementById('dateFieldLabel');
+  const select = document.getElementById('traditionDate');
+  
+  if (category === 'weekly') {
+    label.textContent = 'День недели';
+    select.innerHTML = DAY_NAMES_FULL.map((d, i) => `<option value="${i}">${d}</option>`).join('');
+    select.value = '5';
+  } else if (category === 'monthly') {
+    label.textContent = 'День месяца';
+    select.innerHTML = '';
+    for (let i = 1; i <= 31; i++) {
+      select.innerHTML += `<option value="${i}">${i}-е число</option>`;
+    }
+    select.value = '1';
+  } else if (category === 'seasonal') {
+    label.textContent = 'Дата (месяц и день)';
+    select.innerHTML = `
+      <option value="09-15">15 сентября (Осень)</option>
+      <option value="12-25">25 декабря (Зима)</option>
+      <option value="03-20">20 марта (Весна)</option>
+      <option value="06-21">21 июня (Лето)</option>
+    `;
+    select.value = '09-15';
+  } else if (category === 'yearly') {
+    label.textContent = 'Конкретная дата';
+    select.innerHTML = '';
+    for (let m = 0; m < 12; m++) {
+      for (let d = 1; d <= 31; d++) {
+        const dateStr = `${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        select.innerHTML += `<option value="${dateStr}">${d} ${MONTH_NAMES[m]}</option>`;
+      }
+    }
+    select.value = '01-01';
+  }
+}
+
+function openAddModal(name, category) {
+  document.getElementById('traditionName').value = name;
+  document.getElementById('traditionCategory').value = category;
+  document.getElementById('traditionDesc').value = '';
+  updateDateFields();
+  document.getElementById('addModal').classList.add('show');
+}
+
+function saveTradition() {
+  const name = document.getElementById('traditionName').value.trim();
+  const category = document.getElementById('traditionCategory').value;
+  const desc = document.getElementById('traditionDesc').value.trim();
+  const dateValue = document.getElementById('traditionDate').value;
+  
+  if (!name) { showToast('⚠️ Введи название', true); return; }
+  
+  traditions.push({
+    id: Date.now(),
+    name,
+    category,
+    desc,
+    dateValue,
+    createdAt: new Date().toISOString()
+  });
+  
+  saveData();
+  closeModal('addModal');
+  renderCalendar();
+  updateStats();
+  showToast('✨ Традиция добавлена!');
+}
+
+function deleteTradition(id) {
+  if (!confirm('Удалить традицию?')) return;
+  traditions = traditions.filter(t => t.id !== id);
+  saveData();
+  renderCalendar();
+  updateStats();
+  showToast('🗑️ Удалено');
+}
+
+function openTraditionView(traditionId) {
+  const tradition = traditions.find(t => t.id === traditionId);
+  if (!tradition) return;
+  
+  viewingTraditionId = traditionId;
+  
+  document.getElementById('viewTitle').textContent = tradition.name;
+  
+  const categoryNames = { weekly: '📅 Еженедельная', monthly: '📆 Ежемесячная', seasonal: '🍂 Сезонная', yearly: '🎉 Годовая' };
+  const dateDesc = getDateDescription(tradition);
+  
+  document.getElementById('viewContent').innerHTML = `
+    <div style="margin-bottom: 15px;">
+      <div style="font-weight: 700; color: #8b6f5e; margin-bottom: 5px;">Категория:</div>
+      <div>${categoryNames[tradition.category] || tradition.category}</div>
+    </div>
+    <div style="margin-bottom: 15px;">
+      <div style="font-weight: 700; color: #8b6f5e; margin-bottom: 5px;">Когда проводится:</div>
+      <div>${dateDesc}</div>
+    </div>
+    ${tradition.desc ? `
+    <div style="margin-bottom: 15px;">
+      <div style="font-weight: 700; color: #8b6f5e; margin-bottom: 5px;">Описание:</div>
+      <div style="font-family: 'Caveat', cursive; font-size: 1.2em;">${escapeHtml(tradition.desc)}</div>
+    </div>
+    ` : ''}
+    <div>
+      <div style="font-weight: 700; color: #8b6f5e; margin-bottom: 5px;">Проведено раз:</div>
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 1.5em; color: #d4796a; font-weight: 900;">
+        ${conducted.filter(c => c.traditionId === traditionId).length}
+      </div>
+    </div>
+  `;
+  
+  document.getElementById('viewModal').classList.add('show');
+}
+
+function getDateDescription(tradition) {
+  if (tradition.category === 'weekly') {
+    return DAY_NAMES_FULL[parseInt(tradition.dateValue)] || 'Пятница';
+  } else if (tradition.category === 'monthly') {
+    return `${tradition.dateValue}-е число каждого месяца`;
+  } else if (tradition.category === 'seasonal') {
+    const [m, d] = tradition.dateValue.split('-');
+    return `${parseInt(d)} ${MONTH_NAMES[parseInt(m)-1]}`;
+  } else if (tradition.category === 'yearly') {
+    const [m, d] = tradition.dateValue.split('-');
+    return `${parseInt(d)} ${MONTH_NAMES[parseInt(m)-1]} (ежегодно)`;
+  }
+  return '';
+}
+
+function openConductFromView() {
+  if (viewingTraditionId) {
+    closeModal('viewModal');
+    openConductModal(viewingTraditionId);
+  }
+}
+
+function openConductModal(traditionId) {
+  currentTraditionId = traditionId;
+  document.getElementById('conductDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('conductNote').value = '';
+  document.getElementById('photoPreview').style.display = 'none';
+  currentPhoto = null;
+  document.getElementById('conductModal').classList.add('show');
+}
+
+function handlePhoto(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) {
+    showToast('⚠️ Фото слишком большое (макс. 5MB)', true);
+    return;
+  }
+  
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const maxSize = 600;
+      let width = img.width;
+      let height = img.height;
+      
+      if (width > height && width > maxSize) {
+        height *= maxSize / width;
+        width = maxSize;
+      } else if (height > maxSize) {
+        width *= maxSize / height;
+        height = maxSize;
+      }
+      
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, width, height);
+      
+      currentPhoto = canvas.toDataURL('image/jpeg', 0.8);
+      const preview = document.getElementById('photoPreview');
+      preview.src = currentPhoto;
+      preview.style.display = 'block';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveConduct() {
+  const date = document.getElementById('conductDate').value;
+  const note = document.getElementById('conductNote').value.trim();
+  
+  if (!date) { showToast('⚠️ Выбери дату', true); return; }
+  if (!currentTraditionId) { showToast('⚠️ Традиция не выбрана', true); return; }
+  
+  const tradition = traditions.find(t => t.id === currentTraditionId);
+  if (!tradition) { showToast('⚠️ Традиция не найдена', true); return; }
+  
+  conducted.push({
+    id: Date.now(),
+    traditionId: currentTraditionId,
+    traditionName: tradition.name,
+    category: tradition.category,
+    date,
+    note,
+    photo: currentPhoto,
+    timestamp: new Date().toISOString()
+  });
+  
+  saveData();
+  closeModal('conductModal');
+  renderCalendar();
+  renderTimeline();
+  updateStats();
+  showToast('🎉 Воспоминание сохранено!');
+}
+
+function deleteConduct(id) {
+  if (!confirm('Удалить запись?')) return;
+  conducted = conducted.filter(c => c.id !== id);
+  saveData();
+  renderCalendar();
+  renderTimeline();
+  updateStats();
+  showToast('🗑️ Удалено');
+}
+
+function changeMonth(delta) {
+  currentMonth += delta;
+  if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+  if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+  renderCalendar();
+}
+
+function renderCalendar() {
+  document.getElementById('calendarMonth').textContent = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
+  
+  const grid = document.getElementById('calendarGrid');
+  const firstDay = new Date(currentYear, currentMonth, 1);
+  const lastDay = new Date(currentYear, currentMonth + 1, 0);
+  const daysInMonth = lastDay.getDate();
+  const startDay = firstDay.getDay() || 7;
+  
+  let html = DAY_NAMES.map(d => `<div class="calendar-day-header">${d}</div>`).join('');
+  
+  for (let i = 1; i < startDay; i++) {
+    html += '<div class="calendar-day other-month"></div>';
+  }
+  
+  const today = new Date();
+  for (let day = 1; day <= daysInMonth; day++) {
+    const date = new Date(currentYear, currentMonth, day);
+    const dateKey = date.toISOString().split('T')[0];
+    const isToday = date.toDateString() === today.toDateString();
+    
+    const dayTraditions = getTraditionsForDate(date);
+    const conductedOnDay = conducted.filter(c => c.date === dateKey);
+    
+    let dotsHtml = '';
+    dayTraditions.forEach(t => {
+      const isConducted = conductedOnDay.some(c => c.traditionId === t.id);
+      dotsHtml += `<div class="dot ${t.category} ${isConducted ? 'conducted' : ''}" 
+                    onclick="event.stopPropagation(); openTraditionView(${t.id})" 
+                    title="${escapeHtml(t.name)}"></div>`;
+    });
+    
+    html += `
+      <div class="calendar-day ${isToday ? 'today' : ''}" onclick="handleDayClick(${day})">
+        <div class="day-number">${day}</div>
+        <div class="tradition-dots">${dotsHtml}</div>
+      </div>
+    `;
+  }
+  
+  grid.innerHTML = html;
+}
+
+function handleDayClick(day) {
+  const date = new Date(currentYear, currentMonth, day);
+  const dayTraditions = getTraditionsForDate(date);
+  
+  if (dayTraditions.length === 1) {
+    openTraditionView(dayTraditions[0].id);
+  } else if (dayTraditions.length > 1) {
+    const list = dayTraditions.map(t => `• ${t.name}`).join('\n');
+    alert(`На этот день запланировано:\n\n${list}`);
+  }
+}
+
+function getTraditionsForDate(date) {
+  const dayOfWeek = date.getDay();
+  const dayOfMonth = date.getDate();
+  const month = date.getMonth() + 1;
+  const monthDay = `${String(month).padStart(2,'0')}-${String(dayOfMonth).padStart(2,'0')}`;
+  
+  return traditions.filter(t => {
+    if (t.category === 'weekly') {
+      return parseInt(t.dateValue) === dayOfWeek;
+    } else if (t.category === 'monthly') {
+      return parseInt(t.dateValue) === dayOfMonth;
+    } else if (t.category === 'seasonal') {
+      return t.dateValue === monthDay;
+    } else if (t.category === 'yearly') {
+      return t.dateValue === monthDay;
+    }
+    return false;
+  });
+}
+
+function renderTimeline() {
+  const container = document.getElementById('timeline');
+  
+  if (conducted.length === 0) {
+    container.innerHTML = '<div style="text-align: center; padding: 30px; color: #8b6f5e;">Пока нет проведённых традиций</div>';
+    return;
+  }
+  
+  const sorted = [...conducted].sort((a, b) => new Date(b.date) - new Date(a.date));
+  
+  container.innerHTML = sorted.map(c => {
+    const date = new Date(c.date).toLocaleDateString('ru-RU', { day: '2-digit', month: 'long', year: 'numeric' });
+    return `
+      <div class="timeline-item">
+        <div class="timeline-card">
+          <div class="header">
+            <div class="title">${escapeHtml(c.traditionName)}</div>
+            <div class="date">${date}</div>
+          </div>
+          ${c.photo ? `<img class="photo" src="${c.photo}" onclick="viewPhoto('${c.photo}')">` : ''}
+          ${c.note ? `<div class="note">${escapeHtml(c.note)}</div>` : ''}
+          <div class="actions">
+            <button onclick="deleteConduct(${c.id})">🗑️ Удалить</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function viewPhoto(src) {
+  const modal = document.createElement('div');
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.9);display:flex;align-items:center;justify-content:center;z-index:3000;cursor:zoom-out;';
+  modal.onclick = () => modal.remove();
+  modal.innerHTML = `<img src="${src}" style="max-width:90%;max-height:90%;border-radius:12px;">`;
+  document.body.appendChild(modal);
+}
+
+function updateStats() {
+  const container = document.getElementById('statsGrid');
+  const thisYear = new Date().getFullYear();
+  const lastYear = thisYear - 1;
+  
+  const thisYearCount = conducted.filter(c => new Date(c.date).getFullYear() === thisYear).length;
+  const lastYearCount = conducted.filter(c => new Date(c.date).getFullYear() === lastYear).length;
+  const diff = thisYearCount - lastYearCount;
+  
+  const traditionCounts = {};
+  conducted.forEach(c => {
+    traditionCounts[c.traditionName] = (traditionCounts[c.traditionName] || 0) + 1;
+  });
+  const topTradition = Object.entries(traditionCounts).sort((a, b) => b[1] - a[1])[0];
+  
+  const categoryCounts = { weekly: 0, monthly: 0, seasonal: 0, yearly: 0 };
+  conducted.forEach(c => {
+    if (categoryCounts[c.category] !== undefined) categoryCounts[c.category]++;
+  });
+  
+  container.innerHTML = `
+    <div class="stat-card highlight">
+      <div class="value">${thisYearCount}</div>
+      <div class="label">Традиций в ${thisYear} году</div>
+    </div>
+    ${diff !== 0 ? `
+    <div class="stat-card">
+      <div class="value" style="color: ${diff > 0 ? '#27ae60' : '#e74c3c'};">${diff > 0 ? '+' : ''}${diff}</div>
+      <div class="label">К прошлому году</div>
+    </div>
+    ` : ''}
+    <div class="stat-card">
+      <div class="value">${categoryCounts.weekly}</div>
+      <div class="label">Еженедельных</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">${categoryCounts.monthly}</div>
+      <div class="label">Ежемесячных</div>
+    </div>
+    ${topTradition ? `
+    <div class="stat-card highlight">
+      <div class="value" style="font-size: 1em;">${escapeHtml(topTradition[0])}</div>
+      <div class="label">Самая любимая (${topTradition[1]} раз)</div>
+    </div>
+    ` : ''}
+  `;
+}
+
+function exportTimeline() {
+  if (conducted.length === 0) {
+    showToast('⚠️ Нет проведённых традиций', true);
+    return;
+  }
+  
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  const W = 800;
+  const cardHeight = 200;
+  const padding = 40;
+  const H = padding * 2 + conducted.length * cardHeight + (conducted.length - 1) * 20 + 80;
+  
+  canvas.width = W;
+  canvas.height = H;
+  
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+  bgGrad.addColorStop(0, '#fef9f3');
+  bgGrad.addColorStop(1, '#f5e6d3');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+  
+  ctx.fillStyle = '#d4796a';
+  ctx.font = 'bold 36px Playfair Display';
+  ctx.textAlign = 'center';
+  ctx.fillText('👨‍👩‍👧 Наша семейная лента', W / 2, 60);
+  
+  const sorted = [...conducted].sort((a, b) => new Date(b.date) - new Date(a.date));
+  sorted.forEach((c, i) => {
+    const y = padding + 80 + i * (cardHeight + 20);
+    
+    ctx.fillStyle = 'rgba(0,0,0,0.1)';
+    ctx.beginPath();
+    ctx.roundRect(padding + 5, y + 5, W - padding * 2, cardHeight, 12);
+    ctx.fill();
+    
+    ctx.fillStyle = 'white';
+    ctx.beginPath();
+    ctx.roundRect(padding, y, W - padding * 2, cardHeight, 12);
+    ctx.fill();
+    
+    const colors = { weekly: '#3498db', monthly: '#27ae60', seasonal: '#e67e22', yearly: '#f1c40f' };
+    ctx.fillStyle = colors[c.category] || '#d4796a';
+    ctx.fillRect(padding, y, 6, cardHeight);
+    
+    const date = new Date(c.date).toLocaleDateString('ru-RU', { day: '2-digit', month: 'long', year: 'numeric' });
+    ctx.fillStyle = '#8b6f5e';
+    ctx.font = '14px JetBrains Mono';
+    ctx.textAlign = 'left';
+    ctx.fillText(date, padding + 20, y + 30);
+    
+    ctx.fillStyle = '#3d2817';
+    ctx.font = 'bold 20px Nunito';
+    ctx.fillText(c.traditionName, padding + 20, y + 60);
+    
+    if (c.note) {
+      ctx.fillStyle = '#3d2817';
+      ctx.font = '18px Caveat';
+      wrapText(ctx, `"${c.note}"`, padding + 20, y + 90, W - padding * 2 - 40, 24);
+    }
+  });
+  
+  const link = document.createElement('a');
+  link.download = `family_traditions_${Date.now()}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  
+  showToast('🖼️ Лента сохранена!');
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = text.split(' ');
+  let line = '';
+  let currentY = y;
+  
+  for (let n = 0; n < words.length; n++) {
+    const testLine = line + words[n] + ' ';
+    const metrics = ctx.measureText(testLine);
+    if (metrics.width > maxWidth && n > 0) {
+      ctx.fillText(line, x, currentY);
+      line = words[n] + ' ';
+      currentY += lineHeight;
+    } else {
+      line = testLine;
+    }
+  }
+  ctx.fillText(line, x, currentY);
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+function escapeHtml(text) {
+  if (!text) return '';
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function showToast(text, isError = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.style.borderColor = isError ? '#e74c3c' : 'rgba(212, 121, 106, 0.3)';
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+    if (typeof r === 'number') r = [r, r, r, r];
+    this.moveTo(x + r[0], y);
+    this.lineTo(x + w - r[1], y);
+    this.quadraticCurveTo(x + w, y, x + w, y + r[1]);
+    this.lineTo(x + w, y + h - r[2]);
+    this.quadraticCurveTo(x + w, y + h, x + w - r[2], y + h);
+    this.lineTo(x + r[3], y + h);
+    this.quadraticCurveTo(x, y + h, x, y + h - r[3]);
+    this.lineTo(x, y + r[0]);
+    this.quadraticCurveTo(x, y, x + r[0], y);
+    this.closePath();
+  };
+}
+
+document.getElementById('addModal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeModal('addModal');
+});
+document.getElementById('viewModal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeModal('viewModal');
+});
+document.getElementById('conductModal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeModal('conductModal');
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeModal('addModal');
+    closeModal('viewModal');
+    closeModal('conductModal');
+  }
+});
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
