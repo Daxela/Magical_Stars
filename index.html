@@ -94,6 +94,7 @@
             transition: all 0.3s ease;
             letter-spacing: 5px;
             font-weight: bold;
+            text-transform: uppercase; /* Автоматически делает буквы заглавными */
         }
 
         .code-input:focus {
@@ -251,7 +252,7 @@
                 type="text" 
                 class="code-input" 
                 id="codeInput" 
-                placeholder="000" 
+                placeholder="А01" 
                 maxlength="3"
                 autocomplete="off"
             >
@@ -354,6 +355,7 @@
             submitBtn.disabled = true;
             
             try {
+                // Убедитесь, что файл называется messages.json и лежит в той же папке
                 const response = await fetch('messages.json');
                 if (!response.ok) {
                     throw new Error('Не удалось загрузить файл');
@@ -382,7 +384,8 @@
             const errorMessage = document.getElementById('errorMessage');
             const submitBtn = document.getElementById('submitBtn');
             
-            const code = codeInput.value.trim();
+            // Приводим код к верхнему регистру, чтобы А01 и а01 работали одинаково
+            const code = codeInput.value.trim().toUpperCase();
             
             // Блокируем кнопку во время анимации
             submitBtn.disabled = true;
@@ -435,9 +438,10 @@
             }
         });
 
-        // Автоматическое форматирование ввода (только цифры)
+        // ИСПРАВЛЕННОЕ: Автоматическое форматирование ввода (БУКВЫ и ЦИФРЫ)
         document.getElementById('codeInput').addEventListener('input', function(e) {
-            this.value = this.value.replace(/[^0-9]/g, '');
+            // Разрешаем русские буквы (а-яА-Я), английские (a-zA-Z) и цифры (0-9)
+            this.value = this.value.replace(/[^a-zA-Zа-яА-Я0-9]/g, '');
         });
 
         // Инициализация при загрузке страницы
