@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Волшебные Звёзды — Каталог</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: #f5ecd7;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(200, 170, 120, 0.15) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(180, 150, 100, 0.12) 0%, transparent 50%);
+    color: #3a2e1f;
+    min-height: 100vh;
+    padding: 40px 20px;
+    line-height: 1.6;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 50px;
+    padding: 30px 20px;
+    border-bottom: 2px solid #a88860;
+  }
+
+  h1 {
+    font-size: 2.5em;
+    color: #5a3e1b;
+    font-weight: normal;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+
+  .subtitle {
+    font-style: italic;
+    color: #7a5a35;
+    font-size: 1.1em;
+  }
+
+  .group {
+    background: rgba(255, 250, 235, 0.7);
+    border: 1px solid #c9a876;
+    border-radius: 8px;
+    padding: 25px;
+    margin-bottom: 30px;
+  }
+
+  .group-title {
+    font-size: 1.5em;
+    color: #5a3e1b;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed #a88860;
+    font-weight: normal;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+  }
+
+  .card {
+    background: #fffaf0;
+    border: 1px solid #d4b88a;
+    border-radius: 6px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: #8a6a3a;
+    box-shadow: 0 4px 12px rgba(138, 106, 58, 0.1);
+  }
+
+  .card-title {
+    font-size: 1.1em;
+    color: #3a2e1f;
+    margin-bottom: 10px;
+    font-weight: bold;
+  }
+
+  .card-desc {
+    font-size: 0.95em;
+    color: #5a4a30;
+    margin-bottom: 20px;
+    flex-grow: 1;
+    line-height: 1.5;
+  }
+
+  .btn {
+    display: inline-block;
+    background: #8a6a3a;
+    color: #fffaf0;
+    text-decoration: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    text-align: center;
+    font-family: 'Georgia', serif;
+    font-size: 0.95em;
+    transition: background 0.2s ease;
+    border: none;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  .btn:hover {
+    background: #5a3e1b;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 50px;
+    padding-top: 20px;
+    border-top: 2px solid #a88860;
+    color: #7a5a35;
+    font-style: italic;
+  }
+
+  .stats {
+    text-align: center;
+    margin-bottom: 40px;
+    font-size: 1.1em;
+    color: #5a3e1b;
+  }
+
+  .stats strong {
+    color: #8a6a3a;
+    font-size: 1.2em;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>✦ Волшебные Звёзды ✦</h1>
+    <p class="subtitle">Каталог интерактивных инструментов для жизни и творчества</p>
+  </header>
+
+  <p class="stats">Всего инструментов: <strong>82</strong></p>
+
+  <!-- Психология, Здоровье и Осознанность -->
+  <section class="group">
+    <h2 class="group-title">🧘 Психология и Здоровье</h2>
+    <div class="cards">
+      <div class="card">
+        <div>
+          <div class="card-title">Визуализация дыхания</div>
+          <div class="card-desc">Анимированный круг в ритме дыхания 4-7-8. Помогает успокоиться за 2-3 минуты.</div>
+        </div>
+        <a class="btn" href="pages/breathing.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Гимнастика для глаз</div>
+          <div class="card-desc">Комплекс упражнений для снятия напряжения после работы за экраном.</div>
+        </div>
+        <a class="btn" href="pages/visualization_eye_exercises.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Калькулятор циклов сна</div>
+          <div class="card-desc">Расчет оптимального времени засыпания или пробуждения на основе 90-минутных циклов.</div>
+        </div>
+        <a class="btn" href="pages/sleep_cycle_calculator.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Цифровой антистресс</div>
+          <div class="card-desc">Интерактивная песочница: кинетический песок, лава-лампа и дыхательные практики.</div>
+        </div>
+        <a class="btn" href="pages/digital_fidget.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Социальная батарейка</div>
+          <div class="card-desc">Трекер уровня социальной энергии с анализом источников заряда и разряда.</div>
+        </div>
+        <a class="btn" href="pages/social_battery_tracker.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Баланс жизни</div>
+          <div class="card-desc">Радарная диаграмма 8 сфер жизни для быстрой диагностики и самоанализа.</div>
+        </div>
+        <a class="btn" href="pages/life_balance_visualizer.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Трекер границ</div>
+          <div class="card-desc">Дневник установленных и нарушенных личных границ с аффирмациями.</div>
+        </div>
+        <a class="btn" href="pages/boundary_tracker.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Состояние системы (HUD)</div>
+          <div class="card-desc">Дашборд самочувствия в стиле киберпанк: сон, отдых, спорт, питание.</div>
+        </div>
+        <a class="btn" href="pages/system_status_HUD.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Периферийное зрение</div>
+          <div class="card-desc">Тренажёр реакции и бокового обзора для улучшения концентрации.</div>
+        </div>
+        <a class="btn" href="pages/peripheral_vision_reaction_trainer.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Гимнастика для кистей</div>
+          <div class="card-desc">Анимированные упражнения для рук и запястий с таймером.</div>
+        </div>
+        <a class="btn" href="pages/hand_and_wrist_exercises.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Пауза для мастера</div>
+          <div class="card-desc">Таймер заботы о себе во время работы: разминка, вода, глаза.</div>
+        </div>
+        <a class="btn" href="pages/master_self_care_timer.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Время для себя</div>
+          <div class="card-desc">Трекер распределения времени между семьей, работой и личными хобби.</div>
+        </div>
+        <a class="btn" href="pages/me_time_tracker.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Трекер качества сна</div>
+          <div class="card-desc">Анализ паттернов сна и выявление факторов, влияющих на отдых.</div>
+        </div>
+        <a class="btn" href="pages/sleep_quality_tracker.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Моя жизнь в цифрах</div>
+          <div class="card-desc">Статистика распределения времени за год: сон, работа, игры, спорт.</div>
+        </div>
+        <a class="btn" href="pages/life_in_numbers_visualizer.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Невидимая работа</div>
+          <div class="card-desc">Дашборд микро-задач и ментальной нагрузки в стиле серверной статистики.</div>
+        </div>
+        <a class="btn" href="pages/invisible_labor_dashboard.html">Открыть</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Творчество и Рукоделие -->
+  <section class="group">
+    <h2 class="group-title">🎨 Творчество и Рукоделие</h2>
+    <div class="cards">
+      <div class="card">
+        <div>
+          <div class="card-title">Цвет дня</div>
+          <div class="card-desc">Генератор случайного цвета с HEX-кодом и описанием настроения.</div>
+        </div>
+        <a class="btn" href="pages/color_day.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Генератор мандал</div>
+          <div class="card-desc">Симметричное рисование: рисунок в одном секторе отражается во все остальные.</div>
+        </div>
+        <a class="btn" href="pages/mandala_generator.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Text-to-Art</div>
+          <div class="card-desc">Генератор уникального геометрического узора из любого введенного слова.</div>
+        </div>
+        <a class="btn" href="pages/generator_personalized_art_text.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Генератор бесшовных узоров</div>
+          <div class="card-desc">Создание повторяющихся паттернов для ткани или фона.</div>
+        </div>
+        <a class="btn" href="pages/seamless_pattern_generator.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Слепой контур</div>
+          <div class="card-desc">Игра-скетчинг: рисование不看 на экран за ограниченное время.</div>
+        </div>
+        <a class="btn" href="pages/blind_contour_drawing_game.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Конвертер пряжи</div>
+          <div class="card-desc">Расчет количества мотков пряжи для изделия по метражу и весу.</div>
+        </div>
+        <a class="btn" href="pages/yarn_converter.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Сетка для бисероплетения</div>
+          <div class="card-desc">Pixel Art редактор для создания схем вышивки бисером.</div>
+        </div>
+        <a class="btn" href="pages/beading_mesh.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Генератор арт-промптов</div>
+          <div class="card-desc">Случайные творческие задания для скетчбука с таймером.</div>
+        </div>
+        <a class="btn" href="pages/sketch_prompt_generator.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Трекер рукодельных проектов</div>
+          <div class="card-desc">Учет прогресса, этапов и материалов для хобби.</div>
+        </div>
+        <a class="btn" href="pages/craft_project_tracker.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Генератор обоев</div>
+          <div class="card-desc">Создание абстрактных фонов: градиенты, шум, геометрия в высоком разрешении.</div>
+        </div>
+        <a class="btn" href="pages/wallpaper_generator.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Генератор аниме-персонажей</div>
+          <div class="card-desc">Конструктор внешности героя в аниме-стиле.</div>
+        </div>
+        <a class="btn" href="pages/anime_character_creator.html">Открыть</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Быт, Дом и Кулинария -->
+  <section class="group">
+    <h2 class="group-title">🏡 Быт и Дом</h2>
+    <div class="cards">
+      <div class="card">
+        <div>
+          <div class="card-title">Масштабирование рецептов</div>
+          <div class="card-desc">Автоматический пересчет ингредиентов под нужное количество порций.</div>
+        </div>
+        <a class="btn" href="pages/scaling_recipes.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Калькулятор порций торта</div>
+          <div class="card-desc">Визуальный расчет количества кусков торта в зависимости от формы и диаметра.</div>
+        </div>
+        <a class="btn" href="pages/cake_portion_calculator.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Температурный трекер шоколада</div>
+          <div class="card-desc">Пошаговый таймер темперирования шоколада с визуальным термометром.</div>
+        </div>
+        <a class="btn" href="pages/temperature_tracker_chocolate.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Планировщик мебели</div>
+          <div class="card-desc">Расстановка мебели в комнате с проверкой проходов и зон.</div>
+        </div>
+        <a class="btn" href="pages/furniture_planner.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Зелёный помощник: растения</div>
+          <div class="card-desc">Трекер полива и ухода за комнатными растениями с напоминаниями.</div>
+        </div>
+        <a class="btn" href="pages/plant_care_tracker.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Кто сколько должен?</div>
+          <div class="card-desc">Калькулятор честного деления общих расходов с соседями или друзьями.</div>
+        </div>
+        <a class="btn" href="pages/roommate_expense_splitter.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Калькулятор реальной прибыли</div>
+          <div class="card-desc">Расчет чистой прибыли и маржинальности для мастеров и фрилансеров.</div>
+        </div>
+        <a class="btn" href="pages/true_profit_calculator.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Стоимость моего счастья</div>
+          <div class="card-desc">Философский калькулятор стоимости радости в рублях в час.</div>
+        </div>
+        <a class="btn" href="pages/happiness_cost_calculator.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Стоимость игрового времени</div>
+          <div class="card-desc">Расчет стоимости часа удовольствия в видеоиграх.</div>
+        </div>
+        <a class="btn" href="pages/gaming_cost_calculator.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Лунный календарь дачника</div>
+          <div class="card-desc">Фазы луны и рекомендации по посадкам и уходу за садом.</div>
+        </div>
+        <a class="btn" href="pages/lunar_gardening_calendar.html">Открыть</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Обучение, Работа и Развитие -->
+  <section class="group">
+    <h2 class="group-title">📚 Обучение и Работа</h2>
+    <div class="cards">
+      <div class="card">
+        <div>
+          <div class="card-title">Колесо решений</div>
+          <div class="card-desc">Случайный выбор одного варианта из списка, когда трудно решить.</div>
+        </div>
+        <a class="btn" href="pages/decision_wheel.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Матрица взвешенных решений</div>
+          <div class="card-desc">Инструмент для сложного выбора с учетом критериев важности.</div>
+        </div>
+        <a class="btn" href="pages/weighted_decision_matrix.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Генератор вежливых отказов</div>
+          <div class="card-desc">Шаблоны тактичных отказов для разных жизненных ситуаций.</div>
+        </div>
+        <a class="btn" href="pages/generator_polite_refusals.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Генератор тем для разговоров</div>
+          <div class="card-desc">Случайные вопросы и темы для поддержания беседы.</div>
+        </div>
+        <a class="btn" href="pages/conversation_topic_generator.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Распознаватель текста</div>
+          <div class="card-desc">Извлечение текста с фотографий документов прямо в браузере.</div>
+        </div>
+        <a class="btn" href="pages/browser-based_text_recognition.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Генератор кроссвордов</div>
+          <div class="card-desc">Создание сетки кроссворда из своих слов с экспортом в PDF.</div>
+        </div>
+        <a class="btn" href="pages/crossword_generator.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Визуализатор дробей</div>
+          <div class="card-desc">Наглядное объяснение математических дробей через графику.</div>
+        </div>
+        <a class="btn" href="pages/fraction_visualizer.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Таймер урока</div>
+          <div class="card-desc">Помодоро-таймер для учителей с этапами занятия.</div>
+        </div>
+        <a class="btn" href="pages/lesson_timer.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Резиновая уточка</div>
+          <div class="card-desc">Интерактивный дебаггер с наводящими вопросами для поиска ошибок в коде.</div>
+        </div>
+        <a class="btn" href="pages/rubber_duck_debugger.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Визуализатор Git-веток</div>
+          <div class="card-desc">Графическое отображение коммитов, веток и слияний.</div>
+        </div>
+        <a class="btn" href="pages/git_branch_merge_visualizer.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Визуализатор портов</div>
+          <div class="card-desc">Интерактивная справка по сетевым портам и протоколам.</div>
+        </div>
+        <a class="btn" href="pages/visualizer_port_protocol_operation.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Дамп мозга</div>
+          <div class="card-desc">Холст для быстрых заметок с автоматической кластеризацией идей.</div>
+        </div>
+        <a class="btn" href="pages/brain_dump_visualizer.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Официальный отчёт кота</div>
+          <div class="card-desc">Шуточный генератор корпоративных отчетов о проделках питомца.</div>
+        </div>
+        <a class="btn" href="pages/cat_official_report.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Контракты на пари</div>
+          <div class="card-desc">Генератор стильных документов для дружеских споров и челленджей.</div>
+        </div>
+        <a class="btn" href="pages/bet_contract_generator.html">Открыть</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Развлечения, Игры и Трекеры -->
+  <section class="group">
+    <h2 class="group-title">🎮 Развлечения и Трекеры</h2>
+    <div class="cards">
+      <div class="card">
+        <div>
+          <div class="card-title">Игра «Мемори»</div>
+          <div class="card-desc">Классическая игра «найди пару» с числами или фигурами.</div>
+        </div>
+        <a class="btn" href="pages/memori.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Reaction & Aim Trainer</div>
+          <div class="card-desc">Тест на скорость реакции и точность клика.</div>
+        </div>
+        <a class="btn" href="pages/reaction_aim_trainer.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Таймер HIIT и Табата</div>
+          <div class="card-desc">Интервальный таймер для тренировок со звуковыми сигналами.</div>
+        </div>
+        <a class="btn" href="pages/timer_HIIT_tabata.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Трекер роста дочки</div>
+          <div class="card-desc">График роста и веса ребенка с сравнением с нормами ВОЗ.</div>
+        </div>
+        <a class="btn" href="pages/growth_tracker.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Генератор комплиментов</div>
+          <div class="card-desc">Случайные теплые слова и комплименты для близких.</div>
+        </div>
+        <a class="btn" href="pages/compliment_generator.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Тренажёр музыкального слуха</div>
+          <div class="card-desc">Распознавание интервалов, аккордов и мелодий на слух.</div>
+        </div>
+        <a class="btn" href="pages/ear_training.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Трекер настроения (цвета)</div>
+          <div class="card-desc">Визуальный дневник эмоций через выбор цвета дня.</div>
+        </div>
+        <a class="btn" href="pages/good_color_tracker.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Книга vs Аниме</div>
+          <div class="card-desc">Трекер баланса между чтением книг и просмотром аниме.</div>
+        </div>
+        <a class="btn" href="pages/book_anime_tracker.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Визуальный трекер тренировок</div>
+          <div class="card-desc">Календарь активности в стиле GitHub contributions.</div>
+        </div>
+        <a class="btn" href="pages/workout_visualizer.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Трекер чтения</div>
+          <div class="card-desc">Учет прочитанных страниц, график прогресса и прогноз даты окончания.</div>
+        </div>
+        <a class="btn" href="pages/reading_tracker.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Бытовой RPG</div>
+          <div class="card-desc">Геймификация домашних дел: квесты, опыт и награды.</div>
+        </div>
+        <a class="btn" href="pages/household_RPG.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Генератор игровых челленджей</div>
+          <div class="card-desc">Случайные ограничения и задачи для разнообразия в играх.</div>
+        </div>
+        <a class="btn" href="pages/gaming_challenge_generator.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">30 дней привычки</div>
+          <div class="card-desc">Визуальный календарь для формирования новых привычек.</div>
+        </div>
+        <a class="btn" href="pages/habit_calendar.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Визуализатор аккордов</div>
+          <div class="card-desc">Схемы аккордов для гитары с возможностью прослушивания.</div>
+        </div>
+        <a class="btn" href="pages/chord_visualizer.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Трекер сериалов</div>
+          <div class="card-desc">Учет просмотренных серий, списки желаемого и рекомендации.</div>
+        </div>
+        <a class="btn" href="pages/series_tracker.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Моменты «вау»</div>
+          <div class="card-desc">Дневник маленьких радостей и удивительных моментов.</div>
+        </div>
+        <a class="btn" href="pages/wow_moments_tracker.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Трекер игровой библиотеки</div>
+          <div class="card-desc">Статистика игр, стоимость часа удовольствия и бэклог.</div>
+        </div>
+        <a class="btn" href="pages/game_library_tracker.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Трекер достижений</div>
+          <div class="card-desc">Список личных игровых челленджей и система наград.</div>
+        </div>
+        <a class="btn" href="pages/achievement_tracker.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Угадай игру по…</div>
+          <div class="card-desc">Квиз на знание игр по звукам, цитатам и скриншотам.</div>
+        </div>
+        <a class="btn" href="pages/gamer_intuition_quiz.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Мёртвая зона мыши</div>
+          <div class="card-desc">Диагностика поверхности коврика и сенсора мыши.</div>
+        </div>
+        <a class="btn" href="pages/mouse_dead_zone_visualizer.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Виртуальная книжная полка</div>
+          <div class="card-desc">Красивая визуализация прочитанных книг с корешками.</div>
+        </div>
+        <a class="btn" href="pages/virtual_bookshelf.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Маленькие уюты</div>
+          <div class="card-desc">Теплый дневник простых бытовых радостей.</div>
+        </div>
+        <a class="btn" href="pages/cozy_moments_tracker.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Копилка желаний и побед</div>
+          <div class="card-desc">Визуальная банка с монетками за достижения детей и взрослых.</div>
+        </div>
+        <a class="btn" href="pages/wish_win_jar.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Календарь семейных традиций</div>
+          <div class="card-desc">Планировщик регулярных семейных ритуалов и событий.</div>
+        </div>
+        <a class="btn" href="pages/family_traditions_builder.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Идеи для встреч с подругами</div>
+          <div class="card-desc">Генератор активностей для досуга в компании.</div>
+        </div>
+        <a class="btn" href="pages/girls_day_out_generator.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Генератор медитаций</div>
+          <div class="card-desc">Тексты практик с таймером и фоновыми звуками природы.</div>
+        </div>
+        <a class="btn" href="pages/guided_meditation_generator.html">Открыть</a>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-title">Трекер серий (фоновый)</div>
+          <div class="card-desc">Учет сериалов, которые смотрятся фоном во время других дел.</div>
+        </div>
+        <a class="btn" href="pages/series_tracker_background_viewing.html">Открыть</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    ✦ Волшебные Звёзды · Каталог интерактивов ✦
+  </footer>
+
+</div>
+</body>
+</html>
