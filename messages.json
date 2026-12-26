@@ -1225,5 +1225,6 @@
   "Я50": {"type": "interactive", "text": "", "link": "pages/sketch_prompt_generator.html"},
   "Я51": {"type": "interactive", "text": "", "link": "pages/guided_meditation_generator.html"},
   "Я52": {"type": "interactive", "text": "", "link": "pages/life_balance_visualizer.html"},
-  "Я53": {"type": "interactive", "text": "", "link": "pages/boundary_tracker.html"}
+  "Я53": {"type": "interactive", "text": "", "link": "pages/boundary_tracker.html"},
+  "НТС": {"type": "interactive", "text": "", "link": "combo.html"}
 }
