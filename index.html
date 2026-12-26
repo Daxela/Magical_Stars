@@ -92,7 +92,7 @@
             border-radius: 10px;
             outline: none;
             transition: all 0.3s ease;
-            letter-spacing: 5px;
+            letter-spacing: 2px; /* Уменьшил spacing, чтобы буквы НТС влезали комфортно */
             font-weight: bold;
             text-transform: uppercase; /* Автоматически делает буквы заглавными */
         }
@@ -101,6 +101,13 @@
             border-color: #7e22ce;
             box-shadow: 0 0 20px rgba(126, 34, 206, 0.3);
             transform: scale(1.05);
+        }
+
+        .input-hint {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #555;
+            font-style: normal;
         }
 
         .submit-btn {
@@ -256,6 +263,7 @@
                 maxlength="3"
                 autocomplete="off"
             >
+            <p class="input-hint">Формат: одна русская буква + две цифры<br>(Личный код: НТС)</p>
             <br>
             <button class="submit-btn" id="submitBtn" onclick="revealMessage()">✨ Узнать послание ✨</button>
         </div>
@@ -384,8 +392,8 @@
             const errorMessage = document.getElementById('errorMessage');
             const submitBtn = document.getElementById('submitBtn');
             
-            // Приводим код к верхнему регистру, чтобы А01 и а01 работали одинаково
-            const code = codeInput.value.trim().toUpperCase();
+            // Получаем код, убираем пробелы и приводим к верхнему регистру
+            let code = codeInput.value.trim().toUpperCase();
             
             // Блокируем кнопку во время анимации
             submitBtn.disabled = true;
@@ -393,6 +401,21 @@
             // Сброс предыдущих ошибок
             errorMessage.classList.remove('show');
             
+            // СПЕЦИАЛЬНАЯ ПРОВЕРКА ДЛЯ ЛИЧНОГО КОДА "НТС"
+            // Если введен код НТС, принудительно ищем его в базе, даже если там есть пробелы
+            if (code === 'НТС') {
+                // Пробуем найти точное совпадение
+                if (messagesData['НТС']) {
+                    code = 'НТС';
+                } else {
+                    // Если точного нет, ищем ключ, который начинается с НТС (на случай пробелов в JSON)
+                    const foundKey = Object.keys(messagesData).find(key => key.trim() === 'НТС');
+                    if (foundKey) {
+                        code = foundKey;
+                    }
+                }
+            }
+
             // Проверка кода
             if (messagesData[code]) {
                 const message = messagesData[code];
